@@ -26,12 +26,12 @@
 #' @return A numeric vector of the same length and order as `time` containing
 #'   the BMP failure rates, including the paper's zero-survival convention.
 #' @inherit rel references
-#' @seealso [rel()], [ftp()], [vcov_bmp()]
+#' @seealso [rel()], [ftp()], [vcov_bmpf()]
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 #' x <- MarkovChain(c(0.4, 0.6), P)
 #' bmpf(x, time = 0:3, up = 1L)
-#' vcov_bmp(x, time = 3L, up = 1L)
+#' vcov_bmpf(x, time = 3L, up = 1L)
 #' @export
 bmpf <- function(x, time, up) {
   x <- validate_MarkovChain(x)
@@ -81,7 +81,7 @@ bmpf <- function(x, time, up) {
 #' @seealso [bmpf()], [vcov_rel()], [vcov_p()]
 #' @inherit bmpf examples
 #' @export
-vcov_bmp <- function(x, time, up) {
+vcov_bmpf <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_rel_time(time, scalar = TRUE)
   up <- validate_avail_up(up, get_state_names(x))
@@ -158,13 +158,13 @@ bmp_survival <- function(x, time, up, derivative = FALSE) {
 #' Asymptotic Confidence Intervals for BMP Failure Rate
 #'
 #' Compute two-sided, pointwise normal-approximation confidence intervals using [bmpf()]
-#' and [vcov_bmp()].
+#' and [vcov_bmpf()].
 #' @inheritParams bmpf
 #' @inheritParams ci_rel
 #' @inheritSection ci_rel Normal approximation
 #' @details
 #' The asymptotic normality result is Theorem 7 of Sadek and Limnios (2002).
-#' The domain restrictions of [vcov_bmp()] apply.
+#' The domain restrictions of [vcov_bmpf()] apply.
 #' @return A data frame with numeric columns `estimate`, `std.error`,
 #'   `lower`, and `upper`, giving the point estimate, estimated standard
 #'   error, and confidence limits.
@@ -178,7 +178,7 @@ bmp_survival <- function(x, time, up, derivative = FALSE) {
 #' \emph{Asymptotic properties for maximum likelihood estimators for reliability and failure rates of Markov chains}.
 #' Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 #' \doi{10.1081/STA-120014916}.
-#' @seealso [bmpf()], [vcov_bmp()], [ci_rel()]
+#' @seealso [bmpf()], [vcov_bmpf()], [ci_rel()]
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
 #' x <- MarkovChain(c(0.4, 0.6), P)
@@ -188,7 +188,7 @@ ci_bmpf <- function(x, time, up, n, level = 0.95) {
   validate_ci_parameters(n, level)
   estimate <- bmpf(x, time, up)
   times <- unique(time)
-  variance <- vapply(times, function(t) vcov_bmp(x, t, up),
+  variance <- vapply(times, function(t) vcov_bmpf(x, t, up),
                      numeric(1), USE.NAMES = FALSE)
   norm_ci(estimate, variance[match(time, times)], n, level)
 }

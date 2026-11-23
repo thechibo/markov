@@ -1,0 +1,17 @@
+test_that("occupancy forecasts respect starts, labels, and requested time order", {
+  P <- StochMat(matrix(c(0.75, 0.25, 0.5, 0.5), 2, byrow = TRUE))
+  chain <- MarkovChain(c(1, 0), P)
+  times <- c(2, 0, 1, 2)
+  expected <- rbind(c(0.6875, 0.3125), c(1, 0), c(0.75, 0.25),
+                    c(0.6875, 0.3125))
+  dimnames(expected) <- list(as.character(times), c("1", "2"))
+  expect_equal(state_prob(chain, times), expected)
+  expect_equal(state_prob(P, times, initial = c("2" = 0, "1" = 1)), expected)
+  expect_equal(state_prob(P, times, initial = "1"), expected)
+  expect_equal(as.numeric(state_prob(P, 0)), c(0.5, 0.5))
+  expect_equal(as.numeric(state_prob(P, 10^8, "2")), c(2/3, 1/3))
+  expect_equal(as.numeric(state_prob(StochMat(matrix(1)), 0:1)), c(1, 1))
+  expect_error(state_prob(P, NA_real_), "time")
+  expect_error(state_prob(P, 1, "unknown"), "valid state names")
+  expect_error(state_prob(P, 1, c("2" = 1, "3" = 0)), "valid state names")
+})

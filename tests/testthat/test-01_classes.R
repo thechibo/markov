@@ -204,7 +204,78 @@ test_that("MarkovChain() constructs its component classes", {
   expect_s3_class(observed$a, "StochVec")
   expect_s3_class(observed$P, "StochMat")
   expect_identical(names(observed), c("a", "P"))
+  expect_identical(attr(observed, "order"), 1L)
   expect_true(is.MarkovChain(observed))
+})
+
+test_that("MarkovChain records and validates higher-order histories", {
+  for (histories in list(c("a-b", "b-a"), c("a-b-a", "b-a-b"))) {
+    order <- length(strsplit(histories[1L], "-", fixed = TRUE)[[1L]])
+    initial <- setNames(c(1, 0), histories)
+    P <- matrix(c(0, 1, 1, 0), 2, dimnames = list(histories, histories))
+    chain <- MarkovChain(initial, P, order = order)
+    expect_identical(attr(chain, "order"), order)
+    expect_identical(get_state_names(chain), histories)
+    expect_identical(nstates(chain), 2L)
+    expect_true(is.MarkovChain(chain))
+    expect_identical(MarkovChainList(list(chain))[[1L]], chain)
+    expect_match(paste(capture.output(print(chain)), collapse = "\n"),
+                 paste("Order:", order))
+  }
+})
+
+test_that("higher-order state names reject missing or extra separators", {
+  for (label in c("a", "a-b-c", "-b", "a-", "a--b", "a-b-")) {
+    P <- matrix(1, dimnames = list(label, label))
+    expect_error(MarkovChain(setNames(1, label), P, order = 2L),
+                 "Invalid history state name.*order 2.*exactly 2 nonempty")
+  }
+  expect_error(MarkovChain(1, matrix(1), order = 2L),
+               "Invalid history state name.*order 2")
+  expect_error(MarkovChain(c("b-a" = 0, "a-b" = 1),
+                          matrix(c(0, 1, 1, 0), 2,
+                                 dimnames = list(c("a-b", "b-a"),
+                                                 c("a-b", "b-a"))),
+                          order = 2L),
+               "identical state names")
+})
+
+test_that("positive transitions must follow the shift rule", {
+  histories <- c("a-b", "b-a")
+  P <- matrix(c(0, 1, 1, 0), 2, dimnames = list(histories, histories))
+  chain <- MarkovChain(setNames(c(1, 0), histories), P, order = 2L)
+  chain$P[1L, ] <- c(1e-30, 1)
+  expect_false(is.MarkovChain(chain))
+  expect_error(validate_MarkovChain(chain),
+               "Invalid order-2 transition from .*a-b.* to .*a-b.*shift")
+
+  histories <- c("a-b-c", "b-c-a", "c-a-b")
+  P <- diag(3)[c(2, 3, 1), ]
+  dimnames(P) <- list(histories, histories)
+  chain <- MarkovChain(setNames(c(1, 0, 0), histories), P, order = 3L)
+  expect_equal(as.numeric(stat(chain)), rep(1 / 3, 3))
+  P[1L, ] <- c(0, 0, 1)
+  expect_error(MarkovChain(chain$a, P, order = 3L),
+               "Invalid order-3 transition from .*a-b-c.* to .*c-a-b.*shift")
+
+  single <- matrix(1, dimnames = list("a-a", "a-a"))
+  expect_true(is.MarkovChain(MarkovChain(c("a-a" = 1), single, order = 2L)))
+})
+
+test_that("order validation and legacy order-one handling are consistent", {
+  for (invalid in list(NULL, NA, Inf, 0L, 1.5, c(1, 2), "2", 2 + 0i,
+                       matrix(2), .Machine$integer.max + 1)) {
+    expect_error(MarkovChain(1, matrix(1), order = invalid),
+                 "single positive integer")
+  }
+  first_order <- MarkovChain(c("a-b" = 1),
+                            matrix(1, dimnames = list("a-b", "a-b")))
+  attr(first_order, "order") <- NULL
+  expect_true(is.MarkovChain(first_order))
+  expect_identical(attr(validate_MarkovChain(first_order), "order"), 1L)
+  expect_identical(get_state_names(first_order), "a-b")
+  attr(first_order, "order") <- 1.5
+  expect_false(is.MarkovChain(first_order))
 })
 
 test_that("MarkovChain() does not accept different state names", {

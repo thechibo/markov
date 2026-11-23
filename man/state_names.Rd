@@ -63,7 +63,8 @@ differ.
 State names must be unique, non-missing, and non-empty.
 
 For a \code{MarkovChain}, \code{get_state_names()} retrieves the row names of its
-transition matrix.
+transition matrix. For a higher-order chain, these are the complete
+history names, such as \code{"a-b"}, in matrix order.
 }
 \examples{
 a <- StochVec(c(0.4, 0.6))

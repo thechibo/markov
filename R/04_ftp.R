@@ -28,7 +28,7 @@
 #' @return A numeric vector of the same length and order as `time` containing
 #'   the failure-time probabilities.
 #' @inherit vcov_rel references
-#' @seealso [rel()], [vcov_ftp()]
+#' @seealso [rel()], [vcov_ftp()], [hit_at()]
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 #' x <- MarkovChain(c(0.4, 0.6), P)

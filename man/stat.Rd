@@ -64,6 +64,14 @@ y <- fit(traj)
 # Make a list of Markov Chains
 L <- MarkovChainList(list(x, y))
 L[[1]]
+
+# An order-two chain alternating between histories a-b and b-a.
+histories <- c("a-b", "b-a")
+P2 <- matrix(c(0, 1, 1, 0), nrow = 2,
+             dimnames = list(histories, histories))
+x2 <- MarkovChain(a = c("a-b" = 1, "b-a" = 0), P = P2, order = 2L)
+attr(x2, "order")
+get_state_names(x2)
 }
 \references{
 Grassmann, W. K., Taksar, M. I., and Heyman, D. P. (1985).

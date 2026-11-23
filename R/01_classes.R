@@ -291,9 +291,18 @@ methods::setMethod("show", "StochMat", function(object) {
 
 #' @rdname MarkovChain
 #' @keywords internal
-new_MarkovChain <- function(a, P) {
+new_MarkovChain <- function(a, P, order = 1L) {
+  order <- validate_chain_order(order)
   x <- list(a = StochVec(a), P = StochMat(P))
-  structure(x, class = c("MarkovChain", "list"))
+  structure(x, class = c("MarkovChain", "list"), order = order)
+}
+
+validate_chain_order <- function(order) {
+  if (length(order) != 1L || !is.null(dim(order)) || is.complex(order) ||
+      !is_positive_integer(order)) {
+    stop("`order` must be a single positive integer.", call. = FALSE)
+  }
+  as.integer(order)
 }
 
 #' @rdname MarkovChain
@@ -306,6 +315,8 @@ validate_MarkovChain <- function(x) {
     stop("A Markov Chain must have exactly two elements named 'a' and 'P'.",
          call. = FALSE)
   }
+  order <- attr(x, "order", exact = TRUE)
+  order <- if (is.null(order)) 1L else validate_chain_order(order)
   a <- tryCatch(validate_StochVec(x$a), error = function(e) NULL)
   if (is.null(a) || !inherits(x$a, "StochVec")) {
     stop("`a` must be a valid StochVec object.", call. = FALSE)
@@ -318,12 +329,30 @@ validate_MarkovChain <- function(x) {
     stop("The initial distribution and transition matrix must be of compatible dimensions.")
   }
   # Check the state names
-  if (!identical(get_state_names(x$a), get_state_names(x$P))) {
+  if (!identical(get_state_names(a), get_state_names(P))) {
     stop("The initial distribution and transition matrix must have identical state names.", call. = FALSE)
   }
+  if (order > 1L) validate_history_transitions(P, order)
   x$a <- a
   x$P <- P
+  attr(x, "order") <- order
   x
+}
+
+validate_history_transitions <- function(P, order) {
+  states <- get_state_names(P)
+  validate_history_names(states, order)
+  prefix <- sub("-[^-]+$", "", states)
+  suffix <- sub("^[^-]+-", "", states)
+  for (i in seq_along(states)) {
+    invalid <- match(TRUE, P[i, ] > 0 & prefix != suffix[i], nomatch = 0L)
+    if (invalid != 0L) {
+      stop(sprintf(paste("Invalid order-%d transition from %s to %s:",
+                         "positive transitions must shift the history by one state."),
+                   order, sQuote(states[i]), sQuote(states[invalid])),
+           call. = FALSE)
+    }
+  }
 }
 
 # Reuse validation for the package's StochMat class and dispatch on subclasses.
@@ -336,8 +365,8 @@ validated_stochmat_method <- function(P, implementation, generic) {
 
 #' Markov Chain (S3) Class
 #'
-#' Construct and validate a finite‐state, discrete‐time Markov chain, represented
-#' by an initial distribution vector `a` and a row‐stochastic transition
+#' Construct and validate a finite-state, discrete-time Markov chain, represented
+#' by an initial distribution vector `a` and a row-stochastic transition
 #' probability matrix `P`. Both are validated and coerced to classes
 #' [`StochVec`] and [`StochMat`].
 #'
@@ -347,6 +376,17 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #'   \item{a}{initial distribution, of class `StochVec`}
 #'   \item{P}{transition matrix, of class `StochMat`}
 #' }
+#' The integer `order` attribute records the chain's order. Objects created
+#' before this attribute was introduced are interpreted as order one.
+#'
+#' @section Higher-order chains:
+#' For order greater than one, the states are overlapping histories. Each
+#' state name contains exactly `order` original labels separated by `-`,
+#' from oldest to newest. Original labels in these histories must be
+#' nonempty and cannot contain `-`. Each positive transition drops the
+#' oldest label and appends one new label. The initial distribution is
+#' over histories, and matrix-based analysis uses those history states.
+#' At order one, state names are used as literal labels.
 #'
 #' @section Validation:
 #' A valid `MarkovChain` must satisfy:
@@ -362,6 +402,9 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #' @param a Numeric vector of initial state probabilities, one per row of `P`.
 #' @param P Square numeric row-stochastic matrix of transition probabilities.
 #'   See [set_state_names()] for the default names assigned during construction.
+#' @param order A single positive integer giving the chain's order.
+#'   Defaults to one. Higher-order chains require named histories in both
+#'   `a` and `P`.
 #' @param x An object to check with `is.MarkovChain()`, a `MarkovChain` to
 #'   validate or print, a list of valid chains to construct a `MarkovChainList`,
 #'   or a `MarkovChainList` to subset.
@@ -372,7 +415,8 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #'
 #' @return
 #' `MarkovChain()` returns a list of class `"MarkovChain"` with elements `a` and
-#' `P`. `is.MarkovChain()` returns a single logical value. The print method
+#' `P` and an integer `order` attribute. `is.MarkovChain()` returns a single
+#' logical value. The print method
 #' invisibly returns the validated chain.
 #'
 #' @seealso [StochVec()], [StochMat()], [is.MarkovChain()]
@@ -401,8 +445,16 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #' # Make a list of Markov Chains
 #' L <- MarkovChainList(list(x, y))
 #' L[[1]]
-MarkovChain <- function(a, P) {
-  validate_MarkovChain(new_MarkovChain(a, P))
+#'
+#' # An order-two chain alternating between histories a-b and b-a.
+#' histories <- c("a-b", "b-a")
+#' P2 <- matrix(c(0, 1, 1, 0), nrow = 2,
+#'              dimnames = list(histories, histories))
+#' x2 <- MarkovChain(a = c("a-b" = 1, "b-a" = 0), P = P2, order = 2L)
+#' attr(x2, "order")
+#' get_state_names(x2)
+MarkovChain <- function(a, P, order = 1L) {
+  validate_MarkovChain(new_MarkovChain(a, P, order))
 }
 
 #' @rdname MarkovChain
@@ -431,6 +483,7 @@ print.MarkovChain <- function(x, digits = getOption("digits"), ...) {
   indent <- "    "  # 4 spaces
 
   cat("Markov Chain\n")
+  cat("  Order:", attr(x, "order", exact = TRUE), "\n")
   cat("  Number of states:", n, "\n\n")
 
   ## Initial distribution

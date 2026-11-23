@@ -44,7 +44,7 @@ thereafter; full operational sets give zero at every time.
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
 bmpf(x, time = 0:3, up = 1L)
-vcov_bmp(x, time = 3L, up = 1L)
+vcov_bmpf(x, time = 3L, up = 1L)
 }
 \references{
 Sadek, A., and Limnios, N. (2002).
@@ -53,5 +53,5 @@ Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 \doi{10.1081/STA-120014916}.
 }
 \seealso{
-\code{\link[=rel]{rel()}}, \code{\link[=ftp]{ftp()}}, \code{\link[=vcov_bmp]{vcov_bmp()}}
+\code{\link[=rel]{rel()}}, \code{\link[=ftp]{ftp()}}, \code{\link[=vcov_bmpf]{vcov_bmpf()}}
 }

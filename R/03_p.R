@@ -214,18 +214,8 @@ transition_covariance_sparse <- function(x, stationary = stationary_for_covarian
 #' @export
 ci_p <- function(x, n, level = 0.95) {
   validate_ci_parameters(n, level)
-  P <- ci_transition_matrix(x)
+  P <- mc_matrix(x)
   transition_ci(P, diag(vcov_p(x)), n, level)
-}
-
-ci_transition_matrix <- function(x) {
-  if (inherits(x, "MarkovChain")) {
-    return(validate_MarkovChain(x)$P)
-  }
-  if (inherits(x, "StochMat")) {
-    return(validate_StochMat(x))
-  }
-  stop("`x` must be a `MarkovChain` or `StochMat` object.", call. = FALSE)
 }
 
 transition_ci <- function(P, variance, n, level) {

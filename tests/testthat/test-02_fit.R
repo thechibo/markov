@@ -7,12 +7,43 @@ test_that("fit() rejects invalid observation sequences", {
     fit(c("a", NA_character_)),
     "contains NA values"
   )
-  for (x in list(array(1:4, 4), list("a", "b"))) {
+  for (x in list(array(1:4, 4), matrix(list("a", "b"), 1))) {
     expect_error(fit(x), "must be an atomic vector")
   }
+  expect_error(fit(list("a", "b")), "within-path transition")
   for (x in list(c("a", ""), factor(c("", "a")))) {
     expect_error(fit(x), "State labels in `x` must be .*non-empty")
   }
+})
+
+test_that("counts and fits pool unequal paths on a declared state space", {
+  paths <- list(c("b", "a", "a"), factor(c("a", "b")), "c")
+  states <- c("c", "a", "b", "d")
+  expected <- matrix(0L, 4, 4, dimnames = list(states, states))
+  expected["a", c("a", "b")] <- 1L
+  expected["b", "a"] <- 1L
+  expect_identical(trans_counts(paths, states), expected)
+  expect_warning(chain <- fit(paths, states = states), "absorbing states: c, d")
+  expect_equal(as.numeric(chain$a), c(1/3, 1/3, 1/3, 0))
+  expect_equal(as.numeric(chain$P["a", ]), c(0, 0.5, 0.5, 0))
+  expect_equal(as.numeric(chain$P["d", ]), c(0, 0, 0, 1))
+  expect_equal(sum(trans_counts(list("a", "b"))), 0)
+  expect_error(trans_counts(paths, states[-1L]), "every observed state")
+  expect_error(trans_counts(list(c("a", "b"), character())), "nonempty")
+  expect_error(trans_counts(list(c(1, 2), "1")), "same state type")
+  expect_error(suppressWarnings(fit(paths, "stationary", states)), "unique")
+})
+
+test_that("list counts preserve numeric identity and shared ordered levels", {
+  states <- c(1, 1 + 1e-15, 2)
+  counts <- trans_counts(list(states[c(1, 2, 1)], states[c(2, 1)]),
+                         states = rev(states))
+  expect_equal(as.numeric(rownames(counts)), rev(states), tolerance = 0)
+  expect_equal(counts[3, 2], 1)
+  expect_equal(counts[2, 3], 2)
+  ordered_paths <- list(ordered(c("b", "a"), c("a", "b")),
+                        ordered(c("a", "b", "b"), c("a", "b")))
+  expect_identical(rownames(trans_counts(ordered_paths)), c("a", "b"))
 })
 
 test_that("fit pools paths without between-path transitions", {

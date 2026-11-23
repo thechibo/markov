@@ -29,12 +29,12 @@
 #' @return A numeric vector of the same length and order as `time`,
 #'   containing RG rates, with `Inf` and `NaN` as described above.
 #' @inherit rel references
-#' @seealso [bmpf()], [rel()], [vcov_rg()]
+#' @seealso [bmpf()], [rel()], [vcov_rgf()]
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 #' x <- MarkovChain(c(0.4, 0.6), P)
 #' rgf(x, time = 0:3, up = 1L)
-#' vcov_rg(x, time = 3L, up = 1L)
+#' vcov_rgf(x, time = 3L, up = 1L)
 #' @export
 rgf <- function(x, time, up) {
   x <- validate_MarkovChain(x)
@@ -61,7 +61,7 @@ rgf <- function(x, time, up) {
 #' Corollary 2 of Sadek and Limnios (2002, pp. 1851--1852) applies the delta
 #' method to \eqn{r(t)=-\log(1-\lambda(t))}, giving
 #' \deqn{\sigma_r^2(t)=\frac{\sigma_\lambda^2(t)}{(1-\lambda(t))^2}.}
-#' This function reuses [vcov_bmp()] for \eqn{\sigma_\lambda^2(t)} and the
+#' This function reuses [vcov_bmpf()] for \eqn{\sigma_\lambda^2(t)} and the
 #' normalized survival recursion for \eqn{1-\lambda(t)=R(t)/R(t-1)}.
 #' The scaling is performed by two successive divisions, avoiding premature
 #' underflow from squaring a small survival probability.
@@ -78,10 +78,10 @@ rgf <- function(x, time, up) {
 #'   \eqn{n} to approximate the estimator variance. This is a pointwise
 #'   variance, not a joint covariance across times.
 #' @inherit rel references
-#' @seealso [rgf()], [vcov_bmp()]
+#' @seealso [rgf()], [vcov_bmpf()]
 #' @inherit rgf examples
 #' @export
-vcov_rg <- function(x, time, up) {
+vcov_rgf <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_rel_time(time, scalar = TRUE)
   up <- validate_avail_up(up, get_state_names(x))
@@ -90,20 +90,20 @@ vcov_rg <- function(x, time, up) {
     stop("RG variance requires positive survival and a finite RG rate.",
          call. = FALSE)
   }
-  variance <- vcov_bmp(x, time = time, up = up)
+  variance <- vcov_bmpf(x, time = time, up = up)
   as.numeric(variance / survival / survival)
 }
 
 #' Asymptotic Confidence Intervals for RG Failure Rate
 #'
 #' Compute two-sided, pointwise normal-approximation confidence intervals using [rgf()]
-#' and [vcov_rg()].
+#' and [vcov_rgf()].
 #' @inheritParams rgf
 #' @inheritParams ci_rel
 #' @inheritSection ci_rel Normal approximation
 #' @details
 #' The asymptotic normality result is Corollary 2 of Sadek and Limnios (2002).
-#' The domain restrictions of [vcov_rg()] apply.
+#' The domain restrictions of [vcov_rgf()] apply.
 #' @return A data frame with numeric columns `estimate`, `std.error`,
 #'   `lower`, and `upper`, giving the point estimate, estimated standard
 #'   error, and confidence limits.
@@ -117,7 +117,7 @@ vcov_rg <- function(x, time, up) {
 #' \emph{Asymptotic properties for maximum likelihood estimators for reliability and failure rates of Markov chains}.
 #' Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 #' \doi{10.1081/STA-120014916}.
-#' @seealso [rgf()], [vcov_rg()], [ci_rel()]
+#' @seealso [rgf()], [vcov_rgf()], [ci_rel()]
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
 #' x <- MarkovChain(c(0.4, 0.6), P)
@@ -127,7 +127,7 @@ ci_rgf <- function(x, time, up, n, level = 0.95) {
   validate_ci_parameters(n, level)
   estimate <- rgf(x, time, up)
   times <- unique(time)
-  variance <- vapply(times, function(t) vcov_rg(x, t, up),
+  variance <- vapply(times, function(t) vcov_rgf(x, t, up),
                      numeric(1), USE.NAMES = FALSE)
   norm_ci(estimate, variance[match(time, times)], n, level)
 }

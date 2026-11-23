@@ -1,0 +1,71 @@
+test_that("classes and absorption preserve state and class labels", {
+  P <- StochMat(matrix(c(0.5, 0.2, 0, 0.3,
+                         0, 0, 1, 0,
+                         0, 1, 0, 0,
+                         0, 0, 0, 1), 4, byrow = TRUE))
+  x <- MarkovChain(c(1, 0, 0, 0), P)
+  expect_equal(mc_classes(x), list("1", c("2", "3"), "4"))
+  expect_equal(rec_classes(x), list(c("2", "3"), "4"))
+  expect_equal(trans_classes(x), list("1"))
+  expect_equal(rec_states(x), c("2", "3", "4"))
+  expect_equal(trans_states(x), "1")
+  expect_equal(abs_states(x), "4")
+  expect_equal(abs_prob(x), matrix(c(0.4, 0, 0.6), 1,
+    dimnames = list("1", c("2", "3", "4"))))
+  expect_equal(abs_prob(P, by_class = TRUE), matrix(c(0.4, 0.6), 1,
+    dimnames = list("1", c("2", "4"))))
+  expect_equal(abs_mean(P), c("1" = 2))
+  expect_equal(rec_mean(P), c("2" = 2, "3" = 2, "4" = 1))
+  expect_equal(is_accessible(P, "1", c("3", "4")),
+    matrix(TRUE, 1, 2, dimnames = list("1", c("3", "4"))))
+  expect_false(is_accessible(P, "2", "1"))
+  expect_true(is_accessible(P, "1", "1"))
+  expect_error(is_accessible(P, NULL, "1"), "valid state names")
+  expect_error(abs_prob(P, by_class = NA), "TRUE or FALSE")
+})
+
+test_that("absorption handles empty results and very small exit probabilities", {
+  P <- StochMat(diag(2))
+  expect_identical(dim(abs_prob(P, by_class = TRUE)), c(0L, 2L))
+  expect_length(abs_mean(P), 0)
+  expect_length(trans_states(P), 0)
+  tiny <- StochMat(matrix(c(1, 1e-30, 0, 1), 2, byrow = TRUE))
+  expect_equal(abs_mean(tiny), c("1" = 1e30))
+  expect_equal(abs_prob(tiny)[1, 1], 1)
+  expect_identical(rec_states(tiny), "2")
+  expect_identical(abs_states(tiny), "2")
+})
+
+test_that("exit systems retain small leaks out of a nearly closed cycle", {
+  leak <- 1e-22
+  P <- StochMat(matrix(c(0, 1, leak, 0,
+                         1, 0, 0, 3 * leak,
+                         0, 0, 1, 0,
+                         0, 0, 0, 1), 4, byrow = TRUE))
+  expect_equal(as.numeric(abs_mean(P) * leak), c(0.5, 0.5))
+  expect_equal(unname(abs_prob(P)), matrix(c(0.25, 0.25, 0.75, 0.75), 2))
+  expect_equal(hit_prob(P, from = c("1", "2"), to = "3"),
+    c("1" = 0.25, "2" = 0.25))
+  expect_equal(hit_mean(P, to = c("3", "4"), from = "2") * leak,
+    c("2" = 0.5))
+  expect_equal(unname(visits_mean(P, from = c("1", "2"), to = c("1", "2"))) *
+    leak, matrix(0.25, 2, 2))
+})
+
+test_that("period, reversibility, and mixing use different chain properties", {
+  cycle <- StochMat(matrix(c(0, 1, 0, 0, 0, 1, 1, 0, 0), 3, byrow = TRUE))
+  expect_identical(period(cycle), 3L)
+  expect_false(is_reversible(cycle))
+  expect_error(mix_time(cycle), "aperiodic")
+  expect_error(period(StochMat(diag(2))), "irreducible")
+  expect_error(is_reversible(StochMat(diag(2))), "irreducible")
+
+  P <- StochMat(matrix(c(0.75, 0.25, 0.25, 0.75), 2, byrow = TRUE))
+  expect_identical(period(P), 1L)
+  expect_true(is_reversible(P))
+  expect_equal(mix_time(P, eps = 0.2), 2)
+  expect_error(mix_time(P, eps = 0.2, max_time = 1), "max_time")
+  expect_identical(mix_time(StochMat(matrix(1))), 0L)
+  expect_error(mix_time(P, eps = 1), "between zero and one")
+})
+

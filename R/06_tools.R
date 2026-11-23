@@ -27,10 +27,14 @@ validate_trajectories <- function(x) {
 # Common indexing for one path or matrix rows, without between-path transitions.
 trajectory_data <- function(x) {
   values <- if (is.matrix(x)) as.vector(t(x)) else x
-  width <- if (is.matrix(x)) ncol(x) else length(x)
-  first <- seq.int(1L, length(values), by = width)
-  last <- first + width - 1L
-  list(values = values, first = first,
+  widths <- if (is.matrix(x)) rep.int(ncol(x), nrow(x)) else length(x)
+  index_trajectories(values, widths)
+}
+
+index_trajectories <- function(values, widths) {
+  last <- cumsum(widths)
+  first <- last - widths + 1L
+  list(values = values, first = first, widths = widths,
        from = seq_along(values)[-last], to = seq_along(values)[-first])
 }
 
@@ -65,7 +69,8 @@ trajectory_data <- function(x) {
 #' State names must be unique, non-missing, and non-empty.
 #'
 #' For a `MarkovChain`, `get_state_names()` retrieves the row names of its
-#' transition matrix.
+#' transition matrix. For a higher-order chain, these are the complete
+#' history names, such as `"a-b"`, in matrix order.
 #'
 #' @return
 #' `set_state_names()` returns `x` with state names assigned where necessary.
@@ -167,6 +172,19 @@ get_state_names.MarkovChain <- function(x, ...) {
   rownames(x$P)
 }
 
+validate_history_names <- function(states, order) {
+  histories <- strsplit(states, "-", fixed = TRUE)
+  malformed <- lengths(histories) != order | grepl("^-|--|-$", states)
+  first <- match(TRUE, malformed, nomatch = 0L)
+  if (first != 0L) {
+    stop(sprintf(paste("Invalid history state name %s for order %d:",
+                       "expected exactly %d nonempty labels separated by '-'."),
+                 sQuote(states[first]), order, order),
+         call. = FALSE)
+  }
+  invisible(NULL)
+}
+
 #' @rdname state_names
 #' @export
 get_state_names.default <- function(x, ...) {
@@ -228,310 +246,6 @@ nstates.MarkovChain <- function(x) {
 nstates.default <- function(x) {
   stop("`x` must be a `StochVec`, a `StochMat`, or a `MarkovChain` object.",
        call. = FALSE)
-}
-
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Classes                          ----
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-#' Communicating Classes
-#'
-#' @description
-#' Partitions the states of a Markov chain into communicating classes.
-#'
-#' @param x A valid `MarkovChain` or `StochMat` object.
-#' @param ... Additional arguments passed to methods. Currently unused.
-#'
-#' @return
-#' A list of character vectors containing the state names in each
-#' communicating class.
-#'
-#' @examples
-#' P <- StochMat(matrix(c(0.5, 0.5, 0,
-#'                        0.5, 0.5, 0,
-#'                          0,   0, 1),
-#'                      nrow = 3, byrow = TRUE))
-#' mc_classes(P)
-#'
-#' @name mc_classes
-#' @export
-NULL
-
-#' @rdname mc_classes
-#' @export
-mc_classes <- function(x, ...) UseMethod("mc_classes")
-
-#' @rdname mc_classes
-#' @export
-mc_classes.MarkovChain <- function(x, ...) {
-  x <- validate_MarkovChain(x)
-  mc_classes_validated(x$P)
-}
-
-#' @rdname mc_classes
-#' @export
-mc_classes.StochMat <- function(x, ...) {
-  mc_classes_validated(validate_StochMat(x))
-}
-
-mc_classes_validated <- function(x) {
-  # Preliminaries
-  state_names <- get_state_names(x)
-  s <- nstates(x)
-  adj <- (x > 0)
-  diag(adj) <- TRUE
-  id <- seq_len(s)
-
-  reach <- adj
-  for (k in seq_len(s)) {
-    reach <- reach | outer(reach[id, k], reach[k, id], "&")
-  }
-
-  comm <- reach & t(reach)
-
-  classes <- list()
-  visited <- rep(FALSE, s)
-
-  for (i in seq_len(s)) {
-    if (visited[i]) {
-      next
-    }
-    idx <- which(comm[i, ])
-    visited[idx] <- TRUE
-    classes[[length(classes) + 1L]] <- state_names[idx]
-  }
-
-  classes
-}
-
-#' Validate a Communicating Class
-#'
-#' @description
-#' Checks whether a set of state names forms a communicating class.
-#'
-#' @param P A `StochMat` object.
-#' @param c A non-empty character or integer vector containing state names.
-#'
-#' @return `TRUE` if `c` identifies a communicating class; otherwise `FALSE`.
-#'   Invalid state names raise an error.
-#'
-#' @examples
-#' P <- StochMat(matrix(c(0.5, 0.5, 0,
-#'                        0.5, 0.5, 0,
-#'                          0,   0, 1),
-#'                      nrow = 3, byrow = TRUE))
-#'
-#' is_com_class(P, c(1L, 3L))
-#' is_com_class(P, 3L)
-#'
-#' @export
-is_com_class <- function(P, c) {
-  check_state_class(P, c)$communicating
-}
-
-check_state_class <- function(P, c) {
-  if (!inherits(P, "StochMat")) {
-    stop("`P` must be a `StochMat` object.", call. = FALSE)
-  }
-  P <- validate_StochMat(P)
-  if (length(c) == 0L) {
-    stop("`c` must be a non-empty vector.", call. = FALSE)
-  }
-  if (anyNA(c)) {
-    stop("`c` contains NAs.", call. = FALSE)
-  }
-  class_names <- as.character(c)
-  state_names <- get_state_names(P)
-  if (!all(class_names %in% state_names)) {
-    stop("All values in `c` must be valid state names.", call. = FALSE)
-  }
-
-  classes <- mc_classes_validated(P)
-  communicating <- any(vapply(classes, setequal, logical(1), y = class_names))
-  list(P = P, names = class_names, communicating = communicating)
-}
-
-#' Identify a Recurrent Class
-#'
-#' @description
-#' Checks whether a set of states forms a recurrent class.
-#'
-#' @param P A `StochMat` object.
-#' @param c A non-empty character or integer vector containing state names.
-#'
-#' @return `TRUE` for a closed communicating class and `FALSE` for a transient
-#'   communicating class. An error is raised if `c` does not identify a
-#'   communicating class.
-#'
-#' @examples
-#' P <- StochMat(matrix(c(0.5, 0.5, 0,
-#'                        0.5, 0.5, 0,
-#'                          0,   0, 1),
-#'                      nrow = 3, byrow = TRUE))
-#'
-#' is_rec_class(P, c(1L, 2L))
-#' is_rec_class(P, 3L)
-#'
-#' @export
-is_rec_class <- function(P, c) {
-  is_recurrent_class_checked(check_state_class(P, c))
-}
-
-is_recurrent_class_checked <- function(state_class) {
-  if (!state_class$communicating) {
-    stop("`c` must identify a communicating class.", call. = FALSE)
-  }
-  is_closed_class(state_class$P, state_class$names)
-}
-
-# Check a known communicating class for transitions to outside states.
-is_closed_class <- function(P, class_names) {
-  outside <- setdiff(get_state_names(P), class_names)
-  if (length(outside) == 0L) {
-    return(TRUE)
-  }
-  !any(P[class_names, outside, drop = FALSE] > 0)
-}
-
-#' Stationary Distribution on a Recurrent Class
-#'
-#' @description
-#' Computes the stationary distribution associated with a recurrent
-#' communicating class and embeds it in the full state space.
-#'
-#' @param P A `StochMat` object.
-#' @param c A non-empty character or integer vector containing the state names
-#'   in a recurrent class.
-#'
-#' @details
-#' The stationary probabilities within the class are computed with the
-#' Grassmann, Taksar and Heyman (1985) algorithm, using off-diagonal
-#' transition probabilities.
-#'
-#' @return
-#' A `StochVec` containing the stationary probabilities. States outside the
-#' recurrent class have probability zero.
-#'
-#' @inherit stat references
-#'
-#' @importFrom stats setNames
-#'
-#' @examples
-#' P <- StochMat(matrix(c(0.8, 0.2, 0,
-#'                        0.3, 0.7, 0,
-#'                          0,   0, 1),
-#'                      nrow = 3, byrow = TRUE))
-#'
-#' stat_on_class(P, c(1L, 2L))
-#' stat_on_class(P, 3L)
-#'
-#' @export
-stat_on_class <- function(P, c) {
-  state_class <- check_state_class(P, c)
-  if (!is_recurrent_class_checked(state_class)) {
-    stop("`c` must identify a recurrent class.", call. = FALSE)
-  }
-  stat_on_closed_class(state_class$P, state_class$names)
-}
-
-stat_on_closed_class <- function(P, class_names) {
-  state_names <- get_state_names(P)
-  Pc <- P[class_names, class_names, drop = FALSE]
-  pic <- gth_stationary(Pc)
-  if (max(abs(as.numeric(pic %*% Pc) - pic)) >
-      sqrt(.Machine$double.eps)) {
-    stop("Could not compute a valid stationary distribution.", call. = FALSE)
-  }
-
-  # Embed in full state space
-  pi_full <- setNames(
-    numeric(length(state_names)),
-    state_names
-  )
-  pi_full[class_names] <- pic
-  StochVec(pi_full)
-}
-
-# Grassmann, Taksar and Heyman (1985), doi:10.1287/opre.33.5.1107.
-# P is the transition matrix of one closed communicating class.
-gth_stationary <- function(P) {
-  n <- nrow(P)
-  remaining <- seq_len(n)
-  eliminated <- integer(n - 1L)
-  diag(P) <- 0
-
-  for (step in seq_along(eliminated)) {
-    exit_rates <- rowSums(P[remaining, remaining, drop = FALSE])
-    # The largest exit rate keeps every elimination multiplier at most one.
-    pivot <- which.max(exit_rates)
-    state <- remaining[pivot]
-    exit_rate <- exit_rates[pivot]
-    if (!is.finite(exit_rate) || exit_rate <= 0) {
-      stop("Could not compute a valid stationary distribution.", call. = FALSE)
-    }
-    eliminated[step] <- state
-    remaining <- remaining[-pivot]
-
-    incoming <- P[remaining, state] / exit_rate
-    reduced <- P[remaining, remaining, drop = FALSE] +
-      outer(incoming, P[state, remaining])
-    diag(reduced) <- 0
-    P[remaining, remaining] <- reduced
-    P[remaining, state] <- incoming
-  }
-
-  # Restore the eliminated states in reverse order. Rescale at each step
-  # so the weights stay bounded even when stationary probabilities vary widely.
-  probabilities <- numeric(n)
-  probabilities[remaining] <- 1
-  for (state in rev(eliminated)) {
-    weight <- sum(probabilities[remaining] * P[remaining, state])
-    probabilities[remaining] <- probabilities[remaining] / (1 + weight)
-    probabilities[state] <- weight / (1 + weight)
-    remaining <- c(remaining, state)
-  }
-  probabilities
-}
-
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Irreducibility                   ----
-# ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-#' Test Whether a Markov Chain is Irreducible
-#'
-#' @description
-#' Determines whether all states of a finite Markov chain communicate.
-#'
-#' @param x A valid `MarkovChain` or `StochMat` object.
-#' @param ... Additional arguments passed to methods. Currently unused.
-#'
-#' @return A single logical value: `TRUE` if the chain is irreducible and
-#'   `FALSE` otherwise.
-#'
-#' @export
-is_irreducible <- function(x, ...) {
-  UseMethod("is_irreducible", x)
-}
-
-#' @rdname is_irreducible
-#' @export
-is_irreducible.MarkovChain <- function(x, ...) {
-  length(mc_classes.MarkovChain(x, ...)) == 1L
-}
-
-#' @rdname is_irreducible
-#' @export
-is_irreducible.StochMat <- function(x, ...) {
-  length(mc_classes.StochMat(x, ...)) == 1L
-}
-
-#' @rdname is_irreducible
-#' @export
-is_irreducible.default <- function(x, ...) {
-  stop(
-    "`x` must be a `MarkovChain` or `StochMat` object.",
-    call. = FALSE
-  )
 }
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

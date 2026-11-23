@@ -80,7 +80,8 @@
 #'
 #' @inherit var_mttf references
 #'
-#' @seealso [avail()] for the time-dependent availability function.
+#' @seealso [avail()] for the time-dependent availability function and
+#'   [hit_mean()] for mean hitting times by starting state.
 #'
 #' @export
 #' @examples

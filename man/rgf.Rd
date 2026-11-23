@@ -47,7 +47,7 @@ than applying the zero-rate convention of \code{\link[=bmpf]{bmpf()}}. At time z
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
 rgf(x, time = 0:3, up = 1L)
-vcov_rg(x, time = 3L, up = 1L)
+vcov_rgf(x, time = 3L, up = 1L)
 }
 \references{
 Sadek, A., and Limnios, N. (2002).
@@ -56,5 +56,5 @@ Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 \doi{10.1081/STA-120014916}.
 }
 \seealso{
-\code{\link[=bmpf]{bmpf()}}, \code{\link[=rel]{rel()}}, \code{\link[=vcov_rg]{vcov_rg()}}
+\code{\link[=bmpf]{bmpf()}}, \code{\link[=rel]{rel()}}, \code{\link[=vcov_rgf]{vcov_rgf()}}
 }

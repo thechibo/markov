@@ -33,11 +33,11 @@ There is one row per requested time, preserving order and duplicates.
 }
 \description{
 Compute two-sided, pointwise normal-approximation confidence intervals using \code{\link[=bmpf]{bmpf()}}
-and \code{\link[=vcov_bmp]{vcov_bmp()}}.
+and \code{\link[=vcov_bmpf]{vcov_bmpf()}}.
 }
 \details{
 The asymptotic normality result is Theorem 7 of Sadek and Limnios (2002).
-The domain restrictions of \code{\link[=vcov_bmp]{vcov_bmp()}} apply.
+The domain restrictions of \code{\link[=vcov_bmpf]{vcov_bmpf()}} apply.
 }
 \section{Normal approximation}{
 
@@ -76,5 +76,5 @@ Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 \doi{10.1081/STA-120014916}.
 }
 \seealso{
-\code{\link[=bmpf]{bmpf()}}, \code{\link[=vcov_bmp]{vcov_bmp()}}, \code{\link[=ci_rel]{ci_rel()}}
+\code{\link[=bmpf]{bmpf()}}, \code{\link[=vcov_bmpf]{vcov_bmpf()}}, \code{\link[=ci_rel]{ci_rel()}}
 }

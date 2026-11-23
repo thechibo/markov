@@ -51,5 +51,5 @@ Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
 }
 \seealso{
-\code{\link[=rel]{rel()}}, \code{\link[=vcov_ftp]{vcov_ftp()}}
+\code{\link[=rel]{rel()}}, \code{\link[=vcov_ftp]{vcov_ftp()}}, \code{\link[=hit_at]{hit_at()}}
 }

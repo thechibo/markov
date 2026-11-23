@@ -6,7 +6,7 @@ test_that("all reliability CIs use the corresponding point estimate and variance
   x <- ci_test_chain()
   variances <- c(rel = "vcov_rel", avail = "vcov_avail", dssc = "vcov_dssc",
                  main = "vcov_main", ftp = "vcov_ftp", dti = "vcov_dti",
-                 bmpf = "vcov_bmp", rgf = "vcov_rg", savail = "vcov_savail",
+                 bmpf = "vcov_bmpf", rgf = "vcov_rgf", savail = "vcov_savail",
                  mttf = "var_mttf", mttr = "var_mttr")
   for (statistic in names(variances)) {
     timed <- !statistic %in% c("savail", "mttf", "mttr")

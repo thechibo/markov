@@ -18,6 +18,8 @@ Depends:
     R (>= 4.0.0)
 Imports:
     fastmatrix,
+    grDevices,
+    graphics,
     Matrix,
     methods,
     parallel,

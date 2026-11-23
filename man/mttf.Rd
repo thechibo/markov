@@ -100,5 +100,6 @@ Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 \doi{10.1081/STA-120014916}.
 }
 \seealso{
-\code{\link[=avail]{avail()}} for the time-dependent availability function.
+\code{\link[=avail]{avail()}} for the time-dependent availability function and
+\code{\link[=hit_mean]{hit_mean()}} for mean hitting times by starting state.
 }

@@ -33,11 +33,11 @@ There is one row per requested time, preserving order and duplicates.
 }
 \description{
 Compute two-sided, pointwise normal-approximation confidence intervals using \code{\link[=rgf]{rgf()}}
-and \code{\link[=vcov_rg]{vcov_rg()}}.
+and \code{\link[=vcov_rgf]{vcov_rgf()}}.
 }
 \details{
 The asymptotic normality result is Corollary 2 of Sadek and Limnios (2002).
-The domain restrictions of \code{\link[=vcov_rg]{vcov_rg()}} apply.
+The domain restrictions of \code{\link[=vcov_rgf]{vcov_rgf()}} apply.
 }
 \section{Normal approximation}{
 
@@ -76,5 +76,5 @@ Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 \doi{10.1081/STA-120014916}.
 }
 \seealso{
-\code{\link[=rgf]{rgf()}}, \code{\link[=vcov_rg]{vcov_rg()}}, \code{\link[=ci_rel]{ci_rel()}}
+\code{\link[=rgf]{rgf()}}, \code{\link[=vcov_rgf]{vcov_rgf()}}, \code{\link[=ci_rel]{ci_rel()}}
 }

@@ -4,22 +4,26 @@
 \alias{fit}
 \title{Estimate a Markov Chain from One or More Trajectories}
 \usage{
-fit(x, init = "realized")
+fit(x, init = "realized", states = NULL)
 }
 \arguments{
 \item{x}{An atomic vector or factor of observed states in time order, or
 an atomic matrix with one independent trajectory per row and observation
-times in columns. Each trajectory must have at least two observations;
-matrices must have at least one row. Missing values are not allowed.
-State labels must be non-empty.}
+times in columns, or a nonempty list of vectors or factors representing
+independent paths of possibly different lengths. Vectors and matrix
+rows must have at least two observations. List elements can have one
+observation. Missing values and empty state labels are not allowed.}
 
 \item{init}{Initial distribution to attach to the fitted Markov chain.
 Must be exactly one of:
 \describe{
-\item{\code{"uniform"}}{Uniform distribution over the observed state space.}
+\item{\code{"uniform"}}{Uniform distribution over the state space.}
 \item{\code{"realized"}}{Empirical distribution of the initial states across paths; for one path, concentrated on its first state. This is the default choice.}
-\item{\code{"stationary"}}{Stationary distribution implied by the estimated transition matrix (via \code{stat()}).}
+\item{\code{"stationary"}}{The unique stationary distribution of the estimated transition matrix (via \code{stat()}).}
 }}
+
+\item{states}{Optional nonempty vector of distinct state values defining
+the state space and its order. It must include every observed state.}
 }
 \value{
 A \code{MarkovChain} object.
@@ -29,15 +33,19 @@ Estimates a time-homogeneous, discrete-time Markov chain from an observed
 sequence of states or independent trajectories sharing a transition matrix.
 }
 \details{
-The state space consists of the distinct observed values, reading matrix
-rows in order. If \code{x} is numeric or ordered, the
-states are sorted; otherwise, the first-appearance order is used.
+By default, the state space consists of distinct observed values, reading
+matrix rows or list elements in order. Numeric and ordered observations
+give sorted states. List elements must share a type, with integer and
+double values accepted together and factors accepted with character
+paths. Ordered factors retain their order when all paths have the same
+ordered levels. Otherwise, states follow their first appearance.
 Numeric state labels use additional precision when needed to distinguish
 values with identical default character representations.
 
 The function computes the empirical transition frequencies and normalizes by
 row to obtain a transition probability matrix. Counts are pooled over paths;
 no transitions are counted between the end of one path and the next path.
+For estimation, at least one transition must be observed across the paths.
 
 If a state never appears as an origin (i.e., it is never observed at times
 \verb{t = 1, ..., n-1}), the corresponding transition row has no empirical counts.
@@ -69,7 +77,15 @@ y <- fit(traj)
 # Make a list of Markov Chains
 L <- MarkovChainList(list(x, y))
 L[[1]]
+
+# An order-two chain alternating between histories a-b and b-a.
+histories <- c("a-b", "b-a")
+P2 <- matrix(c(0, 1, 1, 0), nrow = 2,
+             dimnames = list(histories, histories))
+x2 <- MarkovChain(a = c("a-b" = 1, "b-a" = 0), P = P2, order = 2L)
+attr(x2, "order")
+get_state_names(x2)
 }
 \seealso{
-\code{\link[=MarkovChain]{MarkovChain()}}, \code{\link[=sim]{sim()}}, \code{\link[=stat]{stat()}}
+\code{\link[=trans_counts]{trans_counts()}}, \code{\link[=MarkovChain]{MarkovChain()}}, \code{\link[=sim]{sim()}}, \code{\link[=stat]{stat()}}
 }

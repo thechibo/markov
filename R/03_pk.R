@@ -158,7 +158,7 @@ vcov_pk.default <- function(x, k, ...) {
 #' @export
 ci_pk <- function(x, k, n, level = 0.95) {
   validate_ci_parameters(n, level)
-  P <- ci_transition_matrix(x)
+  P <- mc_matrix(x)
   variance <- diag(vcov_pk(x, k))
   Pk <- Ppowers(P, k)[[k + 1L]]
 

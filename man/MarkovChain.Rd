@@ -12,11 +12,11 @@
 \alias{[.MarkovChainList}
 \title{Markov Chain (S3) Class}
 \usage{
-new_MarkovChain(a, P)
+new_MarkovChain(a, P, order = 1L)
 
 validate_MarkovChain(x)
 
-MarkovChain(a, P)
+MarkovChain(a, P, order = 1L)
 
 is.MarkovChain(x)
 
@@ -36,6 +36,10 @@ MarkovChainList(x)
 \item{P}{Square numeric row-stochastic matrix of transition probabilities.
 See \code{\link[=set_state_names]{set_state_names()}} for the default names assigned during construction.}
 
+\item{order}{A single positive integer giving the chain's order.
+Defaults to one. Higher-order chains require named histories in both
+\code{a} and \code{P}.}
+
 \item{x}{An object to check with \code{is.MarkovChain()}, a \code{MarkovChain} to
 validate or print, a list of valid chains to construct a \code{MarkovChainList},
 or a \code{MarkovChainList} to subset.}
@@ -51,15 +55,16 @@ omitted, all elements are selected.}
 }
 \value{
 \code{MarkovChain()} returns a list of class \code{"MarkovChain"} with elements \code{a} and
-\code{P}. \code{is.MarkovChain()} returns a single logical value. The print method
+\code{P} and an integer \code{order} attribute. \code{is.MarkovChain()} returns a single
+logical value. The print method
 invisibly returns the validated chain.
 
 \code{MarkovChainList()} and its subsetting method return an object of
 class \code{"MarkovChainList"}.
 }
 \description{
-Construct and validate a finite‐state, discrete‐time Markov chain, represented
-by an initial distribution vector \code{a} and a row‐stochastic transition
+Construct and validate a finite-state, discrete-time Markov chain, represented
+by an initial distribution vector \code{a} and a row-stochastic transition
 probability matrix \code{P}. Both are validated and coerced to classes
 \code{\link{StochVec}} and \code{\link{StochMat}}.
 }
@@ -70,6 +75,19 @@ A \code{MarkovChain} is a list with two named elements:
 \item{a}{initial distribution, of class \code{StochVec}}
 \item{P}{transition matrix, of class \code{StochMat}}
 }
+The integer \code{order} attribute records the chain's order. Objects created
+before this attribute was introduced are interpreted as order one.
+}
+
+\section{Higher-order chains}{
+
+For order greater than one, the states are overlapping histories. Each
+state name contains exactly \code{order} original labels separated by \code{-},
+from oldest to newest. Original labels in these histories must be
+nonempty and cannot contain \code{-}. Each positive transition drops the
+oldest label and appends one new label. The initial distribution is
+over histories, and matrix-based analysis uses those history states.
+At order one, state names are used as literal labels.
 }
 
 \section{Validation}{
@@ -116,6 +134,14 @@ y <- fit(traj)
 # Make a list of Markov Chains
 L <- MarkovChainList(list(x, y))
 L[[1]]
+
+# An order-two chain alternating between histories a-b and b-a.
+histories <- c("a-b", "b-a")
+P2 <- matrix(c(0, 1, 1, 0), nrow = 2,
+             dimnames = list(histories, histories))
+x2 <- MarkovChain(a = c("a-b" = 1, "b-a" = 0), P = P2, order = 2L)
+attr(x2, "order")
+get_state_names(x2)
 }
 \seealso{
 \code{\link[=StochVec]{StochVec()}}, \code{\link[=StochMat]{StochMat()}}, \code{\link[=is.MarkovChain]{is.MarkovChain()}}
