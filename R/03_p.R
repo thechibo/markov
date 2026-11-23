@@ -166,7 +166,7 @@ stationary_for_covariance <- function(x) {
   if (length(mc_classes_validated(x)) != 1L) {
     stop("The Markov Chain must be irreducible.", call. = FALSE)
   }
-  stat_on_closed_class(x, get_state_names(x))
+  stat_on_closed_class(x, get_histories(x))
 }
 
 transition_covariance_sparse <- function(x, stationary = stationary_for_covariance(x)) {

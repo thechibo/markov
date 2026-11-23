@@ -15,12 +15,18 @@
 #'   rows must have at least two observations. List elements can have one
 #'   observation. Missing values and empty state labels are not allowed.
 #' @param states Optional nonempty vector of distinct state values defining
-#'   the state space and its order. It must include every observed state.
+#'   the alphabet and its order. It must include every observed state.
+#'   For higher-order chains the matrix includes the histories observed
+#'   in the paths, in first-appearance order.
+#' @param order A single positive integer giving the chain's order. For
+#'   orders greater than one, every path must have at least `order`
+#'   observations and original state labels cannot contain `-`.
 #' @param init Initial distribution to attach to the fitted Markov chain.
 #'   Must be exactly one of:
 #'   \describe{
 #'     \item{`"uniform"`}{Uniform distribution over the state space.}
-#'     \item{`"realized"`}{Empirical distribution of the initial states across paths; for one path, concentrated on its first state. This is the default choice.}
+#'     \item{`"realized"`}{Empirical distribution of the initial states or
+#'       histories across paths. This is the default.}
 #'     \item{`"stationary"`}{The unique stationary distribution of the estimated transition matrix (via `stat()`).}
 #'   }
 #'
@@ -34,25 +40,36 @@
 #' Numeric state labels use additional precision when needed to distinguish
 #' values with identical default character representations.
 #'
-#' The function computes the empirical transition frequencies and normalizes by
-#' row to obtain a transition probability matrix. Counts are pooled over paths;
-#' no transitions are counted between the end of one path and the next path.
-#' For estimation, at least one transition must be observed across the paths.
+#' The conditional maximum likelihood estimate divides each transition
+#' count by its origin's total departures (Anderson and Goodman, 1957).
+#' For higher orders, the origins and destinations are overlapping
+#' histories. For example, the path `a, b, c` contributes the transition
+#' `a-b` to `b-c` at order two. A path with exactly `order` observations
+#' contributes an initial history and zero transitions. Counts are pooled
+#' within paths, and estimation requires at least one observed transition.
 #'
-#' If a state never appears as an origin (i.e., it is never observed at times
-#' `t = 1, ..., n-1`), the corresponding transition row has no empirical counts.
-#' In that case the function treats that state as absorbing (probability 1 on the
-#' diagonal) and emits a warning.
+#' At order one, a state with no observed departures is treated as
+#' absorbing and triggers a warning. At higher orders, a history with
+#' no observed departures causes an error identifying that history.
 #'
 #' The row-normalized transition matrix is validated by [StochMat()].
 #'
-#' @return A `MarkovChain` object.
+#' @return A `MarkovChain` object at the requested order.
+#' @references
+#' Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+#' Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1), 89--110.
+#' \doi{10.1214/aoms/1177707039}.
 #'
 #' @seealso [trans_counts()], [MarkovChain()], [sim()], [stat()]
 #'
 #' @inherit MarkovChain examples
+#' @examples
+#' paths <- list(c("a", "b", "a", "b"), c("b", "a", "b"))
+#' x <- fit(paths, order = 2L)
+#' trans_counts(paths, order = 2L)
+#' sim(6, x, initial = "a-b")
 #' @export
-fit <- function(x, init = "realized", states = NULL) {
+fit <- function(x, init = "realized", states = NULL, order = 1L) {
 
   if (!is.character(init) || length(init) != 1L ||
       !is.null(dim(init)) || !init %in% c("realized", "uniform", "stationary")) {
@@ -62,7 +79,8 @@ fit <- function(x, init = "realized", states = NULL) {
     )
   }
 
-  paths <- observed_paths(x, states)
+  order <- validate_chain_order(order)
+  paths <- transition_paths(x, states, order)
   if (!length(paths$from)) {
     stop("At least one within-path transition is required to fit a chain.",
          call. = FALSE)
@@ -77,6 +95,10 @@ fit <- function(x, init = "realized", states = NULL) {
   # Handle states that never appear as an origin (row sum = 0)
   if (any(rs == 0)) {
     zero_states <- labels[rs == 0]
+    if (order > 1L) {
+      stop("No observed departures from histories: ",
+           paste(sQuote(zero_states), collapse = ", "), ".", call. = FALSE)
+    }
     warning(
       "Some states never appear as an origin in `x`;
       treating them as absorbing states: ",
@@ -106,24 +128,59 @@ fit <- function(x, init = "realized", states = NULL) {
     a <- setNames(as.numeric(a), labels)
   }
 
-  MarkovChain(a = a, P = P)
+  MarkovChain(a = a, P = P, order = order)
 }
 
 #' Count Observed Transitions
 #'
 #' @inheritParams fit
-#' @details Counts adjacent states within each path. A one-observation
-#'   path contributes no transitions.
-#' @return A square integer matrix indexed by starting state in rows and
-#'   destination state in columns. Row sums are the observed departure
-#'   counts. Declared states with no observed departures have zero rows.
+#' @details Counts adjacent states or overlapping histories within each
+#'   path. A path of length `order` contributes zero transitions.
+#' @return A square integer matrix with origins in rows and destinations in
+#'   columns. Row sums are observed departure counts, with zero rows for
+#'   states or histories with no observed departures.
 #' @examples
 #' paths <- list(c("a", "b", "a"), c("b", "b"))
 #' trans_counts(paths, states = c("a", "b", "c"))
+#' trans_counts(paths, order = 2L)
 #' @seealso [fit()]
 #' @export
-trans_counts <- function(x, states = NULL) {
-  count_transitions(observed_paths(x, states))
+trans_counts <- function(x, states = NULL, order = 1L) {
+  order <- validate_chain_order(order)
+  count_transitions(transition_paths(x, states, order))
+}
+
+transition_paths <- function(x, states, order) {
+  paths <- observed_paths(x, states)
+  if (order == 1L) return(paths)
+
+  short <- which(paths$widths < order)
+  if (length(short)) {
+    stop(sprintf("Paths must have at least %d observations. Too short: %s.",
+                 order, paste(short, collapse = ", ")), call. = FALSE)
+  }
+  validate_history_labels(paths$states)
+
+  widths <- paths$widths - order + 1L
+  first_positions <- rep.int(paths$first - 1L, widths) + sequence(widths)
+  labels <- paths$states[paths$ids]
+  components <- lapply(seq_len(order) - 1L, function(offset) {
+    labels[first_positions + offset]
+  })
+  histories <- do.call(paste, c(components, list(sep = "-")))
+  encoded <- index_trajectories(histories, widths)
+  encoded$states <- unique(histories)
+  encoded$ids <- match(histories, encoded$states)
+  encoded
+}
+
+validate_history_labels <- function(states) {
+  reserved <- grepl("-", states, fixed = TRUE)
+  if (any(reserved)) {
+    stop("Original state labels cannot contain '-' for higher-order chains: ",
+         paste(sQuote(states[reserved]), collapse = ", "), ".",
+         call. = FALSE)
+  }
 }
 
 count_transitions <- function(paths) {

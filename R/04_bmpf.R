@@ -36,7 +36,7 @@
 bmpf <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_rel_time(time)
-  up <- validate_avail_up(up, get_state_names(x))
+  up <- validate_avail_up(up, get_histories(x$P))
   bmp_survival(x, time, up)$rate
 }
 
@@ -84,7 +84,7 @@ bmpf <- function(x, time, up) {
 vcov_bmpf <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_rel_time(time, scalar = TRUE)
-  up <- validate_avail_up(up, get_state_names(x))
+  up <- validate_avail_up(up, get_histories(x$P))
   stationary <- stationary_for_covariance(x$P)
   if (time == 0L || length(up) == nstates(x)) return(0)
 
@@ -92,7 +92,7 @@ vcov_bmpf <- function(x, time, up) {
   r <- length(up)
   G <- matrix(result$gradient, r, r, byrow = TRUE)
   Q <- x$P[up, up, drop = FALSE]
-  exit <- rowSums(x$P[up, setdiff(get_state_names(x), up), drop = FALSE])
+  exit <- rowSums(x$P[up, setdiff(get_histories(x$P), up), drop = FALSE])
   variance <- sum(exit * rowSums(Q * G^2) / stationary[up])
   for (j in seq_len(r - 1L)) {
     for (l in seq.int(j + 1L, r)) {
@@ -109,7 +109,7 @@ bmp_survival <- function(x, time, up, derivative = FALSE) {
   mass <- sum(x$a[up])
   rate <- numeric(length(time))
   survival <- rep(NA_real_, length(time))
-  down <- setdiff(get_state_names(x), up)
+  down <- setdiff(get_histories(x$P), up)
   rate[time == 0L] <- sum(x$a[down])
   survival[time == 0L] <- mass
   if (length(down) == 0L) survival[] <- 1

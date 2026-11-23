@@ -61,9 +61,12 @@ test_that("test_prob validates trajectories, pairs and null probabilities", {
                    c(0.2, 0.3), matrix(0.5), 0.5 + 0i)) {
     expect_error(test_prob(x, c("a", "b"), bad), "probability")
   }
-  for (p0 in c(0, 1)) {
-    expect_error(test_prob(x, c("a", "b"), p0), "0 < `p0` < 1", fixed = TRUE)
-  }
+  contradiction <- test_prob(x, c("a", "b"), 0)
+  expect_equal(contradiction$statistic, c("X-squared" = Inf))
+  expect_equal(contradiction$parameter, c(df = 0))
+  expect_equal(contradiction$p.value, 0)
+  expect_equal(test_prob(x, c("a", "b"), 1)$p.value, 1)
+  expect_equal(test_prob(x, c("a", "a"), 1)$p.value, 0)
   expect_warning(result <- test_prob(c("a", "b", "a"), c("a", "b"), 0.5),
                  "expected counts below 5")
   expect_true(is.finite(result$p.value))
@@ -79,6 +82,81 @@ test_that("test_prob pools only within-path transitions", {
   expect_equal(test_prob(matrix(y, 1), c("a", "b"), 0.5)$statistic,
                test_prob(y, c("a", "b"), 0.5)$statistic)
   expect_error(test_prob(matrix("a", 2, 1), c("a", "a"), 0.5), "two columns")
+})
+
+test_that("test_prob jointly tests partial rows and pools unspecified destinations", {
+  states <- letters[1:4]
+  paths <- list(rep(c("a", "a", "b", "a"), 20), rep(c("a", "c", "b", "d"), 15))
+  p0 <- matrix(NA_real_, 4, 4, dimnames = list(states, states))
+  p0["a", c("b", "c")] <- c(0.3, 0.2)
+  p0["b", "a"] <- 0.5
+  result <- test_prob(paths, p0 = p0[, rev(states)])
+  a <- stats::chisq.test(c(20, 15, 39), p = c(0.3, 0.2, 0.5))
+  b <- stats::chisq.test(c(20, 15), p = c(0.5, 0.5))
+  expect_s3_class(result, "htest")
+  expect_equal(result$observed, list(a = c(b = 20, c = 15, other = 39),
+                                    b = c(a = 20, other = 15)))
+  expect_equal(result$expected$a, c(b = 22.2, c = 14.8, other = 37))
+  expect_equal(result$statistic, a$statistic + b$statistic)
+  expect_equal(result$parameter, c(df = 3))
+  expected_p <- pchisq(a$statistic + b$statistic, df = 3, lower.tail = FALSE)
+  expect_equal(result$p.value, unname(expected_p))
+
+  single <- p0
+  single[,] <- NA
+  single["a", "b"] <- 0.3
+  expect_equal(test_prob(paths[[1]], p0 = single)$statistic,
+               test_prob(paths[[1]], c("a", "b"), 0.3)$statistic)
+})
+
+test_that("test_prob tests a full matrix against separate row multinomials", {
+  states <- c("a", "b", "c")
+  paths <- as.matrix(expand.grid(from = states, to = states))
+  counts <- matrix(c(26, 18, 19, 19, 23, 17, 15, 19, 24), 3,
+                   dimnames = list(states, states))
+  p0 <- matrix(c(0.4, 0.3, 0.3, 0.3, 0.4, 0.3, 0.3, 0.3, 0.4), 3,
+               dimnames = list(states, states))
+  result <- test_prob(paths[rep(seq_len(nrow(paths)), counts), ], p0 = p0)
+  reference <- lapply(states, function(i) stats::chisq.test(counts[i, ], p = p0[i, ]))
+  expect_equal(result$statistic, Reduce(`+`, lapply(reference, `[[`, "statistic")))
+  expect_equal(result$parameter, c(df = 6))
+  expect_equal(do.call(rbind, result$observed), counts)
+  expect_equal(do.call(rbind, result$expected), rowSums(counts) * p0)
+})
+
+test_that("test_prob handles zero probabilities and unsampled rows", {
+  states <- c("other", "b", "c")
+  p0 <- matrix(NA_real_, 3, 3, dimnames = list(states, states))
+  p0["other", c("other", "b")] <- c(0.5, 0.5)
+  p0["c", ] <- c(0.25, 0.25, 0.5)
+  x <- rep(c("other", "other", "b"), 20)
+  result <- test_prob(x, p0 = p0)
+  expect_equal(result$expected$other, c(other = 20, b = 20, other.1 = 0))
+  expect_equal(result$expected$c, c(other = 0, b = 0, c = 0))
+  expect_equal(result$parameter, c(df = 1))
+  expect_equal(result$p.value, 1)
+  expect_equal(test_prob(c(x, "other", "c"), p0 = p0)$p.value, 0)
+  empty <- p0
+  empty[] <- NA
+  expect_error(test_prob(x, p0 = empty), "specify at least one")
+  p0["other", ] <- NA
+  expect_error(test_prob(x, p0 = p0), "No tested state has observed departures")
+})
+
+test_that("test_prob validates matrix names and row probability constraints", {
+  x <- rep(c("a", "b"), 20)
+  states <- c("a", "b")
+  p0 <- matrix(0.5, 2, 2, dimnames = list(states, states))
+  expect_error(test_prob(x, p0 = unname(p0)), "matching, unique state names")
+  expect_error(test_prob(c(x, "c"), p0 = p0), "every observed state")
+  expect_error(test_prob(x, p0 = p0 * 0.8), "must sum to one")
+  p0[1, 1] <- NaN
+  expect_error(test_prob(x, p0 = p0), "probabilities in")
+  p0[1, 1] <- 1.1
+  expect_error(test_prob(x, p0 = p0), "probabilities in")
+  three <- matrix(NA_real_, 3, 3, dimnames = list(letters[1:3], letters[1:3]))
+  three[1, 1:2] <- c(0.6, 0.5)
+  expect_error(test_prob(x, p0 = three), "must sum to at most one")
 })
 
 test_that("test_const agrees with independent contingency-table calculations", {
@@ -124,4 +202,180 @@ test_that("test_const handles invalid inputs and inadequate counts explicitly", 
   paths <- as.matrix(expand.grid(1:2, 1:2, 1:2))
   expect_warning(result <- test_const(paths), "expected counts below 5")
   expect_equal(result$p.value, 1)
+})
+
+test_that("test_const jointly tests selected entries using a pooled complement", {
+  states <- letters[1:4]
+  paths <- as.matrix(expand.grid(states, states, states))
+  x <- paths[rep(seq_len(nrow(paths)), seq_len(nrow(paths)) + 15L), ]
+  pairs <- rbind(c("b", "d"), c("a", "c"), c("a", "b"))
+  observed <- function(from, destinations) {
+    counts <- vapply(seq_len(ncol(x) - 1L), function(time) {
+      arrivals <- x[x[, time] == from, time + 1L]
+      keep <- vapply(destinations, function(to) sum(arrivals == to), integer(1))
+      c(keep, other = length(arrivals) - sum(keep))
+    }, integer(length(destinations) + 1L))
+    dimnames(counts) <- list(to = c(destinations, "other"), time = c("1", "2"))
+    counts
+  }
+  result <- test_const(x, ij = pairs)
+  a <- observed("a", c("b", "c"))
+  b <- observed("b", "d")
+  a_test <- stats::chisq.test(a, correct = FALSE)
+  b_test <- stats::chisq.test(b, correct = FALSE)
+  expect_equal(result$observed, list(a = a, b = b))
+  expect_equal(result$expected$a, a_test$expected)
+  expect_equal(result$estimate$b, rowSums(b) / sum(b))
+  expect_equal(result$statistic, a_test$statistic + b_test$statistic)
+  expect_equal(result$parameter, c(df = 3))
+  expect_equal(test_const(x, c("b", "d"))$statistic, b_test$statistic)
+
+  full_pairs <- as.matrix(expand.grid(states, states))
+  full <- test_const(x)
+  all_entries <- test_const(x, full_pairs)
+  expect_equal(all_entries$parameter, full$parameter)
+  expect_equal(all_entries$statistic, full$statistic)
+  expect_equal(all_entries$p.value, full$p.value)
+})
+
+test_that("test_const only requires support for the tested categories", {
+  x <- rbind(matrix("a", 20, 3), matrix(rep(c("a", "a", "b"), each = 20), 20))
+  result <- test_const(x, c("a", "b"))
+  expect_equal(unname(result$observed$a), matrix(c(0, 40, 20, 20), 2))
+  expect_equal(result$parameter, c(df = 1))
+  expect_error(test_const(x), "positive origin counts")
+  expect_error(test_const(x, c("b", "a")), "positive origin counts")
+  expect_error(test_const(x, c("a", "unknown")), "states observed")
+  expect_error(test_const(x, c("a", NA)), "non-missing pairs")
+  expect_error(test_const(x, matrix(c("a", "b"), 2)), "two-column matrix")
+  expect_error(test_const(x, rbind(c("a", "b"), c("a", "b"))), "distinct transition pairs")
+  empty_category <- rbind(matrix("a", 20, 3), matrix(rep(c("b", "b", "a"), each = 20), 20))
+  expect_error(test_const(empty_category, c("a", "b")), "positive pooled counts")
+})
+
+test_that("test_order uses the Section 3.3 likelihood ratio and Pearson statistics", {
+  paths <- rbind(c("a", "a", "a"), c("b", "a", "b"),
+                 c("a", "b", "a"), c("b", "b", "b"))
+  paths <- paths[rep(seq_len(nrow(paths)), each = 20L), ]
+  lr <- test_order(paths)
+  pearson <- test_order(paths, method = "pearson")
+  expect_s3_class(lr, "htest")
+  expect_equal(lr$statistic, c("G-squared" = 160 * log(2)))
+  expect_equal(pearson$statistic, c("X-squared" = 80))
+  expect_equal(lr$parameter, c(df = 2))
+  expect_equal(log(lr$p.value), -80 * log(2))
+  expect_equal(log(pearson$p.value), -40)
+  expect_equal(lr$null.value, c(order = 1L))
+  expect_equal(lr$order, 2L)
+  expect_equal(lr$nobs, 80L)
+})
+
+test_that("test_order supports independence and nonadjacent orders", {
+  x <- rep(c("b", "a"), 51L)
+  independent <- test_order(x, order = 0)
+  expect_equal(independent$parameter, c(df = 1))
+  expect_equal(independent$nobs, 101L)
+  selected <- select_order(x, max_order = 1)
+  expect_equal(unname(independent$statistic), 2 * diff(selected$scores$logLik))
+
+  histories <- as.matrix(expand.grid(rep(list(c("a", "b")), 3L)))
+  paths <- lapply(seq_len(nrow(histories)), function(i) {
+    c(histories[i, ], histories[i, 1L], if (i %% 2L) "a")
+  })
+  paths <- c(rep(paths, 20L), list("a", c("b", "b")))
+  lr <- test_order(paths, order = 1L, alternative = 3L)
+  scores <- select_order(paths, max_order = 3L)
+  expect_equal(lr$nobs, 240L)
+  expect_equal(lr$parameter, c(df = 6))
+  expect_equal(unname(lr$statistic), 2 * diff(scores$scores$logLik[c(2L, 4L)]))
+})
+
+test_that("test_order handles null fits and reports sparse support", {
+  all_paths <- as.matrix(expand.grid(rep(list(c("a", "b")), 3L)))
+  balanced <- all_paths[rep(seq_len(nrow(all_paths)), each = 5L), ]
+  expect_equal(test_order(balanced)$p.value, 1)
+  expect_equal(test_order(balanced, method = "pearson")$p.value, 1)
+  expect_warning(test_order(all_paths), "expected counts below 5")
+  expect_error(test_order(rep(c("a", "b"), 10)), "positive departures")
+  missing_outcome <- balanced[balanced[, 2L] == "b" | balanced[, 3L] == "a", ]
+  expect_error(test_order(missing_outcome), "each null history")
+  expect_error(test_order(balanced, states = c("a", "b", "c")), "positive departures")
+  expect_error(test_order(c("a", "b")), "No outcomes")
+  expect_error(test_order(rep("a", 4L)), "At least two states")
+  expect_error(test_order(balanced, order = -1), "nonnegative integer")
+  expect_error(test_order(balanced, alternative = 1), "greater than")
+})
+test_that("test_homog agrees with Pearson and likelihood-ratio contingency tests", {
+  states <- c("a", "b", "c")
+  pairs <- as.matrix(expand.grid(states, states))
+  counts <- list(control = matrix(c(20, 10, 20, 10, 20, 30, 30, 20, 10), 3),
+                 drug = matrix(c(15, 25, 30, 20, 15, 5, 10, 20, 10), 3),
+                 placebo = matrix(c(22, 24, 25, 19, 8, 11, 15, 16, 27), 3))
+  groups <- lapply(counts, function(n) pairs[rep(seq_len(nrow(pairs)), n), ])
+  pearson <- test_homog(groups)
+  lr <- test_homog(groups, method = "lr")
+  tables <- lapply(seq_along(states), function(i) vapply(counts, function(n) n[i, ], numeric(3)))
+  refs <- lapply(tables, stats::chisq.test, correct = FALSE)
+  expected_lr <- sum(vapply(seq_along(tables), function(i) {
+    n <- tables[[i]]
+    2 * sum(n * log(n / refs[[i]]$expected))
+  }, numeric(1)))
+  expect_s3_class(pearson, "htest")
+  expect_equal(pearson$parameter, c(df = 12))
+  expect_equal(pearson$statistic, Reduce(`+`, lapply(refs, `[[`, "statistic")))
+  expect_equal(lr$statistic, c("G-squared" = expected_lr))
+  expect_equal(lr$p.value, pchisq(expected_lr, 12, lower.tail = FALSE))
+  expect_equal(unname(pearson$expected$a), unname(refs[[1]]$expected))
+  expect_identical(colnames(pearson$observed$a), names(counts))
+  expect_equal(test_homog(groups, ij = pairs)$statistic, pearson$statistic)
+})
+
+test_that("test_homog conditions on departure histories and respects path boundaries", {
+  paths <- as.matrix(expand.grid(rep(list(c("a", "b")), 3)))
+  a <- paths[rep(1:8, c(20, 10, 15, 35, 25, 35, 30, 10)), ]
+  b <- paths[rep(1:8, c(25, 30, 20, 10, 35, 10, 25, 30)), ]
+  nested <- lapply(seq_len(nrow(b)), function(i) b[i, ])
+  groups <- list(a, c(nested, list("a", c("b", "a"))))
+  result <- test_homog(groups, order = 2)
+  expect_equal(result$parameter, c(df = 4))
+  expect_equal(sum(vapply(result$observed, sum, numeric(1))), nrow(a) + nrow(b))
+  target <- test_homog(groups, order = 2, ij = c("a-b", "b"))
+  # For history a-b, Equation (3.26) uses the pooled row probability.
+  n <- c(45, 45)
+  successes <- c(30, 25)
+  pooled <- sum(successes) / sum(n)
+  coefficient <- 1 / sum(1 / n)
+  statistic <- coefficient * diff(successes / n)^2 / (pooled * (1 - pooled))
+  expect_equal(target$statistic, c("X-squared" = statistic))
+  expect_equal(target$parameter, c(df = 1))
+  expect_equal(target$observed[["a-b"]]["b", ], setNames(successes, c("1", "2")))
+})
+
+test_that("test_homog checks support and handles zero observed cells", {
+  path <- rep(c("a", "b"), 22)
+  expect_error(test_homog(list(path)), "at least two groups")
+  expect_error(test_homog(list(path, list())), "at least one path")
+  expect_error(test_homog(list(path, list("a"))), "contribute at least one transition")
+  expect_error(test_homog(list(path, path), order = 2), "every possible history")
+  expect_error(test_homog(list(path, path)), "positive pooled counts")
+  expect_error(test_homog(list(path, path), ij = c("b", "c")), "states observed")
+  expect_error(test_homog(list(path, rep("b", 10)), ij = c("a", "b")),
+               "positive departure counts")
+  groups <- list(matrix(rep(c("a", "a"), each = 20), 20),
+                 matrix(rep(c("a", "b"), each = 20), 20))
+  expect_equal(test_homog(groups, ij = c("a", "b"), method = "lr")$statistic,
+               c("G-squared" = 80 * log(2)))
+  expect_warning(test_homog(lapply(groups, function(x) x[1:2, ]), ij = c("a", "b")),
+                 "expected counts below 5")
+})
+
+test_that("test_homog accepts one trajectory per group and numeric state values", {
+  states <- c(1, 1 + 1e-15)
+  path <- rep(states[c(1, 1, 2, 2)], 30)
+  groups <- list(path, path[-1L])
+  result <- test_homog(groups, ij = states)
+  counts <- unname(result$observed[[1L]])
+  expect_equal(counts, matrix(c(30, 30, 30, 29), 2))
+  expect_equal(result$statistic, stats::chisq.test(counts, correct = FALSE)$statistic)
+  expect_equal(test_homog(list(path, path))$p.value, 1)
 })

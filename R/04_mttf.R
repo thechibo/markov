@@ -92,7 +92,7 @@
 mttf <- function(x, up) {
 
   x <- validate_MarkovChain(x)
-  up <- validate_mttf_up(up, get_state_names(x))
+  up <- validate_mttf_up(up, get_histories(x$P))
 
   r <- length(up)
   vec_ones <- rep(1, r)
@@ -193,12 +193,12 @@ mttf <- function(x, up) {
 var_mttf <- function(x, up) {
 
   x <- validate_MarkovChain(x)
-  up <- validate_mttf_up(up, get_state_names(x))
+  up <- validate_mttf_up(up, get_histories(x$P))
 
   s <- nstates(x)
   r <- length(up)
   vec_ones <- rep(1, r)
-  state_names <- get_state_names(x)
+  state_names <- get_histories(x$P)
   Nu <- solve(I_minus_P(x$P, up))
 
   M <- kp(x$a[up] %*% Nu, t(vec_ones) %*% t(Nu))
@@ -248,11 +248,11 @@ var_mttf <- function(x, up) {
 var_mttf_sl <- function(x, up) {
 
   x <- validate_MarkovChain(x)
-  up <- validate_mttf_up(up, get_state_names(x))
+  up <- validate_mttf_up(up, get_histories(x$P))
 
   psi_prime <- deriv_psi(x, up)
   s <- nstates(x)
-  state_names <- get_state_names(x)
+  state_names <- get_histories(x$P)
 
   upmat <- matrix(FALSE, nrow = s, ncol = s,
                   dimnames = list(state_names, state_names))
@@ -267,7 +267,7 @@ var_mttf_sl <- function(x, up) {
 deriv_psi <- function(x, up) {
 
   x <- validate_MarkovChain(x)
-  up <- validate_mttf_up(up, get_state_names(x))
+  up <- validate_mttf_up(up, get_histories(x$P))
 
   s1 <- length(up)
   psi_prime <- numeric(s1 ^ 2)

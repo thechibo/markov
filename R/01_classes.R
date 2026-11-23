@@ -114,6 +114,7 @@ print.StochVec <- function(x, digits = getOption("digits"), ...) {
 
   # drop class for numeric printing but keep names
   y <- unclass(x)
+  attr(y, "order") <- NULL
   y <- signif(y, digits = digits)
   if (!is.null(names(x))) {
     names(y) <- names(x)
@@ -270,6 +271,7 @@ print.StochMat <- function(x, digits = getOption("digits"), ...) {
 
   # drop class for printing but keep dimnames
   y <- unclass(x)
+  attr(y, "order") <- NULL
   y[] <- signif(y, digits = digits)
   dimnames(y) <- dimnames(x)
 
@@ -329,10 +331,13 @@ validate_MarkovChain <- function(x) {
     stop("The initial distribution and transition matrix must be of compatible dimensions.")
   }
   # Check the state names
-  if (!identical(get_state_names(a), get_state_names(P))) {
+  if (!identical(get_histories(a), get_histories(P))) {
     stop("The initial distribution and transition matrix must have identical state names.", call. = FALSE)
   }
   if (order > 1L) validate_history_transitions(P, order)
+  component_order <- if (order > 1L) order else NULL
+  attr(a, "order") <- component_order
+  attr(P, "order") <- component_order
   x$a <- a
   x$P <- P
   attr(x, "order") <- order
@@ -340,7 +345,7 @@ validate_MarkovChain <- function(x) {
 }
 
 validate_history_transitions <- function(P, order) {
-  states <- get_state_names(P)
+  states <- get_histories(P)
   validate_history_names(states, order)
   prefix <- sub("-[^-]+$", "", states)
   suffix <- sub("^[^-]+-", "", states)
@@ -378,6 +383,8 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #' }
 #' The integer `order` attribute records the chain's order. Objects created
 #' before this attribute was introduced are interpreted as order one.
+#' Higher-order components also carry the order so they can be inspected
+#' on their own with [get_state_names()] and [get_histories()].
 #'
 #' @section Higher-order chains:
 #' For order greater than one, the states are overlapping histories. Each
@@ -416,7 +423,7 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #' @return
 #' `MarkovChain()` returns a list of class `"MarkovChain"` with elements `a` and
 #' `P` and an integer `order` attribute. `is.MarkovChain()` returns a single
-#' logical value. The print method
+#' logical value. The print method shows the original state names and
 #' invisibly returns the validated chain.
 #'
 #' @seealso [StochVec()], [StochMat()], [is.MarkovChain()]
@@ -446,13 +453,18 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #' L <- MarkovChainList(list(x, y))
 #' L[[1]]
 #'
-#' # An order-two chain alternating between histories a-b and b-a.
-#' histories <- c("a-b", "b-a")
-#' P2 <- matrix(c(0, 1, 1, 0), nrow = 2,
+#' # An order-two chain on a and b. Zeros mark impossible history shifts.
+#' histories <- c("a-a", "a-b", "b-a", "b-b")
+#' P2 <- matrix(c(0.9, 0.1, 0,   0,
+#'                0,   0,   0.2, 0.8,
+#'                0.7, 0.3, 0,   0,
+#'                0,   0,   0.4, 0.6), nrow = 4, byrow = TRUE,
 #'              dimnames = list(histories, histories))
-#' x2 <- MarkovChain(a = c("a-b" = 1, "b-a" = 0), P = P2, order = 2L)
+#' x2 <- MarkovChain(a = setNames(rep(0.25, 4), histories), P = P2, order = 2L)
 #' attr(x2, "order")
 #' get_state_names(x2)
+#' get_histories(x2)
+#' print(x2)
 MarkovChain <- function(a, P, order = 1L) {
   validate_MarkovChain(new_MarkovChain(a, P, order))
 }
@@ -478,17 +490,22 @@ print.MarkovChain <- function(x, digits = getOption("digits"), ...) {
   x <- validate_MarkovChain(x)
   a <- x$a
   P <- x$P
-  n <- length(a)
+  order <- attr(x, "order", exact = TRUE)
+  states <- get_state_names(x)
 
   indent <- "    "  # 4 spaces
 
   cat("Markov Chain\n")
-  cat("  Order:", attr(x, "order", exact = TRUE), "\n")
-  cat("  Number of states:", n, "\n\n")
+  cat("  Order:", order, "\n")
+  cat("  Number of states:", length(states), "\n")
+  cat("  State names:", paste(states, collapse = ", "), "\n")
+  if (order > 1L) cat("  Number of histories:", length(a), "\n")
+  cat("\n")
 
   ## Initial distribution
   cat("  Initial distribution (a):\n")
   a_num <- signif(unclass(a), digits = digits)
+  attr(a_num, "order") <- NULL
   if (!is.null(names(a))) names(a_num) <- names(a)
 
   a_lines <- capture.output(print(a_num, ...))
@@ -498,6 +515,7 @@ print.MarkovChain <- function(x, digits = getOption("digits"), ...) {
   ## Transition matrix
   cat("  Transition matrix (P):\n")
   P_mat <- unclass(P)
+  attr(P_mat, "order") <- NULL
   P_mat[] <- signif(P_mat, digits = digits)
   dimnames(P_mat) <- dimnames(P)
 

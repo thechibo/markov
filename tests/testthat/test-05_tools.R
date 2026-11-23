@@ -115,6 +115,38 @@ test_that("get_state_names() rejects unsupported objects", {
   expect_error(get_state_names(list()), expected_message)
 })
 
+test_that("higher-order labels are decoded while matrix methods use histories", {
+  histories <- c("b-b", "b-a", "a-b", "a-a")
+  P <- matrix(c(0.6, 0.4, 0, 0,
+                0, 0, 0.3, 0.7,
+                0.8, 0.2, 0, 0,
+                0, 0, 0.1, 0.9), 4, byrow = TRUE,
+              dimnames = list(histories, histories))
+  x <- MarkovChain(setNames(c(0, 0, 1, 0), histories), P, order = 2L)
+  for (object in list(x, x$a, x$P, stat(x), stat(x$P))) {
+    expect_identical(get_state_names(object), c("b", "a"))
+    expect_identical(get_histories(object), histories)
+  }
+  expect_identical(nstates(x), 4L)
+  expect_identical(dim(vcov_p(x)), c(16L, 16L))
+
+  up <- c("a-b", "b-a")
+  expect_equal(avail(x, 1, up), 0.2)
+  expect_equal(rel(x, 1, up), 0.2)
+  expect_equal(mttf(x, up), 60 / 47)
+  expect_equal(avail(x, 1, match(up, histories)), 0.2)
+})
+
+test_that("first-order labels stay literal in both accessors", {
+  label <- "a-b"
+  x <- MarkovChain(setNames(1, label), matrix(1, dimnames = list(label, label)))
+  for (object in list(x, x$a, x$P)) {
+    expect_identical(get_state_names(object), label)
+    expect_identical(get_histories(object), label)
+  }
+  expect_error(get_histories(list()), "StochVec")
+})
+
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # nstates()                        ----
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

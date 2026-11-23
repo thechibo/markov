@@ -215,7 +215,9 @@ test_that("MarkovChain records and validates higher-order histories", {
     P <- matrix(c(0, 1, 1, 0), 2, dimnames = list(histories, histories))
     chain <- MarkovChain(initial, P, order = order)
     expect_identical(attr(chain, "order"), order)
-    expect_identical(get_state_names(chain), histories)
+    expect_identical(get_state_names(chain), c("a", "b"))
+    expect_identical(get_state_names(chain$P), c("a", "b"))
+    expect_identical(get_histories(chain$P), histories)
     expect_identical(nstates(chain), 2L)
     expect_true(is.MarkovChain(chain))
     expect_identical(MarkovChainList(list(chain))[[1L]], chain)
@@ -310,9 +312,25 @@ test_that("print.MarkovChain() prints both components and returns invisibly", {
   text <- paste(output, collapse = "\n")
   expect_match(text, "Markov Chain")
   expect_match(text, "Number of states: 2")
+  expect_match(text, "State names: A, B")
   expect_match(text, "Initial distribution")
   expect_match(text, "Transition matrix")
   expect_identical(returned, chain)
+})
+
+test_that("printing distinguishes original states from histories", {
+  histories <- c("b-b", "b-a", "a-b", "a-a")
+  P <- matrix(c(0.6, 0.4, 0, 0,
+                0, 0, 0.3, 0.7,
+                0.8, 0.2, 0, 0,
+                0, 0, 0.1, 0.9), 4, byrow = TRUE,
+              dimnames = list(histories, histories))
+  x <- MarkovChain(setNames(rep(0.25, 4), histories), P, order = 2L)
+  output <- paste(capture.output(returned <- print(x)), collapse = "\n")
+  expect_match(output, "Number of states: 2")
+  expect_match(output, "State names: b, a")
+  expect_match(output, "Number of histories: 4")
+  expect_identical(returned, x)
 })
 
 test_that("MarkovChain requires exactly the elements a and P", {

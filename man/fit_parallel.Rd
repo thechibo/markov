@@ -13,8 +13,8 @@ fit_parallel(x, fun, k = 1000, m = 500, ..., n_workers = 2L)
 
 \item{k}{A single positive integer giving the number of trajectories.}
 
-\item{m}{An integer of at least two giving the number of states observed per
-trajectory (\code{m - 1} transitions).}
+\item{m}{An integer greater than the chain order giving the number of
+original observations per trajectory.}
 
 \item{...}{Additional arguments passed to \code{fun}.}
 
@@ -32,10 +32,10 @@ Simulate independent trajectories, fit a Markov chain to each trajectory,
 and apply a function to each fit.
 }
 \details{
-Each fit estimates the transition matrix with \code{\link[=fit]{fit()}} and retains the
-initial distribution from \code{x}. An error is raised if any trajectory omits
-a state, because the fit would have a smaller state space. Choose a
-trajectory length that gives adequate coverage of the states.
+Each fit estimates the transition matrix with \code{\link[=fit]{fit()}} at the order of
+\code{x} and retains its initial distribution. A trajectory must cover all
+states or histories in \code{x}. At higher orders every history must also
+have an observed departure.
 
 Use \code{\link[=set.seed]{set.seed()}} before calling this function for reproducible simulations
 with a fixed worker count. Workers use the calling session's library paths.

@@ -40,12 +40,12 @@
 dti <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_ftp_time(time)
-  up <- validate_avail_up(up, get_state_names(x))
-  down <- setdiff(get_state_names(x), up)
+  up <- validate_avail_up(up, get_histories(x$P))
+  down <- setdiff(get_histories(x$P), up)
   if (length(up) == 0L || length(down) == 0L) return(numeric(length(time)))
 
   powers <- Ppowers(x$P, max(1L, time - 1L))
-  exit <- setNames(numeric(nstates(x)), get_state_names(x))
+  exit <- setNames(numeric(nstates(x)), get_histories(x$P))
   exit[up] <- rowSums(x$P[up, down, drop = FALSE])
   vapply(time, function(t) {
     as.numeric(x$a %*% powers[[t]] %*% exit)
@@ -93,13 +93,13 @@ dti <- function(x, time, up) {
 vcov_dti <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_ftp_time(time, scalar = TRUE)
-  up <- validate_avail_up(up, get_state_names(x))
-  down <- setdiff(get_state_names(x), up)
+  up <- validate_avail_up(up, get_histories(x$P))
+  down <- setdiff(get_histories(x$P), up)
   stationary <- stationary_for_covariance(x$P)
   if (length(up) == 0L || length(down) == 0L) return(0)
 
   s <- nstates(x)
-  state_names <- get_state_names(x)
+  state_names <- get_histories(x$P)
   powers <- Ppowers(x$P, max(1L, time - 1L))
   exit <- setNames(numeric(s), state_names)
   exit[up] <- rowSums(x$P[up, down, drop = FALSE])

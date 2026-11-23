@@ -56,7 +56,7 @@ omitted, all elements are selected.}
 \value{
 \code{MarkovChain()} returns a list of class \code{"MarkovChain"} with elements \code{a} and
 \code{P} and an integer \code{order} attribute. \code{is.MarkovChain()} returns a single
-logical value. The print method
+logical value. The print method shows the original state names and
 invisibly returns the validated chain.
 
 \code{MarkovChainList()} and its subsetting method return an object of
@@ -77,6 +77,8 @@ A \code{MarkovChain} is a list with two named elements:
 }
 The integer \code{order} attribute records the chain's order. Objects created
 before this attribute was introduced are interpreted as order one.
+Higher-order components also carry the order so they can be inspected
+on their own with \code{\link[=get_state_names]{get_state_names()}} and \code{\link[=get_histories]{get_histories()}}.
 }
 
 \section{Higher-order chains}{
@@ -135,13 +137,18 @@ y <- fit(traj)
 L <- MarkovChainList(list(x, y))
 L[[1]]
 
-# An order-two chain alternating between histories a-b and b-a.
-histories <- c("a-b", "b-a")
-P2 <- matrix(c(0, 1, 1, 0), nrow = 2,
+# An order-two chain on a and b. Zeros mark impossible history shifts.
+histories <- c("a-a", "a-b", "b-a", "b-b")
+P2 <- matrix(c(0.9, 0.1, 0,   0,
+               0,   0,   0.2, 0.8,
+               0.7, 0.3, 0,   0,
+               0,   0,   0.4, 0.6), nrow = 4, byrow = TRUE,
              dimnames = list(histories, histories))
-x2 <- MarkovChain(a = c("a-b" = 1, "b-a" = 0), P = P2, order = 2L)
+x2 <- MarkovChain(a = setNames(rep(0.25, 4), histories), P = P2, order = 2L)
 attr(x2, "order")
 get_state_names(x2)
+get_histories(x2)
+print(x2)
 }
 \seealso{
 \code{\link[=StochVec]{StochVec()}}, \code{\link[=StochMat]{StochMat()}}, \code{\link[=is.MarkovChain]{is.MarkovChain()}}

@@ -34,7 +34,7 @@
 #' @export
 savail <- function(x, up) {
   x <- validate_MarkovChain(x)
-  up <- validate_avail_up(up, get_state_names(x))
+  up <- validate_avail_up(up, get_histories(x$P))
   stationary <- stationary_for_covariance(x$P)
   if (length(up) == nstates(x)) return(1)
   as.numeric(sum(stationary[up]))
@@ -74,7 +74,7 @@ savail <- function(x, up) {
 #' @export
 vcov_savail <- function(x, up) {
   x <- validate_MarkovChain(x)
-  state_names <- get_state_names(x)
+  state_names <- get_histories(x$P)
   up <- validate_avail_up(up, state_names)
   if (length(up) == 0L || length(up) == nstates(x)) {
     stationary_for_covariance(x$P)

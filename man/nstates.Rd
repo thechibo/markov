@@ -26,6 +26,8 @@ A positive integer giving the number of states.
 }
 \description{
 Returns the number of states in a Markov chain or stochastic matrix.
+For a higher-order chain, this is the number of history states in its
+transition matrix. Use \code{\link[=get_state_names]{get_state_names()}} for the original labels.
 }
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))

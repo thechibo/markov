@@ -4,32 +4,40 @@
 \alias{sim}
 \title{Simulate Markov Chain Trajectories}
 \usage{
-sim(m, x, n = 1)
+sim(m, x, n = 1, initial = NULL)
 }
 \arguments{
-\item{m}{A single positive integer giving the number of observations per
-trajectory, including the initial state.}
+\item{m}{A positive integer giving the number of observations in every
+trajectory, or a vector giving one length per trajectory. Each length
+includes the entire starting history and must be at least the order of \code{x}.}
 
 \item{x}{A \code{MarkovChain} object.}
 
-\item{n}{A single positive integer giving the number of trajectories.}
+\item{n}{A single positive integer giving the number of trajectories.
+When omitted, infer it from the lengths of \code{m} and \code{initial}.
+Each supplied vector must have length one or match \code{n}.}
+
+\item{initial}{A state name (order one) or encoded history name such as
+\code{"a-b"} (order two). Supply one name for all trajectories or one per
+trajectory in path order. By default, draw each start from \code{x$a}.}
 }
 \value{
-If \code{n = 1}, an ordered factor of length \code{m} with one level per state in
-chain order. If \code{n > 1}, an \code{n} by \code{m} character matrix of state labels,
-with one trajectory per row and observations in time order across columns.
-Pass a matrix with at least two columns directly to \code{\link[=fit]{fit()}} to pool its
-within-trajectory transitions.
+If \code{n = 1}, an ordered factor of length \code{m} with one level per original
+state in first-appearance order across the chain's histories. For multiple
+paths of equal length, a character matrix with one path per row. For paths
+of unequal lengths, a list of character vectors in request order. Both
+formats contain the original state labels and can be passed to \code{\link[=fit]{fit()}}.
 }
 \description{
 Generate one or more independent sample paths from a
 finite-state, time-homogeneous Markov chain.
 }
 \details{
-Each trajectory starts with a fresh draw from the initial distribution
-\code{x$a}. Each subsequent state is drawn from the row of \code{x$P} for the
-current state. Simulating multiple paths with a fixed random seed gives
-the same draws as successive single-path calls with that seed.
+For a higher-order chain, simulation writes the starting history in full.
+Each transition samples the next history from the current row of \code{x$P}
+and appends its final label. Simulating multiple paths with a fixed
+random seed gives the same draws as successive single-path calls with
+that seed.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
@@ -38,7 +46,14 @@ set.seed(1)
 sim(m = 5, x = x)
 paths <- sim(m = 20, x = x, n = 10)
 fit(paths)
+
+histories <- c("a-b", "b-a")
+P2 <- matrix(c(0, 1, 1, 0), 2, dimnames = list(histories, histories))
+x2 <- MarkovChain(c("a-b" = 1, "b-a" = 0), P2, order = 2L)
+sim(5, x2, initial = "b-a")
+paths <- sim(c(4, 6), x2, initial = c("a-b", "b-a"))
+logLik(x2, paths, by_path = TRUE)
 }
 \seealso{
-\code{\link[=MarkovChain]{MarkovChain()}}, \code{\link[=fit]{fit()}}, \code{\link[=stat]{stat()}}
+\code{\link[=MarkovChain]{MarkovChain()}}, \code{\link[=fit]{fit()}}, \code{\link[=stat]{stat()}}, \link{logLik.MarkovChain}
 }

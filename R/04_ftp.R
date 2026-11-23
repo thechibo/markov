@@ -38,8 +38,8 @@
 ftp <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_ftp_time(time)
-  up <- validate_avail_up(up, get_state_names(x))
-  down <- setdiff(get_state_names(x), up)
+  up <- validate_avail_up(up, get_histories(x$P))
+  down <- setdiff(get_histories(x$P), up)
   if (length(up) == 0L || length(down) == 0L) return(numeric(length(time)))
 
   powers <- Ppowers(x$P[up, up, drop = FALSE], max(1L, time - 1L))
@@ -93,15 +93,15 @@ ftp <- function(x, time, up) {
 vcov_ftp <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_ftp_time(time, scalar = TRUE)
-  up <- validate_avail_up(up, get_state_names(x))
-  down <- setdiff(get_state_names(x), up)
+  up <- validate_avail_up(up, get_histories(x$P))
+  down <- setdiff(get_histories(x$P), up)
   stationary <- stationary_for_covariance(x$P)
   if (length(up) == 0L || length(down) == 0L) return(0)
 
   powers <- Ppowers(x$P[up, up, drop = FALSE], max(1L, time - 1L))
   exit <- rowSums(x$P[up, down, drop = FALSE])
   G <- matrix(0, nrow = length(up), ncol = nstates(x),
-              dimnames = list(up, get_state_names(x)))
+              dimnames = list(up, get_histories(x$P)))
   # The exit-block differential a_U Q^(t-1) H_UD 1.
   G[, down] <- as.numeric(x$a[up] %*% powers[[time]])
   # The power differential a_U sum Q^i H_UU Q^(t-2-i) b.

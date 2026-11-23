@@ -148,11 +148,11 @@ test_that("sim() requires m to be a positive integer", {
                          dimnames = list(c("A", "B"), c("A", "B"))
                        ))
   invalid_m <- list(
-    0, -1, 1.5, NA_real_, Inf, "5", TRUE, numeric(), c(2, 3), matrix(2)
+    0, -1, 1.5, NA_real_, Inf, "5", TRUE, numeric(), c(2, NA), matrix(2)
   )
   for (value in invalid_m) {
     expect_error(sim(value, chain),
-                 "`m` must be a single positive integer",
+                 "`m` must contain positive integers",
                  info = paste("`m` should be rejected:",
                               paste(value, collapse = ", ")))
   }
@@ -196,4 +196,75 @@ test_that("sim() requires n to be a single positive integer", {
   for (n in invalid) {
     expect_error(sim(5, chain, n = n), "`n` must be a single positive integer")
   }
+})
+
+test_that("sim() emits original states using the full starting history", {
+  histories <- c("a-b", "b-a", "b-b")
+  P <- diag(3)[c(2, 1, 3), ]
+  dimnames(P) <- list(histories, histories)
+  x <- MarkovChain(setNames(c(1, 0, 0), histories), P, order = 2L)
+  expect_identical(sim(5, x), ordered(c("a", "b", "a", "b", "a"),
+                                     levels = c("a", "b")))
+  expect_identical(sim(2, x), ordered(c("a", "b"), levels = c("a", "b")))
+  expect_identical(sim(4, x, n = 2, initial = "b-b"), matrix("b", 2, 4))
+  expect_error(sim(1, x), "at least the chain order")
+  expect_error(sim(5, x, initial = "b"), "state or history name")
+  expect_error(sim(5, x, initial = NA_character_), "state or history name")
+})
+
+test_that("higher-order paths use the same seeded draws in batch or alone", {
+  histories <- c("a-b-c", "b-c-a", "c-a-b")
+  P <- diag(3)[c(2, 3, 1), ]
+  dimnames(P) <- list(histories, histories)
+  x <- MarkovChain(setNames(c(0.25, 0.25, 0.5), histories), P, order = 3L)
+  expect_identical(as.character(sim(5, x, initial = "c-a-b")),
+                   c("c", "a", "b", "c", "a"))
+  set.seed(123)
+  paths <- sim(7, x, n = 4)
+  set.seed(123)
+  expect_identical(paths, t(replicate(4, as.character(sim(7, x)))))
+  expect_identical(dim(paths), c(4L, 7L))
+})
+
+test_that("first-order simulation reads literal state labels", {
+  x <- MarkovChain(c("a-b" = 1), matrix(1, dimnames = list("a-b", "a-b")))
+  expect_identical(sim(2, x, initial = "a-b"),
+                   ordered(c("a-b", "a-b"), levels = "a-b"))
+})
+
+test_that("sim pairs unequal lengths with starting histories in path order", {
+  histories <- c("a-b", "b-a", "b-b")
+  P <- diag(3)[c(2, 1, 3), ]
+  dimnames(P) <- list(histories, histories)
+  x <- MarkovChain(setNames(c(1, 0, 0), histories), P, order = 2L)
+  paths <- sim(c(5, 2, 4), x, initial = c("a-b", "b-a", "b-b"))
+  expect_identical(paths, list(c("a", "b", "a", "b", "a"), c("b", "a"),
+                               rep("b", 4)))
+  expect_equal(stats::logLik(x, paths, by_path = TRUE), rep(0, 3))
+  expect_identical(sim(c(2, 2), x, initial = c("a-b", "b-a")),
+                   rbind(c("a", "b"), c("b", "a")))
+  expect_identical(sim(3, x, initial = c("a-b", "b-b")),
+                   rbind(c("a", "b", "a"), rep("b", 3)))
+  expect_identical(sim(c(2, 3), x, n = 2, initial = "b-b"),
+                   list(rep("b", 2), rep("b", 3)))
+  expect_error(sim(c(2, 3), x, n = 1), "`m` must have length")
+  expect_error(sim(c(2, 3), x, initial = rep("b-b", 3)), "`m` must have length")
+  expect_error(sim(2, x, n = 3, initial = c("a-b", "b-b")), "`initial` must have length")
+  expect_error(sim(c(2, 1), x), "at least the chain order")
+  expect_error(sim(2, x, initial = c("a-b", NA_character_)), "state or history names")
+})
+
+test_that("matched simulation preserves the seeded sequence of draws", {
+  x <- MarkovChain(c(0.4, 0.6), matrix(c(0.7, 0.3, 0.2, 0.8), 2, byrow = TRUE))
+  sizes <- c(1L, 8L, 6L)
+  starts <- c("2", "1", "2")
+  set.seed(123)
+  fixed <- sim(sizes, x, initial = starts)
+  set.seed(123)
+  expect_identical(fixed, Map(function(m, start) as.character(sim(m, x, initial = start)),
+                              sizes, starts))
+  set.seed(888)
+  drawn <- sim(sizes, x)
+  set.seed(888)
+  expect_identical(drawn, lapply(sizes, function(m) as.character(sim(m, x))))
 })

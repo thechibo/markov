@@ -4,7 +4,7 @@
 \alias{trans_counts}
 \title{Count Observed Transitions}
 \usage{
-trans_counts(x, states = NULL)
+trans_counts(x, states = NULL, order = 1L)
 }
 \arguments{
 \item{x}{An atomic vector or factor of observed states in time order, or
@@ -15,23 +15,30 @@ rows must have at least two observations. List elements can have one
 observation. Missing values and empty state labels are not allowed.}
 
 \item{states}{Optional nonempty vector of distinct state values defining
-the state space and its order. It must include every observed state.}
+the alphabet and its order. It must include every observed state.
+For higher-order chains the matrix includes the histories observed
+in the paths, in first-appearance order.}
+
+\item{order}{A single positive integer giving the chain's order. For
+orders greater than one, every path must have at least \code{order}
+observations and original state labels cannot contain \code{-}.}
 }
 \value{
-A square integer matrix indexed by starting state in rows and
-destination state in columns. Row sums are the observed departure
-counts. Declared states with no observed departures have zero rows.
+A square integer matrix with origins in rows and destinations in
+columns. Row sums are observed departure counts, with zero rows for
+states or histories with no observed departures.
 }
 \description{
 Count Observed Transitions
 }
 \details{
-Counts adjacent states within each path. A one-observation
-path contributes no transitions.
+Counts adjacent states or overlapping histories within each
+path. A path of length \code{order} contributes zero transitions.
 }
 \examples{
 paths <- list(c("a", "b", "a"), c("b", "b"))
 trans_counts(paths, states = c("a", "b", "c"))
+trans_counts(paths, order = 2L)
 }
 \seealso{
 \code{\link[=fit]{fit()}}

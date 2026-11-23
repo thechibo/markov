@@ -4,7 +4,7 @@
 \alias{test_const}
 \title{Test Constancy of Markov Transition Probabilities across Time}
 \usage{
-test_const(x)
+test_const(x, ij = NULL)
 }
 \arguments{
 \item{x}{An atomic matrix with one independent trajectory per row and
@@ -12,14 +12,24 @@ common observation times in columns. At least two rows and three columns
 are required. Missing values are not allowed. Validated by the internal
 \code{validate_trajectories()} helper. A single vector is not sufficient for
 this test.}
+
+\item{ij}{State values identifying the transitions to test. Supply a
+length-two vector or factor for a single transition, or a two-column
+matrix with one distinct transition per row. The first value is the
+source and the second is the destination. The default \code{NULL} tests
+the entire transition matrix.}
 }
 \value{
 An object of class \code{htest}, with components \code{statistic} (named
 \code{X-squared}), \code{parameter} (degrees of freedom), \code{p.value}, \code{method}, and
-\code{data.name}. Additional components are \code{estimate} (the pooled transition
-matrix), and \code{observed} and \code{expected} (arrays indexed by source state,
-destination state, and transition time). State order is first appearance
-when reading paths row by row.
+\code{data.name}. When \code{ij = NULL}, \code{estimate} is the pooled transition
+matrix, and \code{observed} and \code{expected} are arrays indexed by source state,
+destination state, and transition time. With \code{ij},
+these three components are named lists by source state. Each estimate
+is a vector of pooled category probabilities, and each count matrix
+has categories in rows and transition times in columns. The pooled
+category is labeled \code{other}, with a suffix if needed to keep names
+unique. State order is first appearance when reading paths row by row.
 }
 \description{
 Test whether independent Markov trajectories share a transition matrix
@@ -36,17 +46,21 @@ The statistic is
 \deqn{X^2 = \sum_{i,j,t}
   \frac{(N_{ij}(t)-N_i(t-1)\widehat p_{ij})^2}
        {N_i(t-1)\widehat p_{ij}}.}
-Its asymptotic null distribution is chi-squared with
-\eqn{m(m-1)(T-1)} degrees of freedom. The alternative allows a different
-transition matrix at each time. Paths must be independent, but observations
-within a path need not be independent. The approximation is for increasing
+If \code{ij} specifies only some destinations for a source state, pool the
+remaining destinations into an \code{other} category and apply Equation (3.6)
+to the resulting table. Sources absent from \code{ij} are omitted. For a
+tested source with \eqn{k_i} categories, the test adds \eqn{(k_i-1)(T-1)}
+degrees of freedom. This gives \eqn{T-1} for a single transition and
+\eqn{m(m-1)(T-1)} for the full matrix. The alternative allows a different
+distribution for the tested categories at each time. Paths must be
+independent, with dependence allowed within each path. The approximation is for increasing
 numbers of paths with fixed \eqn{m} and \eqn{T}, positive transition
 probabilities, and growing origin counts at every transition time.
 
 This implementation requires at least two observed states, a positive
-origin count at every transition time for every state, and positive pooled
-counts for every ordered state pair. Empty margins cause an error rather
-than an automatic change to the paper's degrees of freedom. A warning is
+origin count at each transition time for every tested source, and positive
+pooled counts for every tested category, including a pooled \code{other}
+category when present. Empty margins cause an error. A warning is
 issued when any expected cell count is below five. No continuity correction
 is applied. Reject at a chosen significance level when the p-value is below
 that level. This tests time homogeneity, not equality of the initial and
@@ -58,6 +72,8 @@ paths <- as.matrix(expand.grid(start = c("a", "b"),
                               middle = c("a", "b"), end = c("a", "b")))
 x <- paths[rep(seq_len(nrow(paths)), each = 10), ]
 test_const(x)
+test_const(x, ij = c("a", "b"))
+test_const(x, ij = rbind(c("a", "b"), c("b", "b")))
 }
 \references{
 Anderson, T. W., and Goodman, L. A. (1957).

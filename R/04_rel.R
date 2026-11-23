@@ -45,7 +45,7 @@
 rel <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_rel_time(time)
-  up <- validate_avail_up(up, get_state_names(x))
+  up <- validate_avail_up(up, get_histories(x$P))
 
   if (length(up) == 0L) return(numeric(length(time)))
   if (length(up) == nstates(x)) return(rep(1, length(time)))
@@ -96,7 +96,7 @@ rel <- function(x, time, up) {
 vcov_rel <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_rel_time(time, scalar = TRUE)
-  up <- validate_avail_up(up, get_state_names(x))
+  up <- validate_avail_up(up, get_histories(x$P))
   Sigma <- rel_transition_covariance(x, up)
 
   r <- length(up)
@@ -141,7 +141,7 @@ vcov_rel <- function(x, time, up) {
 vcov_rel_sl <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_rel_time(time, scalar = TRUE)
-  up <- validate_avail_up(up, get_state_names(x))
+  up <- validate_avail_up(up, get_histories(x$P))
   Sigma <- rel_transition_covariance(x, up)
 
   r <- length(up)
@@ -177,7 +177,7 @@ vcov_rel_sl <- function(x, time, up) {
 
 # Select row-wise coordinates without constructing a dense full covariance.
 rel_transition_covariance <- function(x, up) {
-  positions <- match(up, get_state_names(x))
+  positions <- match(up, get_histories(x$P))
   coordinates <- as.vector(t(outer((positions - 1L) * nstates(x),
                                    positions, "+")))
   transition_covariance_sparse(x$P)[coordinates, coordinates, drop = FALSE]

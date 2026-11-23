@@ -44,7 +44,7 @@ mc_classes.StochMat <- function(x, ...) {
 
 mc_classes_validated <- function(x) {
   # Preliminaries
-  state_names <- get_state_names(x)
+  state_names <- get_histories(x)
   s <- nstates(x)
   adj <- (x > 0)
   diag(adj) <- TRUE
@@ -109,7 +109,7 @@ check_state_class <- function(P, c) {
     stop("`c` contains NAs.", call. = FALSE)
   }
   class_names <- as.character(c)
-  state_names <- get_state_names(P)
+  state_names <- get_histories(P)
   if (!all(class_names %in% state_names)) {
     stop("All values in `c` must be valid state names.", call. = FALSE)
   }
@@ -154,7 +154,7 @@ is_recurrent_class_checked <- function(state_class) {
 
 # Check a known communicating class for transitions to outside states.
 is_closed_class <- function(P, class_names) {
-  outside <- setdiff(get_state_names(P), class_names)
+  outside <- setdiff(get_histories(P), class_names)
   if (length(outside) == 0L) {
     return(TRUE)
   }
@@ -203,7 +203,7 @@ stat_on_class <- function(P, c) {
 }
 
 stat_on_closed_class <- function(P, class_names) {
-  state_names <- get_state_names(P)
+  state_names <- get_histories(P)
   Pc <- P[class_names, class_names, drop = FALSE]
   pic <- gth_stationary(Pc)
   if (max(abs(as.numeric(pic %*% Pc) - pic)) >
@@ -217,7 +217,9 @@ stat_on_closed_class <- function(P, class_names) {
     state_names
   )
   pi_full[class_names] <- pic
-  StochVec(pi_full)
+  result <- StochVec(pi_full)
+  attr(result, "order") <- attr(P, "order", exact = TRUE)
+  result
 }
 
 # Grassmann, Taksar and Heyman (1985), doi:10.1287/opre.33.5.1107.

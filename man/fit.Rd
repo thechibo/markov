@@ -4,7 +4,7 @@
 \alias{fit}
 \title{Estimate a Markov Chain from One or More Trajectories}
 \usage{
-fit(x, init = "realized", states = NULL)
+fit(x, init = "realized", states = NULL, order = 1L)
 }
 \arguments{
 \item{x}{An atomic vector or factor of observed states in time order, or
@@ -18,15 +18,22 @@ observation. Missing values and empty state labels are not allowed.}
 Must be exactly one of:
 \describe{
 \item{\code{"uniform"}}{Uniform distribution over the state space.}
-\item{\code{"realized"}}{Empirical distribution of the initial states across paths; for one path, concentrated on its first state. This is the default choice.}
+\item{\code{"realized"}}{Empirical distribution of the initial states or
+histories across paths. This is the default.}
 \item{\code{"stationary"}}{The unique stationary distribution of the estimated transition matrix (via \code{stat()}).}
 }}
 
 \item{states}{Optional nonempty vector of distinct state values defining
-the state space and its order. It must include every observed state.}
+the alphabet and its order. It must include every observed state.
+For higher-order chains the matrix includes the histories observed
+in the paths, in first-appearance order.}
+
+\item{order}{A single positive integer giving the chain's order. For
+orders greater than one, every path must have at least \code{order}
+observations and original state labels cannot contain \code{-}.}
 }
 \value{
-A \code{MarkovChain} object.
+A \code{MarkovChain} object at the requested order.
 }
 \description{
 Estimates a time-homogeneous, discrete-time Markov chain from an observed
@@ -42,49 +49,30 @@ ordered levels. Otherwise, states follow their first appearance.
 Numeric state labels use additional precision when needed to distinguish
 values with identical default character representations.
 
-The function computes the empirical transition frequencies and normalizes by
-row to obtain a transition probability matrix. Counts are pooled over paths;
-no transitions are counted between the end of one path and the next path.
-For estimation, at least one transition must be observed across the paths.
+The conditional maximum likelihood estimate divides each transition
+count by its origin's total departures (Anderson and Goodman, 1957).
+For higher orders, the origins and destinations are overlapping
+histories. For example, the path \verb{a, b, c} contributes the transition
+\code{a-b} to \code{b-c} at order two. A path with exactly \code{order} observations
+contributes an initial history and zero transitions. Counts are pooled
+within paths, and estimation requires at least one observed transition.
 
-If a state never appears as an origin (i.e., it is never observed at times
-\verb{t = 1, ..., n-1}), the corresponding transition row has no empirical counts.
-In that case the function treats that state as absorbing (probability 1 on the
-diagonal) and emits a warning.
+At order one, a state with no observed departures is treated as
+absorbing and triggers a warning. At higher orders, a history with
+no observed departures causes an error identifying that history.
 
 The row-normalized transition matrix is validated by \code{\link[=StochMat]{StochMat()}}.
 }
 \examples{
-# Choose the transition probability matrix and the initial law of the MC
-a <- c(0.5, 0.5, 0)
-P <- matrix(c(0.3, 0.7, 0,
-              0.6, 0.1, 0.3,
-              0.5, 0,   0.5), nrow = 3, ncol = 3, byrow = TRUE)
-
-# Create a Markov Chain
-x <- MarkovChain(a = a, P = P)
-
-# Find Stationary distribution
-pi_vec <- stat(x)
-
-# Simulate a single trajectory of length m
-m <- 1e4
-traj <- sim(m, x)
-
-# Estimate the transition probability matrix
-y <- fit(traj)
-
-# Make a list of Markov Chains
-L <- MarkovChainList(list(x, y))
-L[[1]]
-
-# An order-two chain alternating between histories a-b and b-a.
-histories <- c("a-b", "b-a")
-P2 <- matrix(c(0, 1, 1, 0), nrow = 2,
-             dimnames = list(histories, histories))
-x2 <- MarkovChain(a = c("a-b" = 1, "b-a" = 0), P = P2, order = 2L)
-attr(x2, "order")
-get_state_names(x2)
+paths <- list(c("a", "b", "a", "b"), c("b", "a", "b"))
+x <- fit(paths, order = 2L)
+trans_counts(paths, order = 2L)
+sim(6, x, initial = "a-b")
+}
+\references{
+Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1), 89--110.
+\doi{10.1214/aoms/1177707039}.
 }
 \seealso{
 \code{\link[=trans_counts]{trans_counts()}}, \code{\link[=MarkovChain]{MarkovChain()}}, \code{\link[=sim]{sim()}}, \code{\link[=stat]{stat()}}

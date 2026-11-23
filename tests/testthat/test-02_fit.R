@@ -46,6 +46,56 @@ test_that("list counts preserve numeric identity and shared ordered levels", {
   expect_identical(rownames(trans_counts(ordered_paths)), c("a", "b"))
 })
 
+test_that("higher-order fits pool departures and initial histories separately", {
+  paths <- list(c("a", "b", "a", "b", "b", "a"), c("b", "a", "b", "a"),
+                c("b", "b"), c("b", "b"))
+  histories <- c("a-b", "b-a", "b-b")
+  expected <- matrix(c(0L, 2L, 1L,
+                       2L, 0L, 0L,
+                       0L, 1L, 0L), 3, byrow = TRUE,
+                     dimnames = list(histories, histories))
+  expect_identical(trans_counts(paths, order = 2L), expected)
+  expect_identical(trans_counts(paths, states = c("c", "b", "a"), order = 2L),
+                   expected)
+  x <- fit(paths, order = 2L)
+  expect_true(is.MarkovChain(x))
+  expect_identical(attr(x, "order"), 2L)
+  expect_equal(as.numeric(x$a), c(0.25, 0.25, 0.5))
+  expect_equal(as.numeric(x$P), as.numeric(expected / rowSums(expected)))
+  expect_equal(as.numeric(fit(paths, init = "uniform", order = 2L)$a),
+               rep(1 / 3, 3))
+  expect_equal(as.numeric(fit(paths, init = "stationary", order = 2L)$a),
+               c(3 / 7, 3 / 7, 1 / 7))
+})
+
+test_that("higher-order counting handles short paths and terminal histories", {
+  counts <- trans_counts(c("a", "b", "c"), order = 2L)
+  expect_identical(as.numeric(counts), c(0, 0, 1, 0))
+  expect_error(fit(c("a", "b", "c"), order = 2L),
+               "No observed departures from histories: .*b-c")
+  expect_equal(sum(trans_counts(c("a", "b"), order = 2L)), 0)
+  expect_error(fit(c("a", "b"), order = 2L), "At least one within-path transition")
+  expect_error(fit(list(c("a", "b", "a"), "a"), order = 2L),
+               "at least 2 observations.*Too short: 2")
+  expect_error(trans_counts(c("a-b", "b"), order = 2L),
+               "Original state labels cannot contain '-'")
+  expect_error(fit(c("a", "b", "a"), states = c("a", "b", "c-d"), order = 2L),
+               "Original state labels cannot contain '-'")
+  expect_error(trans_counts(c("a", "b"), order = 0L), "positive integer")
+  expect_identical(trans_counts(c("a-b", "b"), order = 1L),
+                   trans_counts(c("a-b", "b")))
+})
+
+test_that("higher-order fitted chains simulate and refit at the same order", {
+  path <- c("a", "b", "c", "a", "b", "c")
+  x <- fit(path, order = 3L)
+  actual <- sim(length(path), x, n = 3)
+  expect_identical(actual, matrix(rep(path, each = 3), 3))
+  expect_identical(fit(actual, order = 3L), x)
+  expect_identical(fit_parallel(x, identity, k = 1L, m = 6, n_workers = 1L), x)
+  expect_error(fit_parallel(x, identity, k = 1L, m = 3), ">= 4")
+})
+
 test_that("fit pools paths without between-path transitions", {
   x <- rbind(c("b", "a", "a"), c("a", "b", "b"), c("a", "a", "b"))
   fitted <- fit(x)

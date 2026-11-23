@@ -42,7 +42,7 @@ index_trajectories <- function(values, widths) {
 # State Names                      ----
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#' Get or Set State Names
+#' Get State or History Names
 #'
 #' @description
 #' Utilities for assigning and retrieving the state names associated with
@@ -51,10 +51,10 @@ index_trajectories <- function(values, widths) {
 #' `set_state_names()` assigns default sequential state names when names are
 #' missing. Existing names are preserved.
 #'
-#' `get_state_names()` retrieves the state names attached to an object.
+#' `get_state_names()` returns the original state labels.
+#' `get_histories()` returns the labels used to index the vector or matrix.
 #'
-#' @param x A `StochVec`, `StochMat`, or, for `get_state_names()`, a
-#'   `MarkovChain` object.
+#' @param x A `StochVec`, `StochMat`, or for the accessors, a `MarkovChain`.
 #' @param ... Additional arguments passed to methods. Currently unused.
 #'
 #' @details
@@ -68,14 +68,17 @@ index_trajectories <- function(values, widths) {
 #'
 #' State names must be unique, non-missing, and non-empty.
 #'
-#' For a `MarkovChain`, `get_state_names()` retrieves the row names of its
-#' transition matrix. For a higher-order chain, these are the complete
-#' history names, such as `"a-b"`, in matrix order.
+#' For a higher-order chain and its components, `get_state_names()`
+#' decodes histories and returns unique original labels in their first
+#' appearance order. `get_histories()` returns the encoded history names in
+#' matrix or vector order. At order one, both accessors return the literal
+#' state labels. Standalone vectors and matrices without order metadata
+#' are treated as order one.
 #'
 #' @return
 #' `set_state_names()` returns `x` with state names assigned where necessary.
 #'
-#' `get_state_names()` returns a character vector containing the state names.
+#' Both accessors return character vectors.
 #'
 #' @examples
 #' a <- StochVec(c(0.4, 0.6))
@@ -99,6 +102,15 @@ index_trajectories <- function(values, widths) {
 #'
 #' mc <- MarkovChain(a = named_a, P = named_P)
 #' get_state_names(mc)
+#'
+#' histories <- c("a-b", "b-a")
+#' P <- matrix(c(0, 1, 1, 0), 2, dimnames = list(histories, histories))
+#' mc <- MarkovChain(c("a-b" = 1, "b-a" = 0), P, order = 2L)
+#' get_state_names(mc)
+#' get_state_names(mc$P)
+#' get_histories(mc)
+#' get_histories(mc$a)
+#' get_histories(mc$P)
 #'
 #' @name state_names
 NULL
@@ -157,19 +169,64 @@ get_state_names <- function(x, ...) {
 #' @rdname state_names
 #' @export
 get_state_names.StochVec <- function(x, ...) {
-  names(x)
+  original_state_names(x)
 }
 
 #' @rdname state_names
 #' @export
 get_state_names.StochMat <- function(x, ...) {
-  rownames(x)
+  original_state_names(x)
 }
 
 #' @rdname state_names
 #' @export
 get_state_names.MarkovChain <- function(x, ...) {
-  rownames(x$P)
+  original_state_names(x)
+}
+
+original_state_names <- function(x) {
+  labels <- get_histories(x)
+  order <- attr(x, "order", exact = TRUE)
+  if (is.null(order) || order == 1L) return(labels)
+  unique(unlist(strsplit(labels, "-", fixed = TRUE), use.names = FALSE))
+}
+
+#' @rdname state_names
+#' @export
+get_histories <- function(x, ...) {
+  UseMethod("get_histories")
+}
+
+#' @rdname state_names
+#' @export
+get_histories.StochVec <- function(x, ...) {
+  names(x)
+}
+
+#' @rdname state_names
+#' @export
+get_histories.StochMat <- function(x, ...) {
+  rownames(x)
+}
+
+#' @rdname state_names
+#' @export
+get_histories.MarkovChain <- function(x, ...) {
+  get_histories(x$P)
+}
+
+#' @rdname state_names
+#' @export
+get_histories.default <- function(x, ...) {
+  stop("`x` must be a `StochVec`, a `StochMat`, or a `MarkovChain` object.",
+       call. = FALSE)
+}
+
+chain_state_components <- function(x) {
+  states <- get_histories(x)
+  order <- attr(x, "order", exact = TRUE)
+  if (is.null(order) || order == 1L) return(as.list(states))
+  strsplit(states, "-", fixed = TRUE)
 }
 
 validate_history_names <- function(states, order) {
@@ -200,6 +257,8 @@ get_state_names.default <- function(x, ...) {
 #'
 #' @description
 #' Returns the number of states in a Markov chain or stochastic matrix.
+#' For a higher-order chain, this is the number of history states in its
+#' transition matrix. Use [get_state_names()] for the original labels.
 #'
 #' @param x A `StochVec`, a `StochMat`, or a `MarkovChain` object.
 #'

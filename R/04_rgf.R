@@ -39,7 +39,7 @@
 rgf <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_rel_time(time)
-  up <- validate_avail_up(up, get_state_names(x))
+  up <- validate_avail_up(up, get_histories(x$P))
   profile <- bmp_survival(x, time, up)
   value <- rep(NaN, length(time))
   defined <- !is.na(profile$survival)
@@ -84,7 +84,7 @@ rgf <- function(x, time, up) {
 vcov_rgf <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_rel_time(time, scalar = TRUE)
-  up <- validate_avail_up(up, get_state_names(x))
+  up <- validate_avail_up(up, get_histories(x$P))
   survival <- bmp_survival(x, time, up)$survival
   if (is.na(survival) || survival <= 0) {
     stop("RG variance requires positive survival and a finite RG rate.",

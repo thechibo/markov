@@ -54,9 +54,9 @@ avail <- function(x, time, up) {
       !is_positive_integer(time)) {
     stop("`time` must be a nonempty positive integer vector.", call. = FALSE)
   }
-  up <- validate_avail_up(up, get_state_names(x))
+  up <- validate_avail_up(up, get_histories(x$P))
 
-  vec_ones <- as.numeric(get_state_names(x) %in% up)
+  vec_ones <- as.numeric(get_histories(x$P) %in% up)
   powers <- Ppowers(x$P, max(time))
   y <- numeric(length(time))
   for (i in seq_along(time)) {
@@ -106,10 +106,10 @@ vcov_avail <- function(x, time, up) {
 
   x <- validate_MarkovChain(x)
   validate_avail_time(time)
-  up <- validate_avail_up(up, get_state_names(x))
+  up <- validate_avail_up(up, get_histories(x$P))
 
   s <- matrix(0, ncol = nstates(x) ^ 2, nrow = 1)
-  vec_ones <- matrix(as.numeric(get_state_names(x) %in% up), nrow = 1)
+  vec_ones <- matrix(as.numeric(get_histories(x$P) %in% up), nrow = 1)
   # Ppowers() requires a positive highest exponent; time = 1 only uses P^0.
   powers <- Ppowers(x$P, max(1L, time - 1L))
 
@@ -148,11 +148,11 @@ vcov_avail <- function(x, time, up) {
 vcov_avail_sl <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_avail_time(time)
-  up <- validate_avail_up(up, get_state_names(x))
+  up <- validate_avail_up(up, get_histories(x$P))
 
   S <- vcov_pk_sl(x, time)
   k <- nstates(x)
-  destinations <- match(up, get_state_names(x))
+  destinations <- match(up, get_histories(x$P))
   coordinates <- as.vector(t(outer((seq_len(k) - 1L) * k,
                                    destinations, "+")))
   weights <- rep(as.numeric(x$a), each = length(destinations))

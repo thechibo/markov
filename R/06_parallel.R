@@ -6,17 +6,17 @@
 #' @param x A `MarkovChain` object.
 #' @param fun A function accepting a fitted `MarkovChain` as argument `x`.
 #' @param k A single positive integer giving the number of trajectories.
-#' @param m An integer of at least two giving the number of states observed per
-#'   trajectory (`m - 1` transitions).
+#' @param m An integer greater than the chain order giving the number of
+#'   original observations per trajectory.
 #' @param ... Additional arguments passed to `fun`.
 #' @param n_workers A single positive integer giving the maximum number of
 #'   local PSOCK workers. Set to one for sequential execution.
 #'
 #' @details
-#' Each fit estimates the transition matrix with [fit()] and retains the
-#' initial distribution from `x`. An error is raised if any trajectory omits
-#' a state, because the fit would have a smaller state space. Choose a
-#' trajectory length that gives adequate coverage of the states.
+#' Each fit estimates the transition matrix with [fit()] at the order of
+#' `x` and retains its initial distribution. A trajectory must cover all
+#' states or histories in `x`. At higher orders every history must also
+#' have an observed departure.
 #'
 #' Use [set.seed()] before calling this function for reproducible simulations
 #' with a fixed worker count. Workers use the calling session's library paths.
@@ -45,7 +45,7 @@ fit_parallel <- function(x, fun, k = 1e3, m = 500, ..., n_workers = 2L) {
     }
   }
   check_integer(k, "k")
-  check_integer(m, "m", minimum = 2L)
+  check_integer(m, "m", minimum = attr(x, "order", exact = TRUE) + 1L)
   check_integer(n_workers, "n_workers")
 
   iterations <- seq_len(k)
@@ -67,11 +67,13 @@ fit_parallel <- function(x, fun, k = 1e3, m = 500, ..., n_workers = 2L) {
 }
 
 estimate_trajectory <- function(i, chain, m, callback, args) {
-  fitted <- fit(sim(m, chain))
-  states <- get_state_names(chain)
-  if (!all(states %in% get_state_names(fitted))) {
+  order <- attr(chain, "order", exact = TRUE)
+  fitted <- fit(sim(m, chain), order = order)
+  states <- get_histories(chain$P)
+  if (!all(states %in% get_histories(fitted$P))) {
     stop(sprintf("Trajectory %d omitted at least one state.", i), call. = FALSE)
   }
-  fitted <- MarkovChain(a = chain$a, P = fitted$P[states, states, drop = FALSE])
+  fitted <- MarkovChain(a = chain$a, P = fitted$P[states, states, drop = FALSE],
+                        order = order)
   do.call(callback, c(list(x = fitted), args))
 }
