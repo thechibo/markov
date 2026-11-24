@@ -12,11 +12,16 @@
 #'   includes the entire starting history and must be at least the order of `x`.
 #' @param x A `MarkovChain` object.
 #' @param n A single positive integer giving the number of trajectories.
-#'   When omitted, infer it from the lengths of `m` and `initial`.
-#'   Each supplied vector must have length one or match `n`.
-#' @param initial A state name (order one) or encoded history name such as
-#'   `"a-b"` (order two). Supply one name for all trajectories or one per
-#'   trajectory in path order. By default, draw each start from `x$a`.
+#'   When omitted, infer it from `m` and any character vector in `initial`.
+#'   Each of those vectors must have length one or match `n`.
+#' @param initial The starting state or distribution. By default (`NULL`),
+#'   draw each start from `x$a`. Supply a character state name (order one)
+#'   or encoded history name such as `"a-b"` (order two) for a fixed start,
+#'   or one name per trajectory. A numeric probability vector specifies a
+#'   common distribution from which each trajectory draws its own start.
+#'   Supply one probability per state or history in [get_histories()] order,
+#'   or name every probability with its state or history to allow any order.
+#'   Probabilities must be finite, nonnegative, and sum to one within `1e-12`.
 #'
 #' @details
 #' For a higher-order chain, simulation writes the starting history in full.
@@ -43,11 +48,15 @@
 #' sim(m = 5, x = x)
 #' paths <- sim(m = 20, x = x, n = 10)
 #' fit(paths)
+#' sim(5, x, n = 3, initial = c("2" = 0.75, "1" = 0.25))
+#' sim(5, x, initial = rep(1 / nstates(x), nstates(x)))
+#' sim(5, x, initial = stat(x))  # When the stationary distribution is unique.
 #'
 #' histories <- c("a-b", "b-a")
 #' P2 <- matrix(c(0, 1, 1, 0), 2, dimnames = list(histories, histories))
 #' x2 <- MarkovChain(c("a-b" = 1, "b-a" = 0), P2, order = 2L)
 #' sim(5, x2, initial = "b-a")
+#' sim(5, x2, initial = c("b-a" = 0.8, "a-b" = 0.2))
 #' paths <- sim(c(4, 6), x2, initial = c("a-b", "b-a"))
 #' logLik(x2, paths, by_path = TRUE)
 sim <- function(m, x, n = 1, initial = NULL) {
@@ -55,7 +64,9 @@ sim <- function(m, x, n = 1, initial = NULL) {
       !is_positive_integer(m)) {
     stop("`m` must contain positive integers.", call. = FALSE)
   }
-  if (missing(n)) n <- max(length(m), length(initial))
+  if (missing(n)) {
+    n <- if (is.character(initial)) max(length(m), length(initial)) else length(m)
+  }
   if (length(n) != 1L || !is.null(dim(n)) || is.complex(n) ||
       !is_positive_integer(n)) {
     stop("`n` must be a single positive integer.", call. = FALSE)
@@ -75,22 +86,27 @@ sim <- function(m, x, n = 1, initial = NULL) {
   histories <- chain_state_components(x)
   last_labels <- vapply(histories, function(history) history[[order]],
                         character(1))
-  if (!is.null(initial) &&
-      (!is.character(initial) || !is.null(dim(initial)) ||
-       !all(initial %in% labels))) {
-    stop("`initial` must contain valid state or history names in `x`.",
-         call. = FALSE)
-  }
-  if (!is.null(initial) && !length(initial) %in% c(1L, n)) {
-    stop("`initial` must have length one or `n`.", call. = FALSE)
+  start_prob <- x$a
+  fixed <- integer()
+  if (is.numeric(initial) || is.complex(initial)) {
+    start_prob <- sim_start_prob(initial, labels)
+  } else if (!is.null(initial)) {
+    if (!is.character(initial) || !is.null(dim(initial)) || !all(initial %in% labels)) {
+      stop("`initial` must contain valid state or history names in `x`, or be a probability vector.",
+           call. = FALSE)
+    }
+    if (!length(initial) %in% c(1L, n)) {
+      stop("`initial` must have length one or `n`.", call. = FALSE)
+    }
+    fixed <- match(initial, labels)
   }
   lengths <- rep_len(m, n)
-  starts <- rep_len(match(initial, labels), n)
+  starts <- rep_len(fixed, n)
 
   draw_path <- function(i) {
     current <- starts[i]
     if (is.na(current)) {
-      current <- sample.int(length(labels), size = 1L, prob = x$a)
+      current <- sample.int(length(labels), size = 1L, prob = start_prob)
     }
     m <- lengths[i]
     path <- character(m)
@@ -112,4 +128,16 @@ sim <- function(m, x, n = 1, initial = NULL) {
   if (any(lengths != lengths[1L])) return(lapply(seq_len(n), draw_path))
   paths <- vapply(seq_len(n), draw_path, character(lengths[1L]))
   matrix(paths, nrow = n, ncol = lengths[1L], byrow = TRUE)
+}
+
+sim_start_prob <- function(initial, labels) {
+  if (is.complex(initial) || !is.null(dim(initial)) || length(initial) != length(labels)) {
+    stop("`initial` must be a numeric vector with one probability per state or history.",
+         call. = FALSE)
+  }
+  if (is.null(names(initial))) return(StochVec(initial))
+  if (!setequal(names(initial), labels)) {
+    stop("Names of `initial` must match the state or history names in `x`.", call. = FALSE)
+  }
+  StochVec(initial[labels])
 }

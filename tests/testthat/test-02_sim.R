@@ -268,3 +268,52 @@ test_that("matched simulation preserves the seeded sequence of draws", {
   set.seed(888)
   expect_identical(drawn, lapply(sizes, function(m) as.character(sim(m, x))))
 })
+
+test_that("sim draws initial states from a supplied distribution", {
+  states <- c("b", "a", "c")
+  P <- diag(3)
+  dimnames(P) <- list(states, states)
+  x <- MarkovChain(c(b = 1, a = 0, c = 0), P)
+  initial <- c(c = 0.25, a = 0.75, b = 0)
+  set.seed(208)
+  actual <- sim(1, x, n = 20, initial = initial)
+  set.seed(208)
+  expected <- replicate(20, states[sample.int(3, 1, prob = c(0, 0.75, 0.25))])
+  expect_identical(actual, matrix(expected, ncol = 1L))
+
+  expect_identical(sim(2, x, initial = c(0, 1, 0)), ordered(c("a", "a"), states))
+  expect_identical(sim(c(1, 2), x, initial = c(0, 1, 0)), list("a", c("a", "a")))
+  expect_identical(sim(1, x, initial = c(c = 0, a = 1 + 5e-13, b = 0)),
+                   ordered("a", states))
+  expect_identical(sim(1, x), ordered("b", states))
+})
+
+test_that("sim uses history probabilities for higher-order chains", {
+  histories <- c("a-b", "b-a")
+  P <- matrix(c(0, 1, 1, 0), 2, dimnames = list(histories, histories))
+  x <- MarkovChain(c("a-b" = 1, "b-a" = 0), P, order = 2L)
+  expect_identical(sim(3, x, initial = c("b-a" = 1, "a-b" = 0)),
+                   ordered(c("b", "a", "b"), c("a", "b")))
+  set.seed(619)
+  stationary <- sim(2, x, n = 12, initial = stat(x))
+  set.seed(619)
+  expect_identical(stationary, sim(2, x, n = 12, initial = c(0.5, 0.5)))
+  expect_error(sim(3, x, initial = c(a = 0.5, b = 0.5)), "must match.*history names")
+})
+
+test_that("sim rejects malformed initial probability vectors before drawing", {
+  x <- MarkovChain(c(1, 0), diag(2))
+  for (value in list(numeric(), 1, matrix(c(1, 0), 1), c(1 + 0i, 0 + 0i))) {
+    expect_error(sim(1, x, initial = value), "one probability per state or history")
+  }
+  for (value in list(c("1" = 0.5, "1" = 0.5), c("1" = 0.5, "3" = 0.5),
+                     setNames(c(0.5, 0.5), c("1", NA)))) {
+    expect_error(sim(1, x, initial = value), "Names of `initial` must match")
+  }
+  set.seed(123)
+  before <- .Random.seed
+  expect_error(sim(1, x, initial = c(0.5, 0.4)), "sum to 1")
+  expect_error(sim(1, x, initial = c(1.1, -0.1)), "nonnegative")
+  expect_error(sim(1, x, initial = c(NA, Inf)), "finite and non-missing")
+  expect_identical(.Random.seed, before)
+})

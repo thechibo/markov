@@ -1,0 +1,146 @@
+test_that("boot_mc fits a chain with a single state", {
+  paths <- list(rep("only", 4), rep("only", 5))
+  for (method in c("parametric", "multinomial", "ordinary")) {
+    result <- boot_mc(paths, R = 5L, sim = method)
+    expect_equal(result$summary$estimate, 1)
+    expect_equal(result$summary$lower, 1)
+    expect_equal(result$summary$upper, 1)
+  }
+  custom <- boot_mc(paths, function(mc) mc$P["only", "only"], R = 5L)
+  expect_equal(custom$summary$estimate, 1)
+})
+
+test_that("boot_mc runs each resampling design with all three interval methods", {
+  x <- rep(c("a", "a", "b", "a", "b", "b"), 25)
+  paths <- list(x, x[-1L], x[-(1:2)])
+  types <- c("percentile", "basic", "normal")
+  set.seed(676)
+  for (initial in list("realized", "uniform", c(b = 0.75, a = 0.25), "stationary")) {
+    result <- boot_mc(paths, R = 12, initial = initial, type = types)
+    expect_s3_class(result$boot, "boot")
+    expect_equal(result$boot$sim, "parametric")
+    expect_equal(result$summary$type, rep(types, 4))
+    expect_true(all(result$summary$n_usable == 12L))
+    expect_equal(unname(result$boot$t0), as.vector(t(fit(paths)$P)))
+  }
+  for (method in c("ordinary", "multinomial")) {
+    result <- boot_mc(paths, R = 12, sim = method, type = types)
+    expect_equal(result$summary$type, rep(types, 4))
+    expect_true(all(result$summary$n_usable == 12L))
+    expect_equal(unname(result$boot$t0), as.vector(t(fit(paths)$P)))
+  }
+})
+
+test_that("boot_mc interval bounds follow their definitions", {
+  x <- rep(c("a", "a", "b", "a", "b", "b"), 25)
+  set.seed(70)
+  result <- boot_mc(x, R = 100, sim = "multinomial", level = 0.9,
+                    type = c("percentile", "basic", "normal"))
+  draws <- result$boot$t[, "a -> b"]
+  original <- result$boot$t0[["a -> b"]]
+  q <- stats::quantile(draws, c(0.05, 0.95), names = FALSE)
+  rows <- subset(result$summary, from == "a" & to == "b")
+  expect_equal(rows$lower, c(q[1], 2 * original - q[2], mean(draws) - qnorm(0.95) * sd(draws)))
+  expect_equal(rows$upper, c(q[2], 2 * original - q[1], mean(draws) + qnorm(0.95) * sd(draws)))
+  expect_equal(rows$std.error, rep(sd(draws), 3))
+  expect_equal(rows$boot_mean, rep(mean(draws), 3))
+  expect_s3_class(boot::boot.ci(result$boot, type = "perc", index = 2), "bootci")
+})
+
+test_that("parametric resampling respects realized and supplied history starts", {
+  paths <- list(c("a", "b", "a", "b", "a", "b"), c("b", "a", "b", "a", "b"))
+  starts <- function(mc) c(ab = mc$a[["a-b"]], ba = mc$a[["b-a"]])
+  observed <- boot_mc(paths, starts, R = 10, order = 2)
+  supplied <- boot_mc(paths, starts, R = 10, order = 2,
+                      initial = c("b-a" = 1, "a-b" = 0))
+  expect_equal(unname(observed$boot$t), matrix(0.5, 10, 2))
+  expect_equal(unname(supplied$boot$t), cbind(rep(0, 10), rep(1, 10)))
+  set.seed(515)
+  uniform <- boot_mc(paths, starts, R = 25, order = 2, initial = "uniform")
+  set.seed(515)
+  stationary <- boot_mc(paths, starts, R = 25, order = 2, initial = "stationary")
+  expect_identical(uniform$boot$t, stationary$boot$t)
+  expect_true(length(unique(uniform$boot$t[, "ab"])) > 1)
+})
+
+test_that("ordinary resampling pools intact unequal-length paths", {
+  paths <- list(c("a", "a", "b", "b", "a"), c("b", "a", "b", "a", "b", "b"))
+  statistic <- function(mc) c(a_start = mc$a[["a"]], ab = mc$P["a", "b"])
+  set.seed(996)
+  result <- boot_mc(paths, statistic, R = 12, sim = "ordinary")
+  weights <- boot::boot.array(result$boot)
+  expected <- t(apply(weights, 1, function(w) {
+    # The second path has two a-to-b transitions. The first has one and one self-loop.
+    c(w[1] / sum(w), (w[1] + 2 * w[2]) / (2 * sum(w)))
+  }))
+  expect_equal(unname(result$boot$t), expected)
+  expect_equal(colnames(result$boot$t), c("a_start", "ab"))
+})
+
+test_that("multinomial draws match fixed row totals and keep the original starts", {
+  paths <- list(c("a", "a", "b", "b", "b", "a"), c("a", "b", "a", "b"))
+  counts <- trans_counts(paths)
+  set.seed(883)
+  result <- boot_mc(paths, R = 10, sim = "multinomial")
+  set.seed(883)
+  expected <- t(replicate(10, unlist(lapply(seq_len(nrow(counts)), function(i) {
+    n <- sum(counts[i, ])
+    rmultinom(1, n, counts[i, ])[, 1L] / n
+  }))))
+  expect_equal(unname(result$boot$t), unname(expected))
+  starts <- boot_mc(paths, function(mc) mc$a[["a"]], R = 5, sim = "multinomial")
+  expect_equal(unname(starts$boot$t), matrix(1, 5, 1))
+})
+
+test_that("parametric draws match an independent simulate and refit loop", {
+  x <- rep(c("a", "a", "b", "a", "b", "b"), 20)
+  paths <- list(x, x[-(1:3)])
+  fitted <- fit(paths)
+  starts <- vapply(paths, `[[`, character(1), 1L)
+  set.seed(129)
+  result <- boot_mc(paths, R = 10)
+  set.seed(129)
+  expected <- t(replicate(10, {
+    simulated <- sim(lengths(paths), fitted, initial = starts)
+    as.vector(t(fit(simulated, states = c("a", "b"))$P))
+  }))
+  expect_equal(unname(result$boot$t), expected)
+})
+
+test_that("boot_mc aligns named custom statistics and reports undefined components", {
+  x <- rep(c("a", "a", "b", "a", "b", "b"), 20)
+  paths <- list(x, c("b", x))
+  statistic <- function(mc) {
+    value <- c(a = mc$a[["a"]], b = mc$a[["b"]], missing = NA_real_)
+    if (mc$a[["a"]] == 0) rev(value) else value
+  }
+  set.seed(123)
+  expect_warning(result <- boot_mc(paths, statistic, R = 20, sim = "ordinary"),
+                 "20 of 20.*unestimable")
+  expect_equal(unname(result$boot$t[, "a"]), boot::boot.array(result$boot)[, 1L] / 2)
+  expect_equal(result$summary$n_usable, c(20, 20, 0))
+  expect_true(is.na(result$summary$lower[3L]))
+})
+
+test_that("boot_mc reports missing rows and validates the sampling design", {
+  paths <- list(rep("a", 4), rep("b", 6))
+  set.seed(12)
+  expect_warning(result <- boot_mc(paths, R = 40, sim = "ordinary"), "unestimable component")
+  expect_true(all(result$summary$n_usable < 40L))
+  expect_equal(result$summary$lower, c(1, 0, 0, 1))
+  set.seed(12)
+  expect_warning(custom <- boot_mc(paths, function(mc) mc$P["a", "a"], R = 40,
+                                  sim = "ordinary"), "unestimable component")
+  expect_lt(custom$summary$n_usable, min(result$summary$n_usable))
+  expect_warning(partial <- boot_mc(c("a", "a", "b"), R = 5, sim = "multinomial"),
+                 "5 of 5.*unestimable")
+  expect_equal(partial$summary$n_usable, c(5, 5, 0, 0))
+  expect_true(all(is.na(partial$summary$lower[3:4])))
+  expect_error(boot_mc(c("a", "b"), R = 2), "observed departure")
+  expect_error(boot_mc(paths, R = 2, initial = "stationary"), "unique stationary")
+  expect_error(boot_mc(paths, R = 2, sim = "ordinary", initial = "uniform"), "applies only")
+  expect_error(boot_mc(paths[[1]], R = 2, sim = "ordinary"), "at least two independent paths")
+  expect_error(boot_mc(paths, R = 1), "integer of at least two")
+  expect_error(boot_mc(paths, R = 2, level = 1), "between zero and one")
+  expect_error(boot_mc(paths, statistic = function(mc) matrix(1), R = 2), "numeric vector")
+})

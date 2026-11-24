@@ -14,12 +14,17 @@ includes the entire starting history and must be at least the order of \code{x}.
 \item{x}{A \code{MarkovChain} object.}
 
 \item{n}{A single positive integer giving the number of trajectories.
-When omitted, infer it from the lengths of \code{m} and \code{initial}.
-Each supplied vector must have length one or match \code{n}.}
+When omitted, infer it from \code{m} and any character vector in \code{initial}.
+Each of those vectors must have length one or match \code{n}.}
 
-\item{initial}{A state name (order one) or encoded history name such as
-\code{"a-b"} (order two). Supply one name for all trajectories or one per
-trajectory in path order. By default, draw each start from \code{x$a}.}
+\item{initial}{The starting state or distribution. By default (\code{NULL}),
+draw each start from \code{x$a}. Supply a character state name (order one)
+or encoded history name such as \code{"a-b"} (order two) for a fixed start,
+or one name per trajectory. A numeric probability vector specifies a
+common distribution from which each trajectory draws its own start.
+Supply one probability per state or history in \code{\link[=get_histories]{get_histories()}} order,
+or name every probability with its state or history to allow any order.
+Probabilities must be finite, nonnegative, and sum to one within \code{1e-12}.}
 }
 \value{
 If \code{n = 1}, an ordered factor of length \code{m} with one level per original
@@ -46,11 +51,15 @@ set.seed(1)
 sim(m = 5, x = x)
 paths <- sim(m = 20, x = x, n = 10)
 fit(paths)
+sim(5, x, n = 3, initial = c("2" = 0.75, "1" = 0.25))
+sim(5, x, initial = rep(1 / nstates(x), nstates(x)))
+sim(5, x, initial = stat(x))  # When the stationary distribution is unique.
 
 histories <- c("a-b", "b-a")
 P2 <- matrix(c(0, 1, 1, 0), 2, dimnames = list(histories, histories))
 x2 <- MarkovChain(c("a-b" = 1, "b-a" = 0), P2, order = 2L)
 sim(5, x2, initial = "b-a")
+sim(5, x2, initial = c("b-a" = 0.8, "a-b" = 0.2))
 paths <- sim(c(4, 6), x2, initial = c("a-b", "b-a"))
 logLik(x2, paths, by_path = TRUE)
 }
