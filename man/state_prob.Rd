@@ -4,23 +4,30 @@
 \alias{state_prob}
 \title{Forecast State Occupancy}
 \usage{
-state_prob(x, time, initial = NULL)
+state_prob(x, time, initial = NULL, type = c("state", "history"))
 }
 \arguments{
 \item{x}{A valid \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}} object.}
 
 \item{time}{A nonempty vector of nonnegative integer steps less than
-\code{.Machine$integer.max}. Step zero returns the initial distribution.}
+\code{.Machine$integer.max}. Step zero is the starting state or the last
+observation of the starting history. Step one is the next observation.}
 
-\item{initial}{A single state name or a numeric probability vector.
-Named probabilities are matched to state names. An unnamed vector
-follows transition matrix order. By default, use the initial
-distribution of a \code{MarkovChain} or uniform probabilities for a
-\code{StochMat}.}
+\item{initial}{A single state name for a first-order chain, a single
+history name for a higher-order chain, or a numeric probability vector
+over all states or histories, respectively. Named probabilities are
+matched to labels, and unnamed probabilities follow transition matrix
+order. The default uses the initial distribution of a \code{MarkovChain}
+or uniform probabilities over the rows of a \code{StochMat}.}
+
+\item{type}{Output columns. Use \code{"state"} (default) for original states
+or \code{"history"} for transition matrix histories. The two outputs coincide
+for first-order chains.}
 }
 \value{
 A numeric matrix with one row per requested time, in input
-order including duplicates, and one column per state.
+order including duplicates. Columns follow \code{\link[=get_state_names]{get_state_names()}} for
+original states and \code{\link[=get_histories]{get_histories()}} for histories.
 }
 \description{
 Forecast State Occupancy
@@ -29,10 +36,35 @@ Forecast State Occupancy
 For initial row vector \eqn{a}, the distribution at time
 \eqn{t} is \eqn{a P^t}. Successive distributions are propagated
 in time order, using repeated squaring across gaps.
+
+For a higher-order chain, this calculation gives a probability for
+each history. The original-state probability sums the probabilities
+of all histories ending in that state. This also applies at step zero.
+For forecasts conditional on an observed path, join the last
+\eqn{k} observations from oldest to most recent with \code{"-"}, where
+\eqn{k} is the model order.
+
+A \code{StochMat} carrying the order metadata of a higher-order chain
+follows the same rules. A standalone matrix without order metadata
+treats each row label as a state. Use \code{type = "history"} to recover
+the transition matrix columns returned by earlier versions for
+higher-order chains.
 }
 \examples{
 P <- StochMat(matrix(c(0.75, 0.25, 0.5, 0.5), 2, byrow = TRUE))
 state_prob(P, time = 0:5, initial = "1")
+
+histories <- c("a-a", "a-b", "b-a", "b-b")
+P2 <- matrix(c(0.7, 0.3, 0, 0,
+               0, 0, 0.6, 0.4,
+               0.2, 0.8, 0, 0,
+               0, 0, 0.3, 0.7),
+             nrow = 4, byrow = TRUE, dimnames = list(histories, histories))
+chain <- MarkovChain(setNames(c(1, 0, 0, 0), histories), P2, order = 2)
+path <- c("b", "a", "a", "b")
+recent <- paste(tail(path, 2), collapse = "-")
+state_prob(chain, time = 0:3, initial = recent)
+state_prob(chain, time = 0:3, initial = recent, type = "history")
 }
 \references{
 Grinstead, C. M., and Snell, J. L. (1997). \emph{Introduction to
@@ -40,5 +72,5 @@ Probability}, 2nd revised edition. American Mathematical Society.
 \url{https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html}
 }
 \seealso{
-\code{\link[=visits_mean]{visits_mean()}}, \code{\link[=stat]{stat()}}, \code{\link[=plot_fit]{plot_fit()}}
+\code{\link[=visits_mean]{visits_mean()}}, \code{\link[=stat]{stat()}}, \code{\link[=sim]{sim()}}, \code{\link[=plot_fit]{plot_fit()}}
 }

@@ -21,6 +21,30 @@ test_that("MTTF calculations preserve rare exit probabilities", {
   }
 })
 
+test_that("mean exit times and variances preserve rare exits from multistate blocks", {
+  p <- 1e-18
+  x <- MarkovChain(c(1, 0, 0), matrix(c(
+    0.75, 0.25, 0, 1 - p, 0, p, 0, 0.5, 0.5
+  ), 3, byrow = TRUE))
+  expect_equal(mttf(x, 1:2) * p, 5, tolerance = 1e-12)
+  expect_equal(mttr(x, 1:2) * p, 5, tolerance = 1e-12)
+  fundamental <- matrix(c(4, 1, 4 * (1 - p), 1), 2, byrow = TRUE)
+  expect_equal(unname(solve_exit(x, c("1", "2"))) * p, fundamental,
+               tolerance = 1e-12)
+
+  # Each operational state has the same exit probability. The mean is
+  # geometric and the stationary operational mass is 1 / (1 + 2 * p).
+  mix <- c(0.13, 0.29, 0.58)
+  P <- rbind(matrix(rep(c((1 - p) * mix, p), 3), 3, byrow = TRUE),
+             c(0.5 * mix, 0.5))
+  x <- MarkovChain(c(mix, 0), P)
+  expected_variance <- (1 - p) * (1 + 2 * p) / p^3
+  expect_equal(mttf(x, 1:3) * p, 1, tolerance = 1e-12)
+  for (variance in list(var_mttf, var_mttf_sl, var_mttr)) {
+    expect_equal(variance(x, 1:3) / expected_variance, 1, tolerance = 1e-12)
+  }
+})
+
 test_that("MTTF selectors use positions or names and ignore input order", {
   P <- matrix(c(0.6, 0.3, 0.1, 0.2, 0.5, 0.3, 0.4, 0.1, 0.5),
               nrow = 3, byrow = TRUE)

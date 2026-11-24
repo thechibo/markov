@@ -41,6 +41,24 @@ This function returns:
 stationary distributions of the corresponding recurrent classes.
 }
 }
+\section{Numerical underflow}{
+
+Products of very small transition probabilities can underflow during
+elimination. A positive stationary probability can then be reported as
+zero, even if that probability alone is representable in double precision.
+In an irreducible chain, every state has positive stationary probability.
+An apparent zero in that setting can lead to nonfinite covariance estimates
+from \code{\link[=vcov_p]{vcov_p()}} and functions that use the same stationary weights.
+
+In this example, the stationary weight of state 3 is \code{p / (1 + p)}.
+An intermediate product of two probabilities of size \code{p} can round to zero.
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{p <- 1e-200
+rare <- StochMat(rbind(c(1 - p, p, 0), c(1 - p, 0, p), c(0, p, 1 - p)))
+stat(rare)
+}\if{html}{\out{</div>}}
+}
+
 \examples{
 # Choose the transition probability matrix and the initial law of the MC
 a <- c(0.5, 0.5, 0)

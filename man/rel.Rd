@@ -33,8 +33,9 @@ where \eqn{a_U} is the initial distribution restricted to the operational
 states and \eqn{r} is their number. Neither \eqn{a_U} nor \eqn{Q} is
 renormalized. In particular, \eqn{R(0) = \sum_{i \in U} a_i}.
 Paths that leave \code{up} and subsequently return do not contribute to
-reliability. Powers of the restricted block are computed by \code{\link[=Ppowers]{Ppowers()}},
-without an eigendecomposition.
+reliability. The calculation advances the vector of surviving state
+probabilities between requested times. Matrix powers by squaring handle
+gaps, while consecutive times use one matrix-vector product per step.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)

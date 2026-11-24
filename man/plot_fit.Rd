@@ -16,7 +16,9 @@ plot_fit(
 \arguments{
 \item{x}{A valid \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}} object.}
 
-\item{paths}{Observed paths in the formats accepted by \code{\link[=fit]{fit()}}.}
+\item{paths}{Observed paths in the formats accepted by \code{\link[=fit]{fit()}}. Each path
+must have at least as many observations as the model order, and its
+starting state or history must be present in the model.}
 
 \item{main}{Plot title.}
 
@@ -26,20 +28,30 @@ plot_fit(
 }
 \value{
 Invisibly returns a list with \code{time} (step numbers), \code{observed}
-and \code{fitted} (time-by-state matrices), and \code{n} (path counts per step).
+and \code{fitted} (time-by-original-state matrices with columns in
+\code{\link[=get_state_names]{get_state_names()}} order), and \code{n} (path counts per step).
 }
 \description{
 Plot Observed and Fitted State Occupancy
 }
 \details{
 At each step, compare the observed proportions with fitted
-probabilities conditional on the starting states of paths still
-observed at that step. Time zero corresponds to the first observation
-of each path. The comparison uses a common transition matrix.
+probabilities averaged over paths still observed at that step.
+Each fitted probability is conditional on the first \eqn{k}
+observations of its path, where \eqn{k} is the order of the model.
+Time zero is the \eqn{k}th observation, and time one is the next
+observation. For a higher-order chain, fitted probabilities for an
+original state sum the probabilities of histories ending in that
+state, as in \code{\link[=state_prob]{state_prob()}}. The comparison uses a common transition
+matrix. A \code{StochMat} with higher-order metadata uses the same rules.
 }
 \examples{
 paths <- list(c("a", "b", "a"), c("b", "b"))
 plot_fit(fit(paths), paths)
+
+paths <- list(rep(c("a", "a", "b", "b"), 3),
+              rep(c("b", "b", "a", "a"), 2))
+plot_fit(fit(paths, order = 2), paths)
 }
 \seealso{
 \code{\link[=fit]{fit()}}, \code{\link[=state_prob]{state_prob()}}

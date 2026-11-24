@@ -20,6 +20,7 @@
 #' \eqn{I_r-P_{\mathcal{U},\mathcal{U}}} is invertible. The asymptotic
 #' variance additionally requires an irreducible chain and treats the initial
 #' distribution as fixed.
+#' The exit system is computed with the solver documented in [solve_exit()].
 #'
 #' Let \eqn{\mathcal{U}} denote the set of operational states,
 #' \eqn{P_{\mathcal{U},\mathcal{U}}} be the submatrix of transition
@@ -73,6 +74,9 @@
 #'
 #' The MTTF \eqn{\psi} is returned by this function.
 #' The asymptotic variance \eqn{\sigma_\psi^2} is returned by [var_mttf()].
+#' The implementation evaluates each row's covariance contribution as a
+#' weighted variance of centered derivatives to preserve small contributions
+#' from rare exits.
 #'
 #' @return
 #' A numeric scalar giving the expected number of discrete-time transitions
@@ -94,10 +98,8 @@ mttf <- function(x, up) {
   x <- validate_MarkovChain(x)
   up <- validate_mttf_up(up, get_histories(x$P))
 
-  r <- length(up)
-  vec_ones <- rep(1, r)
-  B <- solve(I_minus_P(x$P, up))
-  as.numeric(x$a[up] %*% B %*% vec_ones)
+  exit_times <- solve_exit_validated(x$P, up, rep(1, length(up)))
+  as.numeric(x$a[up] %*% exit_times)
 
 }
 
@@ -195,20 +197,12 @@ var_mttf <- function(x, up) {
   x <- validate_MarkovChain(x)
   up <- validate_mttf_up(up, get_histories(x$P))
 
-  s <- nstates(x)
   r <- length(up)
   vec_ones <- rep(1, r)
-  state_names <- get_histories(x$P)
-  Nu <- solve(I_minus_P(x$P, up))
+  Nu <- solve_exit_validated(x$P, up, diag(r))
 
   M <- kp(x$a[up] %*% Nu, t(vec_ones) %*% t(Nu))
-
-  upmat <- matrix(FALSE, nrow = s, ncol = s,
-                  dimnames = list(state_names, state_names))
-  upmat[up, up] <- TRUE
-  upvec <- as.vector(upmat)
-
-  as.vector(M %*% vcov_p(x)[upvec, upvec] %*% t(M))
+  mttf_gradient_variance(x$P, up, M)
 
 }
 
@@ -250,17 +244,25 @@ var_mttf_sl <- function(x, up) {
   x <- validate_MarkovChain(x)
   up <- validate_mttf_up(up, get_histories(x$P))
 
-  psi_prime <- deriv_psi(x, up)
-  s <- nstates(x)
-  state_names <- get_histories(x$P)
+  mttf_gradient_variance(x$P, up, deriv_psi(x, up))
 
-  upmat <- matrix(FALSE, nrow = s, ncol = s,
-                  dimnames = list(state_names, state_names))
-  upmat[up, up] <- TRUE
-  upvec <- as.vector(upmat)
+}
 
-  as.vector(t(psi_prime) %*% vcov_p(x)[upvec, upvec] %*% psi_prime)
-
+# Center each row of derivatives before evaluating its multinomial variance.
+mttf_gradient_variance <- function(P, up, gradient) {
+  stationary <- stationary_for_covariance(P)
+  states <- get_histories(P)
+  derivatives <- matrix(0, length(up), length(states))
+  derivatives[, match(up, states)] <- matrix(gradient, length(up), byrow = TRUE)
+  sum(vapply(seq_along(up), function(i) {
+    p <- P[up[i], ]
+    positive <- p > 0
+    shifted <- derivatives[i, positive] - derivatives[i, which.max(p)]
+    p <- p[positive]
+    centered <- shifted - sum(p * shifted)
+    weighted <- centered * (sqrt(p) / sqrt(stationary[up[i]]))
+    sum(weighted^2)
+  }, numeric(1)))
 }
 
 #' @rdname var_mttf_sl
@@ -272,7 +274,7 @@ deriv_psi <- function(x, up) {
   s1 <- length(up)
   psi_prime <- numeric(s1 ^ 2)
   col_ones <- matrix(1, ncol = 1, nrow = s1)
-  Lambda <- solve(I_minus_P(x$P, up))
+  Lambda <- solve_exit_validated(x$P, up, diag(s1))
 
   for (i in 1:(s1 ^ 2)) {
     mat <- matrix(cron(i, s1 ^ 2), nrow = s1, ncol = s1, byrow = TRUE)

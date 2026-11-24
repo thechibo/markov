@@ -105,6 +105,12 @@ lambda_block <- function(p) {
 #'   -
 #'   p_{i\bullet}p_{i\bullet}^{\mathsf T}, \qquad i = 1,\ldots,s.
 #' }
+#' @section Numerical underflow:
+#' Each row's covariance block is divided by its stationary probability.
+#' If a positive stationary probability rounds to zero during the calculation
+#' described in [stat()], the corresponding covariance entries can be `Inf`
+#' or `NaN`. Check for nonfinite entries before using covariance estimates
+#' from chains with transitions of extreme magnitude.
 #'
 #' @return
 #' A numeric block-diagonal matrix of dimension \eqn{s^2 \times s^2},

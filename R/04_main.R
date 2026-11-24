@@ -13,12 +13,15 @@
 #' Let \eqn{D} be the set of non-operational states and
 #' \eqn{T_U = \inf\{t \geq 0 : X_t \notin D\}}. Maintainability is
 #' \deqn{M(t) = \Pr(T_U \leq t) = 1 - Q(t),}
-#' where \eqn{Q(t)} is the down-state survival curve. This function computes
-#' `1 - dssc(x, time, down)`, as in Proposition 10 of Gavrilopoulos,
-#' Trevezas, and Votsi (2026).
+#' where \eqn{Q(t)} is the down-state survival curve, as in Proposition 10
+#' of Gavrilopoulos, Trevezas, and Votsi (2026). The calculation accumulates
+#' first-recovery probabilities in an absorbing state. Transitions into that
+#' state use the entries from down to up in the full transition matrix,
+#' preserving small recovery probabilities when down-state survival rounds
+#' to one. Matrix powers by squaring advance between requested times.
 #'
 #' The initial distribution is not renormalized. Consequently,
-#' \eqn{M(0) = 1 - \sum_{i \in D} a_i}: paths starting operational have
+#' \eqn{M(0) = \sum_{i \notin D} a_i}: paths starting operational have
 #' recovery time zero. To obtain maintainability conditional on starting
 #' down, supply an initial distribution supported on `down`. Paths that
 #' recover and subsequently fail still contribute to maintainability.
@@ -35,7 +38,30 @@
 #' vcov_main_sl(x, time = 3L, down = 2L)
 #' @export
 main <- function(x, time, down) {
-  1 - dssc(x, time = time, down = down)
+  x <- validate_MarkovChain(x)
+  validate_rel_time(time)
+  states <- get_histories(x$P)
+  down <- validate_avail_up(down, states)
+  up <- setdiff(states, down)
+  if (!length(down)) return(rep(1, length(time)))
+  if (!length(up)) return(numeric(length(time)))
+
+  # The final state accumulates all paths that have recovered by this time.
+  exit <- rowSums(x$P[down, up, drop = FALSE])
+  transition <- rbind(cbind(x$P[down, down, drop = FALSE], exit),
+                      c(rep(0, length(down)), 1))
+  current <- c(as.numeric(x$a[down]), sum(x$a[up]))
+  recovered <- length(current)
+
+  steps <- sort(unique(time))
+  gaps <- diff(c(0, steps))
+  powers <- matrix_squares(transition, max(gaps), stochastic = TRUE)
+  result <- numeric(length(steps))
+  for (i in seq_along(steps)) {
+    current <- apply_matrix_power(powers, gaps[i], current, row = TRUE)
+    result[i] <- current[recovered]
+  }
+  pmin(1, result[match(time, steps)])
 }
 
 #' Asymptotic Variance of Maintainability

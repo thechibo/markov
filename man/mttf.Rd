@@ -28,6 +28,7 @@ The operational subchain must be transient, so that
 \eqn{I_r-P_{\mathcal{U},\mathcal{U}}} is invertible. The asymptotic
 variance additionally requires an irreducible chain and treats the initial
 distribution as fixed.
+The exit system is computed with the solver documented in \code{\link[=solve_exit]{solve_exit()}}.
 
 Let \eqn{\mathcal{U}} denote the set of operational states,
 \eqn{P_{\mathcal{U},\mathcal{U}}} be the submatrix of transition
@@ -81,6 +82,9 @@ and
 
 The MTTF \eqn{\psi} is returned by this function.
 The asymptotic variance \eqn{\sigma_\psi^2} is returned by \code{\link[=var_mttf]{var_mttf()}}.
+The implementation evaluates each row's covariance contribution as a
+weighted variance of centered derivatives to preserve small contributions
+from rare exits.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)

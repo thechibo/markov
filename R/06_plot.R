@@ -115,33 +115,47 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
 #' Plot Observed and Fitted State Occupancy
 #'
 #' @inheritParams hitting
-#' @param paths Observed paths in the formats accepted by [fit()].
+#' @param paths Observed paths in the formats accepted by [fit()]. Each path
+#'   must have at least as many observations as the model order, and its
+#'   starting state or history must be present in the model.
 #' @param main Plot title.
 #' @param xlab,ylab Axis labels.
 #' @param ... Additional arguments to [graphics::matplot()], such as `ylim`.
 #' @details At each step, compare the observed proportions with fitted
-#'   probabilities conditional on the starting states of paths still
-#'   observed at that step. Time zero corresponds to the first observation
-#'   of each path. The comparison uses a common transition matrix.
+#'   probabilities averaged over paths still observed at that step.
+#'   Each fitted probability is conditional on the first \eqn{k}
+#'   observations of its path, where \eqn{k} is the order of the model.
+#'   Time zero is the \eqn{k}th observation, and time one is the next
+#'   observation. For a higher-order chain, fitted probabilities for an
+#'   original state sum the probabilities of histories ending in that
+#'   state, as in [state_prob()]. The comparison uses a common transition
+#'   matrix. A `StochMat` with higher-order metadata uses the same rules.
 #' @return Invisibly returns a list with `time` (step numbers), `observed`
-#'   and `fitted` (time-by-state matrices), and `n` (path counts per step).
+#'   and `fitted` (time-by-original-state matrices with columns in
+#'   [get_state_names()] order), and `n` (path counts per step).
 #' @examples
 #' paths <- list(c("a", "b", "a"), c("b", "b"))
 #' plot_fit(fit(paths), paths)
+#'
+#' paths <- list(rep(c("a", "a", "b", "b"), 3),
+#'               rep(c("b", "b", "a", "a"), 2))
+#' plot_fit(fit(paths, order = 2), paths)
 #' @seealso [fit()], [state_prob()]
 #' @export
 plot_fit <- function(x, paths, main = "Observed and fitted occupancy",
                      xlab = "Step", ylab = "State probability", ...) {
   P <- mc_matrix(x)
-  paths <- observed_paths(paths, rownames(P))
+  paths <- observed_paths(paths, get_state_names(P))
   comparison <- occupancy_comparison(P, paths)
-  colors <- grDevices::hcl.colors(nrow(P), "Dark 3")
+  states <- colnames(comparison$observed)
+  nstates <- length(states)
+  colors <- grDevices::hcl.colors(nstates, "Dark 3")
   graphics::matplot(comparison$time, cbind(comparison$observed, comparison$fitted),
                     type = "o", col = rep(colors, 2L),
-                    lty = rep(c(1L, 2L), each = nrow(P)),
-                    pch = rep(c(16L, 1L), each = nrow(P)),
+                    lty = rep(c(1L, 2L), each = nstates),
+                    pch = rep(c(16L, 1L), each = nstates),
                     main = main, xlab = xlab, ylab = ylab, ...)
-  graphics::legend("topright", legend = rownames(P), col = colors, lty = 1,
+  graphics::legend("topright", legend = states, col = colors, lty = 1,
                    bty = "n", title = "State")
   graphics::legend("bottomright", legend = c("Observed", "Fitted"),
                    lty = c(1L, 2L), pch = c(16L, 1L), bty = "n")
@@ -149,25 +163,53 @@ plot_fit <- function(x, paths, main = "Observed and fitted occupancy",
 }
 
 occupancy_comparison <- function(P, paths) {
-  horizon <- max(paths$widths)
-  nstates <- nrow(P)
-  time <- seq_len(horizon) - 1L
-  start <- paths$ids[paths$first]
-  origins <- sort(unique(start))
-  n <- rev(cumsum(rev(tabulate(paths$widths, horizon))))
-  observed <- matrix(tabulate(sequence(paths$widths) +
-                               (paths$ids - 1) * horizon, horizon * nstates),
-                     horizon, nstates, dimnames = list(time, rownames(P))) / n
+  widths <- paths$widths
+  ids <- paths$ids
+  states <- paths$states
+  start <- ids[paths$first]
+  order <- attr(P, "order", exact = TRUE)
+  group <- NULL
+  if (!is.null(order) && order > 1L) {
+    short <- which(widths < order)
+    if (length(short)) {
+      stop(sprintf("Paths must have at least %d observations. Too short: %s.",
+                   order, paste(short, collapse = ", ")), call. = FALSE)
+    }
+    histories <- history_labels_at(states[ids], paths$first, order)
+    start <- match(histories, get_histories(P))
+    if (anyNA(start)) {
+      missing <- unique(histories[is.na(start)])
+      stop("Starting histories absent from the model: ",
+           paste(sQuote(missing), collapse = ", "), ".", call. = FALSE)
+    }
+    widths <- widths - (order - 1L)
+    first <- paths$first + (order - 1L)
+    ids <- ids[rep.int(first - 1L, widths) + sequence(widths)]
+    group <- history_end_groups(P, states, order)
+    columns <- sort(unique(group))
+  }
 
-  # Each row counts the starting states of paths ending at that step.
-  ending <- matrix(tabulate(paths$widths +
-                             (match(start, origins) - 1) * horizon,
+  horizon <- max(widths)
+  nstates <- length(states)
+  time <- seq_len(horizon) - 1L
+  origins <- sort(unique(start))
+  n <- rev(cumsum(rev(tabulate(widths, horizon))))
+  observed <- matrix(tabulate(sequence(widths) + (ids - 1) * horizon, horizon * nstates),
+                     horizon, nstates, dimnames = list(time, states)) / n
+
+  # Count path endings by follow-up step and starting state or history.
+  ending <- matrix(tabulate(widths + (match(start, origins) - 1) * horizon,
                            horizon * length(origins)), horizon)
   active <- colSums(ending)
-  conditional <- outer(origins, seq_len(nstates), "==") * 1
-  fitted <- observed
+  conditional <- outer(origins, seq_len(nrow(P)), "==") * 1
+  fitted <- matrix(0, horizon, nstates, dimnames = dimnames(observed))
   for (step in seq_len(horizon)) {
-    fitted[step, ] <- as.numeric((active / n[step]) %*% conditional)
+    probabilities <- as.numeric((active / n[step]) %*% conditional)
+    if (is.null(group)) {
+      fitted[step, ] <- probabilities
+    } else {
+      fitted[step, columns] <- rowsum(probabilities, group)[, 1L]
+    }
     if (step < horizon) {
       active <- active - ending[step, ]
       conditional <- conditional %*% P

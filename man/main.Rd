@@ -30,12 +30,15 @@ operational state by the requested time, including time zero.
 Let \eqn{D} be the set of non-operational states and
 \eqn{T_U = \inf\{t \geq 0 : X_t \notin D\}}. Maintainability is
 \deqn{M(t) = \Pr(T_U \leq t) = 1 - Q(t),}
-where \eqn{Q(t)} is the down-state survival curve. This function computes
-\code{1 - dssc(x, time, down)}, as in Proposition 10 of Gavrilopoulos,
-Trevezas, and Votsi (2026).
+where \eqn{Q(t)} is the down-state survival curve, as in Proposition 10
+of Gavrilopoulos, Trevezas, and Votsi (2026). The calculation accumulates
+first-recovery probabilities in an absorbing state. Transitions into that
+state use the entries from down to up in the full transition matrix,
+preserving small recovery probabilities when down-state survival rounds
+to one. Matrix powers by squaring advance between requested times.
 
 The initial distribution is not renormalized. Consequently,
-\eqn{M(0) = 1 - \sum_{i \in D} a_i}: paths starting operational have
+\eqn{M(0) = \sum_{i \notin D} a_i}: paths starting operational have
 recovery time zero. To obtain maintainability conditional on starting
 down, supply an initial distribution supported on \code{down}. Paths that
 recover and subsequently fail still contribute to maintainability.

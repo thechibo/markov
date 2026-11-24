@@ -66,6 +66,15 @@ models all use the same alphabet and were fitted by maximum likelihood
 on the same scored transitions. For different orders, trim the
 training prefixes of lower-order models accordingly.
 }
+\section{Numerical precision}{
+
+\code{logLik()} sums the logarithms of the stored transition probabilities.
+A nearly certain self-transition can round to one in double precision,
+so its contribution is zero. For example, a self-transition with an exit
+probability of \code{1e-18} has a log contribution of about \code{-1e-18}. With one
+million observed self-transitions, the omitted sum is about \code{-1e-12}.
+}
+
 \examples{
 path <- c("a", "b", "a", "b", "b", "a", "b", "a")
 mc2 <- fit(path, order = 2L)
@@ -76,6 +85,11 @@ logLik(mc2, paths = list(full = path, short = path[1:4]), by_path = TRUE)
 mc1 <- fit(path[-1L])
 AIC(mc1, mc2, paths = path)
 BIC(mc1, mc2, paths = path)
+
+p <- 1e-18
+rare <- MarkovChain(c(1, 0), matrix(c(1 - p, p, 0.5, 0.5), 2, byrow = TRUE))
+logLik(rare, paths = rep("1", 4))
+3 * log1p(-p) # Reference for the three self-transitions
 }
 \references{
 Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about

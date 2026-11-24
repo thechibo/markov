@@ -33,6 +33,22 @@
 #'   \item otherwise a list of `StochVec` objects, containing extremal
 #'   stationary distributions of the corresponding recurrent classes.
 #' }
+#' @section Numerical underflow:
+#' Products of very small transition probabilities can underflow during
+#' elimination. A positive stationary probability can then be reported as
+#' zero, even if that probability alone is representable in double precision.
+#' In an irreducible chain, every state has positive stationary probability.
+#' An apparent zero in that setting can lead to nonfinite covariance estimates
+#' from [vcov_p()] and functions that use the same stationary weights.
+#'
+#' In this example, the stationary weight of state 3 is `p / (1 + p)`.
+#' An intermediate product of two probabilities of size `p` can round to zero.
+#'
+#' ```r
+#' p <- 1e-200
+#' rare <- StochMat(rbind(c(1 - p, p, 0), c(1 - p, 0, p), c(0, p, 1 - p)))
+#' stat(rare)
+#' ```
 #'
 #' @return
 #' A `StochVec` (unique recurrent class), or a list of `StochVec` objects.
@@ -104,7 +120,15 @@ stat_validated <- function(x, ...) {
 #' where \eqn{\Gamma} is the asymptotic covariance matrix for the row-wise
 #' vectorized transition estimator \eqn{\mathrm{vec}(\hat P^\top)} returned by
 #' [vcov_p()]. With \eqn{\pi} written as a row vector,
-#' \deqn{M = \pi \otimes (I - P^\top + \mathbf{1}\mathbf{1}^\top)^{-1}.}
+#' \eqn{M = \pi \otimes G}, where \eqn{G} maps a zero-sum perturbation
+#' \eqn{b} to the stationary derivative \eqn{z} satisfying
+#' \deqn{(I-P^\top)z=b, \qquad \mathbf{1}^\top z=0.}
+#' The calculation omits the balance equation for the most probable
+#' stationary state and solves the remaining system with [solve_exit()].
+#' It then projects the solution onto the zero-sum constraint. The exit
+#' solver uses the explicit transition probabilities into the omitted state
+#' to preserve small transitions at bottlenecks. Each transition row's
+#' covariance contribution is evaluated as a centered weighted cross-product.
 #'
 #' @return A numeric \eqn{s \times s} matrix, where \eqn{s} is the number of
 #' states, giving the asymptotic covariance matrix \eqn{\Sigma_\pi}.
@@ -142,18 +166,29 @@ vcov_stat.StochMat <- function(x, ...) {
 }
 
 vcov_stat_validated <- function(x, ...) {
-  # Preliminaries
   pi_vec <- stationary_for_covariance(x)
-  s <- nstates(x)
-  Is <- diag(s)
-  A <- matrix(1, nrow = s, ncol = s)
+  s <- length(pi_vec)
+  if (s == 1L) return(matrix(0, 1L, 1L))
 
-  # Delta-method transformation matrix
-  M <- fastmatrix::kronecker.prod(matrix(pi_vec, nrow = 1L),
-                                  solve(Is - t(x) + A))
+  # Solve with the anchor component fixed at zero, then subtract the
+  # stationary direction to enforce the zero-sum constraint.
+  other <- seq_len(s) != which.max(pi_vec)
+  states <- get_histories(x)[other]
+  G <- matrix(0, s, s)
+  G[other, other] <- t(solve_exit_validated(x, states, diag(s - 1L)))
+  G <- G - tcrossprod(as.numeric(pi_vec), colSums(G))
+  M <- fastmatrix::kronecker.prod(matrix(pi_vec, nrow = 1L), G)
 
-  Gamma <- transition_covariance_sparse(x, stationary = pi_vec)
-  tcrossprod(as.matrix(M %*% Gamma), M)
+  # Center each multinomial block before applying its covariance weights.
+  for (i in seq_len(s)) {
+    columns <- (i - 1L) * s + seq_len(s)
+    p <- x[i, ]
+    block <- M[, columns, drop = FALSE]
+    shifted <- block - block[, which.max(p)]
+    centered <- shifted - as.numeric(shifted %*% p)
+    M[, columns] <- sweep(centered, 2L, sqrt(p) / sqrt(pi_vec[i]), "*")
+  }
+  tcrossprod(M)
 }
 
 #' @rdname vcov_stat

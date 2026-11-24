@@ -69,3 +69,19 @@ test_that("period, reversibility, and mixing use different chain properties", {
   expect_error(mix_time(P, eps = 1), "between zero and one")
 })
 
+test_that("the exit solver returns the fundamental matrix or applies it", {
+  P <- StochMat(matrix(c(0.5, 0.25, 0.25, 0.5, 0, 0.5, 0, 0, 1),
+                       3, byrow = TRUE))
+  states <- c("2", "1")
+  identity <- diag(2)
+  dimnames(identity) <- list(states, states)
+  inverse <- solve_exit(P, states)
+  expect_equal((identity - P[states, states]) %*% inverse, identity)
+
+  rhs <- cbind(first = c(1, 0), second = c(2, 1))
+  expect_equal(solve_exit(P, states, rhs), inverse %*% rhs)
+  expect_equal(solve_exit(P, states, rhs[, 2]),
+               setNames(as.numeric(inverse %*% rhs[, 2]), states))
+  expect_error(solve_exit(P, states, c(1, -1)), "finite nonnegative")
+  expect_error(solve_exit(P, c("1", "3")), "must be able to exit")
+})

@@ -21,7 +21,23 @@ Test Detailed Balance
 Checks whether stationary flows satisfy
 \eqn{\pi_i P_{ij}=\pi_j P_{ji}} to within tol for every pair.
 }
+\section{Numerical tolerance}{
+
+The default \code{tol = sqrt(.Machine$double.eps)} is about \code{1.5e-8} and
+applies to absolute differences in stationary flow. A rare one-way
+transition can pass the check when its stationary flow is below \code{tol}.
+If such differences matter, choose \code{tol} below the smallest flow
+imbalance you want to detect. With \code{tol = 0}, even differences from
+floating-point rounding can fail the check.
+}
+
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 is_reversible(P)
+
+# The one-way cycle has a stationary flow of p / 3 along each edge.
+p <- 1e-18
+cycle <- StochMat(rbind(c(1 - p, p, 0), c(0, 1 - p, p), c(p, 0, 1 - p)))
+is_reversible(cycle)
+is_reversible(cycle, tol = p / 10)
 }

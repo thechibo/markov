@@ -123,7 +123,7 @@ hit_prob_boundary <- function(P, to, before = character()) {
   if (length(uncertain)) {
     enter <- rowSums(P[uncertain, c(to, origins$sure), drop = FALSE])
     probabilities[uncertain] <- pmin(1, pmax(0,
-      solve_exit(P, uncertain, enter)
+      solve_exit_validated(P, uncertain, enter)
     ))
   }
   probabilities
@@ -164,7 +164,9 @@ hit_mean_set <- function(P, to) {
   sure <- hit_origins(P, to)$sure
   result <- setNames(rep(Inf, nrow(P)), rownames(P))
   result[to] <- 0
-  if (length(sure)) result[sure] <- solve_exit(P, sure, rep(1, length(sure)))
+  if (length(sure)) {
+    result[sure] <- solve_exit_validated(P, sure, rep(1, length(sure)))
+  }
   result
 }
 
@@ -194,10 +196,11 @@ matrix_squares <- function(P, k, stochastic = FALSE) {
 
 apply_matrix_power <- function(powers, k, value, row = FALSE) {
   for (power in powers) {
-    if (k %% 2 == 1) {
+    half <- k %/% 2
+    if (k - 2 * half == 1) {
       value <- if (row) value %*% power else power %*% value
     }
-    k <- k %/% 2
+    k <- half
     if (k == 0) break
   }
   value
@@ -248,7 +251,7 @@ visits_mean <- function(x, time = Inf, from = NULL, to = NULL) {
   selected <- intersect(to, transient)
   if (length(selected)) {
     result[transient, selected] <-
-      solve_exit(P, transient, P[transient, selected, drop = FALSE])
+      solve_exit_validated(P, transient, P[transient, selected, drop = FALSE])
   }
   for (target in setdiff(to, transient)) {
     reachable <- graph_reach(t(P > 0), match(target, states))

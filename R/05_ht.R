@@ -669,3 +669,146 @@ order_empty_margins <- function() {
              "history and positive counts for every outcome within each null history."),
        call. = FALSE)
 }
+
+#' Test Geometric Sojourn Times
+#'
+#' Test whether consecutive runs in a selected state agree with the geometric
+#' law implied by a time-homogeneous first-order Markov chain.
+#'
+#' @param x An observed trajectory, a matrix with one independent trajectory
+#'   per row, or a list of independent trajectories of possibly unequal
+#'   lengths, as in [fit()]. Observations must be equally spaced and states
+#'   must be non-missing.
+#' @param state A single observed state label. At least two observed exits
+#'   from this state are required.
+#' @param R A single positive integer giving the number of bootstrap
+#'   replicates. Use [set.seed()] before calling for reproducibility.
+#'
+#' @details A sojourn is a run of consecutive observations in the same state
+#'   within one trajectory. Under the null, the chance of leaving the state
+#'   at the next step is a constant \eqn{p=1-P_{ii}}. The duration \eqn{D}
+#'   counts observations starting at 1 and has CDF
+#'   \eqn{F_p(d)=1-(1-p)^d}.
+#'
+#'   The initial run is measured from the first observation. Under the
+#'   geometric null, the remaining duration has the same law as a new run.
+#'   The final run is right-censored because its exit is unobserved. A
+#'   terminal run of observed length \eqn{c} contributes \eqn{c-1}
+#'   observed stay transitions. The fitted exit probability is the number
+#'   of observed exits divided by the number of observed stay and exit
+#'   transitions from the selected state.
+#'
+#'   At each observed at-risk age \eqn{d}, the empirical survivor function
+#'   multiplies the preceding survivor probability by \eqn{1-e_d/r_d},
+#'   where \eqn{e_d} counts exits and \eqn{r_d} counts runs with an observed
+#'   stay or exit at age \eqn{d}. The Kolmogorov--Smirnov discrepancy is
+#'   the maximum absolute gap between the corresponding empirical CDF and
+#'   the fitted geometric CDF over those ages, scaled by the square root
+#'   of the number of runs with at least one observed transition.
+#'
+#'   This adapts the discrete empirical-CDF bootstrap of Henze (1996) and
+#'   the sojourn test of Campillo et al. (2014, Section 4.1 and the
+#'   parametric bootstrap appendix). The bootstrap simulates whole paths
+#'   from the fitted chain with the original starting states and lengths.
+#'   It re-estimates the exit probability and recomputes the discrepancy
+#'   with the same censoring rules in each replicate. As in [fit()], a
+#'   state seen only at path ends is treated as absorbing in the simulator.
+#'   Replicates with no observed exit have discrepancy zero, including
+#'   replicates with no observed transitions from the selected state.
+#'   If \eqn{b} of the \eqn{R} bootstrap discrepancies are at least as
+#'   large as the observed one, the approximate p-value is
+#'   \eqn{(b+1)/(R+1)}. The test assesses duration fit in one state under
+#'   the first-order model.
+#'
+#' @return An object of class \code{htest} containing the statistic, the
+#'   bootstrap replicate count as \code{parameter}, the p-value, the fitted
+#'   exit probability as \code{estimate}, the method and data names, and
+#'   the tested \code{state}. \code{nobs} counts runs with at least one
+#'   observed transition and \code{n_exits} counts observed exits.
+#' @references
+#' Henze, N. (1996). Empirical-distribution-function goodness-of-fit tests
+#' for discrete models. \emph{The Canadian Journal of Statistics},
+#' 24(1), 81--93. \doi{10.2307/3315691}.
+#'
+#' Campillo, F., Hervé, D., Raherinirina, A., and Rakotozafy, R. (2014).
+#' Markov analysis of land use dynamics: A case study in Madagascar.
+#' \emph{Revue Africaine de Recherche en Informatique et Mathématiques
+#' Appliquées}, 17, 1--22. \doi{10.46298/arima.1964}.
+#' @seealso [test_order()], [fit()], [sim()]
+#' @examples
+#' paths <- list(c("a", "a", "b", "a", "b"),
+#'               c("b", "a", "a", "a", "b", "a", "a"))
+#' set.seed(42)
+#' test_sojourn(paths, state = "a", R = 49)
+#' @export
+test_sojourn <- function(x, state, R = 999L) {
+  if (length(state) != 1L || !is.atomic(state) || !is.null(dim(state)) ||
+      is.na(state)) {
+    stop("`state` must be a single observed state label.", call. = FALSE)
+  }
+  if (length(R) != 1L || !is.null(dim(R)) || is.complex(R) ||
+      !is_positive_integer(R)) {
+    stop("`R` must be a single positive integer.", call. = FALSE)
+  }
+
+  paths <- observed_paths(x)
+  index <- if (is.numeric(state) && is.numeric(paths$values)) {
+    paths$ids[match(state, paths$values)]
+  } else {
+    match(as.character(state), paths$states)
+  }
+  if (is.na(index)) stop("`state` must be observed in `x`.", call. = FALSE)
+  label <- paths$states[index]
+  observed <- sojourn_discrepancy(paths, index)
+  if (observed$n_exits < 2L) {
+    stop("The selected state must have at least two observed exits.", call. = FALSE)
+  }
+
+  model <- fit(x)
+  starts <- paths$states[paths$ids[paths$first]]
+  simulated <- replicate(R, {
+    sample_paths <- sim(paths$widths, model, initial = starts)
+    indexed <- observed_paths(sample_paths, paths$states)
+    sojourn_discrepancy(indexed, index)$statistic
+  })
+
+  structure(list(
+    statistic = c("D" = observed$statistic),
+    parameter = c(R = R),
+    p.value = (1 + sum(simulated >= observed$statistic)) / (R + 1),
+    estimate = c("exit probability" = observed$prob),
+    method = "Geometric sojourn goodness-of-fit test (parametric bootstrap)",
+    data.name = sprintf("%s (state %s)", deparse1(substitute(x)), sQuote(label)),
+    state = label,
+    nobs = observed$nobs,
+    n_exits = observed$n_exits
+  ), class = "htest")
+}
+
+sojourn_discrepancy <- function(paths, index) {
+  in_state <- paths$ids == index
+  from <- in_state[paths$from]
+  to <- in_state[paths$to]
+  exits <- paths$from[from & !to]
+  entries <- paths$to[!from & to]
+  last <- paths$first + (paths$widths - 1L)
+  censored <- last[in_state[last]]
+
+  start <- sort(c(paths$first[in_state[paths$first]], entries))
+  end <- order(c(exits, censored))
+  event <- end <= length(exits)
+  followup <- c(exits, censored)[end] - start + event
+  n <- sum(followup > 0L)
+  if (!length(exits)) {
+    return(list(statistic = 0, prob = 0, nobs = n, n_exits = 0L))
+  }
+
+  age <- seq_len(max(followup))
+  at_risk <- rev(cumsum(rev(tabulate(followup, length(age)))))
+  failures <- tabulate(followup[event], length(age))
+  prob <- length(exits) / sum(followup)
+  empirical_survivor <- cumprod(1 - failures / at_risk)
+  fitted_survivor <- stats::pgeom(age - 1L, prob, lower.tail = FALSE)
+  list(statistic = sqrt(n) * max(abs(empirical_survivor - fitted_survivor)),
+       prob = prob, nobs = n, n_exits = length(exits))
+}

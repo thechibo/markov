@@ -86,6 +86,18 @@ test_that("reliability handles defective and nearly reducible chains", {
   }
 })
 
+test_that("reliability advances survival across dense and sparse time grids", {
+  p <- 2^-20
+  stay <- 1 - 2 * p
+  P <- rbind(c(stay, p, p), c(0, stay, 2 * p), c(0.25, 0.25, 0.5))
+  x <- MarkovChain(c(0.4, 0.2, 0.4), P)
+  for (time in list(0:100, 1e6, c(1e6, 3, 0, 100, 1e6, 1))) {
+    expected <- 0.6 * stay^time + 0.4 * time * p * stay^(time - 1)
+    expect_equal(rel(x, time, 1:2) / expected, rep(1, length(time)),
+                 tolerance = 1e-11)
+  }
+})
+
 test_that("deterministic reliability cases and irreducibility are explicit", {
   x <- MarkovChain(c(0.4, 0.6), matrix(c(0.8, 0.2, 0.3, 0.7), 2,
                                     byrow = TRUE))

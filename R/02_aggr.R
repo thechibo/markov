@@ -16,6 +16,13 @@
 #'   each group. With multiple closed classes, the stationary weights use
 #'   their equally weighted stationary distributions. Groups with zero
 #'   stationary mass use uniform weights.
+#' @section Numerical tolerance:
+#' The default `tol = sqrt(.Machine$double.eps)` is about `1.5e-8`. Groups
+#' can pass the lumpability check even if their members differ on rare
+#' transitions. If such differences matter, choose `tol` below the smallest
+#' difference in group transition probabilities you want to detect.
+#' With `tol = 0`, even differences from floating-point rounding can fail
+#' the check.
 #' @return aggr() returns a [StochMat()] for a StochMat input or a
 #'   [MarkovChain()] with the initial probabilities summed over each group
 #'   for a MarkovChain input.
@@ -27,6 +34,13 @@
 #'                        0.4, 0.1, 0.5,
 #'                        0.1, 0.2, 0.7), 3, byrow = TRUE))
 #' aggr(P, list(A = c("1", "2"), B = "3"))
+#'
+#' # The probabilities of moving to group B are 0 from state 1 and p from state 2.
+#' p <- 1e-18
+#' rare <- StochMat(rbind(c(1 - p, p, 0), c(0, 1 - p, p), c(p, 0, 1 - p)))
+#' groups <- list(A = c("1", "2"), B = "3")
+#' aggr(rare, groups)
+#' tryCatch(aggr(rare, groups, tol = p / 2), error = conditionMessage)
 #' @export
 aggr <- function(x, groups, force = FALSE, tol = sqrt(.Machine$double.eps)) {
   has_initial <- inherits(x, "MarkovChain")

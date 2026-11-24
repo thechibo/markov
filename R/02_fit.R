@@ -163,15 +163,18 @@ transition_paths <- function(x, states, order) {
 
   widths <- paths$widths - order + 1L
   first_positions <- rep.int(paths$first - 1L, widths) + sequence(widths)
-  labels <- paths$states[paths$ids]
-  components <- lapply(seq_len(order) - 1L, function(offset) {
-    labels[first_positions + offset]
-  })
-  histories <- do.call(paste, c(components, list(sep = "-")))
+  histories <- history_labels_at(paths$states[paths$ids], first_positions, order)
   encoded <- index_trajectories(histories, widths)
   encoded$states <- unique(histories)
   encoded$ids <- match(histories, encoded$states)
   encoded
+}
+
+history_labels_at <- function(labels, starts, order) {
+  components <- lapply(seq_len(order) - 1L, function(offset) {
+    labels[starts + offset]
+  })
+  do.call(paste, c(components, list(sep = "-")))
 }
 
 validate_history_labels <- function(states) {

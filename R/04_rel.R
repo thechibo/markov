@@ -24,8 +24,9 @@
 #' states and \eqn{r} is their number. Neither \eqn{a_U} nor \eqn{Q} is
 #' renormalized. In particular, \eqn{R(0) = \sum_{i \in U} a_i}.
 #' Paths that leave `up` and subsequently return do not contribute to
-#' reliability. Powers of the restricted block are computed by [Ppowers()],
-#' without an eigendecomposition.
+#' reliability. The calculation advances the vector of surviving state
+#' probabilities between requested times. Matrix powers by squaring handle
+#' gaps, while consecutive times use one matrix-vector product per step.
 #'
 #' @return A numeric vector of the same length and order as `time` containing
 #'   the reliability probabilities.
@@ -51,11 +52,16 @@ rel <- function(x, time, up) {
   if (length(up) == nstates(x)) return(rep(1, length(time)))
 
   Q <- x$P[up, up, drop = FALSE]
-  powers <- Ppowers(Q, max(1L, time))
-  ones <- rep(1, length(up))
-  vapply(time, function(t) {
-    as.numeric(x$a[up] %*% powers[[t + 1L]] %*% ones)
-  }, numeric(1), USE.NAMES = FALSE)
+  current <- as.numeric(x$a[up])
+  steps <- sort(unique(time))
+  gaps <- diff(c(0, steps))
+  powers <- matrix_squares(Q, max(gaps))
+  result <- numeric(length(steps))
+  for (i in seq_along(steps)) {
+    current <- apply_matrix_power(powers, gaps[i], current, row = TRUE)
+    result[i] <- sum(current)
+  }
+  result[match(time, steps)]
 }
 
 #' Asymptotic Variance of Reliability

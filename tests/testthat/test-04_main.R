@@ -29,6 +29,32 @@ test_that("maintainability preserves noncontiguous down-state selection", {
   expect_equal(vcov_main_sl(x, 3, down), vcov_dssc_sl(x, 3, c(1, 3)))
 })
 
+test_that("maintainability preserves rare recovery on dense and sparse grids", {
+  p <- 1e-18
+  P <- matrix(c(0.5, 0.5, p, 1 - p), 2, byrow = TRUE)
+  x <- MarkovChain(c(0, 1), P)
+  for (time in list(0:100, c(1e6, 0, 1, 100, 1e6, 2))) {
+    actual <- main(x, time, down = 2)
+    expected <- -expm1(time * log1p(-p))
+    positive <- time > 0
+    expect_equal(actual[positive] / expected[positive],
+                 rep(1, sum(positive)), tolerance = 1e-11)
+    expect_identical(actual[!positive], 0)
+  }
+  last_time <- .Machine$integer.max - 1L
+  expected <- -expm1(last_time * log1p(-p))
+  expect_equal(main(x, last_time, down = 2) / expected, 1, tolerance = 1e-11)
+  expect_equal(ci_main(x, 1, down = 2, n = 100)$estimate / p, 1,
+               tolerance = 1e-12)
+})
+
+test_that("maintainability counts a tiny initial up probability at time zero", {
+  p <- 1e-18
+  x <- MarkovChain(c(p, 1 - p), diag(2))
+  expect_equal(main(x, c(0, 1, 1e6), down = 2) / p, rep(1, 3),
+               tolerance = 1e-12)
+})
+
 test_that("maintainability preserves boundary cases and validation", {
   x <- MarkovChain(c(0.4, 0.6), matrix(c(0.8, 0.2, 0.3, 0.7), 2,
                                     byrow = TRUE))

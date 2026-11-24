@@ -21,13 +21,12 @@ Computes successive powers of a transition matrix by repeated matrix
 multiplication.
 }
 \details{
-Unlike \code{\link[=Ppower]{Ppower()}}, this function does not use an eigendecomposition.
-Instead, each power is obtained by multiplying the preceding power by \code{P}:
+Each power is obtained by multiplying the preceding power by \code{P}:
 
 \deqn{P^j = P^{j-1}P.}
 
 Repeated multiplication can be useful when all powers from \eqn{P^0}
-through \eqn{P^k} are required.
+through \eqn{P^k} are required. Use \code{\link[=Ppower]{Ppower()}} for a single integer power.
 
 The current implementation expects \code{k} to be at least one.
 }

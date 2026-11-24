@@ -344,20 +344,29 @@ Pdecomp <- function(P) {
 #' Power of a Transition Matrix
 #'
 #' @description
-#' Raises a transition matrix to a specified power using its eigendecomposition.
+#' Raises a transition matrix to a specified power.
 #'
-#' @param x A numeric matrix or an `"eigen"` object.
+#' @param x A nonempty square numeric or complex matrix with finite entries,
+#'   or an `"eigen"` object returned by [Pdecomp()].
 #' @param ... Additional arguments passed to methods.
 #' @param k A numeric scalar giving the exponent. For Markov-chain transition
 #'   matrices, this is normally a non-negative integer.
 #'
 #' @return
 #' A numeric or complex matrix representing the transition matrix raised to
-#' the power `k`.
+#' the power `k`. For a nonnegative integer power of a matrix input, the
+#' result preserves its row and column names.
 #'
 #' @details
-#' For a matrix input, `Ppower()` first computes the eigendecomposition of
-#' `t(x)` using [Pdecomp()]. If
+#' For a matrix input and a nonnegative integer `k`, `Ppower()` uses
+#' repeated squaring. Power zero returns the identity matrix. For positive
+#' integer powers of real numeric matrices, the result corresponds to
+#' `Ppowers(x, k)[[k + 1]]`.
+#' The order of multiplication can produce floating-point differences.
+#'
+#' For other exponents of matrix inputs, `Ppower()` computes the
+#' eigendecomposition of `t(x)` using [Pdecomp()]. An `"eigen"` input
+#' supplies that decomposition directly. If
 #'
 #' \deqn{P^\mathsf{T} = V D V^{-1},}
 #'
@@ -368,7 +377,9 @@ Pdecomp <- function(P) {
 #' This method requires the eigenvector matrix to be invertible. An error is
 #' raised by [base::solve()] when the matrix cannot be inverted. Complex
 #' results may be returned when the eigendecomposition contains complex
-#' eigenvalues or eigenvectors.
+#' eigenvalues or eigenvectors. Very small transitions can be lost in the
+#' eigendecomposition. Supply the matrix directly for integer powers when
+#' those probabilities matter.
 #'
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
@@ -393,13 +404,34 @@ Ppower <- function (x, k, ...) {
 #' @rdname Ppower
 #' @export
 Ppower.eigen <- function(x, k, ...) {
-  t(x$vectors %*% diag(x$values ^ k) %*% solve(x$vectors))
+  eigenvalues <- diag(x$values ^ k, nrow = length(x$values))
+  t(x$vectors %*% eigenvalues %*% solve(x$vectors))
 }
 
 #' @rdname Ppower
 #' @export
 Ppower.matrix <- function(x, k, ...) {
-  Ppower(Pdecomp(x), k = k, ...)
+  if (!is.numeric(k) || length(k) != 1L || !is.null(dim(k)) ||
+      !is.finite(k) || k < 0 || k != floor(k)) {
+    return(Ppower(Pdecomp(x), k = k, ...))
+  }
+  if (!(is.numeric(x) || is.complex(x) || is.logical(x)) ||
+      nrow(x) == 0L || nrow(x) != ncol(x) || any(!is.finite(x))) {
+    stop("`x` must be a nonempty square matrix with finite numeric entries.",
+         call. = FALSE)
+  }
+
+  if (k == 0) {
+    result <- diag(nrow(x))
+  } else {
+    powers <- matrix_squares(x, k)
+    highest <- length(powers)
+    # Start with the highest power-of-two term and apply the remaining bits.
+    result <- apply_matrix_power(powers[-highest], k, powers[[highest]])
+  }
+  if (is.integer(result) || is.logical(result)) storage.mode(result) <- "double"
+  attributes(result) <- list(dim = dim(x), dimnames = dimnames(x))
+  result
 }
 
 #' Successive Powers of a Transition Matrix
@@ -417,13 +449,12 @@ Ppower.matrix <- function(x, k, ...) {
 #' column names of `P`.
 #'
 #' @details
-#' Unlike [Ppower()], this function does not use an eigendecomposition.
-#' Instead, each power is obtained by multiplying the preceding power by `P`:
+#' Each power is obtained by multiplying the preceding power by `P`:
 #'
 #' \deqn{P^j = P^{j-1}P.}
 #'
 #' Repeated multiplication can be useful when all powers from \eqn{P^0}
-#' through \eqn{P^k} are required.
+#' through \eqn{P^k} are required. Use [Ppower()] for a single integer power.
 #'
 #' The current implementation expects `k` to be at least one.
 #'
@@ -616,18 +647,4 @@ as_positive_integer <- function(m) {
     )
   }
   as.integer(m)
-}
-
-# Construct I - P[states, states] for a validated stochastic matrix and
-# distinct character state names, preserving their supplied order.
-# Sum all off-diagonal probabilities, including transitions outside the
-# selected block, to avoid cancellation in 1 - P[i, i].
-I_minus_P <- function(P, states) {
-  off_diagonal <- P[states, , drop = FALSE]
-  diagonal_indices <- cbind(seq_along(states), match(states, colnames(P)))
-  off_diagonal[diagonal_indices] <- 0
-
-  A <- -P[states, states, drop = FALSE]
-  diag(A) <- rowSums(off_diagonal)
-  A
 }

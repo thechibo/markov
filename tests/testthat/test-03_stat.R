@@ -86,6 +86,50 @@ test_that("covariance functions handle small transition rates", {
                tolerance = 1e-7)
 })
 
+test_that("stationary covariance and availability retain nearly absorbing transitions", {
+  for (p in c(1e-12, 1e-16, 1e-18)) {
+    P <- make_stoch_mat(c(1 - p, p, p, 1 - p), c("A", "B"))
+    x <- MarkovChain(c(A = 1, B = 0), P)
+    variance <- (1 - p) / (4 * p)
+    expect_equal(vcov_stat(P) / variance, matrix(c(1, -1, -1, 1), 2),
+                 tolerance = 1e-12)
+    expect_equal(vcov_savail(x, "A") / variance, 1, tolerance = 1e-12)
+    ci <- ci_savail(x, "A", n = 100)
+    expect_equal(ci$std.error / sqrt(variance / 100), 1, tolerance = 1e-12)
+  }
+})
+
+test_that("stationary covariance handles fast cycles separated by rare exits", {
+  p <- 1e-18
+  q <- 2 * p
+  P <- make_stoch_mat(c(0, 1, 0, 0, 1 - p, 0, p, 0,
+                        0, 0, 0, 1, q, 0, 1 - q, 0), c("A", "B", "C", "D"))
+  pi <- rep(c(q, p) / (2 * (p + q)), each = 2)
+  variance <- (q / (2 * (p + q)^2))^2 * p * (1 - p) / pi[2] +
+    (p / (2 * (p + q)^2))^2 * q * (1 - q) / pi[4]
+  contrast <- c(1, 1, -1, -1)
+  for (order in list(1:4, c(3, 2, 4, 1))) {
+    observed <- vcov_stat(StochMat(P[order, order])) / variance
+    expect_equal(observed, tcrossprod(contrast[order]), tolerance = 1e-12)
+  }
+})
+
+test_that("stationary availability retains the covariance of nearly closed groups", {
+  p <- 1e-18
+  q <- 2 * p
+  left <- c(0.13, 0.29, 0.58)
+  right <- c(0.21, 0.33, 0.46)
+  P <- rbind(matrix(c((1 - p) * left, p * right), 3, 6, byrow = TRUE),
+             matrix(c(q * left, (1 - q) * right), 3, 6, byrow = TRUE))
+  x <- MarkovChain(c(1, rep(0, 5)), P)
+  # The two groups have transition probabilities p and q under aggregation.
+  pi <- c(q, p) / (p + q)
+  variance <- (q / (p + q)^2)^2 * p * (1 - p) / pi[1] +
+    (p / (p + q)^2)^2 * q * (1 - q) / pi[2]
+  expect_equal(vcov_savail(x, 1:3) / variance, 1, tolerance = 1e-12)
+  expect_equal(vcov_savail(x, 4:6) / variance, 1, tolerance = 1e-12)
+})
+
 test_that("stat() returns a unique distribution for a periodic chain", {
   P <- make_stoch_mat(c(0, 1, 1, 0), c("A", "B"))
   observed <- stat(P)

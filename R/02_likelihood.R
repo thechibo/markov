@@ -33,6 +33,12 @@
 #' models all use the same alphabet and were fitted by maximum likelihood
 #' on the same scored transitions. For different orders, trim the
 #' training prefixes of lower-order models accordingly.
+#' @section Numerical precision:
+#' `logLik()` sums the logarithms of the stored transition probabilities.
+#' A nearly certain self-transition can round to one in double precision,
+#' so its contribution is zero. For example, a self-transition with an exit
+#' probability of `1e-18` has a log contribution of about `-1e-18`. With one
+#' million observed self-transitions, the omitted sum is about `-1e-12`.
 #'
 #' @return By default, [stats::logLik()] returns the pooled `logLik` object
 #'   with attributes `df` (free parameters) and `nobs` (scored transitions).
@@ -62,6 +68,11 @@
 #' mc1 <- fit(path[-1L])
 #' AIC(mc1, mc2, paths = path)
 #' BIC(mc1, mc2, paths = path)
+#'
+#' p <- 1e-18
+#' rare <- MarkovChain(c(1, 0), matrix(c(1 - p, p, 0.5, 0.5), 2, byrow = TRUE))
+#' logLik(rare, paths = rep("1", 4))
+#' 3 * log1p(-p) # Reference for the three self-transitions
 #' @importFrom stats logLik
 #' @export
 logLik.MarkovChain <- function(object, paths, start = NULL, ..., by_path = FALSE) {

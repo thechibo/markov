@@ -13,7 +13,8 @@ Ppower(x, k, ...)
 \method{Ppower}{matrix}(x, k, ...)
 }
 \arguments{
-\item{x}{A numeric matrix or an \code{"eigen"} object.}
+\item{x}{A nonempty square numeric or complex matrix with finite entries,
+or an \code{"eigen"} object returned by \code{\link[=Pdecomp]{Pdecomp()}}.}
 
 \item{k}{A numeric scalar giving the exponent. For Markov-chain transition
 matrices, this is normally a non-negative integer.}
@@ -22,14 +23,22 @@ matrices, this is normally a non-negative integer.}
 }
 \value{
 A numeric or complex matrix representing the transition matrix raised to
-the power \code{k}.
+the power \code{k}. For a nonnegative integer power of a matrix input, the
+result preserves its row and column names.
 }
 \description{
-Raises a transition matrix to a specified power using its eigendecomposition.
+Raises a transition matrix to a specified power.
 }
 \details{
-For a matrix input, \code{Ppower()} first computes the eigendecomposition of
-\code{t(x)} using \code{\link[=Pdecomp]{Pdecomp()}}. If
+For a matrix input and a nonnegative integer \code{k}, \code{Ppower()} uses
+repeated squaring. Power zero returns the identity matrix. For positive
+integer powers of real numeric matrices, the result corresponds to
+\code{Ppowers(x, k)[[k + 1]]}.
+The order of multiplication can produce floating-point differences.
+
+For other exponents of matrix inputs, \code{Ppower()} computes the
+eigendecomposition of \code{t(x)} using \code{\link[=Pdecomp]{Pdecomp()}}. An \code{"eigen"} input
+supplies that decomposition directly. If
 
 \deqn{P^\mathsf{T} = V D V^{-1},}
 
@@ -40,7 +49,9 @@ then the result is calculated as
 This method requires the eigenvector matrix to be invertible. An error is
 raised by \code{\link[base:solve]{base::solve()}} when the matrix cannot be inverted. Complex
 results may be returned when the eigendecomposition contains complex
-eigenvalues or eigenvectors.
+eigenvalues or eigenvectors. Very small transitions can be lost in the
+eigendecomposition. Supply the matrix directly for integer powers when
+those probabilities matter.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)

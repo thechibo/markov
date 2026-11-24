@@ -174,7 +174,8 @@ is_closed_class <- function(P, class_names) {
 #' @details
 #' The stationary probabilities within the class are computed with the
 #' Grassmann, Taksar and Heyman (1985) algorithm, using off-diagonal
-#' transition probabilities.
+#' transition probabilities. See [stat()] for the limits of this calculation
+#' when intermediate transition products underflow.
 #'
 #' @return
 #' A `StochVec` containing the stationary probabilities. States outside the
@@ -416,7 +417,7 @@ abs_prob <- function(x, by_class = FALSE) {
     entry <- block_totals(entry, groups)
   }
   if (!length(transient)) return(entry)
-  result <- solve_exit(P, transient, entry)
+  result <- solve_exit_validated(P, transient, entry)
   dimnames(result) <- dimnames(entry)
   result[] <- pmin(1, pmax(0, result))
   result
@@ -428,15 +429,88 @@ abs_mean <- function(x) {
   P <- mc_matrix(x)
   transient <- transient_names(P)
   if (!length(transient)) return(setNames(numeric(), transient))
-  setNames(as.numeric(solve_exit(P, transient, rep(1, length(transient)))),
-           transient)
+  times <- solve_exit_validated(P, transient, rep(1, length(transient)))
+  setNames(as.numeric(times), transient)
 }
 
-# Exit systems have positive diagonals. Scale the equations to avoid
-# ill-conditioning from different holding probabilities across rows.
-solve_exit <- function(P, states, rhs) {
-  system <- I_minus_P(P, states)
-  scale <- diag(system)
+#' Solve a Markov Chain Exit System by Gaussian Elimination
+#'
+#' Solve \eqn{(I-Q)X=B} for a transient state block \eqn{Q}, or compute
+#' its fundamental matrix \eqn{(I-Q)^{-1}}.
+#'
+#' @param x A [MarkovChain()] or [StochMat()] containing the full transition
+#'   matrix. For a higher-order chain, select history labels in `states`.
+#' @param states A nonempty character vector of distinct state or history
+#'   names. Every selected state must be able to reach the complement.
+#' @param rhs A numeric vector of length `length(states)` or a numeric matrix
+#'   with that many rows and at least one column. Entries must be finite and
+#'   nonnegative and are matched by position in `states`. The default, `NULL`,
+#'   uses the identity matrix.
+#' @details Here \eqn{Q} is the block of the transition matrix indexed by
+#'   `states`. An all-ones right-hand side gives the expected number of steps
+#'   to exit the block from each selected starting state.
+#'
+#'   The solver first tries [base::solve()] with row scaling. If that fails
+#'   or gives a negative or nonfinite result, it uses the GTH-like Gaussian
+#'   elimination of Alfa, Xue, and Ye (2002, Section 3.1, Algorithm 1),
+#'   specialized to \eqn{I-Q}. It uses the explicit exit probabilities as
+#'   row sums and the internal transitions as negated off-diagonal entries.
+#'   The implementation chooses the largest current diagonal as the pivot
+#'   and updates all right-hand sides during elimination. This preserves
+#'   rare exits that could be lost when subtracting nearly equal numbers.
+#'   At extreme scales, exit probabilities can still underflow and the
+#'   solution can exceed the range of double precision.
+#' @return A named numeric vector for a vector `rhs`, or a numeric matrix
+#'   for a matrix or `NULL` `rhs`. Solution rows follow `states`. A matrix
+#'   result keeps the right-hand-side column names. With `rhs = NULL`,
+#'   both dimensions of the fundamental matrix are named by `states`.
+#' @references
+#'   Alfa, A. S., Xue, J., and Ye, Q. (2002).
+#'   Accurate computation of the smallest eigenvalue of a diagonally
+#'   dominant M-matrix. \emph{Mathematics of Computation}, 71(237), 217--236.
+#'   \doi{10.1090/S0025-5718-01-01325-4}.
+#' @seealso [abs_mean()], [hit_mean()], [mttf()]
+#' @examples
+#' P <- StochMat(matrix(c(0.5, 0.5, 0, 1), 2, byrow = TRUE))
+#' solve_exit(P, "1")
+#' solve_exit(P, "1", rhs = 1)
+#' @export
+solve_exit <- function(x, states, rhs = NULL) {
+  P <- mc_matrix(x)
+  states <- select_mc_states(states, rownames(P), "states", allow_null = FALSE)
+  n <- length(states)
+  if (is.null(rhs)) {
+    rhs <- diag(n)
+    colnames(rhs) <- states
+  }
+  if (!is.numeric(rhs) || is.complex(rhs) ||
+      !(is.null(dim(rhs)) || is.matrix(rhs)) || NROW(rhs) != n ||
+      !length(rhs) || any(!is.finite(rhs)) || any(rhs < 0)) {
+    stop("`rhs` must be a finite nonnegative numeric vector or matrix with one row per selected state.",
+         call. = FALSE)
+  }
+  solution <- solve_exit_validated(P, states, rhs)
+  if (is.matrix(rhs)) {
+    dimnames(solution) <- list(states, colnames(rhs))
+  } else {
+    names(solution) <- states
+  }
+  solution
+}
+
+solve_exit_validated <- function(P, states, rhs) {
+  rates <- P[states, states, drop = FALSE]
+  diag(rates) <- 0
+  exit <- rowSums(P[states, setdiff(colnames(P), states), drop = FALSE])
+  if (any(exit == 0) && !all(graph_reach(t(rates) > 0, which(exit > 0)))) {
+    stop("Every selected state must be able to exit the selected set.",
+         call. = FALSE)
+  }
+
+  # Assemble and scale the system from explicit off-diagonal probabilities.
+  scale <- exit + rowSums(rates)
+  system <- -rates
+  diag(system) <- scale
   scaled_rhs <- rhs / scale
   if (all(is.finite(scaled_rhs))) {
     result <- tryCatch(
@@ -447,17 +521,14 @@ solve_exit <- function(P, states, rhs) {
       return(result)
     }
   }
-  exit_elimination(P, states, rhs)
+  exit_elimination(rates, exit, rhs)
 }
 
 # Preserve explicit exit probabilities when internal transitions nearly cancel
 # the diagonal in a direct solve. Eliminate with nonnegative operations.
-exit_elimination <- function(P, states, rhs) {
-  rates <- P[states, states, drop = FALSE]
-  diag(rates) <- 0
-  exit <- rowSums(P[states, setdiff(rownames(P), states), drop = FALSE])
+exit_elimination <- function(rates, exit, rhs) {
   values <- as.matrix(rhs)
-  remaining <- seq_along(states)
+  remaining <- seq_along(exit)
   pivots <- integer(length(remaining))
   totals <- numeric(length(remaining))
 
@@ -610,10 +681,23 @@ chain_period <- function(P) {
 #' @param tol A single finite nonnegative absolute tolerance.
 #' @details Checks whether stationary flows satisfy
 #'   \eqn{\pi_i P_{ij}=\pi_j P_{ji}} to within tol for every pair.
+#' @section Numerical tolerance:
+#' The default `tol = sqrt(.Machine$double.eps)` is about `1.5e-8` and
+#' applies to absolute differences in stationary flow. A rare one-way
+#' transition can pass the check when its stationary flow is below `tol`.
+#' If such differences matter, choose `tol` below the smallest flow
+#' imbalance you want to detect. With `tol = 0`, even differences from
+#' floating-point rounding can fail the check.
 #' @return A logical value. A reducible chain raises an error.
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 #' is_reversible(P)
+#'
+#' # The one-way cycle has a stationary flow of p / 3 along each edge.
+#' p <- 1e-18
+#' cycle <- StochMat(rbind(c(1 - p, p, 0), c(0, 1 - p, p), c(p, 0, 1 - p)))
+#' is_reversible(cycle)
+#' is_reversible(cycle, tol = p / 10)
 #' @export
 is_reversible <- function(x, tol = sqrt(.Machine$double.eps)) {
   P <- mc_matrix(x)

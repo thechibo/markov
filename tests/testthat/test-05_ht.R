@@ -379,3 +379,83 @@ test_that("test_homog accepts one trajectory per group and numeric state values"
   expect_equal(result$statistic, stats::chisq.test(counts, correct = FALSE)$statistic)
   expect_equal(test_homog(list(path, path))$p.value, 1)
 })
+test_that("test_sojourn pools visits without crossing path boundaries", {
+  paths <- list(c("a", "a", "b", "a", "b"),
+                c("b", "a", "a", "a", "b", "a", "a"), "a")
+  set.seed(42)
+  result <- test_sojourn(paths, "a", R = 19)
+  expect_s3_class(result, "htest")
+  expect_identical(result$state, "a")
+  expect_equal(result$nobs, 4)
+  expect_equal(result$n_exits, 3)
+  expect_equal(result$estimate, c("exit probability" = 3 / 7))
+  expected <- 2 * max(abs(c(3 / 4, 3 / 8, 0) - (4 / 7)^(1:3)))
+  expect_equal(result$statistic, c(D = expected))
+  expect_true(result$p.value %in% (1:20 / 20))
+})
+
+test_that("test_sojourn matches an independent full-path bootstrap calculation", {
+  paths <- list(c(1, 1, 2, 1, 2), c(2, 1, 1, 1, 2, 1, 1))
+  model <- fit(paths)
+  discrepancy <- function(paths) {
+    runs <- lapply(paths, function(path) {
+      runs <- rle(path)
+      exits <- seq_along(runs$lengths) < length(runs$lengths)
+      data.frame(time = (runs$lengths - !exits)[runs$values == "1"],
+                 exit = exits[runs$values == "1"])
+    })
+    runs <- do.call(rbind, runs)
+    if (!any(runs$exit)) return(0)
+    prob <- sum(runs$exit) / sum(runs$time)
+    ages <- seq_len(max(runs$time))
+    hazard <- vapply(ages, function(age) {
+      sum(runs$time == age & runs$exit) / sum(runs$time >= age)
+    }, numeric(1))
+    sqrt(sum(runs$time > 0)) *
+      max(abs(cumprod(1 - hazard) - pgeom(ages - 1, prob, lower.tail = FALSE)))
+  }
+  set.seed(79)
+  expected <- replicate(49, discrepancy(sim(c(5L, 7L), model, initial = c("1", "2"))))
+  observed <- discrepancy(lapply(paths, as.character))
+  set.seed(79)
+  result <- test_sojourn(paths, 1, R = 49)
+  expect_equal(unname(result$statistic), observed)
+  expect_equal(result$p.value, (1 + sum(expected >= observed)) / 50)
+})
+
+test_that("test_sojourn handles vectors, matrix rows and a certain exit", {
+  path <- c("a", "b", "a", "b")
+  expect_equal(test_sojourn(path, "a", R = 3)$p.value, 1)
+  paths <- rbind(path, rev(path))
+  result <- test_sojourn(paths, "a", R = 3)
+  expect_equal(result$estimate, c("exit probability" = 1))
+  expect_equal(result$statistic, c(D = 0))
+  expect_equal(result$p.value, 1)
+  expect_equal(result$nobs, 3)
+})
+
+test_that("test_sojourn detects a fixed duration longer than one step", {
+  path <- rep(c(rep("a", 4), "b"), 40)
+  set.seed(105)
+  result <- test_sojourn(path, "a", R = 39)
+  expect_equal(result$estimate, c("exit probability" = 1 / 4))
+  expect_equal(result$statistic, c(D = sqrt(40) * (1 - (3 / 4)^3)))
+  expect_lte(result$p.value, 0.05)
+})
+
+test_that("test_sojourn checks its inputs and sparse state observations", {
+  path <- c("a", "a", "b", "a", "b")
+  expect_error(test_sojourn(path, c("a", "b")), "single observed state")
+  expect_error(test_sojourn(path, NA), "single observed state")
+  expect_error(test_sojourn(path, "c"), "observed in")
+  expect_error(test_sojourn(c(1, 2, 1, 2), 1 + .Machine$double.eps),
+               "observed in")
+  expect_error(test_sojourn(path, "a", R = 1.5), "positive integer")
+  expect_error(test_sojourn(c(path, NA), "a"), "NA")
+  expect_error(test_sojourn(path, "b"), "two observed exits")
+  expect_error(test_sojourn(rep("a", 5), "a"), "two observed exits")
+  paths <- list(c("a", "a", "b"), c("a", "b"))
+  expect_warning(result <- test_sojourn(paths, "a", R = 5),
+                 "treating them as absorbing states")
+  expect_equal(result$estimate, c("exit probability" = 2 / 3))
+})

@@ -78,6 +78,15 @@ where
   p_{i\bullet}p_{i\bullet}^{\mathsf T}, \qquad i = 1,\ldots,s.
 }
 }
+\section{Numerical underflow}{
+
+Each row's covariance block is divided by its stationary probability.
+If a positive stationary probability rounds to zero during the calculation
+described in \code{\link[=stat]{stat()}}, the corresponding covariance entries can be \code{Inf}
+or \code{NaN}. Check for nonfinite entries before using covariance estimates
+from chains with transitions of extreme magnitude.
+}
+
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
 Sigma <- vcov_p(P)
