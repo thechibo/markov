@@ -46,8 +46,16 @@ The implementation applies the matrix delta method using a Kronecker
 product: \$\$\Sigma\_\pi = M\\\Gamma\\M^\top,\$\$ where \\\Gamma\\ is
 the asymptotic covariance matrix for the row-wise vectorized transition
 estimator \\\mathrm{vec}(\hat P^\top)\\ returned by
-[`vcov_p()`](vcov_p.md). With \\\pi\\ written as a row vector, \$\$M =
-\pi \otimes (I - P^\top + \mathbf{1}\mathbf{1}^\top)^{-1}.\$\$
+[`vcov_p()`](vcov_p.md). With \\\pi\\ written as a row vector, \\M = \pi
+\otimes G\\, where \\G\\ maps a zero-sum perturbation \\b\\ to the
+stationary derivative \\z\\ satisfying \$\$(I-P^\top)z=b, \qquad
+\mathbf{1}^\top z=0.\$\$ The calculation omits the balance equation for
+the most probable stationary state and solves the remaining system with
+[`solve_exit()`](solve_exit.md). It then projects the solution onto the
+zero-sum constraint. The exit solver uses the explicit transition
+probabilities into the omitted state to preserve small transitions at
+bottlenecks. Each transition row's covariance contribution is evaluated
+as a centered weighted cross-product.
 
 ## References
 

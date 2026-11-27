@@ -21,7 +21,7 @@ where \(X_t\) is the state of the chain at time \(t\) and
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,11 +97,12 @@ where \(a\) is the initial distribution, \(P\) is the transition
 matrix, and \(\mathbf{1}_{\mathcal{U}}\) is the indicator vector of the
 operational states.</p>
 <p>Duplicate values in <code>up</code> are ignored.
-Powers are computed by repeated real matrix multiplication with <code><a href="Ppowers.html">Ppowers()</a></code>.</p>
+The state probability vector advances by matrix squaring across gaps
+and by a single matrix-vector product at consecutive times.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="MarkovChain.html">MarkovChain()</a></code>, <code><a href="Ppowers.html">Ppowers()</a></code>, <code><a href="vcov_avail.html">vcov_avail()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="MarkovChain.html">MarkovChain()</a></code>, <code><a href="state_prob.html">state_prob()</a></code>, <code><a href="vcov_avail.html">vcov_avail()</a></code></p></div>
     </div>
 
     <div class="section level2">

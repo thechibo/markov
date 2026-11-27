@@ -54,7 +54,9 @@ table(opaque2)
 #> 798 755 765 840 
 fit(opaque2)
 #> Markov Chain
+#>   Order: 1 
 #>   Number of states: 4 
+#>   State names: A, T, C, G 
 #> 
 #>   Initial distribution (a):
 #>     A T C G 

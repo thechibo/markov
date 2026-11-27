@@ -42,11 +42,12 @@ standard error, and its confidence limits.
 ## Details
 
 The estimates are the entries of the fitted transition matrix raised to
-the kth power. The intervals use the diagonal of
+the kth power. The intervals use the marginal variances of
 [`vcov_pk()`](vcov_pk.md), based on Proposition 4, Equation (26), of
-Gavrilopoulos, Trevezas, and Votsi (2026). The normal approximation
-follows Remark 3, as in [`ci_p()`](ci_p.md). For `k = 1`, the two
-functions give the same intervals.
+Gavrilopoulos, Trevezas, and Votsi (2026). The calculation works one
+transition row at a time. The normal approximation follows Remark 3, as
+in [`ci_p()`](ci_p.md). For `k = 1`, the two functions give the same
+intervals.
 
 ## Pointwise coverage
 
@@ -64,8 +65,7 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`ci_p()`](ci_p.md), [`vcov_pk()`](vcov_pk.md),
-[`Ppowers()`](Ppowers.md)
+[`ci_p()`](ci_p.md), [`vcov_pk()`](vcov_pk.md), [`Ppower()`](Ppower.md)
 
 ## Examples
 

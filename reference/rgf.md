@@ -61,7 +61,7 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`bmpf()`](bmpf.md), [`rel()`](rel.md), [`vcov_rg()`](vcov_rg.md)
+[`bmpf()`](bmpf.md), [`rel()`](rel.md), [`vcov_rgf()`](vcov_rgf.md)
 
 ## Examples
 
@@ -70,6 +70,6 @@ P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
 rgf(x, time = 0:3, up = 1L)
 #> [1] 0.9162907 0.2231436 0.2231436 0.2231436
-vcov_rg(x, time = 3L, up = 1L)
+vcov_rgf(x, time = 3L, up = 1L)
 #> [1] 0.4166667
 ```

@@ -47,6 +47,23 @@ This function returns:
 - otherwise a list of `StochVec` objects, containing extremal stationary
   distributions of the corresponding recurrent classes.
 
+## Numerical underflow
+
+Products of very small transition probabilities can underflow during
+elimination. A positive stationary probability can then be reported as
+zero, even if that probability alone is representable in double
+precision. In an irreducible chain, every state has positive stationary
+probability. An apparent zero in that setting can lead to nonfinite
+covariance estimates from [`vcov_p()`](vcov_p.md) and functions that use
+the same stationary weights.
+
+In this example, the stationary weight of state 3 is `p / (1 + p)`. An
+intermediate product of two probabilities of size `p` can round to zero.
+
+    p <- 1e-200
+    rare <- StochMat(rbind(c(1 - p, p, 0), c(1 - p, 0, p), c(0, p, 1 - p)))
+    stat(rare)
+
 ## References
 
 Grassmann, W. K., Taksar, M. I., and Heyman, D. P. (1985). Regenerative
@@ -84,7 +101,9 @@ y <- fit(traj)
 L <- MarkovChainList(list(x, y))
 L[[1]]
 #> Markov Chain
+#>   Order: 1 
 #>   Number of states: 3 
+#>   State names: 1, 2, 3 
 #> 
 #>   Initial distribution (a):
 #>       1   2   3 
@@ -95,4 +114,36 @@ L[[1]]
 #>     1 0.3 0.7 0.0
 #>     2 0.6 0.1 0.3
 #>     3 0.5 0.0 0.5
+
+# An order-two chain on a and b. Zeros mark impossible history shifts.
+histories <- c("a-a", "a-b", "b-a", "b-b")
+P2 <- matrix(c(0.9, 0.1, 0,   0,
+               0,   0,   0.2, 0.8,
+               0.7, 0.3, 0,   0,
+               0,   0,   0.4, 0.6), nrow = 4, byrow = TRUE,
+             dimnames = list(histories, histories))
+x2 <- MarkovChain(a = setNames(rep(0.25, 4), histories), P = P2, order = 2L)
+attr(x2, "order")
+#> [1] 2
+get_state_names(x2)
+#> [1] "a" "b"
+get_histories(x2)
+#> [1] "a-a" "a-b" "b-a" "b-b"
+print(x2)
+#> Markov Chain
+#>   Order: 2 
+#>   Number of states: 2 
+#>   State names: a, b 
+#>   Number of histories: 4 
+#> 
+#>   Initial distribution (a):
+#>      a-a  a-b  b-a  b-b 
+#>     0.25 0.25 0.25 0.25 
+#> 
+#>   Transition matrix (P):
+#>         a-a a-b b-a b-b
+#>     a-a 0.9 0.1 0.0 0.0
+#>     a-b 0.0 0.0 0.2 0.8
+#>     b-a 0.7 0.3 0.0 0.0
+#>     b-b 0.0 0.0 0.4 0.6
 ```

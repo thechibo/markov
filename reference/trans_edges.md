@@ -1,0 +1,41 @@
+# List Transitions in a Markov Chain
+
+List Transitions in a Markov Chain
+
+## Usage
+
+``` r
+trans_edges(x, min_prob = 0)
+```
+
+## Arguments
+
+- x:
+
+  A valid [`MarkovChain()`](MarkovChain.md) or
+  [`StochMat()`](StochMat.md) object.
+
+- min_prob:
+
+  A single finite probability between zero and one, inclusive. Include
+  only positive transitions with probability at least this value.
+
+## Value
+
+A data frame with character columns `from` and `to` and a numeric column
+`prob`. Transitions follow origin and destination order in the matrix.
+
+## See also
+
+[`plot.MarkovChain()`](plot.MarkovChain.md)
+
+## Examples
+
+``` r
+P <- StochMat(matrix(c(0.8, 0.2, 0, 1), 2, byrow = TRUE))
+trans_edges(P)
+#>   from to prob
+#> 1    1  1  0.8
+#> 2    1  2  0.2
+#> 3    2  2  1.0
+```

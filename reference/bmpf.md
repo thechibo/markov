@@ -59,7 +59,7 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`rel()`](rel.md), [`ftp()`](ftp.md), [`vcov_bmp()`](vcov_bmp.md)
+[`rel()`](rel.md), [`ftp()`](ftp.md), [`vcov_bmpf()`](vcov_bmpf.md)
 
 ## Examples
 
@@ -68,6 +68,6 @@ P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
 bmpf(x, time = 0:3, up = 1L)
 #> [1] 0.6 0.2 0.2 0.2
-vcov_bmp(x, time = 3L, up = 1L)
+vcov_bmpf(x, time = 3L, up = 1L)
 #> [1] 0.2666667
 ```

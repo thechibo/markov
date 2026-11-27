@@ -9,7 +9,7 @@ sequence of states or independent trajectories sharing a transition matrix."><me
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@ sequence of states or independent trajectories sharing a transition matrix.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">fit</span><span class="op">(</span><span class="va">x</span>, init <span class="op">=</span> <span class="st">"realized"</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">fit</span><span class="op">(</span><span class="va">x</span>, init <span class="op">=</span> <span class="st">"realized"</span>, states <span class="op">=</span> <span class="cn">NULL</span>, order <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -51,87 +51,90 @@ sequence of states or independent trajectories sharing a transition matrix.</p>
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>An atomic vector or factor of observed states in time order, or
 an atomic matrix with one independent trajectory per row and observation
-times in columns. Each trajectory must have at least two observations;
-matrices must have at least one row. Missing values are not allowed.
-State labels must be non-empty.</p></dd>
+times in columns, or a nonempty list of vectors or factors representing
+independent paths of possibly different lengths. Vectors and matrix
+rows must have at least two observations. List elements can have one
+observation. Missing values and empty state labels are not allowed.</p></dd>
 
 
 <dt id="arg-init">init<a class="anchor" aria-label="anchor" href="#arg-init"></a></dt>
 <dd><p>Initial distribution to attach to the fitted Markov chain.
 Must be exactly one of:</p><dl><dt><code>"uniform"</code></dt>
-<dd><p>Uniform distribution over the observed state space.</p></dd>
+<dd><p>Uniform distribution over the state space.</p></dd>
 
 <dt><code>"realized"</code></dt>
-<dd><p>Empirical distribution of the initial states across paths; for one path, concentrated on its first state. This is the default choice.</p></dd>
+<dd><p>Empirical distribution of the initial states or
+histories across paths. This is the default.</p></dd>
 
 <dt><code>"stationary"</code></dt>
-<dd><p>Stationary distribution implied by the estimated transition matrix (via <code><a href="stat.html">stat()</a></code>).</p></dd>
+<dd><p>The unique stationary distribution of the estimated transition matrix (via <code><a href="stat.html">stat()</a></code>).</p></dd>
 
 
 </dl></dd>
 
+
+<dt id="arg-states">states<a class="anchor" aria-label="anchor" href="#arg-states"></a></dt>
+<dd><p>Optional nonempty vector of distinct state values defining
+the alphabet and its order. It must include every observed state.
+For higher-order chains the matrix includes the histories observed
+in the paths, in first-appearance order.</p></dd>
+
+
+<dt id="arg-order">order<a class="anchor" aria-label="anchor" href="#arg-order"></a></dt>
+<dd><p>A single positive integer giving the chain's order. For
+orders greater than one, every path must have at least <code>order</code>
+observations and original state labels cannot contain <code>-</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>MarkovChain</code> object.</p>
+    <p>A <code>MarkovChain</code> object at the requested order.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The state space consists of the distinct observed values, reading matrix
-rows in order. If <code>x</code> is numeric or ordered, the
-states are sorted; otherwise, the first-appearance order is used.
+    <p>By default, the state space consists of distinct observed values, reading
+matrix rows or list elements in order. Numeric and ordered observations
+give sorted states. List elements must share a type, with integer and
+double values accepted together and factors accepted with character
+paths. Ordered factors retain their order when all paths have the same
+ordered levels. Otherwise, states follow their first appearance.
 Numeric state labels use additional precision when needed to distinguish
 values with identical default character representations.</p>
-<p>The function computes the empirical transition frequencies and normalizes by
-row to obtain a transition probability matrix. Counts are pooled over paths;
-no transitions are counted between the end of one path and the next path.</p>
-<p>If a state never appears as an origin (i.e., it is never observed at times
-<code>t = 1, ..., n-1</code>), the corresponding transition row has no empirical counts.
-In that case the function treats that state as absorbing (probability 1 on the
-diagonal) and emits a warning.</p>
+<p>The conditional maximum likelihood estimate divides each transition
+count by its origin's total departures (Anderson and Goodman, 1957).
+For higher orders, the origins and destinations are overlapping
+histories. For example, the path <code>a, b, c</code> contributes the transition
+<code>a-b</code> to <code>b-c</code> at order two. A path with exactly <code>order</code> observations
+contributes an initial history and zero transitions. Counts are pooled
+within paths, and estimation requires at least one observed transition.</p>
+<p>At order one, a state with no observed departures is treated as
+absorbing and triggers a warning. At higher orders, a history with
+no observed departures causes an error identifying that history.</p>
 <p>The row-normalized transition matrix is validated by <code><a href="StochMat.html">StochMat()</a></code>.</p>
     </div>
     <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+Markov chains. <em>The Annals of Mathematical Statistics</em>, 28(1), 89–110.
+<a href="https://doi.org/10.1214/aoms/1177707039" class="external-link">doi:10.1214/aoms/1177707039</a>
+.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="MarkovChain.html">MarkovChain()</a></code>, <code><a href="sim.html">sim()</a></code>, <code><a href="stat.html">stat()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="trans_counts.html">trans_counts()</a></code>, <code><a href="MarkovChain.html">MarkovChain()</a></code>, <code><a href="sim.html">sim()</a></code>, <code><a href="stat.html">stat()</a></code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Choose the transition probability matrix and the initial law of the MC</span></span></span>
-<span class="r-in"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">0</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.7</span>, <span class="fl">0</span>,</span></span>
-<span class="r-in"><span>              <span class="fl">0.6</span>, <span class="fl">0.1</span>, <span class="fl">0.3</span>,</span></span>
-<span class="r-in"><span>              <span class="fl">0.5</span>, <span class="fl">0</span>,   <span class="fl">0.5</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">3</span>, ncol <span class="op">=</span> <span class="fl">3</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Create a Markov Chain</span></span></span>
-<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="MarkovChain.html">MarkovChain</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">a</span>, P <span class="op">=</span> <span class="va">P</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Find Stationary distribution</span></span></span>
-<span class="r-in"><span><span class="va">pi_vec</span> <span class="op">&lt;-</span> <span class="fu"><a href="stat.html">stat</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Simulate a single trajectory of length m</span></span></span>
-<span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fl">1e4</span></span></span>
-<span class="r-in"><span><span class="va">traj</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim.html">sim</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">x</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Estimate the transition probability matrix</span></span></span>
-<span class="r-in"><span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu">fit</span><span class="op">(</span><span class="va">traj</span><span class="op">)</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Make a list of Markov Chains</span></span></span>
-<span class="r-in"><span><span class="va">L</span> <span class="op">&lt;-</span> <span class="fu"><a href="MarkovChain.html">MarkovChainList</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">L</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Markov Chain</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of states: 3 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Initial distribution (a):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       1   2   3 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     0.5 0.5 0.0 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Transition matrix (P):</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         1   2   3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     1 0.3 0.7 0.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2 0.6 0.1 0.3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     3 0.5 0.0 0.5</span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">fit</span><span class="op">(</span><span class="va">paths</span>, order <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="trans_counts.html">trans_counts</a></span><span class="op">(</span><span class="va">paths</span>, order <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     a-b b-a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> a-b   0   1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> b-a   2   0</span>
+<span class="r-in"><span><span class="fu"><a href="sim.html">sim</a></span><span class="op">(</span><span class="fl">6</span>, <span class="va">x</span>, initial <span class="op">=</span> <span class="st">"a-b"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] a b a b a b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Levels: a &lt; b</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

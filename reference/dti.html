@@ -9,7 +9,7 @@ positive time in a finite-state Markov chain."><meta property="og:image" content
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,8 +85,8 @@ Paths starting down can contribute after recovery. The initial
 distribution is fixed and is not renormalized.</p>
 <p>The vector \(J_U P e_D\) is computed by summing down-transition
 probabilities directly and setting its down-state entries to zero.
-Powers are computed once by <code><a href="Ppowers.html">Ppowers()</a></code>. Empty and full operational
-sets give zero intensity.</p>
+Matrix squaring advances the state probability vector across gaps in the
+requested times. Empty and full operational sets give zero intensity.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

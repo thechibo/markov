@@ -42,12 +42,13 @@ For each time \\t\\, the function computes \$\$ A(t) = a P^t
 \\P\\ is the transition matrix, and \\\mathbf{1}\_{\mathcal{U}}\\ is the
 indicator vector of the operational states.
 
-Duplicate values in `up` are ignored. Powers are computed by repeated
-real matrix multiplication with [`Ppowers()`](Ppowers.md).
+Duplicate values in `up` are ignored. The state probability vector
+advances by matrix squaring across gaps and by a single matrix-vector
+product at consecutive times.
 
 ## See also
 
-[`MarkovChain()`](MarkovChain.md), [`Ppowers()`](Ppowers.md),
+[`MarkovChain()`](MarkovChain.md), [`state_prob()`](state_prob.md),
 [`vcov_avail()`](vcov_avail.md)
 
 ## Examples

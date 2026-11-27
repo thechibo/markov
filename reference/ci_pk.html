@@ -9,7 +9,7 @@ for each entry of the k-step transition matrix \(P^k\)."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,8 +79,9 @@ its estimated standard error, and its confidence limits.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The estimates are the entries of the fitted transition matrix raised to
-the kth power. The intervals use the diagonal of <code><a href="vcov_pk.html">vcov_pk()</a></code>, based on
-Proposition 4, Equation (26), of Gavrilopoulos, Trevezas, and Votsi (2026).
+the kth power. The intervals use the marginal variances of <code><a href="vcov_pk.html">vcov_pk()</a></code>,
+based on Proposition 4, Equation (26), of Gavrilopoulos, Trevezas, and
+Votsi (2026). The calculation works one transition row at a time.
 The normal approximation follows Remark 3, as in <code><a href="ci_p.html">ci_p()</a></code>. For <code>k = 1</code>,
 the two functions give the same intervals.</p>
     </div>
@@ -100,7 +101,7 @@ arXiv preprint arXiv:2607.17161v2. <a href="https://arxiv.org/abs/2607.17161v2" 
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="ci_p.html">ci_p()</a></code>, <code><a href="vcov_pk.html">vcov_pk()</a></code>, <code><a href="Ppowers.html">Ppowers()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="ci_p.html">ci_p()</a></code>, <code><a href="vcov_pk.html">vcov_pk()</a></code>, <code><a href="Ppower.html">Ppower()</a></code></p></div>
     </div>
 
     <div class="section level2">

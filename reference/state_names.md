@@ -1,4 +1,4 @@
-# Get or Set State Names
+# Get State or History Names
 
 Utilities for assigning and retrieving the state names associated with
 stochastic vectors, stochastic matrices, and Markov chains.
@@ -6,7 +6,8 @@ stochastic vectors, stochastic matrices, and Markov chains.
 `set_state_names()` assigns default sequential state names when names
 are missing. Existing names are preserved.
 
-`get_state_names()` retrieves the state names attached to an object.
+`get_state_names()` returns the original state labels. `get_histories()`
+returns the labels used to index the vector or matrix.
 
 ## Usage
 
@@ -33,6 +34,20 @@ get_state_names(x, ...)
 # S3 method for class 'MarkovChain'
 get_state_names(x, ...)
 
+get_histories(x, ...)
+
+# S3 method for class 'StochVec'
+get_histories(x, ...)
+
+# S3 method for class 'StochMat'
+get_histories(x, ...)
+
+# S3 method for class 'MarkovChain'
+get_histories(x, ...)
+
+# Default S3 method
+get_histories(x, ...)
+
 # Default S3 method
 get_state_names(x, ...)
 ```
@@ -41,8 +56,7 @@ get_state_names(x, ...)
 
 - x:
 
-  A `StochVec`, `StochMat`, or, for `get_state_names()`, a `MarkovChain`
-  object.
+  A `StochVec`, `StochMat`, or for the accessors, a `MarkovChain`.
 
 - ...:
 
@@ -53,8 +67,7 @@ get_state_names(x, ...)
 `set_state_names()` returns `x` with state names assigned where
 necessary.
 
-`get_state_names()` returns a character vector containing the state
-names.
+Both accessors return character vectors.
 
 ## Details
 
@@ -68,8 +81,12 @@ differ.
 
 State names must be unique, non-missing, and non-empty.
 
-For a `MarkovChain`, `get_state_names()` retrieves the row names of its
-transition matrix.
+For a higher-order chain and its components, `get_state_names()` decodes
+histories and returns unique original labels in their first appearance
+order. `get_histories()` returns the encoded history names in matrix or
+vector order. At order one, both accessors return the literal state
+labels. Standalone vectors and matrices without order metadata are
+treated as order one.
 
 ## Examples
 
@@ -100,4 +117,18 @@ get_state_names(named_P)
 mc <- MarkovChain(a = named_a, P = named_P)
 get_state_names(mc)
 #> [1] "low"  "high"
+
+histories <- c("a-b", "b-a")
+P <- matrix(c(0, 1, 1, 0), 2, dimnames = list(histories, histories))
+mc <- MarkovChain(c("a-b" = 1, "b-a" = 0), P, order = 2L)
+get_state_names(mc)
+#> [1] "a" "b"
+get_state_names(mc$P)
+#> [1] "a" "b"
+get_histories(mc)
+#> [1] "a-b" "b-a"
+get_histories(mc$a)
+#> [1] "a-b" "b-a"
+get_histories(mc$P)
+#> [1] "a-b" "b-a"
 ```

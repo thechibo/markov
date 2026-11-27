@@ -1,7 +1,6 @@
-# Power of a Transition Matrix
+# Powers of a Transition Matrix
 
-Raises a transition matrix to a specified power using its
-eigendecomposition.
+Raises a transition matrix to each of the requested powers.
 
 ## Usage
 
@@ -19,12 +18,13 @@ Ppower(x, k, ...)
 
 - x:
 
-  A numeric matrix or an `"eigen"` object.
+  A nonempty square numeric, complex, or logical matrix with finite
+  entries, or an `"eigen"` object returned by [`Pdecomp()`](Pdecomp.md).
 
 - k:
 
-  A numeric scalar giving the exponent. For Markov-chain transition
-  matrices, this is normally a non-negative integer.
+  A numeric vector of finite exponents. For Markov-chain transition
+  matrices, these are normally nonnegative integers.
 
 - ...:
 
@@ -32,13 +32,23 @@ Ppower(x, k, ...)
 
 ## Value
 
-A numeric or complex matrix representing the transition matrix raised to
-the power `k`.
+An unnamed list of numeric or complex matrices in the order specified by
+`k`, with one matrix per exponent. A single exponent returns a
+one-element list, and an empty numeric vector returns an empty list. For
+a matrix input, the results preserve its row and column names.
 
 ## Details
 
-For a matrix input, `Ppower()` first computes the eigendecomposition of
-`t(x)` using [`Pdecomp()`](Pdecomp.md). If
+For nonnegative integer exponents and a matrix input, the function
+computes the powers in increasing order and reuses powers of two to
+advance from one exponent to the next. Consecutive powers are obtained
+by multiplying by `x`. Power zero is the identity matrix. Different
+multiplication orders can produce small floating-point differences.
+
+For negative or fractional exponents of matrix inputs, the function
+computes the eigendecomposition of `t(x)` using
+[`Pdecomp()`](Pdecomp.md). An `"eigen"` input supplies that
+decomposition directly. If
 
 \$\$P^\mathsf{T} = V D V^{-1},\$\$
 
@@ -46,32 +56,42 @@ then the result is calculated as
 
 \$\$P^k = \left(V D^k V^{-1}\right)^\mathsf{T}.\$\$
 
-This method requires the eigenvector matrix to be invertible. An error
-is raised by [`base::solve()`](https://rdrr.io/r/base/solve.html) when
-the matrix cannot be inverted. Complex results may be returned when the
-eigendecomposition contains complex eigenvalues or eigenvectors.
+This method requires an invertible eigenvector matrix. Complex results
+may be returned when the decomposition has complex eigenvalues or
+eigenvectors. Fractional powers of negative real eigenvalues can give
+`NaN`. Very small transitions can be lost in the eigendecomposition.
+Supply the matrix directly for integer powers when those probabilities
+matter.
 
 ## See also
 
-[`Pdecomp()`](Pdecomp.md), [`Ppowers()`](Ppowers.md)
+[`Pdecomp()`](Pdecomp.md)
 
 ## Examples
 
 ``` r
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 
-Ppower(P, k = 0)
-#>              [,1]          [,2]
-#> [1,] 1.000000e+00 -1.350959e-16
-#> [2,] 3.707416e-17  1.000000e+00
-Ppower(P, k = 2)
+powers <- Ppower(P, k = c(0, 2, 5))
+powers[[2]] # P^2
+#>      [,1] [,2]
+#> [1,] 0.70 0.30
+#> [2,] 0.45 0.55
+Ppower(P, k = 2)[[1]]
 #>      [,1] [,2]
 #> [1,] 0.70 0.30
 #> [2,] 0.45 0.55
 
-Peigen <- Pdecomp(P)
-Ppower(Peigen, k = 2)
+decomposition <- Pdecomp(P)
+Ppower(decomposition, k = c(0.5, 2))
+#> [[1]]
+#>           [,1]      [,2]
+#> [1,] 0.8828427 0.1171573
+#> [2,] 0.1757359 0.8242641
+#> 
+#> [[2]]
 #>      [,1] [,2]
 #> [1,] 0.70 0.30
 #> [2,] 0.45 0.55
+#> 
 ```

@@ -34,7 +34,8 @@ These functions use [`mttf()`](mttf.md) and [`var_mttf()`](var_mttf.md)
 with `down` as the selected state set. The non-operational subchain must
 be transient, so that \\I_d-P\_{\mathcal{D},\mathcal{D}}\\ is
 invertible. The asymptotic variance additionally requires an irreducible
-chain and treats the initial distribution as fixed.
+chain and treats the initial distribution as fixed. The numerical
+overflow limits documented in [`mttf()`](mttf.md) also apply here.
 
 The initial probabilities on `down` are not renormalized. Paths starting
 outside `down` have recovery time zero; to compute the mean conditional

@@ -7,7 +7,7 @@ transition matrix.
 ## Usage
 
 ``` r
-fit(x, init = "realized")
+fit(x, init = "realized", states = NULL, order = 1L)
 ```
 
 ## Arguments
@@ -16,9 +16,11 @@ fit(x, init = "realized")
 
   An atomic vector or factor of observed states in time order, or an
   atomic matrix with one independent trajectory per row and observation
-  times in columns. Each trajectory must have at least two observations;
-  matrices must have at least one row. Missing values are not allowed.
-  State labels must be non-empty.
+  times in columns, or a nonempty list of vectors or factors
+  representing independent paths of possibly different lengths. Vectors
+  and matrix rows must have at least two observations. List elements can
+  have one observation. Missing values and empty state labels are not
+  allowed.
 
 - init:
 
@@ -27,83 +29,82 @@ fit(x, init = "realized")
 
   `"uniform"`
 
-  :   Uniform distribution over the observed state space.
+  :   Uniform distribution over the state space.
 
   `"realized"`
 
-  :   Empirical distribution of the initial states across paths; for one
-      path, concentrated on its first state. This is the default choice.
+  :   Empirical distribution of the initial states or histories across
+      paths. This is the default.
 
   `"stationary"`
 
-  :   Stationary distribution implied by the estimated transition matrix
-      (via [`stat()`](stat.md)).
+  :   The unique stationary distribution of the estimated transition
+      matrix (via [`stat()`](stat.md)).
+
+- states:
+
+  Optional nonempty vector of distinct state values defining the
+  alphabet and its order. It must include every observed state. For
+  higher-order chains the matrix includes the histories observed in the
+  paths, in first-appearance order.
+
+- order:
+
+  A single positive integer giving the chain's order. For orders greater
+  than one, every path must have at least `order` observations and
+  original state labels cannot contain `-`.
 
 ## Value
 
-A `MarkovChain` object.
+A `MarkovChain` object at the requested order.
 
 ## Details
 
-The state space consists of the distinct observed values, reading matrix
-rows in order. If `x` is numeric or ordered, the states are sorted;
-otherwise, the first-appearance order is used. Numeric state labels use
-additional precision when needed to distinguish values with identical
-default character representations.
+By default, the state space consists of distinct observed values,
+reading matrix rows or list elements in order. Numeric and ordered
+observations give sorted states. List elements must share a type, with
+integer and double values accepted together and factors accepted with
+character paths. Ordered factors retain their order when all paths have
+the same ordered levels. Otherwise, states follow their first
+appearance. Numeric state labels use additional precision when needed to
+distinguish values with identical default character representations.
 
-The function computes the empirical transition frequencies and
-normalizes by row to obtain a transition probability matrix. Counts are
-pooled over paths; no transitions are counted between the end of one
-path and the next path.
+The conditional maximum likelihood estimate divides each transition
+count by its origin's total departures (Anderson and Goodman, 1957). For
+higher orders, the origins and destinations are overlapping histories.
+For example, the path `a, b, c` contributes the transition `a-b` to
+`b-c` at order two. A path with exactly `order` observations contributes
+an initial history and zero transitions. Counts are pooled within paths,
+and estimation requires at least one observed transition.
 
-If a state never appears as an origin (i.e., it is never observed at
-times `t = 1, ..., n-1`), the corresponding transition row has no
-empirical counts. In that case the function treats that state as
-absorbing (probability 1 on the diagonal) and emits a warning.
+At order one, a state with no observed departures is treated as
+absorbing and triggers a warning. At higher orders, a history with no
+observed departures causes an error identifying that history.
 
 The row-normalized transition matrix is validated by
 [`StochMat()`](StochMat.md).
 
+## References
+
+Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+Markov chains. *The Annals of Mathematical Statistics*, 28(1), 89–110.
+[doi:10.1214/aoms/1177707039](https://doi.org/10.1214/aoms/1177707039) .
+
 ## See also
 
-[`MarkovChain()`](MarkovChain.md), [`sim()`](sim.md),
-[`stat()`](stat.md)
+[`trans_counts()`](trans_counts.md), [`MarkovChain()`](MarkovChain.md),
+[`sim()`](sim.md), [`stat()`](stat.md)
 
 ## Examples
 
 ``` r
-# Choose the transition probability matrix and the initial law of the MC
-a <- c(0.5, 0.5, 0)
-P <- matrix(c(0.3, 0.7, 0,
-              0.6, 0.1, 0.3,
-              0.5, 0,   0.5), nrow = 3, ncol = 3, byrow = TRUE)
-
-# Create a Markov Chain
-x <- MarkovChain(a = a, P = P)
-
-# Find Stationary distribution
-pi_vec <- stat(x)
-
-# Simulate a single trajectory of length m
-m <- 1e4
-traj <- sim(m, x)
-
-# Estimate the transition probability matrix
-y <- fit(traj)
-
-# Make a list of Markov Chains
-L <- MarkovChainList(list(x, y))
-L[[1]]
-#> Markov Chain
-#>   Number of states: 3 
-#> 
-#>   Initial distribution (a):
-#>       1   2   3 
-#>     0.5 0.5 0.0 
-#> 
-#>   Transition matrix (P):
-#>         1   2   3
-#>     1 0.3 0.7 0.0
-#>     2 0.6 0.1 0.3
-#>     3 0.5 0.0 0.5
+paths <- list(c("a", "b", "a", "b"), c("b", "a", "b"))
+x <- fit(paths, order = 2L)
+trans_counts(paths, order = 2L)
+#>     a-b b-a
+#> a-b   0   1
+#> b-a   2   0
+sim(6, x, initial = "a-b")
+#> [1] a b a b a b
+#> Levels: a < b
 ```

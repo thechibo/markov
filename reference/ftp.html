@@ -9,7 +9,7 @@ non-operational state at the requested positive time."><meta property="og:image"
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,8 +81,9 @@ Neither the initial distribution nor the restricted block is renormalized.
 Paths starting down have failure time zero and do not contribute at the
 positive times supported here. Their probability is \(\sum_{i\in D}a_i\).
 The exit vector is summed directly from \(P_{UD}\), avoiding subtraction
-of nearly equal reliability probabilities. Powers are computed by
-<code><a href="Ppowers.html">Ppowers()</a></code>. Empty and full operational sets give zero at positive times.</p>
+of nearly equal reliability probabilities. Matrix squaring advances the
+surviving state vector across gaps in the requested times. Empty and full
+operational sets give zero at positive times.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -92,7 +93,7 @@ arXiv preprint arXiv:2607.17161. <a href="https://arxiv.org/abs/2607.17161" clas
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="rel.html">rel()</a></code>, <code><a href="vcov_ftp.html">vcov_ftp()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="rel.html">rel()</a></code>, <code><a href="vcov_ftp.html">vcov_ftp()</a></code>, <code><a href="hitting.html">hit_at()</a></code></p></div>
     </div>
 
     <div class="section level2">

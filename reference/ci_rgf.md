@@ -1,7 +1,7 @@
 # Asymptotic Confidence Intervals for RG Failure Rate
 
 Compute two-sided, pointwise normal-approximation confidence intervals
-using [`rgf()`](rgf.md) and [`vcov_rg()`](vcov_rg.md).
+using [`rgf()`](rgf.md) and [`vcov_rgf()`](vcov_rgf.md).
 
 ## Usage
 
@@ -49,7 +49,7 @@ and duplicates.
 ## Details
 
 The asymptotic normality result is Corollary 2 of Sadek and Limnios
-(2002). The domain restrictions of [`vcov_rg()`](vcov_rg.md) apply.
+(2002). The domain restrictions of [`vcov_rgf()`](vcov_rgf.md) apply.
 
 ## Normal approximation
 
@@ -85,7 +85,7 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`rgf()`](rgf.md), [`vcov_rg()`](vcov_rg.md), [`ci_rel()`](ci_rel.md)
+[`rgf()`](rgf.md), [`vcov_rgf()`](vcov_rgf.md), [`ci_rel()`](ci_rel.md)
 
 ## Examples
 

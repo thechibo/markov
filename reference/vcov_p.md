@@ -58,6 +58,14 @@ matrix is \$\$ \Sigma\_{\mathbf p} = \begin{pmatrix} \pi_1^{-1}\Lambda_1
 where \$\$ \Lambda_i = \operatorname{diag}(p\_{i\bullet}) -
 p\_{i\bullet}p\_{i\bullet}^{\mathsf T}, \qquad i = 1,\ldots,s. \$\$
 
+## Numerical underflow
+
+Each row's covariance block is divided by its stationary probability. If
+a positive stationary probability rounds to zero during the calculation
+described in [`stat()`](stat.md), the corresponding covariance entries
+can be `Inf` or `NaN`. Check for nonfinite entries before using
+covariance estimates from chains with transitions of extreme magnitude.
+
 ## References
 
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026). *Matrix

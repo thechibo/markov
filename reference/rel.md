@@ -40,8 +40,10 @@ Equation (2.5) of Sadek and Limnios (2002) gives \$\$R(t) = a_U Q^t
 distribution restricted to the operational states and \\r\\ is their
 number. Neither \\a_U\\ nor \\Q\\ is renormalized. In particular, \\R(0)
 = \sum\_{i \in U} a_i\\. Paths that leave `up` and subsequently return
-do not contribute to reliability. Powers of the restricted block are
-computed by [`Ppowers()`](Ppowers.md), without an eigendecomposition.
+do not contribute to reliability. The calculation advances the vector of
+surviving state probabilities between requested times. Matrix powers by
+squaring handle gaps, while consecutive times use one matrix-vector
+product per step.
 
 ## References
 

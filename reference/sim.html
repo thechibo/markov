@@ -9,7 +9,7 @@ finite-state, time-homogeneous Markov chain."><meta property="og:image" content=
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@ finite-state, time-homogeneous Markov chain.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sim</span><span class="op">(</span><span class="va">m</span>, <span class="va">x</span>, n <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sim</span><span class="op">(</span><span class="va">m</span>, <span class="va">x</span>, n <span class="op">=</span> <span class="fl">1</span>, initial <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -49,8 +49,9 @@ finite-state, time-homogeneous Markov chain.</p>
 
 
 <dl><dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
-<dd><p>A single positive integer giving the number of observations per
-trajectory, including the initial state.</p></dd>
+<dd><p>A positive integer giving the number of observations in every
+trajectory, or a vector giving one length per trajectory. Each length
+includes the entire starting history and must be at least the order of <code>x</code>.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
@@ -58,27 +59,41 @@ trajectory, including the initial state.</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>A single positive integer giving the number of trajectories.</p></dd>
+<dd><p>A single positive integer giving the number of trajectories.
+When omitted, infer it from <code>m</code> and any character vector in <code>initial</code>.
+Each of those vectors must have length one or match <code>n</code>.</p></dd>
+
+
+<dt id="arg-initial">initial<a class="anchor" aria-label="anchor" href="#arg-initial"></a></dt>
+<dd><p>The starting state or distribution. By default (<code>NULL</code>),
+draw each start from <code>x$a</code>. Supply a character state name (order one)
+or encoded history name such as <code>"a-b"</code> (order two) for a fixed start,
+or one name per trajectory. A numeric probability vector specifies a
+common distribution from which each trajectory draws its own start.
+Supply one probability per state or history in <code><a href="state_names.html">get_histories()</a></code> order,
+or name every probability with its state or history to allow any order.
+Probabilities must be finite, nonnegative, and sum to one within <code>1e-12</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>If <code>n = 1</code>, an ordered factor of length <code>m</code> with one level per state in
-chain order. If <code>n &gt; 1</code>, an <code>n</code> by <code>m</code> character matrix of state labels,
-with one trajectory per row and observations in time order across columns.
-Pass a matrix with at least two columns directly to <code><a href="fit.html">fit()</a></code> to pool its
-within-trajectory transitions.</p>
+    <p>If <code>n = 1</code>, an ordered factor of length <code>m</code> with one level per original
+state in first-appearance order across the chain's histories. For multiple
+paths of equal length, a character matrix with one path per row. For paths
+of unequal lengths, a list of character vectors in request order. Both
+formats contain the original state labels and can be passed to <code><a href="fit.html">fit()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Each trajectory starts with a fresh draw from the initial distribution
-<code>x$a</code>. Each subsequent state is drawn from the row of <code>x$P</code> for the
-current state. Simulating multiple paths with a fixed random seed gives
-the same draws as successive single-path calls with that seed.</p>
+    <p>For a higher-order chain, simulation writes the starting history in full.
+Each transition samples the next history from the current row of <code>x$P</code>
+and appends its final label. Simulating multiple paths with a fixed
+random seed gives the same draws as successive single-path calls with
+that seed.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="MarkovChain.html">MarkovChain()</a></code>, <code><a href="fit.html">fit()</a></code>, <code><a href="stat.html">stat()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="MarkovChain.html">MarkovChain()</a></code>, <code><a href="fit.html">fit()</a></code>, <code><a href="stat.html">stat()</a></code>, <a href="logLik.MarkovChain.html">logLik.MarkovChain</a></p></div>
     </div>
 
     <div class="section level2">
@@ -92,7 +107,9 @@ the same draws as successive single-path calls with that seed.</p>
 <span class="r-in"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu">sim</span><span class="op">(</span>m <span class="op">=</span> <span class="fl">20</span>, x <span class="op">=</span> <span class="va">x</span>, n <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="fit.html">fit</a></span><span class="op">(</span><span class="va">paths</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Markov Chain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Order: 1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Number of states: 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   State names: 1, 2 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Initial distribution (a):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       1   2 </span>
@@ -102,6 +119,30 @@ the same draws as successive single-path calls with that seed.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               1         2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     1 0.7634409 0.2365591</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     2 0.2783505 0.7216495</span>
+<span class="r-in"><span><span class="fu">sim</span><span class="op">(</span><span class="fl">5</span>, <span class="va">x</span>, n <span class="op">=</span> <span class="fl">3</span>, initial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2"</span> <span class="op">=</span> <span class="fl">0.75</span>, <span class="st">"1"</span> <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      [,1] [,2] [,3] [,4] [,5]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] "2"  "2"  "2"  "2"  "1" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] "1"  "1"  "1"  "2"  "1" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] "2"  "2"  "1"  "2"  "2" </span>
+<span class="r-in"><span><span class="fu">sim</span><span class="op">(</span><span class="fl">5</span>, <span class="va">x</span>, initial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="fu"><a href="nstates.html">nstates</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="nstates.html">nstates</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2 2 2 2 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Levels: 1 &lt; 2</span>
+<span class="r-in"><span><span class="fu">sim</span><span class="op">(</span><span class="fl">5</span>, <span class="va">x</span>, initial <span class="op">=</span> <span class="fu"><a href="stat.html">stat</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span>  <span class="co"># When the stationary distribution is unique.</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1 1 1 1 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Levels: 1 &lt; 2</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">histories</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a-b"</span>, <span class="st">"b-a"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">P2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">2</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">histories</span>, <span class="va">histories</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">x2</span> <span class="op">&lt;-</span> <span class="fu"><a href="MarkovChain.html">MarkovChain</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a-b"</span> <span class="op">=</span> <span class="fl">1</span>, <span class="st">"b-a"</span> <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="va">P2</span>, order <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">sim</span><span class="op">(</span><span class="fl">5</span>, <span class="va">x2</span>, initial <span class="op">=</span> <span class="st">"b-a"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] b a b a b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Levels: a &lt; b</span>
+<span class="r-in"><span><span class="fu">sim</span><span class="op">(</span><span class="fl">5</span>, <span class="va">x2</span>, initial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b-a"</span> <span class="op">=</span> <span class="fl">0.8</span>, <span class="st">"a-b"</span> <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] b a b a b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Levels: a &lt; b</span>
+<span class="r-in"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu">sim</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">6</span><span class="op">)</span>, <span class="va">x2</span>, initial <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a-b"</span>, <span class="st">"b-a"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">x2</span>, <span class="va">paths</span>, by_path <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0 0</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

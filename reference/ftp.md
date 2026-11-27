@@ -44,8 +44,9 @@ renormalized. Paths starting down have failure time zero and do not
 contribute at the positive times supported here. Their probability is
 \\\sum\_{i\in D}a_i\\. The exit vector is summed directly from
 \\P\_{UD}\\, avoiding subtraction of nearly equal reliability
-probabilities. Powers are computed by [`Ppowers()`](Ppowers.md). Empty
-and full operational sets give zero at positive times.
+probabilities. Matrix squaring advances the surviving state vector
+across gaps in the requested times. Empty and full operational sets give
+zero at positive times.
 
 ## References
 
@@ -56,7 +57,7 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`rel()`](rel.md), [`vcov_ftp()`](vcov_ftp.md)
+[`rel()`](rel.md), [`vcov_ftp()`](vcov_ftp.md), [`hit_at()`](hitting.md)
 
 ## Examples
 

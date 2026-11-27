@@ -48,8 +48,8 @@ renormalized.
 
 The vector \\J_U P e_D\\ is computed by summing down-transition
 probabilities directly and setting its down-state entries to zero.
-Powers are computed once by [`Ppowers()`](Ppowers.md). Empty and full
-operational sets give zero intensity.
+Matrix squaring advances the state probability vector across gaps in the
+requested times. Empty and full operational sets give zero intensity.
 
 ## References
 

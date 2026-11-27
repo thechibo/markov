@@ -1,0 +1,61 @@
+# Recurrent, Transient, and Absorbing States
+
+Classify the states and communicating classes of a finite Markov chain.
+
+## Usage
+
+``` r
+rec_classes(x)
+
+trans_classes(x)
+
+rec_states(x)
+
+trans_states(x)
+
+abs_states(x)
+```
+
+## Arguments
+
+- x:
+
+  A valid [`MarkovChain()`](MarkovChain.md) or
+  [`StochMat()`](StochMat.md) object.
+
+## Value
+
+rec_classes() and trans_classes() return lists of character vectors.
+rec_states(), trans_states(), and abs_states() return character vectors
+in transition matrix order. An empty result contains zero classes or
+states.
+
+## Details
+
+A recurrent class is a communicating class with no transition to another
+class. States in the remaining classes are transient. An absorbing state
+forms a recurrent class by itself.
+
+## See also
+
+[`mc_classes()`](mc_classes.md), [`is_rec_class()`](is_rec_class.md)
+
+## Examples
+
+``` r
+P <- StochMat(matrix(c(0.5, 0.5, 0, 1), 2, byrow = TRUE))
+rec_classes(P)
+#> [[1]]
+#> [1] "2"
+#> 
+trans_classes(P)
+#> [[1]]
+#> [1] "1"
+#> 
+rec_states(P)
+#> [1] "2"
+trans_states(P)
+#> [1] "1"
+abs_states(P)
+#> [1] "2"
+```

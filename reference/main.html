@@ -9,7 +9,7 @@ operational state by the requested time, including time zero."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,11 +75,14 @@ the maintainability probabilities.</p>
     <p>Let \(D\) be the set of non-operational states and
 \(T_U = \inf\{t \geq 0 : X_t \notin D\}\). Maintainability is
 $$M(t) = \Pr(T_U \leq t) = 1 - Q(t),$$
-where \(Q(t)\) is the down-state survival curve. This function computes
-<code>1 - dssc(x, time, down)</code>, as in Proposition 10 of Gavrilopoulos,
-Trevezas, and Votsi (2026).</p>
+where \(Q(t)\) is the down-state survival curve, as in Proposition 10
+of Gavrilopoulos, Trevezas, and Votsi (2026). The calculation accumulates
+first-recovery probabilities in an absorbing state. Transitions into that
+state use the entries from down to up in the full transition matrix,
+preserving small recovery probabilities when down-state survival rounds
+to one. Matrix powers by squaring advance between requested times.</p>
 <p>The initial distribution is not renormalized. Consequently,
-\(M(0) = 1 - \sum_{i \in D} a_i\): paths starting operational have
+\(M(0) = \sum_{i \notin D} a_i\): paths starting operational have
 recovery time zero. To obtain maintainability conditional on starting
 down, supply an initial distribution supported on <code>down</code>. Paths that
 recover and subsequently fail still contribute to maintainability.</p>

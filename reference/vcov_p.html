@@ -11,7 +11,7 @@ irreducible finite-state Markov chain."><meta property="og:image" content="/logo
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -120,6 +120,16 @@ $$
   -
   p_{i\bullet}p_{i\bullet}^{\mathsf T}, \qquad i = 1,\ldots,s.
 $$</p>
+    </div>
+    <div class="section level2">
+    <h2 id="numerical-underflow">Numerical underflow<a class="anchor" aria-label="anchor" href="#numerical-underflow"></a></h2>
+
+
+<p>Each row's covariance block is divided by its stationary probability.
+If a positive stationary probability rounds to zero during the calculation
+described in <code><a href="stat.html">stat()</a></code>, the corresponding covariance entries can be <code>Inf</code>
+or <code>NaN</code>. Check for nonfinite entries before using covariance estimates
+from chains with transitions of extreme magnitude.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

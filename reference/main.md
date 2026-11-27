@@ -37,12 +37,16 @@ maintainability probabilities.
 
 Let \\D\\ be the set of non-operational states and \\T_U = \inf\\t \geq
 0 : X_t \notin D\\\\. Maintainability is \$\$M(t) = \Pr(T_U \leq t) =
-1 - Q(t),\$\$ where \\Q(t)\\ is the down-state survival curve. This
-function computes `1 - dssc(x, time, down)`, as in Proposition 10 of
-Gavrilopoulos, Trevezas, and Votsi (2026).
+1 - Q(t),\$\$ where \\Q(t)\\ is the down-state survival curve, as in
+Proposition 10 of Gavrilopoulos, Trevezas, and Votsi (2026). The
+calculation accumulates first-recovery probabilities in an absorbing
+state. Transitions into that state use the entries from down to up in
+the full transition matrix, preserving small recovery probabilities when
+down-state survival rounds to one. Matrix powers by squaring advance
+between requested times.
 
-The initial distribution is not renormalized. Consequently, \\M(0) = 1 -
-\sum\_{i \in D} a_i\\: paths starting operational have recovery time
+The initial distribution is not renormalized. Consequently, \\M(0) =
+\sum\_{i \notin D} a_i\\: paths starting operational have recovery time
 zero. To obtain maintainability conditional on starting down, supply an
 initial distribution supported on `down`. Paths that recover and
 subsequently fail still contribute to maintainability.

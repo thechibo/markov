@@ -7,7 +7,7 @@ Section 3.2 of Anderson and Goodman (1957), Equation (3.8).
 ## Usage
 
 ``` r
-test_const(x)
+test_const(x, ij = NULL)
 ```
 
 ## Arguments
@@ -20,14 +20,26 @@ test_const(x)
   `validate_trajectories()` helper. A single vector is not sufficient
   for this test.
 
+- ij:
+
+  State values identifying the transitions to test. Supply a length-two
+  vector or factor for a single transition, or a two-column matrix with
+  one distinct transition per row. The first value is the source and the
+  second is the destination. The default `NULL` tests the entire
+  transition matrix.
+
 ## Value
 
 An object of class `htest`, with components `statistic` (named
 `X-squared`), `parameter` (degrees of freedom), `p.value`, `method`, and
-`data.name`. Additional components are `estimate` (the pooled transition
-matrix), and `observed` and `expected` (arrays indexed by source state,
-destination state, and transition time). State order is first appearance
-when reading paths row by row.
+`data.name`. When `ij = NULL`, `estimate` is the pooled transition
+matrix, and `observed` and `expected` are arrays indexed by source
+state, destination state, and transition time. With `ij`, these three
+components are named lists by source state. Each estimate is a vector of
+pooled category probabilities, and each count matrix has categories in
+rows and transition times in columns. The pooled category is labeled
+`other`, with a suffix if needed to keep names unique. State order is
+first appearance when reading paths row by row.
 
 ## Details
 
@@ -37,22 +49,26 @@ making transition \\i\to j\\ at time \\t\\, and let \\N_i(t-1)=\sum_j
 N\_{ij}(t)\\. Under the null, the pooled estimate is \$\$\widehat
 p\_{ij} = \frac{\sum_t N\_{ij}(t)}{\sum_t N_i(t-1)}.\$\$ The statistic
 is \$\$X^2 = \sum\_{i,j,t} \frac{(N\_{ij}(t)-N_i(t-1)\widehat
-p\_{ij})^2} {N_i(t-1)\widehat p\_{ij}}.\$\$ Its asymptotic null
-distribution is chi-squared with \\m(m-1)(T-1)\\ degrees of freedom. The
-alternative allows a different transition matrix at each time. Paths
-must be independent, but observations within a path need not be
-independent. The approximation is for increasing numbers of paths with
-fixed \\m\\ and \\T\\, positive transition probabilities, and growing
-origin counts at every transition time.
+p\_{ij})^2} {N_i(t-1)\widehat p\_{ij}}.\$\$ If `ij` specifies only some
+destinations for a source state, pool the remaining destinations into an
+`other` category and apply Equation (3.6) to the resulting table.
+Sources absent from `ij` are omitted. For a tested source with \\k_i\\
+categories, the test adds \\(k_i-1)(T-1)\\ degrees of freedom. This
+gives \\T-1\\ for a single transition and \\m(m-1)(T-1)\\ for the full
+matrix. The alternative allows a different distribution for the tested
+categories at each time. Paths must be independent, with dependence
+allowed within each path. The approximation is for increasing numbers of
+paths with fixed \\m\\ and \\T\\, positive transition probabilities, and
+growing origin counts at every transition time.
 
 This implementation requires at least two observed states, a positive
-origin count at every transition time for every state, and positive
-pooled counts for every ordered state pair. Empty margins cause an error
-rather than an automatic change to the paper's degrees of freedom. A
-warning is issued when any expected cell count is below five. No
-continuity correction is applied. Reject at a chosen significance level
-when the p-value is below that level. This tests time homogeneity, not
-equality of the initial and stationary distributions.
+origin count at each transition time for every tested source, and
+positive pooled counts for every tested category, including a pooled
+`other` category when present. Empty margins cause an error. A warning
+is issued when any expected cell count is below five. No continuity
+correction is applied. Reject at a chosen significance level when the
+p-value is below that level. This tests time homogeneity, not equality
+of the initial and stationary distributions.
 
 ## References
 
@@ -84,5 +100,33 @@ test_const(x)
 #> from   a   b
 #>    a 0.5 0.5
 #>    b 0.5 0.5
+#> 
+test_const(x, ij = c("a", "b"))
+#> 
+#>  Anderson-Goodman test of constant transition probabilities
+#> 
+#> data:  x
+#> X-squared = 0, df = 1, p-value = 1
+#> sample estimates:
+#> $a
+#>     b other 
+#>   0.5   0.5 
+#> 
+#> 
+test_const(x, ij = rbind(c("a", "b"), c("b", "b")))
+#> 
+#>  Anderson-Goodman test of constant transition probabilities
+#> 
+#> data:  x
+#> X-squared = 0, df = 2, p-value = 1
+#> sample estimates:
+#> $a
+#>     b other 
+#>   0.5   0.5 
+#> 
+#> $b
+#>     b other 
+#>   0.5   0.5 
+#> 
 #> 
 ```

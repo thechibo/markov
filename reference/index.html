@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,14 +52,21 @@
           <code><a href="Ppower.html">Ppower()</a></code>
 
         </dt>
-        <dd>Power of a Transition Matrix</dd>
+        <dd>Powers of a Transition Matrix</dd>
 
         <dt>
 
-          <code><a href="Ppowers.html">Ppowers()</a></code>
+          <code><a href="absorption.html">abs_prob()</a></code> <code><a href="absorption.html">abs_mean()</a></code>
 
         </dt>
-        <dd>Successive Powers of a Transition Matrix</dd>
+        <dd>Absorption Probabilities and Mean Times</dd>
+
+        <dt>
+
+          <code><a href="aggr.html">aggr()</a></code>
+
+        </dt>
+        <dd>Aggregate Markov Chain States</dd>
 
         <dt>
 
@@ -74,6 +81,13 @@
 
         </dt>
         <dd>BMP Failure Rate of a Markov Chain</dd>
+
+        <dt>
+
+          <code><a href="boot_mc.html">boot_mc()</a></code>
+
+        </dt>
+        <dd>Bootstrap Confidence Intervals for a Markov Chain</dd>
 
         <dt>
 
@@ -168,13 +182,6 @@
 
         <dt>
 
-          <code><a href="cp.html">cp()</a></code>
-
-        </dt>
-        <dd>Matrix Transformed Cross-Product</dd>
-
-        <dt>
-
           <code><a href="cron.html">cron()</a></code>
 
         </dt>
@@ -217,6 +224,27 @@
 
         <dt>
 
+          <code><a href="hit_before.html">hit_before()</a></code>
+
+        </dt>
+        <dd>Probability of Reaching One Set Before Another</dd>
+
+        <dt>
+
+          <code><a href="hitting.html">hit_prob()</a></code> <code><a href="hitting.html">hit_at()</a></code> <code><a href="hitting.html">hit_mean()</a></code>
+
+        </dt>
+        <dd>Hitting Probabilities and Times</dd>
+
+        <dt>
+
+          <code><a href="is_accessible.html">is_accessible()</a></code>
+
+        </dt>
+        <dd>Test State Accessibility</dd>
+
+        <dt>
+
           <code><a href="is_com_class.html">is_com_class()</a></code>
 
         </dt>
@@ -238,10 +266,24 @@
 
         <dt>
 
+          <code><a href="is_reversible.html">is_reversible()</a></code>
+
+        </dt>
+        <dd>Test Detailed Balance</dd>
+
+        <dt>
+
           <code><a href="kp.html">kp()</a></code>
 
         </dt>
         <dd>Matrix Kronecker Product</dd>
+
+        <dt>
+
+          <code><a href="logLik.MarkovChain.html">logLik(<i>&lt;MarkovChain&gt;</i>)</a></code> <code><a href="logLik.MarkovChain.html">AIC(<i>&lt;MarkovChain&gt;</i>)</a></code> <code><a href="logLik.MarkovChain.html">BIC(<i>&lt;MarkovChain&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Conditional Likelihood for Markov Chain Trajectories</dd>
 
         <dt>
 
@@ -256,6 +298,13 @@
 
         </dt>
         <dd>Communicating Classes</dd>
+
+        <dt>
+
+          <code><a href="mix_time.html">mix_time()</a></code>
+
+        </dt>
+        <dd>Total Variation Mixing Time</dd>
 
         <dt>
 
@@ -287,6 +336,27 @@
 
         <dt>
 
+          <code><a href="period.html">period()</a></code>
+
+        </dt>
+        <dd>Period of an Irreducible Chain</dd>
+
+        <dt>
+
+          <code><a href="plot.MarkovChain.html">plot(<i>&lt;MarkovChain&gt;</i>)</a></code> <code><a href="plot.MarkovChain.html">plot(<i>&lt;StochMat&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Plot a Markov Chain Transition Graph</dd>
+
+        <dt>
+
+          <code><a href="plot_fit.html">plot_fit()</a></code>
+
+        </dt>
+        <dd>Plot Observed and Fitted State Occupancy</dd>
+
+        <dt>
+
           <code><a href="positive_integer.html">is_positive_integer()</a></code> <code><a href="positive_integer.html">as_positive_integer()</a></code>
 
         </dt>
@@ -294,10 +364,24 @@
 
         <dt>
 
+          <code><a href="rec_mean.html">rec_mean()</a></code>
+
+        </dt>
+        <dd>Mean Recurrence Time</dd>
+
+        <dt>
+
           <code><a href="rel.html">rel()</a></code>
 
         </dt>
         <dd>Reliability of a Markov Chain</dd>
+
+        <dt>
+
+          <code><a href="reward_mean.html">reward_mean()</a></code>
+
+        </dt>
+        <dd>Expected Cumulative State Reward</dd>
 
         <dt>
 
@@ -315,10 +399,24 @@
 
         <dt>
 
+          <code><a href="select_order.html">select_order()</a></code>
+
+        </dt>
+        <dd>Select the Order of a Markov Chain</dd>
+
+        <dt>
+
           <code><a href="sim.html">sim()</a></code>
 
         </dt>
         <dd>Simulate Markov Chain Trajectories</dd>
+
+        <dt>
+
+          <code><a href="solve_exit.html">solve_exit()</a></code>
+
+        </dt>
+        <dd>Solve a Markov Chain Exit System by Gaussian Elimination</dd>
 
         <dt>
 
@@ -336,10 +434,24 @@
 
         <dt>
 
-          <code><a href="state_names.html">set_state_names()</a></code> <code><a href="state_names.html">get_state_names()</a></code>
+          <code><a href="state_classes.html">rec_classes()</a></code> <code><a href="state_classes.html">trans_classes()</a></code> <code><a href="state_classes.html">rec_states()</a></code> <code><a href="state_classes.html">trans_states()</a></code> <code><a href="state_classes.html">abs_states()</a></code>
 
         </dt>
-        <dd>Get or Set State Names</dd>
+        <dd>Recurrent, Transient, and Absorbing States</dd>
+
+        <dt>
+
+          <code><a href="state_names.html">set_state_names()</a></code> <code><a href="state_names.html">get_state_names()</a></code> <code><a href="state_names.html">get_histories()</a></code>
+
+        </dt>
+        <dd>Get State or History Names</dd>
+
+        <dt>
+
+          <code><a href="state_prob.html">state_prob()</a></code>
+
+        </dt>
+        <dd>Forecast State Occupancy</dd>
 
         <dt>
 
@@ -350,10 +462,45 @@
 
         <dt>
 
+          <code><a href="test_homog.html">test_homog()</a></code>
+
+        </dt>
+        <dd>Test Homogeneity of Markov Transition Probabilities across Groups</dd>
+
+        <dt>
+
+          <code><a href="test_order.html">test_order()</a></code>
+
+        </dt>
+        <dd>Test the Order of a Markov Chain</dd>
+
+        <dt>
+
           <code><a href="test_prob.html">test_prob()</a></code>
 
         </dt>
-        <dd>Test a Specified Markov Transition Probability</dd>
+        <dd>Test Specified Markov Transition Probabilities</dd>
+
+        <dt>
+
+          <code><a href="test_sojourn.html">test_sojourn()</a></code>
+
+        </dt>
+        <dd>Test Geometric Sojourn Times</dd>
+
+        <dt>
+
+          <code><a href="trans_counts.html">trans_counts()</a></code>
+
+        </dt>
+        <dd>Count Observed Transitions</dd>
+
+        <dt>
+
+          <code><a href="trans_edges.html">trans_edges()</a></code>
+
+        </dt>
+        <dd>List Transitions in a Markov Chain</dd>
 
         <dt>
 
@@ -378,7 +525,7 @@
 
         <dt>
 
-          <code><a href="vcov_bmp.html">vcov_bmp()</a></code>
+          <code><a href="vcov_bmpf.html">vcov_bmpf()</a></code>
 
         </dt>
         <dd>Asymptotic Variance of the BMP Failure Rate</dd>
@@ -455,7 +602,7 @@
 
         <dt>
 
-          <code><a href="vcov_rg.html">vcov_rg()</a></code>
+          <code><a href="vcov_rgf.html">vcov_rgf()</a></code>
 
         </dt>
         <dd>Asymptotic Variance of the RG Failure Rate</dd>
@@ -473,6 +620,13 @@
 
         </dt>
         <dd>Asymptotic Variance–Covariance Matrix of the stationary distribution MLE</dd>
+
+        <dt>
+
+          <code><a href="visits_mean.html">visits_mean()</a></code>
+
+        </dt>
+        <dd>Expected State Visits</dd>
       </dl></div>
   </main></div>
 

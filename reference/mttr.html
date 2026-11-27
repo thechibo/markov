@@ -11,7 +11,7 @@ non-operational states specified by down."><meta property="og:image" content="/l
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,8 @@ before the chain first enters a state outside <code>down</code>.</p>
 state set. The non-operational subchain must be transient, so that
 \(I_d-P_{\mathcal{D},\mathcal{D}}\) is invertible. The asymptotic
 variance additionally requires an irreducible chain and treats the initial
-distribution as fixed.</p>
+distribution as fixed.
+The numerical overflow limits documented in <code><a href="mttf.html">mttf()</a></code> also apply here.</p>
 <p>The initial probabilities on <code>down</code> are not renormalized. Paths starting
 outside <code>down</code> have recovery time zero; to compute the mean conditional on
 starting down, supply an initial distribution supported on <code>down</code>.</p>

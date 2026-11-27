@@ -1,18 +1,18 @@
 # Markov Chain (S3) Class
 
-Construct and validate a finite‐state, discrete‐time Markov chain,
-represented by an initial distribution vector `a` and a row‐stochastic
+Construct and validate a finite-state, discrete-time Markov chain,
+represented by an initial distribution vector `a` and a row-stochastic
 transition probability matrix `P`. Both are validated and coerced to
 classes [`StochVec`](StochVec.md) and [`StochMat`](StochMat.md).
 
 ## Usage
 
 ``` r
-new_MarkovChain(a, P)
+new_MarkovChain(a, P, order = 1L)
 
 validate_MarkovChain(x)
 
-MarkovChain(a, P)
+MarkovChain(a, P, order = 1L)
 
 is.MarkovChain(x)
 
@@ -41,6 +41,11 @@ x[i]
   [`set_state_names()`](state_names.md) for the default names assigned
   during construction.
 
+- order:
+
+  A single positive integer giving the chain's order. Defaults to one.
+  Higher-order chains require named histories in both `a` and `P`.
+
 - x:
 
   An object to check with `is.MarkovChain()`, a `MarkovChain` to
@@ -66,8 +71,9 @@ x[i]
 ## Value
 
 `MarkovChain()` returns a list of class `"MarkovChain"` with elements
-`a` and `P`. `is.MarkovChain()` returns a single logical value. The
-print method invisibly returns the validated chain.
+`a` and `P` and an integer `order` attribute. `is.MarkovChain()` returns
+a single logical value. The print method shows the original state names
+and invisibly returns the validated chain.
 
 `MarkovChainList()` and its subsetting method return an object of class
 `"MarkovChainList"`.
@@ -83,6 +89,22 @@ A `MarkovChain` is a list with two named elements:
 - P:
 
   transition matrix, of class `StochMat`
+
+The integer `order` attribute records the chain's order. Objects created
+before this attribute was introduced are interpreted as order one.
+Higher-order components also carry the order so they can be inspected on
+their own with [`get_state_names()`](state_names.md) and
+[`get_histories()`](state_names.md).
+
+## Higher-order chains
+
+For order greater than one, the states are overlapping histories. Each
+state name contains exactly `order` original labels separated by `-`,
+from oldest to newest. Original labels in these histories must be
+nonempty and cannot contain `-`. Each positive transition drops the
+oldest label and appends one new label. The initial distribution is over
+histories, and matrix-based analysis uses those history states. At order
+one, state names are used as literal labels.
 
 ## Validation
 
@@ -138,7 +160,9 @@ y <- fit(traj)
 L <- MarkovChainList(list(x, y))
 L[[1]]
 #> Markov Chain
+#>   Order: 1 
 #>   Number of states: 3 
+#>   State names: 1, 2, 3 
 #> 
 #>   Initial distribution (a):
 #>       1   2   3 
@@ -149,4 +173,36 @@ L[[1]]
 #>     1 0.3 0.7 0.0
 #>     2 0.6 0.1 0.3
 #>     3 0.5 0.0 0.5
+
+# An order-two chain on a and b. Zeros mark impossible history shifts.
+histories <- c("a-a", "a-b", "b-a", "b-b")
+P2 <- matrix(c(0.9, 0.1, 0,   0,
+               0,   0,   0.2, 0.8,
+               0.7, 0.3, 0,   0,
+               0,   0,   0.4, 0.6), nrow = 4, byrow = TRUE,
+             dimnames = list(histories, histories))
+x2 <- MarkovChain(a = setNames(rep(0.25, 4), histories), P = P2, order = 2L)
+attr(x2, "order")
+#> [1] 2
+get_state_names(x2)
+#> [1] "a" "b"
+get_histories(x2)
+#> [1] "a-a" "a-b" "b-a" "b-b"
+print(x2)
+#> Markov Chain
+#>   Order: 2 
+#>   Number of states: 2 
+#>   State names: a, b 
+#>   Number of histories: 4 
+#> 
+#>   Initial distribution (a):
+#>      a-a  a-b  b-a  b-b 
+#>     0.25 0.25 0.25 0.25 
+#> 
+#>   Transition matrix (P):
+#>         a-a a-b b-a b-b
+#>     a-a 0.9 0.1 0.0 0.0
+#>     a-b 0.0 0.0 0.2 0.8
+#>     b-a 0.7 0.3 0.0 0.0
+#>     b-b 0.0 0.0 0.4 0.6
 ```

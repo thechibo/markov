@@ -11,7 +11,7 @@ operational states specified by up."><meta property="og:image" content="/logo.sv
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,8 @@ before the chain first enters a state outside <code>up</code>.</p>
     <p>The operational subchain must be transient, so that
 \(I_r-P_{\mathcal{U},\mathcal{U}}\) is invertible. The asymptotic
 variance additionally requires an irreducible chain and treats the initial
-distribution as fixed.</p>
+distribution as fixed.
+The exit system is computed with the solver documented in <code><a href="solve_exit.html">solve_exit()</a></code>.</p>
 <p>Let \(\mathcal{U}\) denote the set of operational states,
 \(P_{\mathcal{U},\mathcal{U}}\) be the submatrix of transition
 probabilities between operational states, \(r=|\mathcal{U}|\), and
@@ -122,7 +123,21 @@ $$
   \right).
 $$</p>
 <p>The MTTF \(\psi\) is returned by this function.
-The asymptotic variance \(\sigma_\psi^2\) is returned by <code><a href="var_mttf.html">var_mttf()</a></code>.</p>
+The asymptotic variance \(\sigma_\psi^2\) is returned by <code><a href="var_mttf.html">var_mttf()</a></code>.
+The implementation evaluates each row's covariance contribution as a
+weighted variance of centered derivatives to preserve small contributions
+from rare exits.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="numerical-limits">Numerical limits<a class="anchor" aria-label="anchor" href="#numerical-limits"></a></h2>
+
+
+<p>A state-wise mean exit time can overflow before it is weighted by the
+initial probabilities. In that case <code>mttf()</code> can return <code>Inf</code> or <code>NaN</code>
+even when the weighted mean is finite. For example, starting in a state
+with probability <code>1e-310</code> and leaving it with probability <code>1e-310</code> gives
+a weighted mean of one step, but the state-wise mean exceeds the range of
+double precision.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -138,7 +153,8 @@ Communications in Statistics - Theory and Methods, 31(10), 1837–1861.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="avail.html">avail()</a></code> for the time-dependent availability function.</p></div>
+    <div class="dont-index"><p><code><a href="avail.html">avail()</a></code> for the time-dependent availability function and
+<code><a href="hitting.html">hit_mean()</a></code> for mean hitting times by starting state.</p></div>
     </div>
 
     <div class="section level2">

@@ -11,7 +11,7 @@ Section 3.2 of Anderson and Goodman (1957), Equation (3.8)."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,7 @@ Section 3.2 of Anderson and Goodman (1957), Equation (3.8).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">test_const</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">test_const</span><span class="op">(</span><span class="va">x</span>, ij <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -58,15 +58,27 @@ are required. Missing values are not allowed. Validated by the internal
 <code>validate_trajectories()</code> helper. A single vector is not sufficient for
 this test.</p></dd>
 
+
+<dt id="arg-ij">ij<a class="anchor" aria-label="anchor" href="#arg-ij"></a></dt>
+<dd><p>State values identifying the transitions to test. Supply a
+length-two vector or factor for a single transition, or a two-column
+matrix with one distinct transition per row. The first value is the
+source and the second is the destination. The default <code>NULL</code> tests
+the entire transition matrix.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>htest</code>, with components <code>statistic</code> (named
 <code>X-squared</code>), <code>parameter</code> (degrees of freedom), <code>p.value</code>, <code>method</code>, and
-<code>data.name</code>. Additional components are <code>estimate</code> (the pooled transition
-matrix), and <code>observed</code> and <code>expected</code> (arrays indexed by source state,
-destination state, and transition time). State order is first appearance
-when reading paths row by row.</p>
+<code>data.name</code>. When <code>ij = NULL</code>, <code>estimate</code> is the pooled transition
+matrix, and <code>observed</code> and <code>expected</code> are arrays indexed by source state,
+destination state, and transition time. With <code>ij</code>,
+these three components are named lists by source state. Each estimate
+is a vector of pooled category probabilities, and each count matrix
+has categories in rows and transition times in columns. The pooled
+category is labeled <code>other</code>, with a suffix if needed to keep names
+unique. State order is first appearance when reading paths row by row.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -79,16 +91,20 @@ The statistic is
 $$X^2 = \sum_{i,j,t}
   \frac{(N_{ij}(t)-N_i(t-1)\widehat p_{ij})^2}
        {N_i(t-1)\widehat p_{ij}}.$$
-Its asymptotic null distribution is chi-squared with
-\(m(m-1)(T-1)\) degrees of freedom. The alternative allows a different
-transition matrix at each time. Paths must be independent, but observations
-within a path need not be independent. The approximation is for increasing
+If <code>ij</code> specifies only some destinations for a source state, pool the
+remaining destinations into an <code>other</code> category and apply Equation (3.6)
+to the resulting table. Sources absent from <code>ij</code> are omitted. For a
+tested source with \(k_i\) categories, the test adds \((k_i-1)(T-1)\)
+degrees of freedom. This gives \(T-1\) for a single transition and
+\(m(m-1)(T-1)\) for the full matrix. The alternative allows a different
+distribution for the tested categories at each time. Paths must be
+independent, with dependence allowed within each path. The approximation is for increasing
 numbers of paths with fixed \(m\) and \(T\), positive transition
 probabilities, and growing origin counts at every transition time.</p>
 <p>This implementation requires at least two observed states, a positive
-origin count at every transition time for every state, and positive pooled
-counts for every ordered state pair. Empty margins cause an error rather
-than an automatic change to the paper's degrees of freedom. A warning is
+origin count at each transition time for every tested source, and positive
+pooled counts for every tested category, including a pooled <code>other</code>
+category when present. Empty margins cause an error. A warning is
 issued when any expected cell count is below five. No continuity correction
 is applied. Reject at a chosen significance level when the p-value is below
 that level. This tests time homogeneity, not equality of the initial and
@@ -125,6 +141,34 @@ Section 3.2, especially Equations (3.6) and (3.8).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> from   a   b</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    a 0.5 0.5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    b 0.5 0.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span><span class="fu">test_const</span><span class="op">(</span><span class="va">x</span>, ij <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 	Anderson-Goodman test of constant transition probabilities</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> data:  x</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X-squared = 0, df = 1, p-value = 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sample estimates:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     b other </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.5   0.5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span><span class="fu">test_const</span><span class="op">(</span><span class="va">x</span>, ij <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 	Anderson-Goodman test of constant transition probabilities</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> data:  x</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> X-squared = 0, df = 2, p-value = 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> sample estimates:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     b other </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.5   0.5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     b other </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   0.5   0.5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>

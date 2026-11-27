@@ -9,7 +9,7 @@ and apply a function to each fit."><meta property="og:image" content="/logo.svg"
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,8 +61,8 @@ and apply a function to each fit.</p>
 
 
 <dt id="arg-m">m<a class="anchor" aria-label="anchor" href="#arg-m"></a></dt>
-<dd><p>An integer of at least two giving the number of states observed per
-trajectory (<code>m - 1</code> transitions).</p></dd>
+<dd><p>An integer greater than the chain order giving the number of
+original observations per trajectory.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -83,10 +83,10 @@ For one trajectory, the result of <code>fun</code> is returned directly.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Each fit estimates the transition matrix with <code><a href="fit.html">fit()</a></code> and retains the
-initial distribution from <code>x</code>. An error is raised if any trajectory omits
-a state, because the fit would have a smaller state space. Choose a
-trajectory length that gives adequate coverage of the states.</p>
+    <p>Each fit estimates the transition matrix with <code><a href="fit.html">fit()</a></code> at the order of
+<code>x</code> and retains its initial distribution. A trajectory must cover all
+states or histories in <code>x</code>. At higher orders every history must also
+have an observed departure.</p>
 <p>Use <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before calling this function for reproducible simulations
 with a fixed worker count. Workers use the calling session's library paths.
 For parallel execution, <code>fun</code> and its arguments must be usable in a fresh

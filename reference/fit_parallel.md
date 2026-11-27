@@ -25,8 +25,8 @@ fit_parallel(x, fun, k = 1000, m = 500, ..., n_workers = 2L)
 
 - m:
 
-  An integer of at least two giving the number of states observed per
-  trajectory (`m - 1` transitions).
+  An integer greater than the chain order giving the number of original
+  observations per trajectory.
 
 - ...:
 
@@ -47,11 +47,10 @@ trajectory, the result of `fun` is returned directly.
 
 ## Details
 
-Each fit estimates the transition matrix with [`fit()`](fit.md) and
-retains the initial distribution from `x`. An error is raised if any
-trajectory omits a state, because the fit would have a smaller state
-space. Choose a trajectory length that gives adequate coverage of the
-states.
+Each fit estimates the transition matrix with [`fit()`](fit.md) at the
+order of `x` and retains its initial distribution. A trajectory must
+cover all states or histories in `x`. At higher orders every history
+must also have an observed departure.
 
 Use [`set.seed()`](https://rdrr.io/r/base/Random.html) before calling
 this function for reproducible simulations with a fixed worker count.

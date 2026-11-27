@@ -1,0 +1,62 @@
+# Plot a Markov Chain Transition Graph
+
+Plot a Markov Chain Transition Graph
+
+## Usage
+
+``` r
+# S3 method for class 'MarkovChain'
+plot(x, min_prob = 0, labels = TRUE, main = NULL, ...)
+
+# S3 method for class 'StochMat'
+plot(x, min_prob = 0, labels = TRUE, main = NULL, ...)
+```
+
+## Arguments
+
+- x:
+
+  A valid [`MarkovChain()`](MarkovChain.md) or
+  [`StochMat()`](StochMat.md) object.
+
+- min_prob:
+
+  A single finite probability between zero and one, inclusive. Include
+  only positive transitions with probability at least this value.
+
+- labels:
+
+  A single logical value indicating whether to label arrows with
+  transition probabilities.
+
+- main:
+
+  Plot title.
+
+- ...:
+
+  Additional arguments to
+  [`graphics::plot.default()`](https://rdrr.io/r/graphics/plot.default.html),
+  such as `cex.main` or `xlim`.
+
+## Value
+
+Invisibly returns the plotted transition data frame.
+
+## Details
+
+All states are shown in a circular layout. Arrows represent the selected
+transitions, including self-transitions. Arrow width increases with
+transition probability. State names appear beside the circles, and
+probability labels are offset from the arrows.
+
+## See also
+
+[`trans_edges()`](trans_edges.md), [`plot_fit()`](plot_fit.md)
+
+## Examples
+
+``` r
+P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
+plot(P)
+```

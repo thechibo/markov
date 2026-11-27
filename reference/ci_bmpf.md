@@ -1,7 +1,7 @@
 # Asymptotic Confidence Intervals for BMP Failure Rate
 
 Compute two-sided, pointwise normal-approximation confidence intervals
-using [`bmpf()`](bmpf.md) and [`vcov_bmp()`](vcov_bmp.md).
+using [`bmpf()`](bmpf.md) and [`vcov_bmpf()`](vcov_bmpf.md).
 
 ## Usage
 
@@ -49,7 +49,7 @@ and duplicates.
 ## Details
 
 The asymptotic normality result is Theorem 7 of Sadek and Limnios
-(2002). The domain restrictions of [`vcov_bmp()`](vcov_bmp.md) apply.
+(2002). The domain restrictions of [`vcov_bmpf()`](vcov_bmpf.md) apply.
 
 ## Normal approximation
 
@@ -85,7 +85,7 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`bmpf()`](bmpf.md), [`vcov_bmp()`](vcov_bmp.md),
+[`bmpf()`](bmpf.md), [`vcov_bmpf()`](vcov_bmpf.md),
 [`ci_rel()`](ci_rel.md)
 
 ## Examples
