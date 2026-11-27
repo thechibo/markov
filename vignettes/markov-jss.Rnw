@@ -7,7 +7,8 @@
 % tools::texi2pdf("markov-jss.tex")
 % Extract replication code with utils::Stangle("markov-jss.Rnw").
 \documentclass[article,nojss]{jss}
-\usepackage{amssymb}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
 
 % \VignetteIndexEntry{markov: JSS manuscript}
 % \VignetteEngine{utils::Sweave}
@@ -26,9 +27,9 @@ options(prompt = "R> ", continue = "+  ", width = 70, useFancyQuotes = FALSE)
   Ioannis Oikonomidis\\National and Kapodistrian\\University of Athens
 }
 \Plainauthor{Irene Votsi, Samis Trevezas, Ioannis Oikonomidis}
-\title{\pkg{markov}: An \proglang{R} package for inference and reliability of discrete time finite Markov chains}
-\Plaintitle{markov: An R package for inference and reliability of discrete time finite Markov chains}
-\Shorttitle{Inference and Reliability with \pkg{markov}}
+\title{\pkg{markov}: An \proglang{R} package for discrete time finite Markov chains}
+\Plaintitle{markov: An R package for discrete time finite Markov chains}
+\Shorttitle{Finite Discrete-Time Markov Chains with \pkg{markov}}
 \Abstract{
 We present \pkg{markov}, a \proglang{R} package for estimating and
 analyzing finite, discrete-time Markov chains from one or more observed
@@ -48,15 +49,15 @@ different orders when they are evaluated on the same transitions.
 % Affiliations follow README.md. Contact details checked against the authors'
 % public academic pages, the NKUA directory, and arXiv:2611.26124.
 \Address{
-  Irene Votsi\\
-  D\'epartement Science des Donn\'ees, IUT de Metz\\
-  Universit\'e de Lorraine\\
-  Ile du Saulcy, 57000 Metz, France\\
-  E-mail: \email{Eirini.Votsi@univ-lorraine.fr}\\[0.5em]
-  Samis Trevezas and Ioannis Oikonomidis\\
-  Department of Mathematics\\
-  National and Kapodistrian University of Athens\\
-  Panepistimioupolis, Athens 15784, Greece\\
+  Irene Votsi\\*
+  D\'epartement Science des Donn\'ees, IUT de Metz\\*
+  Universit\'e de Lorraine\\*
+  Ile du Saulcy, 57000 Metz, France\\*
+  E-mail: \email{Eirini.Votsi@univ-lorraine.fr}\\*[0.5em]
+  Samis Trevezas and Ioannis Oikonomidis\\*
+  Department of Mathematics\\*
+  National and Kapodistrian University of Athens\\*
+  Panepistimioupolis, Athens 15784, Greece\\*
   E-mail: \email{strevezas@math.uoa.gr}, \email{goikon@math.uoa.gr}
 }
 
@@ -68,108 +69,146 @@ different orders when they are evaluated on the same transitions.
 \subsection{Package scope}
 \label{sec:package-scope}
 
-We consider fully observed, time-homogeneous Markov chains with a finite
-state space in discrete time. For example, a machine inspected at
-regular intervals gives a sequence of observed states such as working,
-degraded, and failed. We use this example throughout to show how a
-fitted chain describes both day-to-day operation and failure.
+The \pkg{markov} \proglang{R} package provides the tools to construct,
+simulate, and fit finite discrete-time Markov chains. Specifically, we
+consider time-homogeneous chains whose states are fully observed at
+equally spaced intervals. The package covers stationary distributions,
+powers of the transition matrix, hitting-times, expected rewards,
+system reliability measures and other quantities of interest. We can
+also compute confidence intervals for transition probabilities and
+derived quantities, including reliability measures, using asymptotic
+normality and bootstrap methods. Hypothesis tests for model assumptions
+such as time homogeneity and Markov order are also included. We mainly
+focus on first-order chains, but also describe how the package handles
+higher-order models.
 
-For a first-order chain, the distribution of the next state depends
-only on the current state. Let $X_t$ denote the state at step $t$ and
-let $\mathcal S$ contain the $s$ possible states. We write
-$\alpha_i=\Pr(X_0=i)$ for the initial probability of state $i$ and
-$p_{ij}=\Pr(X_{t+1}=j\mid X_t=i)$ for the one-step transition
-probability from $i$ to $j$, where $i,j\in\mathcal S$.
-The initial distribution $\alpha$ is a row vector, and
-$P=(p_{ij})$ is an $s\times s$ matrix. In a higher-order chain, the
-next-state distribution depends on a history of fixed length. Treating
-each history as a state lets us represent the process as a first-order
-chain.
+We assume familiarity with \proglang{R} and basic properties of Markov
+chains. Let $X_t$ denote the state at step $t=0,1,\ldots$ and let
+$\mathcal S$ be the state space, with $s$ states. For a first-order
+chain, the conditional distribution of $X_{t+1}$ given the states
+observed through step $t$ depends only on $X_t$. For $i,j\in\mathcal S$,
+we write $\alpha_i=\Pr(X_0=i)$ for the initial probability of state
+$i$ and $p_{ij}=\Pr(X_{t+1}=j\mid X_t=i)$ for the one-step transition
+probability from $i$ to $j$. The initial distribution $\alpha$ is a
+row vector, and $P=(p_{ij})$ is an $s\times s$ matrix. In a higher-order
+chain, the next-state distribution depends on a fixed number of recent
+states. Treating each history as a state gives a first-order
+representation.
 
-We estimate $P$ by counting transitions within each observed trajectory.
-When several independent trajectories share a transition law, we pool
-their counts. Our conditional likelihood and tests of restrictions on
-the transition law follow \citet{AndersonGoodman1957}. To quantify
-sampling uncertainty, we also use resampling methods based on the
-ordinary bootstrap of \citet{Efron1979} and the finite-state Markov
-chain bootstrap of \citet{KulpergerRao1989}.
-
-To study reliability, we group the states into operational and down
-states. Availability at step $t$ is the probability that the machine
-is operational at that step, including after a repair. Reliability
-through step $t$ is the probability that it has operated continuously
-from the start through that step. We estimate both by substituting
-the fitted transition matrix, so uncertainty in the fitted
-probabilities carries over to the reliability measures.
-\citet{SadekLimnios2002} derived asymptotic results for plug-in
-estimators of reliability and failure rates in finite ergodic chains.
-\citet{GavrilopoulosEtAl2026} developed a matrix calculus that extends
-this approach to a broader class of functionals. We use these results
-to quantify uncertainty in quantities derived from the fitted chain.
-
-\shortcites{BatistaEtAl2024}
+\shortcites{BatistaEtAl2024,PadghamEtAl2021}
 \subsection{Literature review}
 \label{sec:literature-review}
 
+We offer a brief summary of the most similar packages in \proglang{R},
+as well as other programming languages. Packages with overlapping
+capabilities to \pkg{markov} are discussed in more detail.
 We begin with \pkg{markovchain}, which fits discrete-time chains to one
-or more observed sequences and provides tools for state classification,
-first-passage analysis, and higher-order modeling
-\citep{Spedicato2017,Markovchain2026}. It also offers tests of the
-transition law and bootstrap intervals for built-in and user-supplied
-statistics. Another package for finite chains, \pkg{DTMCPack}, starts
-from a supplied transition matrix and provides simulation, first-passage,
-and stationary distribution calculations \citep{Nicholson2022}.
-Other tools organize the analysis around a particular application.
-For website navigation data, \pkg{clickstream} combines higher-order
-fitting with clustering, prediction, and a chi-squared test of a
-specified transition matrix \citep{Scholz2016,Scholz2025}. For
-discrete-time multistate data, \pkg{dtms} estimates transition
-probabilities and uses them to calculate quantities such as life
-expectancy. It also provides bootstrap and delta-method tools
-\citep{Dudel2026}. In \pkg{markov}, we can estimate a chain directly from
-trajectories, obtain asymptotic intervals for system availability and
-reliability, and test the geometric sojourn-time law while accounting
-for right-censored runs.
+or more observed sequences. It provides simulation, stationary
+distributions, first-passage analysis, and state classification. It
+also offers tests of the transition law and bootstrap intervals, and
+its higher-order fitter combines transition matrices at different lags
+\citep{Spedicato2017,Markovchain2026}. Compared with \pkg{markov}, the
+main omissions are dedicated system reliability measures and
+asymptotic intervals for those measures. \pkg{DTMCPack} offers a
+subset of the simulation and basic analysis tools for a supplied
+transition matrix. Fitting from state sequences, model tests, and
+uncertainty intervals fall outside its scope \citep{Nicholson2022}.
 
-Higher-order modeling is a focus of several other \proglang{R}
-packages. With \pkg{march}, we can fit a homogeneous Markov chain
-of a specified order \citep{MaitreEmery2020}. When dependence may extend
-over many lags, \pkg{hdMTD} selects relevant lags within a mixture
-transition distribution model \citep{GrippEtAl2025}. When a collection
-of sequences may arise from different chains, \pkg{markovmix} fits a
-mixture of higher-order chains \citep{Zhu2023}.
+The discrete-time multistate framework in \pkg{dtms} also uses Markov
+transitions, with probabilities that can vary by age or covariates.
+It applies absorbing-chain methods to estimate life expectancy,
+occupation times, and lifetime risks and provides bootstrap and
+delta-method inference \citep{Dudel2026}. It shares first-passage
+and reward tools with \pkg{markov}. Dedicated system availability and
+reliability routines and tests of Markov assumptions fall outside its
+documented scope.
 
-Reliability analysis also extends to models with changing transition
-probabilities or more general sojourn times. For drifting Markov chains,
-\pkg{drimmR} computes availability, reliability, and maintainability
-\citep{VergneEtAl2026}. Both \pkg{SMM} and \pkg{smmR} fit and simulate
-Markov and semi-Markov models \citep{BarbuEtAl2018,BarbuEtAl2025}.
-For its fitted semi-Markov models, \pkg{smmR} also returns asymptotic
-confidence intervals for reliability measures. Related models include
-hidden Markov chains in \pkg{depmixS4} and continuous-time models in
-\pkg{SemiMarkov} and \pkg{msm}
+The \pkg{march} package fits homogeneous chains of a specified order,
+as well as mixture transition distribution and hidden Markov models
+\citep{MaitreEmery2020}. It focuses on fitting. First-passage and
+reliability quantities fall outside its scope. \pkg{hdMTD} fits
+restricted higher-order chains by expressing the next-state law as
+a weighted mixture of lag-specific conditional distributions. This
+allows lag selection, while \pkg{markov} fits unrestricted transitions
+conditional on the full history of the specified length. \pkg{hdMTD}
+also samples exactly from the stationary law \citep{GrippEtAl2025}.
+\pkg{markovmix} models each trajectory as arising from one latent
+mixture component, with a higher-order transition law specific to
+that component. It is suited to discovering groups of trajectories,
+whereas pooled fitting in \pkg{markov} assumes a common law
+\citep{Zhu2023}. Dedicated reliability analysis and model tests of
+the kind considered here fall outside both documented interfaces.
+
+We now briefly discuss some packages that focus on generalizations of
+Markov models. \pkg{drimmR} fits and simulates drifting Markov chains,
+for which the transition probabilities vary with time. In a linear
+drifting model, the transition matrix interpolates between two endpoint
+matrices. A homogeneous chain results when the matrices coincide.
+The package computes availability, reliability, and maintainability for
+these models, while asymptotic intervals for the indicators fall
+outside its documented interface \citep{VergneEtAl2026}.
+\pkg{SMM} and \pkg{smmR} fit and simulate both Markov and semi-Markov
+models. The latter allow nongeometric sojourn times that can depend on
+the next state, relaxing the duration law of a homogeneous first-order
+Markov chain \citep{BarbuEtAl2018,BarbuEtAl2025}. The documented
+\pkg{SMM} interface focuses on fitting and simulation. \pkg{smmR}
+adds reliability measures and asymptotic intervals for fitted
+semi-Markov models. Other extensions include latent states in
+\pkg{depmixS4}, continuous-time parametric sojourn distributions
+in \pkg{SemiMarkov}, and continuous-time models for panel data in
+\pkg{msm}
 \citep{VisserSpeekenbrink2010,KrolSaintPierre2015,Jackson2011}.
 
-Outside \proglang{R}, both \pkg{QuantEcon.py} and \pkg{QuantEcon.jl}
-estimate transition probabilities from observed sequences and compute
-stationary distributions \citep{BatistaEtAl2024,QuantEconJulia2026}.
-In \proglang{Python}, \pkg{PyDTMC} also fits chains and tests properties
-such as whether several sequences share a transition matrix
-\citep{PyDTMC2026}, while \pkg{pomegranate} fits higher-order chains
-\citep{Schreiber2025}. In \proglang{MATLAB}, the Econometrics Toolbox
-constructs \code{dtmc} objects from probabilities or precomputed counts
-and provides simulation, hitting-time, and mixing calculations
-\citep{MathWorksDTMC2026}. Table~\ref{tab:software-comparison} compares
-software across the four languages on the capabilities covered in
-Sections~\ref{sec:markov-chains}--\ref{sec:hypothesis-testing}.
+\pkg{clickstream} is designed specifically for \emph{website navigation
+data}. Its input format also admits other categorical sequences
+encoded as clickstreams. It fits higher-order models, clusters
+sessions, predicts navigation patterns, and tests agreement with a
+specified transition matrix. The focus on navigation leaves system
+reliability and interval estimation outside the documented interface
+\citep{Scholz2016,Scholz2025}.
+
+In \proglang{Python} and \proglang{Julia}, \pkg{QuantEcon.py} and
+\pkg{QuantEcon.jl} provide first-order estimation from state sequences,
+simulation, and stationary distributions for quantitative economic
+modeling \citep{BatistaEtAl2024,QuantEconJulia2026}. These Markov chain
+interfaces focus on model dynamics. Higher-order estimation and
+inference for reliability measures fall outside their scope.
+\pkg{PyDTMC} also fits first-order chains and adds model tests,
+including equality of transition probabilities across sequences
+\citep{PyDTMC2026}. Its tests overlap with ours, while dedicated
+reliability intervals remain outside its documented interface.
+\pkg{pomegranate} fits and samples higher-order categorical models,
+with an emphasis on evaluating sequence likelihoods
+\citep{Schreiber2025}. It has no dedicated interface for model
+assumption tests or system reliability. In \proglang{MATLAB}, the
+Econometrics Toolbox uses supplied probabilities or precomputed
+counts to construct \code{dtmc} objects. It supports simulation,
+hitting times, and mixing analysis, while direct fitting to state
+sequences and inference for system reliability fall outside the
+\code{dtmc} interface \citep{MathWorksDTMC2026}.
+
+Table~\ref{tab:software-comparison} compares documented capabilities
+across the four languages. The comparison is subjective since we
+selected categories that focus on the analysis of discrete time finite
+Markov models. For example, \pkg{clickstream} provides tools for
+clustering website sessions that the table does not capture, and the
+\pkg{SMM} package covers the more general semi-Markov models. Check
+marks denote documented capabilities. Crosses indicate features
+outside the documented interface. Fitting uses observed state
+sequences, and higher-order fitting includes restricted models. The
+reliability columns cover dedicated availability and reliability
+calculations and their asymptotic intervals. For \pkg{smmR}, those
+columns refer to semi-Markov models. Bootstrap intervals cover
+transition probabilities or derived quantities. Model tests concern
+the transition law or sojourn times.
 
 \begin{table}[!htbp]
 \centering
 \small
-\setlength{\tabcolsep}{2pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llccccccc@{}}
 \hline
-Package or toolbox & Language & Fitting & Simulation &
+Package & Language & Fitting & Simulation &
 \shortstack{Higher\\order} & Reliability &
 \shortstack{Reliability\\CIs} &
 \shortstack{Bootstrap\\CIs} &
@@ -178,72 +217,62 @@ Package or toolbox & Language & Fitting & Simulation &
 \pkg{markov} & \proglang{R} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
 \pkg{markovchain} & \proglang{R} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\checkmark$ & $\checkmark$ \\
 \pkg{DTMCPack} & \proglang{R} & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
-\pkg{clickstream} & \proglang{R} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\checkmark$ \\
 \pkg{dtms} & \proglang{R} & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\checkmark$ & $\times$ \\
 \pkg{march} & \proglang{R} & $\checkmark$ & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ \\
 \pkg{hdMTD} & \proglang{R} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ \\
 \pkg{markovmix} & \proglang{R} & $\checkmark$ & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ \\
 \pkg{drimmR} & \proglang{R} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ \\
 \pkg{SMM} & \proglang{R} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ \\
-\pkg{smmR} & \proglang{R} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark^{\mathrm{a}}$ & $\checkmark^{\mathrm{a}}$ & $\times$ & $\times$ \\
+\pkg{smmR} & \proglang{R} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ \\
+\pkg{clickstream} & \proglang{R} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\checkmark$ \\
 \pkg{QuantEcon.py} & \proglang{Python} & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
 \pkg{PyDTMC} & \proglang{Python} & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ & $\checkmark$ \\
 \pkg{pomegranate} & \proglang{Python} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ \\
 \pkg{QuantEcon.jl} & \proglang{Julia} & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
-Econometrics Toolbox & \proglang{MATLAB} & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
+Econ. Toolbox & \proglang{MATLAB} & $\times$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$ & $\times$ \\
 \hline
 \end{tabular}
-\caption{Documented capabilities of selected software for discrete-time
-chains. Check marks indicate documented features and crosses indicate
-features outside the documented interface. Fitting uses observed state
-sequences. Higher order refers to fitting a higher-order chain, including
-restricted models. The reliability columns cover dedicated availability
-and reliability measures and their asymptotic confidence intervals
-(CIs). Bootstrap CIs cover transition probabilities or derived
-quantities. Model tests assess restrictions on the transition law or
-sojourn times. $^{\mathrm{a}}$ The \pkg{smmR} reliability functions
-apply to semi-Markov models.}
+\caption{Selected capabilities of software for discrete-time Markov
+chains and related models.}
 \label{tab:software-comparison}
 \end{table}
 
 \subsection{Package innovations}
 \label{sec:package-innovations}
 
-Construction, simulation, transition estimation, and structural analysis
-are shared with several of the packages above. The main contribution of
-\pkg{markov} is to connect these operations to inference on reliability
-measures through a common fitted-chain representation. We use the same
-initial distribution and transition matrix to evaluate availability,
-reliability, maintainability, mean failure and recovery times, and the
-other measures listed in Table~\ref{tab:reliability-api}. For an
-irreducible chain, the analytical routines propagate the sampling
-variability of the estimated transition matrix through each measure.
-For reliability inference we treat the initial distribution as fixed
-and provide asymptotic variances and pointwise confidence intervals.
-The package also returns asymptotic covariance matrices for the
-estimated stationary distribution and for the entries of a transition
-matrix power. This makes uncertainty available for quantities derived
-from the fit as well as for its one-step transition probabilities.
+The \pkg{markov} package combines construction, simulation, estimation,
+structural analysis, and model assessment in one interface. A fitted
+chain provides the basis for computing stationary distributions,
+transition matrix powers, first-passage and reward quantities, and
+the reliability measures in Table~\ref{tab:reliability-api}. These
+include availability, reliability, maintainability, and mean failure
+and recovery times. For irreducible chains with a fixed initial
+distribution, the reliability routines provide asymptotic variances
+and pointwise confidence intervals. A common bootstrap interface
+supports inference on transition probabilities and user-supplied
+functionals through three resampling schemes. The package also
+supports order selection on a common set of transitions and tests
+of the transition law and geometric sojourn times, accounting for
+right-censored runs in the latter test.
 
-The resampling interface is organized by the source of variability.
-The parametric scheme simulates entire paths from the fitted model at
-the observed lengths. The multinomial scheme resamples destination
-counts within each transition row, holding departure totals fixed.
-The ordinary scheme resamples whole trajectories when several
-independent, exchangeable paths are available. A user can apply the
-same interface to transition probabilities or to a function of the
-refitted chain, such as mean time to failure. The resulting replicates
-approximate the sampling distribution of the selected measure.
+The covariance routines implement the matrix asymptotic calculus
+developed by \citet{GavrilopoulosEtAl2026}. The method
+expresses derivatives of matrix powers, stationary probabilities,
+and reliability functionals using matrix products and Kronecker
+representations. It propagates uncertainty from the transition
+estimator through these quantities in the original transition
+coordinates. Section~\ref{sec:comparison} compares the runtime and
+numerical agreement of the matrix and componentwise reliability
+variance calculations.
 
-We also connect fitting with model assessment. Conditional likelihood
-comparisons use a common set of scored transitions when selecting
-among Markov orders. Separate tests address specified transition
-probabilities, constancy across observation times, equality across
-groups, and Markov order. The state-specific sojourn test assesses
-the geometric duration law implied by a homogeneous first-order chain
-and accounts for right-censored runs at the ends of trajectories.
-These checks help determine whether the fitted transition law is a
-suitable basis for the subsequent reliability calculations.
+We follow rOpenSci guidance on input validation, testing, continuous
+integration, and documentation \citep{PadghamEtAl2021}. Constructors
+check probability vectors, transition matrices, and state labels.
+Tests exercise numerical results, boundary cases, and invalid
+inputs. The test suite covered 97.1\% of the package's \proglang{R}
+code lines in a local \pkg{covr} run. Function reference pages
+document arguments, return values, and examples. The vignette
+complements this reference with worked analyses.
 
 Section~\ref{sec:markov-chains} describes the chain representation,
 simulation, estimation, and order selection. Section~\ref{sec:reliability}
@@ -296,9 +325,9 @@ Figure~\ref{fig:transition-graph}.
 
 \begin{figure}[!htbp]
 \centering
-<<transition-graph, fig=TRUE, echo=FALSE, width=5, height=2.0>>=
+<<transition-graph, fig=TRUE, echo=FALSE, width=5, height=2.25>>=
 old_par <- par(mar = rep(0.15, 4), xaxs = "i", yaxs = "i")
-plot(mc1, xlim = c(-1.48, 1.48), ylim = c(-0.88, 1.58))
+plot(mc1, xlim = c(-1.48, 1.48), ylim = c(-1.15, 1.62))
 par(old_par)
 @
 \caption{Transition graph for the working, degraded, and failed states.
@@ -325,7 +354,6 @@ is.StochVec(mc1$a)
 is.StochMat(mc1$P)
 get_state_names(mc1)
 nstates(mc1)
-trans_edges(mc1, min_prob = 0.4)
 mc_classes(mc1)
 trans_classes(mc1)
 rec_classes(mc1)
@@ -349,7 +377,6 @@ Call & Result \\
 \code{is.StochMat(mc1$P)} & \code{TRUE} \\
 \code{get_state_names(mc1)} & Working, degraded, failed \\
 \code{nstates(mc1)} & Three states \\
-\code{trans_edges(mc1, min_prob = 0.4)} & Three edges, including the absorbing loop \\
 \code{mc_classes(mc1)} & \{Working, degraded\}, \{failed\} \\
 \code{trans_classes(mc1)} & \{Working, degraded\} \\
 \code{rec_classes(mc1)} & \{Failed\} \\
@@ -369,6 +396,24 @@ repairable chain \code{mc2}. Class results are written as sets of states.}
 \label{tab:chain-helpers}
 \end{table}
 
+We can use \code{aggr()} to combine working and degraded into a
+single operational state in \code{mc2}. Exact aggregation requires
+the states in each group to have equal total transition probabilities
+into every destination group \citep[Section~6.3]{KemenySnell1960}.
+The probabilities of moving into failed from working and degraded are
+$0.20$ and $0.35$, respectively. We therefore use \code{force = TRUE}
+to obtain a stationary-weighted approximation.
+
+<<aggregation>>=
+machine_groups <- list(up = c("working", "degraded"), down = "failed")
+aggr(mc2, groups = machine_groups, force = TRUE)
+@
+
+The reduced chain sums the initial probabilities within each group
+and averages the transition probabilities using stationary weights
+within each origin group. The default lumpability check compares
+group transition probabilities within the absolute tolerance \code{tol}.
+
 \subsection{Simulation and estimation}
 \label{sec:fit-simulation}
 
@@ -376,44 +421,50 @@ We can simulate trajectories with the \code{sim()} function:
 
 <<simulate-paths>>=
 set.seed(293)
-# m is the number of observations per trajectory.
-# n is the number of independent trajectories (default 1).
-y1 <- sim(m = 1001L, x = mc2)
+y1 <- sim(m = 1001L, x = mc2)             # One path
+y2 <- sim(m = 11L, x = mc2, n = 1000L)    # 1000 paths
 head(y1)
 @
 
 A single trajectory is returned as an ordered factor. Trajectories of
 the same length are stored one per row.
 
-<<simulate-multiple-paths>>=
-y2 <- sim(m = 11L, x = mc2, n = 1000L)
-@
-
 We fit each dataset by maximum likelihood using \code{fit()}.
-The transition matrix estimate uses the transitions within each path.
+We count transitions within each path and pool the counts when
+independent paths share a transition law.
 
 For an order-one model, let $N_{ij}$ be the number of observed
 $i$-to-$j$ transitions pooled over paths and let $N_i=\sum_j N_{ij}$.
-The conditional maximum likelihood estimate of $p_{ij}$, given the
-initial observations, is
+Conditional on the initial observations, the maximum likelihood
+estimate of $p_{ij}$ is
 \begin{equation}
   \widehat p_{ij}=N_{ij}/N_i,\qquad N_i>0.
   \label{eq:mle}
 \end{equation}
+For textbook treatments of maximum likelihood estimation for Markov
+chains, see \citet{Billingsley1961} and \citet[Section~2.7]{Guttorp1995}.
 
 The optional \code{states} argument specifies the states and their
-order, to avoid inferring them from the data.
+order, to avoid inferring them from the data. The returned object is a
+\code{MarkovChain}, with the estimated initial distribution and
+transition matrix.
 
 <<fit-paths>>=
 fit1 <- fit(y1)
 fit2 <- fit(y2)
-fit1$a
-fit2$P
+fit2
 @
 
-For example, the fit to \code{y2} pools $1000\times 10$ transitions.
-The function \code{trans_counts(y2)} returns the counts
-used in Equation~\ref{eq:mle}.
+The fit to \code{y2} pools $1000\times 10$ transitions.
+The function \code{trans_counts()} returns the counts used in
+Equation~\ref{eq:mle}.
+
+<<transition-counts>>=
+trans_counts(y2)
+@
+
+For the absorbing machine, \code{trans_edges(mc1, min_prob = 0.4)}
+lists the directed transitions with probabilities of at least $0.4$.
 
 Function \code{fit()} offers three options for the initial distribution's
 estimation. The default \code{init = "realized"} estimates $a_i$ by the proportion
@@ -432,11 +483,6 @@ rbind(realized = fit(y2, init = "realized")$a,
       stationary = fit(y2, init = "stationary")$a)
 @
 
-When the initial distribution is known, we can pair it with an estimated
-transition matrix. We align the initial probabilities with the fitted
-matrix by taking \code{a2[rownames(fit2$P)]} as the \code{a} argument to
-\code{MarkovChain()}.
-
 For unequal lengths, we give \code{sim()} a vector of lengths and
 \code{fit()} accepts the resulting list of paths. Here \code{initial}
 sets one starting state per path. It can also take a common starting
@@ -445,7 +491,6 @@ state or a probability vector.
 <<path-lengths>>=
 paths <- sim(m = c(20L, 35L, 50L), x = mc2, initial = s1)
 lengths(paths)
-fit(paths)$a
 @
 
 \paragraph{Technical remark.}
@@ -517,45 +562,78 @@ mix_time(mc2, eps = 0.05)
 
 We use \code{mc1} for questions about absorption and \code{mc2} for
 questions about the repairable machine. Table~\ref{tab:path-questions}
-pairs each question with a call. Where a call specifies a single
-starting state, the machine starts working. For cumulative reward,
-we assign one unit to working, half a unit to degraded, and zero
-to failed.
+shows the call and its result for each quantity. Calls with a specified
+starting state start from working. For cumulative reward, we assign one
+unit to working, half a unit to degraded, and zero to failed.
+Results are rounded to four decimal places. State-indexed results use
+the order working (W), degraded (D), failed (F), omitting inapplicable
+states. Results for steps 1--3 are in chronological order.
 
 <<path-rewards>>=
 rewards <- c(working = 1, degraded = 0.5, failed = 0)
 @
 
+<<path-results, echo=FALSE, results=hide>>=
+path_values <- function(x) {
+  paste(formatC(as.numeric(x), digits = 4L, format = "f"), collapse = ", ")
+}
+state_at_steps <- state_prob(mc2, time = 1:3, initial = "working")
+@
+
 \begin{table}[!htb]
 \centering
-\begin{tabular}{@{}p{0.40\textwidth}p{0.57\textwidth}@{}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.26\textwidth}p{0.43\textwidth}p{0.27\textwidth}@{}}
 \hline
-Question & Example call \tabularnewline
+Quantity & R call & Result \tabularnewline
 \hline
-\raggedright How likely is eventual failure? &
-\raggedright \code{hit_prob(mc1, to = "failed", from = "working")} \tabularnewline[2pt]
-\raggedright What is the mean time to reach failure? &
-\raggedright \code{hit_mean(mc2, to = "failed", from = "working")} \tabularnewline[2pt]
-\raggedright How likely is first failure at each of the next three steps? &
-\raggedright \code{hit_at(mc2, time = 1:3, to = "failed",}\newline\quad \code{from = "working")} \tabularnewline[2pt]
-\raggedright How likely is failure before degradation? &
-\raggedright \code{hit_before(mc2, to = "failed",}\newline\quad \code{before = "degraded", from = "working")} \tabularnewline[2pt]
-\raggedright What is the probability of entering each closed class? &
-\raggedright \code{abs_prob(mc1, by_class = TRUE)} \tabularnewline[2pt]
-\raggedright What is the mean time to enter a closed class from each transient state? &
-\raggedright \code{abs_mean(mc1)} \tabularnewline[2pt]
-\raggedright What is the mean return time to each state? &
-\raggedright \code{rec_mean(mc2)} \tabularnewline[2pt]
-\raggedright What is the state distribution over the next three steps? &
-\raggedright \code{state_prob(mc2, time = 1:3, initial = "working")} \tabularnewline[2pt]
-\raggedright How many visits to failed do we expect over the next three steps? &
-\raggedright \code{visits_mean(mc2, time = 3L, to = "failed",}\newline\quad \code{from = "working")} \tabularnewline[2pt]
-\raggedright What is the expected cumulative reward through step three? &
-\raggedright \code{reward_mean(mc2, time = 3L, rewards = rewards,}\newline\quad \code{from = "working")} \tabularnewline[2pt]
+\raggedright Eventual failure probability &
+\raggedright \code{hit_prob(mc1, to = "failed",}\newline
+\hphantom{\texttt{hit\_prob(}}\code{from = "working")} &
+\raggedright \Sexpr{path_values(hit_prob(mc1, to = "failed", from = "working"))} \tabularnewline[4pt]
+\raggedright Mean time to failure &
+\raggedright \code{hit_mean(mc2, to = "failed",}\newline
+\hphantom{\texttt{hit\_mean(}}\code{from = "working")} &
+\raggedright \Sexpr{path_values(hit_mean(mc2, to = "failed", from = "working"))} \tabularnewline[4pt]
+\raggedright First failure at steps 1--3 &
+\raggedright \code{hit_at(mc2, time = 1:3,}\newline
+\hphantom{\texttt{hit\_at(}}\code{to = "failed",}\newline
+\hphantom{\texttt{hit\_at(}}\code{from = "working")} &
+\raggedright \Sexpr{path_values(hit_at(mc2, time = 1:3, to = "failed", from = "working"))} \tabularnewline[4pt]
+\raggedright Failure before degradation &
+\raggedright \code{hit_before(mc2, to = "failed",}\newline
+\hphantom{\texttt{hit\_before(}}\code{before = "degraded",}\newline
+\hphantom{\texttt{hit\_before(}}\code{from = "working")} &
+\raggedright \Sexpr{path_values(hit_before(mc2, to = "failed", before = "degraded", from = "working"))} \tabularnewline[4pt]
+\raggedright Entry probability into the closed class \{failed\} &
+\raggedright \code{abs_prob(mc1, by_class = TRUE)} &
+\raggedright \Sexpr{path_values(abs_prob(mc1, by_class = TRUE))} \tabularnewline[4pt]
+\raggedright Mean time to absorption by transient state &
+\raggedright \code{abs_mean(mc1)} &
+\raggedright \Sexpr{path_values(abs_mean(mc1))} \tabularnewline[4pt]
+\raggedright Mean return time by state &
+\raggedright \code{rec_mean(mc2)} &
+\raggedright \Sexpr{path_values(rec_mean(mc2))} \tabularnewline[4pt]
+\raggedright State probabilities at steps 1--3 &
+\raggedright \code{state_prob(mc2, time = 1:3,}\newline
+\hphantom{\texttt{state\_prob(}}\code{initial = "working")} &
+\raggedright W: \Sexpr{path_values(state_at_steps[, "working"])}\newline
+D: \Sexpr{path_values(state_at_steps[, "degraded"])}\newline
+F: \Sexpr{path_values(state_at_steps[, "failed"])} \tabularnewline[4pt]
+\raggedright Expected visits to failed through step 3 &
+\raggedright \code{visits_mean(mc2, time = 3L,}\newline
+\hphantom{\texttt{visits\_mean(}}\code{to = "failed",}\newline
+\hphantom{\texttt{visits\_mean(}}\code{from = "working")} &
+\raggedright \Sexpr{path_values(visits_mean(mc2, time = 3L, to = "failed", from = "working"))} \tabularnewline[4pt]
+\raggedright Expected cumulative reward through step 3 &
+\raggedright \code{reward_mean(mc2, time = 3L,}\newline
+\hphantom{\texttt{reward\_mean(}}\code{rewards = rewards,}\newline
+\hphantom{\texttt{reward\_mean(}}\code{from = "working")} &
+\raggedright \Sexpr{path_values(reward_mean(mc2, time = 3L, rewards = rewards, from = "working"))} \tabularnewline
 \hline
 \end{tabular}
-\caption{Questions about first passage, absorption, recurrence, occupancy,
-and rewards for the two machine models.}
+\caption{First passage, occupancy, and rewards for the machine models.}
 \label{tab:path-questions}
 \end{table}
 
@@ -573,53 +651,7 @@ cumulative rewards include it. In \code{abs_prob()}, setting
 \code{by_class = TRUE} combines the entry probabilities of states
 belonging to the same closed class.
 
-<<hitting-occupancy, echo=FALSE, results=hide>>=
-hit_prob(mc1, to = "failed", from = "working")
-hit_mean(mc2, to = "failed", from = "working")
-hit_at(mc2, time = 1:3, to = "failed",
-  from = "working")
-hit_before(mc2, to = "failed",
-  before = "degraded", from = "working")
-abs_prob(mc1, by_class = TRUE)
-abs_mean(mc1)
-rec_mean(mc2)
-state_prob(mc2, time = 1:3, initial = "working")
-visits_mean(mc2, time = 3L, to = "failed",
-  from = "working")
-reward_mean(mc2, time = 3L, rewards = rewards,
-  from = "working")
-@
-
-\subsection{Aggregating states}
-\label{sec:aggregation}
-
-We use \code{aggr()} to collapse a named partition of the state space.
-A partition is lumpable when states in a common group have equal
-probabilities of moving into each destination group
-\citep[Section~6.3]{KemenySnell1960}. In the following two-group example,
-both states in \code{up} move into \code{down} with probability $0.5$.
-
-<<aggregation>>=
-P_lump <- StochMat(matrix(c(0.2, 0.3, 0.5,
-                           0.4, 0.1, 0.5,
-                           0.1, 0.2, 0.7),
-                         nrow = 3L, byrow = TRUE))
-groups_lump <- list(up = c("1", "2"), down = "3")
-aggr(P_lump, groups = groups_lump)
-chain_lump <- MarkovChain(StochVec(0.5, 0.3, 0.2), P_lump)
-aggr(chain_lump, groups = groups_lump)$a
-@
-
-A matrix input returns the aggregated transition matrix as a
-\code{StochMat}. For a \code{MarkovChain} input, the returned chain
-also sums the initial probabilities within each group.
-
-\paragraph{Technical remark.}
-The lumpability check uses the absolute tolerance \code{tol}. If the
-partition fails this check, \code{force = TRUE} computes a
-stationary-weighted approximation. Groups with zero stationary mass
-receive uniform within-group weights.
-
+\newpage
 \subsection{Higher-order models and model selection}
 \label{sec:higher-order}
 
@@ -667,147 +699,132 @@ includes admissible successors with zero fitted counts.
 \section{Reliability}
 \label{sec:reliability}
 
-\subsection{Operational states and reliability questions}
+\subsection{Reliability measures}
 \label{sec:reliability-definitions}
 
-We designate the working and degraded states as operational. Let $U$
-denote this set and $D=\mathcal S\setminus U$ the set of down states.
-Availability at step $t$ is the probability of being in $U$ at that
-step, including paths that recovered from an earlier failure.
-Reliability at step $t$ is the probability of remaining in $U$
-throughout steps zero to $t$. Let $Q=P_{UU}$ be the restriction of $P$
-to rows and columns in $U$, $a_U$ the corresponding restriction of
-$a$, and $\mathbf{1}_U$ the indicator column vector for $U$ on
-$\mathcal S$. Then
-\begin{equation}
-  A(t)=aP^t\mathbf{1}_U,\qquad R(t)=a_U Q^t\mathbf{1}.
-  \label{eq:availability-reliability}
-\end{equation}
-Here $\mathbf{1}$ is a column vector of ones of length $|U|$. In
-Equation~\ref{eq:availability-reliability}, multiplication by $Q$
-keeps only paths that have remained operational.
+Table~\ref{tab:reliability-api} lists the reliability measures
+implemented in \pkg{markov}, their formulas, and the corresponding
+calls. The definitions follow \citet{SadekLimnios2002} and
+\citet{GavrilopoulosEtAl2026}. Let $U$ be the set of operational states
+and $D=\mathcal S\setminus U$ the set of down states. For $C\in\{U,D\}$,
+write $T_C=\inf\{t\geq 0:X_t\in C\}$ for the first entry time into
+$C$. Subscripts on probabilities and expectations give the starting
+distribution, with $a$ the initial row distribution and $\pi$ the
+stationary row distribution of the full irreducible chain.
 
-<<reliability-setup>>=
-up <- c("working", "degraded")
-down <- "failed"
-time <- 3L
-n1 <- length(y1) - 1L
-mc1_hat <- MarkovChain(a = a1, P = fit1$P[s1, s1])
-rbind(availability = avail(mc1_hat, time = 1:3, up = up),
-      reliability = rel(mc1_hat, time = 1:3, up = up))
-@
-
-We retain the original initial distribution $a$ in the fitted chain so
-that the fitted reliability measures use the same starting conditions
-as the generating model. The restrictions $a_U$ and $Q$ retain their
-original probability mass. Consequently $R(0)=\sum_{i\in U}a_i$.
-
-\subsection{Implemented indicators}
-\label{sec:indicators}
-
-Table~\ref{tab:reliability-api} lists all reliability measures implemented
-in \pkg{markov} and the functions for their plug-in estimates.
-
-\begin{table}[t!]
+\begin{table}[H]
 \centering
-\begin{tabular}{@{}p{0.28\textwidth}p{0.53\textwidth}l@{}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.28\textwidth}p{0.30\textwidth}l@{}}
 \hline
-Measure & Interpretation & Estimate \\
+Measure & Interpretation & Formula & Call \\
 \hline
-\raggedright Availability & \raggedright Operational at step $t$ & \code{avail} \\
-\raggedright Stationary availability & \raggedright Operational under stationarity & \code{savail} \\
-\raggedright Reliability & \raggedright Operational through step $t$ & \code{rel} \\
-\raggedright Down-state survival & \raggedright Down through step $t$ & \code{dssc} \\
-\raggedright Maintainability & \raggedright Has reached an operational state by step $t$ & \code{main} \\
-\raggedright First-failure probability & \raggedright First failure at step $t$ & \code{ftp} \\
-\raggedright BMP failure rate & \raggedright First-failure hazard & \code{bmpf} \\
-\raggedright RG failure rate & \raggedright Log decrease in reliability & \code{rgf} \\
-\raggedright Intensity of hitting down & \raggedright Operational-to-down transition at step $t$ & \code{dti} \\
-\raggedright Mean time to failure & \raggedright Expected first-failure time & \code{mttf} \\
-\raggedright Mean time to recovery & \raggedright Expected first-recovery time & \code{mttr} \\
+\raggedright Availability & \raggedright Operational at step $t$ &
+$\Pr_a(X_t\in U)$ & \code{avail()} \tabularnewline[2pt]
+\raggedright Stationary availability & \raggedright Operational under stationarity &
+$\Pr_\pi(X_t\in U)$ & \code{savail()} \tabularnewline[2pt]
+\raggedright Reliability & \raggedright Operational from zero through $t$ &
+$\Pr_a(T_D>t)$ & \code{rel()} \tabularnewline[2pt]
+\raggedright Down-state survival & \raggedright Down from zero through $t$ &
+$\Pr_a(T_U>t)$ & \code{dssc()} \tabularnewline[2pt]
+\raggedright Maintainability & \raggedright Reaches $U$ by step $t$ &
+$\Pr_a(T_U\leq t)$ & \code{main()} \tabularnewline[2pt]
+\raggedright First-failure probability & \raggedright First enters $D$ at step $t$ &
+$\Pr_a(T_D=t)$ & \code{ftp()} \tabularnewline[2pt]
+\raggedright BMP failure rate & \raggedright First-failure hazard &
+$\Pr_a(T_D=t\mid T_D\geq t)$ & \code{bmpf()} \tabularnewline[2pt]
+\raggedright RG failure rate & \raggedright Log decrease in reliability &
+$-\log\Pr_a(T_D>t\mid T_D\geq t)$ & \code{rgf()} \tabularnewline[2pt]
+\raggedright Intensity of hitting down & \raggedright Moves from $U$ to $D$ at step $t$ &
+$\Pr_a(X_{t-1}\in U,X_t\in D)$ & \code{dti()} \tabularnewline[2pt]
+\raggedright Mean time to failure & \raggedright Expected first entry time into $D$ &
+$\mathbb{E}_a[T_D]$ & \code{mttf()} \tabularnewline[2pt]
+\raggedright Mean time to recovery & \raggedright Expected first entry time into $U$ &
+$\mathbb{E}_a[T_U]$ & \code{mttr()} \tabularnewline
 \hline
 \end{tabular}
-\caption{Reliability measures and their plug-in estimators.}
+\caption{Reliability measures for a finite Markov chain.}
 \label{tab:reliability-api}
 \end{table}
 
-Functions with the \code{vcov_} prefix calculate asymptotic variances
-for the measures in Table~\ref{tab:reliability-api}. For \code{mttf()}
-and \code{mttr()}, the corresponding functions are \code{var_mttf()}
-and \code{var_mttr()}. Functions with the \code{ci_} prefix compute
-pointwise confidence intervals for these measures, as described in
-Section~\ref{sec:confidence-intervals}.
+The hitting-down intensity is defined for $t\geq 1$. The conditional
+failure-rate formulas apply when $\Pr_a(T_D\geq t)>0$. The mean
+entry-time calls require the respective restricted subchains to be
+transient. An entry time is zero when the initial state is in the
+target set.
 
-The package also provides \code{vcov_rel_sl()}, \code{vcov_dssc_sl()},
-and \code{vcov_main_sl()}, which use the covariance expansion of
-\citet{SadekLimnios2002}.
-
-Stationary availability sums the stationary probabilities of the
-operational states. Down-state survival is the probability of staying
-in $D$ from time zero through $t$. Its complement, maintainability, is
-the probability of having reached $U$ by $t$. Mean time to failure
-(MTTF) and mean time to recovery describe the corresponding first
-exit times. When $Q$ is transient, the former is
-$\mathrm{MTTF}=a_U(I-Q)^{-1}\mathbf{1}$.
-
-We also distinguish the probability of first failure at step $t$,
-given by \code{ftp()}, from the probability of an operational-to-down
-transition at $t$, given by \code{dti()}. The latter includes paths
-that failed and recovered before $t$. The BMP and RG failure rates
-are $1-R(t)/R(t-1)$ and $\log\{R(t-1)/R(t)\}$, respectively, when the
-ratios are defined \citep{SadekLimnios2002}.
-
-<<reliability-indicators>>=
-mttf(mc1_hat, up = up)
-mttr(mc1_hat, down = down)
-ftp(mc1_hat, time = time, up = up)
-dti(mc1_hat, time = time, up = up)
-@
-
-\paragraph{Technical remark.}
-A start in $D$ contributes a failure time of zero, and a start in $U$
-contributes a recovery time of zero. To condition on starting in a
-particular set, we specify an initial distribution supported on that
-set. The finite mean exit-time formula requires transience of the
-restricted subchain.
-
-\subsection{Variance and covariance of plug-in estimates}
+\subsection{Asymptotic distribution of plug-in estimators}
 \label{sec:delta-method}
 
-Let $\widehat P$ be the estimator from \code{fit()}. We estimate a
-functional $g(P)$ by substituting $\widehat P$. For an irreducible chain
-observed over $n$ transitions, write $p=\mathrm{vec}(P^\top)$ for the
-row-wise vectorization of $P$ and let $\widehat p$ be its estimated
-counterpart. The limiting covariance of $\sqrt{n}(\widehat p-p)$ is
-the block diagonal matrix $\Sigma_p$. Its $i$th block is
-$\pi_i^{-1}\{\mathrm{diag}(p_i)-p_i p_i^\top\}$, where $\pi_i$ is the
-stationary probability of state $i$ and $p_i$ is row $i$ of $P$ written
-as a column vector. For differentiable $g$, let $Dg(P)$ denote its
-Jacobian in these row-wise coordinates. The delta method gives the
-approximation \citep{GavrilopoulosEtAl2026}
+Consider one trajectory of an irreducible finite Markov chain observed
+over $n$ transitions. Let $\widehat P$ be the conditional maximum
+likelihood estimator in Equation~\ref{eq:mle} and treat $a$ as fixed.
+Then $\sqrt{n}(\widehat P-P)$ converges in distribution to a centered
+Gaussian random matrix $W_P$ with $W_P\mathbf{1}_s=0$. In row-wise
+coordinates $\operatorname{vec}(W_P^\top)$, the covariance $\Sigma_p$
+is block diagonal. Its $i$th block is
+$\pi_i^{-1}\{\operatorname{diag}(p_i)-p_i p_i^\top\}$, where $p_i$
+is row $i$ of $P$ written as a column vector. For a functional
+$g$ with values in $\mathbb{R}^d$ and a differentiable extension to a
+matrix neighborhood of $P$, the matrix delta method of
+\citet*{GavrilopoulosEtAl2026} gives
 \begin{equation}
-  \mathrm{Var}\{g(\widehat P)\}
-  \mathrel{\approx} n^{-1}Dg(P)\Sigma_p Dg(P)^\top.
+  \sqrt{n}\{g(\widehat P)-g(P)\}
+  \xrightarrow{d} Dg_P[W_P]
+  \sim \mathcal{N}_d\!\left(0,\ \Gamma_g(P)\right),
+  \qquad
+  \Gamma_g(P)=J_g(P)\Sigma_p J_g(P)^\top ,
   \label{eq:delta}
 \end{equation}
-In practice, we evaluate the right-hand side of
-Equation~\ref{eq:delta} at $\widehat P$.
+where $Dg_P$ is the differential at $P$ and $J_g(P)$ its Jacobian in
+row-wise coordinates. For example, $g$ can collect several reliability
+values at fixed times, giving their joint limiting distribution.
 
-<<variance-example>>=
-var_mttf(mc1_hat, up = up)
-var_mttf(mc1_hat, up = up) / n1
-vcov_rel(mc1_hat, time = time, up = up)
-round(vcov_pk(mc1_hat, k = time), digits = 3L)
-@
+Their calculus carries the stochastic constraints in the Gaussian
+perturbation and differentiates directly in matrix space. Matrix
+products and Kronecker representations then
+give covariance formulas for powers, stationary quantities, and
+reliability measures within the same framework. For reliability,
+contracting the power derivative with the initial distribution and
+the vector of ones before computing the variance avoids constructing
+the full Jacobian of the restricted matrix power. To our knowledge,
+\pkg{markov} provides the \emph{first software implementation}
+of this matrix calculus for finite-chain reliability inference.
+The benchmarks in Section~\ref{sec:comparison} show a computational gain over the
+componentwise reference for the larger operational block examined.
+
+\citet{SadekLimnios2002} established limiting results for reliability
+and failure-rate estimators in finite ergodic chains. We also provide
+\code{vcov_rel_sl()}, \code{vcov_dssc_sl()}, and \code{vcov_main_sl()}
+based on their componentwise covariance expansion.
 
 \paragraph{Technical remark.}
-The analytical functions return the variance or covariance of the
-$\sqrt n$ limit. Scaling by $1/n$ gives the approximation for the
-estimator, as in the MTTF example above. Here $n$ is the number of
-transitions in one trajectory. The reliability variances treat $a$
-as fixed and represent uncertainty due to estimation of $P$. Point
-estimates can exist for a reducible chain, whereas the covariance
-formula here requires irreducibility.
+The reliability variance routines return scalar asymptotic variances,
+evaluated at a single time for a time-dependent measure. For
+\code{mttf()} and \code{mttr()}, the corresponding functions are
+\code{var_mttf()} and \code{var_mttr()}. The matrix-valued routines
+\code{vcov_p()}, \code{vcov_pk()}, and \code{vcov_stat()} return
+asymptotic covariance matrices. Dividing the estimated limiting
+variance or covariance by $n$ gives the corresponding first-order
+approximation for the estimator.
+
+In the repairable-machine example, working and degraded are
+operational. We pair the transition matrix estimated from \code{y1}
+with the generating model's initial distribution. The examples
+evaluate two curves, a mean failure time, and the asymptotic variance
+of the reliability estimator at step three.
+
+<<reliability-example>>=
+up <- c("working", "degraded")
+time <- 3L
+n1 <- length(y1) - 1L
+mc2_hat <- MarkovChain(a = a2, P = fit1$P[s1, s1])
+rbind(availability = avail(mc2_hat, time = 1:time, up = up),
+      reliability = rel(mc2_hat, time = 1:time, up = up))
+mttf(mc2_hat, up = up)
+vcov_rel(mc2_hat, time = time, up = up)
+@
 
 \section{Confidence intervals}
 \label{sec:confidence-intervals}
@@ -826,13 +843,13 @@ use the normal approximation to form the $100(1-\alpha)\%$ interval
 Here $z_{1-\alpha/2}$ is the standard normal quantile. We supply the
 transition count through \code{n} and the nominal coverage $1-\alpha$
 through \code{level}. Equation~\ref{eq:normal-ci} applies to each
-component separately.
+component separately. Every reliability measure in
+Table~\ref{tab:reliability-api} has a corresponding \code{ci_} function
+for pointwise intervals where its asymptotic variance is defined.
 
 <<analytical-intervals>>=
-ci_p(mc1_hat, n = n1)
-ci_pk(mc1_hat, k = time, n = n1)
-ci_mttf(mc1_hat, up = up, n = n1)
-ci_rel(mc1_hat, time = 1:3, up = up, n = n1)
+ci_pk(mc2_hat, k = time, n = n1)
+ci_mttf(mc2_hat, up = up, n = n1)
 @
 
 The nominal coverage applies pointwise to an individual parameter
@@ -864,14 +881,12 @@ set.seed(4873)
 boot_p <- boot_mc(y1, R = 199L, sim = "parametric",
                   type = c("percentile", "basic", "normal"))
 summary_p <- head(boot_p$summary)
-summary_p$type[summary_p$type == "percentile"] <- "perc"
 print(summary_p, digits = 3, row.names = FALSE)
 @
 
 We use 199 replicates to illustrate the output. The summary reports
 the original estimate, bootstrap mean, bootstrap standard error, and
-interval bounds. We abbreviate the percentile method as \code{perc} in
-the display. A user-supplied \code{statistic} can return a fixed-length
+interval bounds. A user-supplied \code{statistic} can return a fixed-length
 numeric vector of chain functionals.
 
 \paragraph{Technical remark.}
@@ -894,26 +909,30 @@ from the replicate starts.
 \section{Hypothesis testing}
 \label{sec:hypothesis-testing}
 
-We consider restrictions on individual transition probabilities,
-variation over time and across groups, order of dependence, and
-state durations. The first four tests follow
-\citet{AndersonGoodman1957}. The fifth compares the distribution of
-sojourns in one state with its fitted geometric distribution. Each
-function returns an \code{htest} object with the statistic and
-$p$-value.
+We test specified transition probabilities, time and group homogeneity,
+Markov order, and geometric sojourn times. The first four tests follow
+\citet{AndersonGoodman1957}. Each function returns an \code{htest}
+object with the statistic and $p$-value.
 
 \subsection{Specified transition probabilities}
 \label{sec:test-prob}
 
-We first test $H_0:p_{\mathrm{working},\mathrm{degraded}}=0.45$.
-The function \code{test_prob()} also accepts a matrix of specified
-probabilities for a joint test. Following Section~3.1 of
-\citet{AndersonGoodman1957}, the implementation uses Pearson's
-$X^2=\sum(O-E)^2/E$, where $O$ is the observed count in a category and
-$E$ is its expected count under $H_0$. Unspecified destinations are
-pooled within each row. The row contributions are summed, and the
-degrees of freedom for each sampled row equal the number of categories
-with positive null probability minus one.
+The function \code{test_prob()} applies Pearson's test to specified
+transition probabilities \citep[Section~3.1]{AndersonGoodman1957}.
+For row $i$, let $N_{ij}$ count departures to category $j$, let
+$N_{i+}=\sum_j N_{ij}$, and let $p_{ij}^{(0)}$ be the null probability.
+The expected count is $E_{ij}=N_{i+}p_{ij}^{(0)}$. Unspecified
+destinations share a category. With $c_i$ positive-probability
+categories in row $i$, the large-sample null law is
+\begin{equation*}
+  X^2_{\mathrm{prob}}
+  =\sum_i\sum_{j:E_{ij}>0}\frac{(N_{ij}-E_{ij})^2}{E_{ij}}
+  \xrightarrow[H_0]{d}\chi^2_{\nu},
+  \qquad \nu=\sum_i(c_i-1),
+\end{equation*}
+where the tested rows have growing departure counts. A matrix of
+specified probabilities gives a joint test. Below we test
+$H_0:p_{\mathrm{working},\mathrm{degraded}}=0.45$ with $\nu=1$.
 
 <<test-probability>>=
 test_prob(y1, ij = c("working", "degraded"), p0 = 0.45)
@@ -932,22 +951,29 @@ With independently observed paths on a common time grid, we can test
 whether the transition probabilities are constant over time.
 The function \code{test_const()} implements the Pearson test of
 \citet[Section~3.2, Equation~(3.8)]{AndersonGoodman1957}. Let $N_{ij}(t)$
-count transitions from $i$ to $j$ at step $t$ and let $N_i(t-1)$ count
-the paths in state $i$ immediately before that step. The expected count
-is $N_i(t-1)\widehat p_{ij}$, where $\widehat p_{ij}$ pools departures
-over times. With $s$ states and $T$ transition times, the full test has
-$s(s-1)(T-1)$ degrees of freedom under the full-support conditions.
-The argument \code{ij} restricts the comparison to selected transitions.
+count transitions from $i$ to category $j$ at step $t$, let $N_i(t-1)$
+count paths in state $i$ just before that step, and let $T$ be the number
+of transition times. The null estimate $\widehat p_{ij}$ pools
+departures over times and gives $E_{ij}(t)=N_i(t-1)\widehat p_{ij}$.
+For fixed $T$ with increasing origin counts and positive category
+probabilities at every tested row and time,
+\begin{equation*}
+  X^2_{\mathrm{const}}
+  =\sum_{t=1}^T\sum_{i,j}\frac{\{N_{ij}(t)-E_{ij}(t)\}^2}{E_{ij}(t)}
+  \xrightarrow[H_0]{d}\chi^2_{\nu},
+  \qquad \nu=(T-1)\sum_i(c_i-1),
+\end{equation*}
+where $c_i$ is the number of categories in tested row $i$. With full
+support the full-matrix test has $\nu=s(s-1)(T-1)$. The argument
+\code{ij} restricts the comparison to selected transitions.
 
 <<test-constancy>>=
 test_const(y2)
 @
 
 \paragraph{Technical remark.}
-The implementation requires a matrix of independent paths at common
-times. Tested sources need departures at each time, and their pooled
-category counts must be positive. The null allows the initial
-distribution to differ from the stationary distribution.
+Tested sources need departures at each time and positive pooled category
+counts. The null leaves the initial distribution unrestricted.
 
 \subsection{Homogeneity across groups}
 \label{sec:test-homog}
@@ -957,21 +983,30 @@ independent paths, following Section~3.4 of
 \citet{AndersonGoodman1957}. Let $N_{hgj}$ count departures from history
 $h$ to destination category $j$ in group $g$, with $+$ denoting summation
 over an index. Under a common transition law, the expected count is
-$E_{hgj}=N_{hg+}N_{h+j}/N_{h++}$. The test uses Pearson's $X^2$ or the
-likelihood-ratio statistic $G^2=2\sum_{O>0}O\log(O/E)$. For $G$ groups
-and $c_h$ categories at history $h$, that history contributes
-$(G-1)(c_h-1)$ degrees of freedom.
+$E_{hgj}=N_{hg+}N_{h+j}/N_{h++}$. For $G$ groups and $c_h$ categories
+at tested history $h$, the degrees of freedom are
+$\nu=(G-1)\sum_h(c_h-1)$. With positive category probabilities and
+growing departure counts in every tested history and group, the
+Pearson and likelihood-ratio statistics have limits
+\begin{equation*}
+  \begin{aligned}
+    X^2_{\mathrm{homog}}
+      &=\sum_{h,g,j}\frac{(N_{hgj}-E_{hgj})^2}{E_{hgj}}
+        &&\xrightarrow[H_0]{d}\chi^2_{\nu},\\
+    G^2_{\mathrm{homog}}
+      &=2\sum_{h,g,j:N_{hgj}>0}N_{hgj}\log\!\frac{N_{hgj}}{E_{hgj}}
+        &&\xrightarrow[H_0]{d}\chi^2_{\nu}.
+  \end{aligned}
+\end{equation*}
 
 <<test-group-homogeneity>>=
 groups <- list(first = y2[1:500, ], second = y2[501:1000, ])
 test_homog(groups, method = "pearson")
 @
 
-We split the simulated paths into two groups of 500 to illustrate
-the comparison under a common transition law. Each tested history
-requires departures in every group and positive pooled counts for
-each destination category. The \code{order} argument permits
-higher-order comparisons.
+The example uses two groups of 500 paths. Each tested history needs
+departures in all groups and positive pooled category counts. The
+\code{order} argument permits higher-order comparisons.
 
 \subsection{Order of dependence}
 \label{sec:test-order}
@@ -981,35 +1016,60 @@ $r>u$ using \code{test_order()}, following Section~3.3 of
 \citet{AndersonGoodman1957}. Both models condition on the first $r$
 observations of each path and score the same outcomes. Under the
 null, histories with a common length-$u$ suffix have the same
-next-state distribution. For $s$ states the full-support degrees of
-freedom are $(s^r-s^u)(s-1)$. By default the function compares order
-one with order two using the likelihood ratio. The argument
-\code{method = "pearson"} selects Pearson's statistic.
+next-state distribution. For a length-$r$ history $h$, write $N_{hj}$
+for the count of outcomes $j$, $N_{h+}=\sum_j N_{hj}$, and $\sigma_u(h)$
+for its length-$u$ suffix. Under the null, pooling by suffix gives
+$E_{hj}=N_{h+}\widehat p_{j\mid\sigma_u(h)}$. With $s$ states and full
+support, $\nu=(s^r-s^u)(s-1)$. As the number of scored transitions grows,
+\begin{equation*}
+  \begin{aligned}
+    G^2_{\mathrm{order}}
+      &=2\sum_{h,j:N_{hj}>0}N_{hj}\log\!\frac{N_{hj}}{E_{hj}}
+        &&\xrightarrow[H_0]{d}\chi^2_{\nu},\\
+    X^2_{\mathrm{order}}
+      &=\sum_{h,j}\frac{(N_{hj}-E_{hj})^2}{E_{hj}}
+        &&\xrightarrow[H_0]{d}\chi^2_{\nu}.
+  \end{aligned}
+\end{equation*}
+By default the function compares order one with order two using the
+likelihood ratio. The argument \code{method = "pearson"} selects
+Pearson's statistic.
 
 <<test-markov-order>>=
 test_order(y1, order = 1L, alternative = 2L)
 @
 
 \paragraph{Technical remark.}
-Order zero corresponds to independent observations with a common
-distribution. The test requires departures from each alternative
-history and positive counts for each outcome within each null
-history. An empty margin raises an error. These requirements become
-more demanding as the number of states or the alternative order
-increases.
+Order zero gives independent observations with a common distribution.
+The test requires departures from each alternative history and positive
+outcome counts within each null history. Empty margins raise an error.
 
 \subsection{Geometric sojourn times}
 \label{sec:test-sojourn}
 
-We finally examine whether the observed runs in a given state are
-consistent with a constant exit probability. For a homogeneous
-first-order chain, a state $i$ with exit probability $q=1-p_{ii}>0$
-has geometric sojourn duration $L$, with distribution function
-$\Pr(L\leq d)=1-(1-q)^d$ for integer $d\geq1$. The implementation
-adapts the discrete empirical-distribution bootstrap of
-\citet{Henze1996} and the sojourn analysis of
-\citet[Section~4.1]{CampilloEtAl2014}.
-
+Under a homogeneous first-order chain, the sojourn duration $L$ in
+state $i$ has survivor function $\Pr(L>d)=(1-q)^d$ for integer
+$d\geq1$, where $q=1-p_{ii}>0$. Let $r_d$ count runs with an observed
+stay or exit at age $d$ and $e_d$ count exits at that age. Write
+$\mathcal D=\{d:r_d>0\}$ and let $m$ count runs with at least one
+observed transition. With $\widehat q=\sum_d e_d/\sum_d r_d$,
+the discrepancy is
+\begin{equation*}
+  D_{\mathrm{soj}}
+    =\sqrt{m}\max_{d\in\mathcal D}
+      \left|\prod_{k=1}^{d}\left(1-\frac{e_k}{r_k}\right)
+                    -(1-\widehat q)^d\right|.
+\end{equation*}
+We use a parametric bootstrap for the discrete, fitted, right-censored
+statistic \citep{Henze1996,CampilloEtAl2014}. For each of $B$ samples
+from the fitted chain at the observed starts and lengths, we recompute
+$D_b^*$ using the same censoring and estimation rules. The bootstrap
+reference distribution and $p$-value are
+\begin{equation*}
+  \widehat F_0(z)=\frac{1}{B}\sum_{b=1}^B\mathbf{1}\{D_b^*\leq z\},
+  \qquad
+  p_{\mathrm{boot}}=\frac{1+\sum_{b=1}^B\mathbf{1}\{D_b^*\geq D_{\mathrm{soj}}\}}{B+1}.
+\end{equation*}
 <<test-geometric-sojourn>>=
 set.seed(42)
 test_sojourn(y1, state = "working", R = 199L)
@@ -1017,15 +1077,9 @@ test_sojourn(y1, state = "working", R = 199L)
 
 \paragraph{Technical remark.}
 The last run of a path is right-censored when its exit is unobserved.
-The statistic is the largest absolute difference between the
-censoring-adjusted empirical distribution and the fitted geometric
-distribution at observed at-risk ages, scaled by the square root of
-the number of informative runs. Each bootstrap replicate preserves
-the original starts and lengths, re-estimates the exit probability,
-and uses the same censoring rule. If $b$ of $B$ replicate statistics
-are at least as large as the observed statistic, the reported
-$p$-value is $(b+1)/(B+1)$. The test requires at least two observed
-exits and concerns the sojourn distribution of the selected state.
+The observed data must contain at least two exits from the selected
+state. A bootstrap replicate with zero observed exits contributes
+a discrepancy of zero.
 
 \section{Performance}
 \label{sec:performance}
@@ -1067,13 +1121,13 @@ departure rows, and empty or full operational sets where permitted.
 We will distinguish mathematically infinite quantities from floating-point
 overflow and undefined expressions.
 
-To study statistical accuracy, we will compare empirical variances of
-independent fits with Equation~\ref{eq:delta} at the same number of
-transitions. The evaluation will record interval coverage and width
-at several sample sizes, rejection rates under null and alternative
-models, Monte Carlo uncertainty, and the frequency of failed or
-unusable fits. The availability and MTTF experiments in the package
-demonstration provide starting designs.
+To study statistical accuracy, we will compare the empirical variances
+of $\sqrt n$-scaled estimates from independent fits with the limiting
+variances in Equation~\ref{eq:delta}. The evaluation will record
+interval coverage and width at several sample sizes, rejection rates
+under null and alternative models, Monte Carlo uncertainty, and the
+frequency of failed or unusable fits. The availability and MTTF
+experiments in the package demonstration provide starting designs.
 
 \paragraph{Technical remark.}
 The definitions of failure rates yield different behavior at the
@@ -1086,15 +1140,76 @@ mean exit times.
 \subsection{Comparison with other implementations}
 \label{sec:comparison}
 
+We compared \code{vcov_rel()} with \code{vcov_rel_sl()}, our
+implementation of the componentwise expansion of
+\citet{SadekLimnios2002}. We used the three-state repairable-machine
+model and a dense seven-state chain with uniform initial distribution
+and transition matrix $0.90I_7+(0.10/7)\mathbf{1}_7\mathbf{1}_7^\top$.
+The operational sets contained two and five states, respectively.
+In each case we checked that the variances agreed to a relative
+tolerance of $10^{-12}$ before timing. After one warm-up call, we timed
+five batches of 100 serial calls per method and recorded the median
+elapsed time per call. We ran the benchmark with \proglang{R} 4.6.2
+and \pkg{markov} 0.6.2 on 64-bit Windows with an Intel Core i5-9400.
+
+\begin{table}[!htbp]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Model & Operational states & Step & Matrix (ms) & Componentwise (ms) \\
+\hline
+Repairable machine & 2 & 3  & 2.0 & 2.2 \\
+Repairable machine & 2 & 12 & 2.3 & 2.4 \\
+Dense chain        & 5 & 3  & 3.6 & 6.4 \\
+Dense chain        & 5 & 12 & 3.9 & 14.3 \\
+\hline
+\end{tabular}
+\caption{Median elapsed time per call for the reliability variance.}
+\label{tab:reliability-benchmark}
+\end{table}
+
+Table~\ref{tab:reliability-benchmark} shows that the matrix
+calculation was about 1.8 and 3.7 times as fast at steps 3 and 12,
+respectively, for the five-state operational block. The differences
+for the two-state block were small. These timings compare the two
+implementations in \pkg{markov} at the indicated sizes and horizons.
+The following code reproduces the comparison.
+
+<<benchmark-reliability, eval=FALSE>>=
+bench_time <- function(fun, x, time, up) {
+  fun(x, time, up)
+  batches <- replicate(5L, {
+    system.time(for (i in seq_len(100L)) fun(x, time, up))[["elapsed"]]
+  })
+  10 * median(batches)
+}
+compare_rel <- function(x, time, up) {
+  matrix_var <- vcov_rel(x, time, up)
+  reference_var <- vcov_rel_sl(x, time, up)
+  stopifnot(isTRUE(all.equal(matrix_var, reference_var,
+                            tolerance = 1e-12)))
+  c(matrix_ms = bench_time(vcov_rel, x, time, up),
+    component_ms = bench_time(vcov_rel_sl, x, time, up))
+}
+P7 <- 0.90 * diag(7L) + 0.10 / 7
+mc7 <- MarkovChain(rep(1 / 7, 7L), P7)
+rbind(
+  machine_3 = compare_rel(mc2, 3L, up),
+  machine_12 = compare_rel(mc2, 12L, up),
+  dense_3 = compare_rel(mc7, 3L, 1:5),
+  dense_12 = compare_rel(mc7, 12L, 1:5)
+)
+@
+
 \paragraph{Planned comparison.}
 We will compare shared operations in \pkg{markov} and \pkg{markovchain}
 \citep{Spedicato2017}, with direct matrix calculations as a reference
 where available. All implementations will use the same data, matrices,
-state ordering, and target quantities. We will check numerical agreement
-before measuring elapsed time and memory across state-space sizes and
-forecast horizons. Parallel timings will include worker startup.
-The comparison will document software versions, hardware, worker
-counts, and repetitions.
+state ordering, and target quantities. We will check numerical
+agreement before measuring elapsed time and memory across state-space
+sizes and forecast horizons. Parallel timings will include worker
+startup. The comparison will document software versions, hardware,
+worker counts, and repetitions.
 
 % TODO: Add feature tables and timing/error figures after the study.
 % TODO: Cite the exact R, markov, boot, and comparator versions used.

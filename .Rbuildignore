@@ -9,3 +9,7 @@
 ^pkgdown$
 ^codecov\.yml$
 ^data-raw$
+^output$
+^vignettes/file[[:xdigit:]]+\.html$
+^vignettes/markov-jss\.tex$
+^vignettes/markov-jss-(fit-occupancy|transition-graph)\.pdf$

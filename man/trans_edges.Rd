@@ -9,8 +9,8 @@ trans_edges(x, min_prob = 0)
 \arguments{
 \item{x}{A valid \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}} object.}
 
-\item{min_prob}{A single finite probability in \link{0, 1}. Include only
-positive transitions with probability at least this value.}
+\item{min_prob}{A single finite probability between zero and one, inclusive.
+Include only positive transitions with probability at least this value.}
 }
 \value{
 A data frame with character columns \code{from} and \code{to} and a

@@ -1,2 +1,5 @@
 *.html
 *.R
+/markov-jss.tex
+/markov-jss-fit-occupancy.pdf
+/markov-jss-transition-graph.pdf

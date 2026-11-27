@@ -518,38 +518,6 @@ kp <- function(x, y = x) {
   fastmatrix::kronecker.prod(x, y)
 }
 
-#' Matrix Transformed Cross-Product
-#'
-#' @description
-#' Computes the matrix product \eqn{C C^\mathsf{T}}, where
-#' \eqn{C = A \, \mathrm{mat\_gamma}(B)}.
-#'
-#' @param A A numeric matrix used as the left transformation matrix.
-#' @param B An object accepted by `vcov_p()`.
-#'
-#' @return
-#' A symmetric numeric matrix with `nrow(A)` rows and columns.
-#'
-#' @details
-#' This function is equivalent to `tcrossprod(A %*% vcov_p(B), A)`
-#' provided that the matrix dimensions are conformable.
-#'
-#' More precisely, because the second argument to [base::tcrossprod()] is
-#' supplied, the returned value is
-#' \eqn{(A \, \mathrm{vcov_p}(B)) A^\mathsf{T}}.
-#'
-#' @examples
-#' \dontrun{
-#' A <- diag(2)
-#' B <- c(0.5, 0.5)
-#' cp(A, B)
-#' }
-#'
-#' @seealso [base::tcrossprod()]
-cp <- function(A, B) {
-  tcrossprod(A %*% vcov_p(B), A)
-}
-
 #' Kronecker Delta Vector
 #'
 #' @description

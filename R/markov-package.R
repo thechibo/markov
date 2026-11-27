@@ -1,8 +1,3 @@
 #' @keywords internal
+#' @importFrom methods setMethod
 "_PACKAGE"
-
-## usethis namespace: start
-#' @importFrom methods is
-#' @importFrom stats runif
-## usethis namespace: end
-NULL

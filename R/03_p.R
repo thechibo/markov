@@ -134,7 +134,6 @@ lambda_block <- function(p) {
 #' Sigma <- vcov_p(P)
 #' dim(Sigma) # Four transition probabilities in row-wise order
 #'
-#' @importFrom Matrix bdiag
 #' @export
 vcov_p <- function(x, ...) {
   UseMethod("vcov_p", x)

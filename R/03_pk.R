@@ -100,7 +100,6 @@ vcov_pk.MarkovChain <- function(x, k, ...) {
 }
 
 #' @rdname vcov_pk
-#' @importFrom fastmatrix kronecker.prod
 #' @export
 vcov_pk.StochMat <- function(x, k, ...) {
   vcov_pk_validated(validate_StochMat(x), k = k, ...)

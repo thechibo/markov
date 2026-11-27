@@ -1,8 +1,8 @@
 #' List Transitions in a Markov Chain
 #'
 #' @inheritParams hitting
-#' @param min_prob A single finite probability in [0, 1]. Include only
-#'   positive transitions with probability at least this value.
+#' @param min_prob A single finite probability between zero and one, inclusive.
+#'   Include only positive transitions with probability at least this value.
 #' @return A data frame with character columns `from` and `to` and a
 #'   numeric column `prob`. Transitions follow origin and destination
 #'   order in the matrix.
@@ -37,7 +37,8 @@ transition_edges <- function(P, min_prob) {
 #'   `cex.main` or `xlim`.
 #' @details All states are shown in a circular layout. Arrows represent
 #'   the selected transitions, including self-transitions. Arrow width
-#'   increases with transition probability.
+#'   increases with transition probability. State names appear beside the
+#'   circles, and probability labels are offset from the arrows.
 #' @return Invisibly returns the plotted transition data frame.
 #' @seealso [trans_edges()], [plot_fit()]
 #' @examples
@@ -69,12 +70,21 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
   radial <- cbind(cos(angle), sin(angle))
   positions <- if (n == 1L) 0 * radial else radial
   radius <- min(0.10, 1.5 / n)
+  loop_radius <- 1.8 * radius
   origins <- match(edges$from, states)
   destinations <- match(edges$to, states)
   graphics::plot.default(positions[, 1L], positions[, 2L], type = "n",
                           asp = 1, axes = FALSE, xlab = "", ylab = "",
                           xlim = xlim, ylim = ylim, main = main, ...)
+  label_gap <- 0.04
+  if (labels) {
+    probabilities <- as.character(signif(edges$prob, 3L))
+    prob_cex <- 0.75
+    prob_width <- graphics::strwidth(probabilities, cex = prob_cex)
+    prob_height <- graphics::strheight(probabilities, cex = prob_cex)
+  }
   t <- seq(0, 1, length.out = 25L)
+  midpoint <- (length(t) + 1L) %/% 2L
   for (edge in seq_len(nrow(edges))) {
     i <- origins[edge]
     j <- destinations[edge]
@@ -83,9 +93,9 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
     if (i == j) {
       loop <- angle[i] + seq(-pi + 0.45, pi - 0.45, length.out = length(t))
       center <- start + 2.5 * radius * radial[i, ]
-      line <- cbind(cos(loop), sin(loop)) * (1.8 * radius)
+      line <- cbind(cos(loop), sin(loop)) * loop_radius
       line <- sweep(line, 2L, center, "+")
-      label <- start + 4.8 * radius * radial[i, ]
+      side <- radial[i, ]
     } else {
       delta <- end - start
       direction <- delta / sqrt(sum(delta^2))
@@ -95,20 +105,33 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
       end <- end - radius * direction
       line <- outer((1 - t)^2, start) + outer(2 * t * (1 - t), center) +
         outer(t^2, end)
-      label <- line[13L, ] + 0.065 * side
     }
     width <- 0.8 + 2 * edges$prob[edge]
     graphics::lines(line, col = "#465567", lwd = width)
     graphics::arrows(line[23L, 1L], line[23L, 2L], line[25L, 1L],
                      line[25L, 2L], length = 0.08, col = "#465567", lwd = width)
     if (labels) {
-      graphics::text(label[1L], label[2L], signif(edges$prob[edge], 3L),
-                     cex = 0.75)
+      # Leave room for the full text box in the direction away from the arc.
+      half_size <- sum(abs(side) * c(prob_width[edge], prob_height[edge])) / 2
+      label <- line[midpoint, ] + (label_gap + half_size) * side
+      graphics::text(label[1L], label[2L], probabilities[edge],
+                     cex = prob_cex, adj = c(0.5, 0.5))
     }
   }
   graphics::symbols(positions[, 1L], positions[, 2L], circles = rep(radius, n),
                     inches = FALSE, add = TRUE, bg = "#E3EFFB", fg = "#304862")
-  graphics::text(positions[, 1L], positions[, 2L], states, cex = 0.85)
+  # Clear both the circle and the tangent span of any visible self-loop.
+  tangent <- cbind(radial[, 2L], -radial[, 1L])
+  state_clearance <- rep(radius, n)
+  state_clearance[origins[origins == destinations]] <- loop_radius
+  state_cex <- 0.85
+  state_box <- cbind(graphics::strwidth(states, cex = state_cex),
+                     graphics::strheight(states, cex = state_cex))
+  state_offset <- state_clearance + label_gap +
+    rowSums(abs(tangent) * state_box) / 2
+  state_position <- positions + sweep(tangent, 1L, state_offset, "*")
+  graphics::text(state_position[, 1L], state_position[, 2L], states,
+                 cex = state_cex, adj = c(0.5, 0.5))
   invisible(edges)
 }
 

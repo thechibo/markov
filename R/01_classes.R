@@ -128,7 +128,7 @@ print.StochVec <- function(x, digits = getOption("digits"), ...) {
   invisible(x)
 }
 
-methods::setMethod("show", "StochVec", function(object) {
+setMethod("show", "StochVec", function(object) {
   print.StochVec(object)
 })
 
@@ -283,7 +283,7 @@ print.StochMat <- function(x, digits = getOption("digits"), ...) {
   invisible(x)
 }
 
-methods::setMethod("show", "StochMat", function(object) {
+setMethod("show", "StochMat", function(object) {
   print.StochMat(object)
 })
 
@@ -525,7 +525,7 @@ print.MarkovChain <- function(x, digits = getOption("digits"), ...) {
   invisible(x)
 }
 
-methods::setMethod("show", "MarkovChain", function(object) {
+setMethod("show", "MarkovChain", function(object) {
   print.MarkovChain(object)
 })
 

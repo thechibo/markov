@@ -79,20 +79,6 @@ aggr <- function(x, groups, force = FALSE, tol = sqrt(.Machine$double.eps)) {
   StochMat(reduced)
 }
 
-#' Test Whether a Partition Is Lumpable
-#'
-#' @inheritParams aggr
-#' @return TRUE if the transition probabilities into every destination
-#'   group agree within tol for every pair in each origin group.
-#' @seealso [aggr()]
-#' @keywords internal
-is_aggr <- function(x, groups, tol = sqrt(.Machine$double.eps)) {
-  P <- mc_matrix(x)
-  validate_aggr_groups(groups, rownames(P))
-  validate_mc_tolerance(tol)
-  equal_group_rows(block_totals(P, groups), groups, tol)
-}
-
 validate_aggr_groups <- function(groups, states) {
   labels <- names(groups)
   if (!is.list(groups) || !is.null(dim(groups)) || !length(groups) ||

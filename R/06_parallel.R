@@ -57,7 +57,9 @@ fit_parallel <- function(x, fun, k = 1e3, m = 500, ..., n_workers = 2L) {
   } else {
     cluster <- parallel::makeCluster(n_workers, type = "PSOCK")
     on.exit(parallel::stopCluster(cluster), add = TRUE)
-    parallel::clusterCall(cluster, .libPaths, .libPaths())
+    # Resolve .libPaths() on each worker so it updates that worker's library paths.
+    parallel::clusterCall(cluster, eval, call(".libPaths", .libPaths()),
+                          envir = baseenv())
     seed <- sample.int(.Machine$integer.max, 1L)
     parallel::clusterSetRNGStream(cluster, iseed = seed)
     results <- parallel::parLapply(cluster, iterations, estimate_trajectory,

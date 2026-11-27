@@ -12,8 +12,8 @@
 \arguments{
 \item{x}{A valid \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}} object.}
 
-\item{min_prob}{A single finite probability in \link{0, 1}. Include only
-positive transitions with probability at least this value.}
+\item{min_prob}{A single finite probability between zero and one, inclusive.
+Include only positive transitions with probability at least this value.}
 
 \item{labels}{A single logical value indicating whether to label arrows
 with transition probabilities.}
@@ -32,7 +32,8 @@ Plot a Markov Chain Transition Graph
 \details{
 All states are shown in a circular layout. Arrows represent
 the selected transitions, including self-transitions. Arrow width
-increases with transition probability.
+increases with transition probability. State names appear beside the
+circles, and probability labels are offset from the arrows.
 }
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
