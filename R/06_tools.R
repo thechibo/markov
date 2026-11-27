@@ -341,31 +341,32 @@ Pdecomp <- function(P) {
   eigen(t(P))
 }
 
-#' Power of a Transition Matrix
+#' Powers of a Transition Matrix
 #'
 #' @description
-#' Raises a transition matrix to a specified power.
+#' Raises a transition matrix to each of the requested powers.
 #'
-#' @param x A nonempty square numeric or complex matrix with finite entries,
-#'   or an `"eigen"` object returned by [Pdecomp()].
+#' @param x A nonempty square numeric, complex, or logical matrix with finite
+#'   entries, or an `"eigen"` object returned by [Pdecomp()].
+#' @param k A numeric vector of finite exponents. For Markov-chain transition
+#'   matrices, these are normally nonnegative integers.
 #' @param ... Additional arguments passed to methods.
-#' @param k A numeric scalar giving the exponent. For Markov-chain transition
-#'   matrices, this is normally a non-negative integer.
 #'
 #' @return
-#' A numeric or complex matrix representing the transition matrix raised to
-#' the power `k`. For a nonnegative integer power of a matrix input, the
-#' result preserves its row and column names.
+#' An unnamed list of numeric or complex matrices in the order specified by
+#' `k`, with one matrix per exponent. A single exponent returns a one-element
+#' list, and an empty numeric vector returns an empty list. For a matrix input,
+#' the results preserve its row and column names.
 #'
 #' @details
-#' For a matrix input and a nonnegative integer `k`, `Ppower()` uses
-#' repeated squaring. Power zero returns the identity matrix. For positive
-#' integer powers of real numeric matrices, the result corresponds to
-#' `Ppowers(x, k)[[k + 1]]`.
-#' The order of multiplication can produce floating-point differences.
+#' For nonnegative integer exponents and a matrix input, the function computes
+#' the powers in increasing order and reuses powers of two to advance from one
+#' exponent to the next. Consecutive powers are obtained by multiplying by
+#' `x`. Power zero is the identity matrix. Different multiplication orders
+#' can produce small floating-point differences.
 #'
-#' For other exponents of matrix inputs, `Ppower()` computes the
-#' eigendecomposition of `t(x)` using [Pdecomp()]. An `"eigen"` input
+#' For negative or fractional exponents of matrix inputs, the function computes
+#' the eigendecomposition of `t(x)` using [Pdecomp()]. An `"eigen"` input
 #' supplies that decomposition directly. If
 #'
 #' \deqn{P^\mathsf{T} = V D V^{-1},}
@@ -374,121 +375,110 @@ Pdecomp <- function(P) {
 #'
 #' \deqn{P^k = \left(V D^k V^{-1}\right)^\mathsf{T}.}
 #'
-#' This method requires the eigenvector matrix to be invertible. An error is
-#' raised by [base::solve()] when the matrix cannot be inverted. Complex
-#' results may be returned when the eigendecomposition contains complex
-#' eigenvalues or eigenvectors. Very small transitions can be lost in the
-#' eigendecomposition. Supply the matrix directly for integer powers when
-#' those probabilities matter.
+#' This method requires an invertible eigenvector matrix. Complex results
+#' may be returned when the decomposition has complex eigenvalues or
+#' eigenvectors. Fractional powers of negative real eigenvalues can give
+#' `NaN`. Very small transitions can be lost in the eigendecomposition.
+#' Supply the matrix directly for integer powers when those probabilities matter.
 #'
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 #'
-#' Ppower(P, k = 0)
-#' Ppower(P, k = 2)
+#' powers <- Ppower(P, k = c(0, 2, 5))
+#' powers[[2]] # P^2
+#' Ppower(P, k = 2)[[1]]
 #'
-#' Peigen <- Pdecomp(P)
-#' Ppower(Peigen, k = 2)
+#' decomposition <- Pdecomp(P)
+#' Ppower(decomposition, k = c(0.5, 2))
 #'
-#' @seealso [Pdecomp()], [Ppowers()]
+#' @seealso [Pdecomp()]
 #'
 #' @name Ppower
 NULL
 
 #' @rdname Ppower
 #' @export
-Ppower <- function (x, k, ...) {
+Ppower <- function(x, k, ...) {
   UseMethod("Ppower", x)
 }
 
 #' @rdname Ppower
 #' @export
 Ppower.eigen <- function(x, k, ...) {
-  eigenvalues <- diag(x$values ^ k, nrow = length(x$values))
-  t(x$vectors %*% eigenvalues %*% solve(x$vectors))
+  validate_power_exponents(k)
+  if (!length(k)) return(list())
+
+  exponents <- unique(k)
+  inverse <- solve(x$vectors)
+  powers <- lapply(exponents, function(exponent) {
+    scaled_inverse <- sweep(inverse, 1L, x$values ^ exponent, "*")
+    t(x$vectors %*% scaled_inverse)
+  })
+  powers[match(k, exponents)]
 }
 
 #' @rdname Ppower
 #' @export
 Ppower.matrix <- function(x, k, ...) {
-  if (!is.numeric(k) || length(k) != 1L || !is.null(dim(k)) ||
-      !is.finite(k) || k < 0 || k != floor(k)) {
-    return(Ppower(Pdecomp(x), k = k, ...))
-  }
+  validate_power_exponents(k)
   if (!(is.numeric(x) || is.complex(x) || is.logical(x)) ||
       nrow(x) == 0L || nrow(x) != ncol(x) || any(!is.finite(x))) {
     stop("`x` must be a nonempty square matrix with finite numeric entries.",
          call. = FALSE)
   }
 
-  if (k == 0) {
-    result <- diag(nrow(x))
-  } else {
-    powers <- matrix_squares(x, k)
-    highest <- length(powers)
-    # Start with the highest power-of-two term and apply the remaining bits.
-    result <- apply_matrix_power(powers[-highest], k, powers[[highest]])
+  exponents <- sort(unique(k))
+  integer_powers <- exponents >= 0 & exponents == floor(exponents)
+  powers <- vector("list", length(exponents))
+  if (any(integer_powers)) {
+    powers[integer_powers] <- integer_matrix_powers(x, exponents[integer_powers])
   }
-  if (is.integer(result) || is.logical(result)) storage.mode(result) <- "double"
-  attributes(result) <- list(dim = dim(x), dimnames = dimnames(x))
-  result
+  if (any(!integer_powers)) {
+    powers[!integer_powers] <- Ppower(Pdecomp(x), k = exponents[!integer_powers], ...)
+  }
+
+  powers <- lapply(powers, function(power) {
+    if (is.integer(power) || is.logical(power)) storage.mode(power) <- "double"
+    attributes(power) <- list(dim = dim(x), dimnames = dimnames(x))
+    power
+  })
+  powers[match(k, exponents)]
 }
 
-#' Successive Powers of a Transition Matrix
-#'
-#' @description
-#' Computes successive powers of a transition matrix by repeated matrix
-#' multiplication.
-#'
-#' @param P A nonempty square numeric matrix with finite entries.
-#' @param k A single positive integer giving the highest matrix power to compute.
-#'
-#' @return
-#' A list of `k + 1` matrices. Element `j + 1` contains \eqn{P^j}, beginning
-#' with the identity matrix \eqn{P^0}. The matrices preserve the row and
-#' column names of `P`.
-#'
-#' @details
-#' Each power is obtained by multiplying the preceding power by `P`:
-#'
-#' \deqn{P^j = P^{j-1}P.}
-#'
-#' Repeated multiplication can be useful when all powers from \eqn{P^0}
-#' through \eqn{P^k} are required. Use [Ppower()] for a single integer power.
-#'
-#' The current implementation expects `k` to be at least one.
-#'
-#' @examples
-#' P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
-#'
-#' powers <- Ppowers(P, k = 3)
-#'
-#' powers[[1]] # P^0
-#' powers[[2]] # P^1
-#' powers[[4]] # P^3
-#'
-#' @seealso [Ppower()]
-#'
-#' @export
-Ppowers <- function(P, k) {
-  if (!is.matrix(P) || !is.numeric(P) || nrow(P) != ncol(P) ||
-      nrow(P) == 0L || any(!is.finite(P))) {
-    stop("`P` must be a nonempty square numeric matrix with finite entries.",
-         call. = FALSE)
+validate_power_exponents <- function(k) {
+  if (!is.numeric(k) || is.complex(k) || !is.null(dim(k)) || any(!is.finite(k))) {
+    stop("`k` must be a numeric vector of finite exponents.", call. = FALSE)
   }
-  if (length(k) != 1L || !is.null(dim(k)) || !is_positive_integer(k)) {
-    stop("`k` must be a single positive integer.", call. = FALSE)
-  }
+}
 
-  n_powers <- k + 1
-  Pj <- vector("list", n_powers)
-  s <- nrow(P)
-  Pj[[1L]] <- diag(1, s)              # P ^ 0
-  dimnames(Pj[[1L]]) <- dimnames(P)
-  for (j in seq.int(2L, n_powers)) {
-    Pj[[j]] <- Pj[[j - 1L]] %*% P   # P ^ (j - 1)
+integer_matrix_powers <- function(x, exponents) {
+  gaps <- diff(c(0, exponents))
+  squares <- matrix_squares(x, max(gaps))
+  powers <- vector("list", length(exponents))
+  current <- NULL
+  for (i in seq_along(exponents)) {
+    if (exponents[i] == 0) {
+      powers[[i]] <- diag(nrow(x))
+    } else {
+      current <- apply_matrix_power(squares, gaps[i], current, row = TRUE)
+      powers[[i]] <- current
+    }
   }
-  Pj
+  powers
+}
+
+# Evaluate a P^t b across requested times, reusing the current state vector.
+transition_expectations <- function(P, time, initial, weights, stochastic = FALSE) {
+  steps <- sort(unique(time))
+  gaps <- diff(c(0, steps))
+  powers <- matrix_squares(P, max(gaps), stochastic = stochastic)
+  current <- as.numeric(initial)
+  result <- numeric(length(steps))
+  for (i in seq_along(steps)) {
+    current <- apply_matrix_power(powers, gaps[i], current, row = TRUE)
+    result[i] <- sum(current * weights)
+  }
+  result[match(time, steps)]
 }
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

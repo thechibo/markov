@@ -36,8 +36,9 @@ Neither the initial distribution nor the restricted block is renormalized.
 Paths starting down have failure time zero and do not contribute at the
 positive times supported here. Their probability is \eqn{\sum_{i\in D}a_i}.
 The exit vector is summed directly from \eqn{P_{UD}}, avoiding subtraction
-of nearly equal reliability probabilities. Powers are computed by
-\code{\link[=Ppowers]{Ppowers()}}. Empty and full operational sets give zero at positive times.
+of nearly equal reliability probabilities. Matrix squaring advances the
+surviving state vector across gaps in the requested times. Empty and full
+operational sets give zero at positive times.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)

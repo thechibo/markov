@@ -24,8 +24,8 @@
 #'
 #' The vector \eqn{J_U P e_D} is computed by summing down-transition
 #' probabilities directly and setting its down-state entries to zero.
-#' Powers are computed once by [Ppowers()]. Empty and full operational
-#' sets give zero intensity.
+#' Matrix squaring advances the state probability vector across gaps in the
+#' requested times. Empty and full operational sets give zero intensity.
 #'
 #' @return A numeric vector of the same length and order as `time` containing
 #'   the discrete-time intensities.
@@ -44,12 +44,9 @@ dti <- function(x, time, up) {
   down <- setdiff(get_histories(x$P), up)
   if (length(up) == 0L || length(down) == 0L) return(numeric(length(time)))
 
-  powers <- Ppowers(x$P, max(1L, time - 1L))
   exit <- setNames(numeric(nstates(x)), get_histories(x$P))
   exit[up] <- rowSums(x$P[up, down, drop = FALSE])
-  vapply(time, function(t) {
-    as.numeric(x$a %*% powers[[t]] %*% exit)
-  }, numeric(1), USE.NAMES = FALSE)
+  transition_expectations(x$P, time - 1, x$a, exit, stochastic = TRUE)
 }
 
 #' Asymptotic Variance of the Discrete-Time Intensity
@@ -100,7 +97,7 @@ vcov_dti <- function(x, time, up) {
 
   s <- nstates(x)
   state_names <- get_histories(x$P)
-  powers <- Ppowers(x$P, max(1L, time - 1L))
+  powers <- Ppower(x$P, 0:(time - 1L))
   exit <- setNames(numeric(s), state_names)
   exit[up] <- rowSums(x$P[up, down, drop = FALSE])
   G <- matrix(0, s, s, dimnames = list(state_names, state_names))

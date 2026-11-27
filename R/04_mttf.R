@@ -78,6 +78,14 @@
 #' weighted variance of centered derivatives to preserve small contributions
 #' from rare exits.
 #'
+#' @section Numerical limits:
+#' A state-wise mean exit time can overflow before it is weighted by the
+#' initial probabilities. In that case `mttf()` can return `Inf` or `NaN`
+#' even when the weighted mean is finite. For example, starting in a state
+#' with probability `1e-310` and leaving it with probability `1e-310` gives
+#' a weighted mean of one step, but the state-wise mean exceeds the range of
+#' double precision.
+#'
 #' @return
 #' A numeric scalar giving the expected number of discrete-time transitions
 #' before the chain first enters a state outside `up`.

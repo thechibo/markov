@@ -107,10 +107,7 @@ vcov_pk.StochMat <- function(x, k, ...) {
 }
 
 vcov_pk_validated <- function(x, k, ...) {
-  if (length(k) != 1L || !is.null(dim(k)) || !is_positive_integer(k)) {
-    stop("`k` must be a single positive integer.", call. = FALSE)
-  }
-  k <- as.integer(k)
+  k <- validate_pk_steps(k)
 
   if (k == 1L) {
     method <- validated_stochmat_method(x, vcov_p_validated, vcov_p)
@@ -119,12 +116,19 @@ vcov_pk_validated <- function(x, k, ...) {
 
   Gamma <- transition_covariance_sparse(x)
   s <- nstates(x)
-  Pk <- Ppowers(x, k - 1L) # P ^ 0, P ^ 1, ..., P ^ {k - 1}
+  Pk <- Ppower(x, 0:(k - 1L))
   Mk <- matrix(0, s ^ 2, s ^ 2)
   for (i in seq_len(k)) {
     Mk <- Mk + fastmatrix::kronecker.prod(Pk[[i]], t(Pk[[k - i + 1L]]))
   }
   tcrossprod(as.matrix(Mk %*% Gamma), Mk)
+}
+
+validate_pk_steps <- function(k) {
+  if (length(k) != 1L || !is.null(dim(k)) || !is_positive_integer(k)) {
+    stop("`k` must be a single positive integer.", call. = FALSE)
+  }
+  as.integer(k)
 }
 
 #' @rdname vcov_pk
@@ -143,14 +147,15 @@ vcov_pk.default <- function(x, k, ...) {
 #'
 #' @details
 #' The estimates are the entries of the fitted transition matrix raised to
-#' the kth power. The intervals use the diagonal of [vcov_pk()], based on
-#' Proposition 4, Equation (26), of Gavrilopoulos, Trevezas, and Votsi (2026).
+#' the kth power. The intervals use the marginal variances of [vcov_pk()],
+#' based on Proposition 4, Equation (26), of Gavrilopoulos, Trevezas, and
+#' Votsi (2026). The calculation works one transition row at a time.
 #' The normal approximation follows Remark 3, as in [ci_p()]. For `k = 1`,
 #' the two functions give the same intervals.
 #'
 #' @inheritSection ci_p Pointwise coverage
 #' @inherit ci_p return references
-#' @seealso [ci_p()], [vcov_pk()], [Ppowers()]
+#' @seealso [ci_p()], [vcov_pk()], [Ppower()]
 #'
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
@@ -159,8 +164,17 @@ vcov_pk.default <- function(x, k, ...) {
 ci_pk <- function(x, k, n, level = 0.95) {
   validate_ci_parameters(n, level)
   P <- mc_matrix(x)
-  variance <- diag(vcov_pk(x, k))
-  Pk <- Ppowers(P, k)[[k + 1L]]
+  steps <- validate_pk_steps(k)
+  standard <- identical(class(P), c("StochMat", "matrix")) &&
+    (identical(class(x), class(P)) || identical(class(x), c("MarkovChain", "list")))
+  if (standard) {
+    stationary <- stationary_for_covariance(P)
+  } else {
+    variance <- diag(vcov_pk(x, k))
+  }
+  powers <- Ppower(P, 0:steps)
+  Pk <- powers[[steps + 1L]]
+  if (standard) variance <- pk_variances(P, steps, powers, stationary)
 
   # Structural zeros and rows with one reachable state have zero variance.
   # Enforce this before taking square roots to remove covariance roundoff.
@@ -168,6 +182,33 @@ ci_pk <- function(x, k, n, level = 0.95) {
   deterministic[rowSums(Pk > 0) == 1L, ] <- TRUE
   variance[as.vector(t(deterministic))] <- 0
   transition_ci(Pk, variance, n, level)
+}
+
+pk_variances <- function(P, k, powers, stationary) {
+  s <- nrow(P)
+  if (k == 1L) {
+    return(as.vector(vapply(seq_len(s), function(i) {
+      diag(lambda_block(P[i, ])) / stationary[i]
+    }, numeric(s))))
+  }
+
+  variance <- numeric(s^2)
+  for (i in seq_len(s)) {
+    destinations <- which(P[i, ] > 0)
+    if (length(destinations) < 2L) next
+    p <- P[i, destinations]
+    gradient <- matrix(0, s^2, length(destinations))
+    for (j in seq_len(k)) {
+      left <- powers[[j]][, i, drop = FALSE]
+      right <- powers[[k - j + 1L]][destinations, , drop = FALSE]
+      gradient <- gradient + fastmatrix::kronecker.prod(left, t(right))
+    }
+    shifted <- gradient - gradient[, which.max(p)]
+    centered <- shifted - as.numeric(shifted %*% p)
+    weighted <- sweep(centered, 2L, sqrt(p) / sqrt(stationary[i]), "*")
+    variance <- variance + rowSums(weighted^2)
+  }
+  variance
 }
 
 #' @title Reference Implementation of the k-Step Asymptotic Covariance Matrix
@@ -231,7 +272,7 @@ vcov_pk_sl <- function(x, k) {
     # Preliminaries
     s <- nstates(x)
     Mk <- matrix(0, nrow = s ^ 2, ncol = s ^ 2)
-    Pk <- Ppowers(x, k - 1)[-1] # P ^ 1, ..., P ^ {k - 1}
+    Pk <- Ppower(x, seq_len(k - 1L))
 
     for (i in 1:s) {
       for (j in 1:s) {

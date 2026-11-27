@@ -198,7 +198,11 @@ apply_matrix_power <- function(powers, k, value, row = FALSE) {
   for (power in powers) {
     half <- k %/% 2
     if (k - 2 * half == 1) {
-      value <- if (row) value %*% power else power %*% value
+      if (is.null(value)) {
+        value <- power
+      } else {
+        value <- if (row) value %*% power else power %*% value
+      }
     }
     k <- half
     if (k == 0) break

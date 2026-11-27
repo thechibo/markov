@@ -73,7 +73,7 @@
 #'
 #' @return A list with `summary`, a data frame giving the statistic label
 #'   (or `from` and `to`), interval `type`, `estimate`, `boot_mean`,
-#'   `std.error`, `lower`, `upper`, and `n_usable` for each component and
+#'   `std.error`, `lower`, and `upper` for each component and
 #'   interval type. `boot` is the underlying [boot::boot()] result with
 #'   the original statistic in `t0` and one row per replicate in `t`.
 #'   `sim` records the Markov resampling method, and `level` the confidence
@@ -306,7 +306,7 @@ boot_mc_intervals <- function(result, labels, type, level) {
     bounds <- do.call(rbind, limits)
     data.frame(labels[rep.int(i, length(type)), , drop = FALSE], type = type,
                estimate = estimate, boot_mean = average, std.error = se,
-               lower = bounds[, 1L], upper = bounds[, 2L], n_usable = n,
+               lower = bounds[, 1L], upper = bounds[, 2L],
                row.names = NULL)
   })
   do.call(rbind, intervals)

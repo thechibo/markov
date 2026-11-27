@@ -85,3 +85,16 @@ test_that("the exit solver returns the fundamental matrix or applies it", {
   expect_error(solve_exit(P, states, c(1, -1)), "finite nonnegative")
   expect_error(solve_exit(P, c("1", "3")), "must be able to exit")
 })
+test_that("mixing time finds the first threshold crossing and respects the limit", {
+  P <- StochMat(matrix(c(0.875, 0.125, 0.125, 0.875), 2, byrow = TRUE))
+  threshold <- 0.75^10 / 2
+  expect_identical(mix_time(P, threshold), 10L)
+  expect_identical(mix_time(P, threshold * (1 + 1e-12)), 10L)
+  expect_identical(mix_time(P, threshold * (1 - 1e-12), max_time = 11L), 11L)
+  expect_error(mix_time(P, threshold, max_time = 9L), "max_time")
+
+  p <- 1e-5
+  slow <- StochMat(matrix(c(1 - p, p, p, 1 - p), 2, byrow = TRUE))
+  expected <- ceiling(log(0.5) / log1p(-2 * p))
+  expect_identical(mix_time(slow, max_time = 50000L), as.integer(expected))
+})

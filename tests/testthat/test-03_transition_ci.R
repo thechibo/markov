@@ -80,3 +80,23 @@ test_that("deterministic k-step entries have zero standard error in a periodic c
   expect_equal(result$std.error[1:4], rep(0, 4))
   expect_true(all(result$std.error[c(6:8, 10:12, 14:16)] > 0))
 })
+
+test_that("marginal k-step variances match the full covariance on ordinary chains", {
+  P <- StochMat(rbind(c(0.6, 0.4, 0), c(0.2, 0.4, 0.4), c(0.1, 0.2, 0.7)))
+  for (k in c(2L, 4L, 7L)) {
+    result <- ci_pk(P, k, n = 100)
+    expect_equal(result$std.error, sqrt(diag(vcov_pk(P, k)) / 100),
+                 tolerance = 1e-12)
+  }
+})
+
+test_that("k-step intervals retain variance from rare transitions", {
+  p <- 1e-18
+  P <- StochMat(matrix(c(1 - p, p, p, 1 - p), 2, byrow = TRUE))
+  k <- 4L
+  gap <- -expm1(k * log1p(-2 * p))
+  variance <- p * (1 - p) * ((k * (1 - 2 * p)^(k - 1L))^2 + (gap / (2 * p))^2)
+  result <- ci_pk(P, k, n = 100)
+  expect_equal(result$estimate[2] / (gap / 2), 1, tolerance = 1e-12)
+  expect_equal(result$std.error / sqrt(variance / 100), rep(1, 4), tolerance = 1e-12)
+})

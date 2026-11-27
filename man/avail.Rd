@@ -41,7 +41,8 @@ matrix, and \eqn{\mathbf{1}_{\mathcal{U}}} is the indicator vector of the
 operational states.
 
 Duplicate values in \code{up} are ignored.
-Powers are computed by repeated real matrix multiplication with \code{\link[=Ppowers]{Ppowers()}}.
+The state probability vector advances by matrix squaring across gaps
+and by a single matrix-vector product at consecutive times.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
@@ -51,5 +52,5 @@ vcov_avail(x, time = 3L, up = 1L)
 
 }
 \seealso{
-\code{\link[=MarkovChain]{MarkovChain()}}, \code{\link[=Ppowers]{Ppowers()}}, \code{\link[=vcov_avail]{vcov_avail()}}
+\code{\link[=MarkovChain]{MarkovChain()}}, \code{\link[=state_prob]{state_prob()}}, \code{\link[=vcov_avail]{vcov_avail()}}
 }

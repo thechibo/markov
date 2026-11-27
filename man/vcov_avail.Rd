@@ -32,7 +32,7 @@ This function evaluates the diagonal entry of Equation (29) for the
 requested time, using the operational-state indicator specified in
 Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). The derivative
 is assembled as a sum of Kronecker products, using real transition powers
-computed once by \code{\link[=Ppowers]{Ppowers()}}. No eigendecomposition or inverse eigenvector
+computed once by \code{\link[=Ppower]{Ppower()}}. No eigendecomposition or inverse eigenvector
 matrix is required.
 }
 \examples{

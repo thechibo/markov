@@ -721,7 +721,9 @@ is_reversible <- function(x, tol = sqrt(.Machine$double.eps)) {
 #' @details For a finite irreducible aperiodic chain, searches for the first
 #'   positive step at which the maximum over all starting states of the
 #'   total variation distance to stationarity is at most eps. See Levin and
-#'   Peres (2017), section 4.5.
+#'   Peres (2017), section 4.5. The search doubles the horizon until it
+#'   brackets the threshold, then uses binary search with cached squared
+#'   powers. Comparisons near the threshold are subject to rounding.
 #' @return A positive integer, or zero for a one-state chain. A reducible
 #'   or periodic chain raises an error, as does exceeding max_time.
 #' @references
@@ -747,13 +749,39 @@ mix_time <- function(x, eps = 0.25, max_time = 10000L) {
   }
   if (nrow(P) == 1L) return(0L)
   stationary <- gth_stationary(P)
-  current <- P
-  for (step in seq_len(max_time)) {
-    distance <- rowSums(abs(sweep(current, 2L, stationary))) / 2
-    if (max(distance) <= eps) return(step)
-    if (step < max_time) current <- current %*% P
+  within_threshold <- function(current) {
+    max(rowSums(abs(sweep(current, 2L, stationary))) / 2) <= eps
   }
-  stop("Mixing threshold was not reached by 'max_time'.", call. = FALSE)
+
+  powers <- list(P)
+  current <- P
+  lower <- upper <- 1
+  identity <- diag(nrow(P))
+  while (!within_threshold(current)) {
+    if (upper == max_time) {
+      stop("Mixing threshold was not reached by 'max_time'.", call. = FALSE)
+    }
+    lower <- upper + 1
+    upper <- 2 * upper
+    if (upper > max_time) {
+      upper <- max_time
+      current <- apply_matrix_power(powers, upper, identity)
+    } else {
+      current <- current %*% current
+      current <- current / rowSums(current)
+      powers[[length(powers) + 1L]] <- current
+    }
+  }
+
+  while (lower < upper) {
+    middle <- floor((lower + upper) / 2)
+    if (within_threshold(apply_matrix_power(powers, middle, identity))) {
+      upper <- middle
+    } else {
+      lower <- middle + 1
+    }
+  }
+  as.integer(lower)
 }
 
 validate_mc_tolerance <- function(tol) {

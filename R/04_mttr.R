@@ -21,6 +21,7 @@
 #' \eqn{I_d-P_{\mathcal{D},\mathcal{D}}} is invertible. The asymptotic
 #' variance additionally requires an irreducible chain and treats the initial
 #' distribution as fixed.
+#' The numerical overflow limits documented in [mttf()] also apply here.
 #'
 #' The initial probabilities on `down` are not renormalized. Paths starting
 #' outside `down` have recovery time zero; to compute the mean conditional on

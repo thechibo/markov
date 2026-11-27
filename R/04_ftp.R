@@ -22,8 +22,9 @@
 #' Paths starting down have failure time zero and do not contribute at the
 #' positive times supported here. Their probability is \eqn{\sum_{i\in D}a_i}.
 #' The exit vector is summed directly from \eqn{P_{UD}}, avoiding subtraction
-#' of nearly equal reliability probabilities. Powers are computed by
-#' [Ppowers()]. Empty and full operational sets give zero at positive times.
+#' of nearly equal reliability probabilities. Matrix squaring advances the
+#' surviving state vector across gaps in the requested times. Empty and full
+#' operational sets give zero at positive times.
 #'
 #' @return A numeric vector of the same length and order as `time` containing
 #'   the failure-time probabilities.
@@ -42,11 +43,9 @@ ftp <- function(x, time, up) {
   down <- setdiff(get_histories(x$P), up)
   if (length(up) == 0L || length(down) == 0L) return(numeric(length(time)))
 
-  powers <- Ppowers(x$P[up, up, drop = FALSE], max(1L, time - 1L))
+  Q <- x$P[up, up, drop = FALSE]
   exit <- rowSums(x$P[up, down, drop = FALSE])
-  vapply(time, function(t) {
-    as.numeric(x$a[up] %*% powers[[t]] %*% exit)
-  }, numeric(1), USE.NAMES = FALSE)
+  transition_expectations(Q, time - 1, x$a[up], exit)
 }
 
 #' Asymptotic Variance of the Failure-Time Probability
@@ -98,7 +97,7 @@ vcov_ftp <- function(x, time, up) {
   stationary <- stationary_for_covariance(x$P)
   if (length(up) == 0L || length(down) == 0L) return(0)
 
-  powers <- Ppowers(x$P[up, up, drop = FALSE], max(1L, time - 1L))
+  powers <- Ppower(x$P[up, up, drop = FALSE], 0:(time - 1L))
   exit <- rowSums(x$P[up, down, drop = FALSE])
   G <- matrix(0, nrow = length(up), ncol = nstates(x),
               dimnames = list(up, get_histories(x$P)))

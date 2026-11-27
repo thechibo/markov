@@ -225,16 +225,15 @@ test_that("graph methods validate transition matrices and Markov chains", {
   }
 })
 
-test_that("Ppowers() validates inputs and preserves state names", {
-  P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE,
-                       dimnames = list(c("a", "b"), c("a", "b"))))
-  powers <- Ppowers(P, 2L)
-
-  expect_length(powers, 3L)
-  expect_identical(dimnames(powers[[1L]]), dimnames(P))
-  expect_equal(powers[[3L]], P %*% P)
-  expect_error(Ppowers(matrix(1:6, 2L), 2L), "square numeric matrix")
-  expect_error(Ppowers(P, 2.5), "single positive integer")
+test_that("Ppower validates matrix and exponent inputs", {
+  P <- diag(2)
+  expect_identical(Ppower(P, numeric()), list())
+  expect_error(Ppower(matrix(1:6, 2L), 2L), "square matrix")
+  expect_error(Ppower(matrix(Inf, 1L), 1), "finite numeric entries")
+  for (k in list(NULL, TRUE, "1", NA_real_, NaN, Inf, 1i, matrix(1))) {
+    expect_error(Ppower(P, k), "numeric vector of finite exponents")
+    expect_error(Ppower(Pdecomp(P), k), "numeric vector of finite exponents")
+  }
 })
 
 test_that("Ppower agrees with successive multiplication for integer powers", {
@@ -242,17 +241,25 @@ test_that("Ppower agrees with successive multiplication for integer powers", {
   matrices <- list(
     StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE, dimnames = labels)),
     matrix(c(2L, 0L, 1L, 2L), 2, dimnames = labels),
+    matrix(c(1, 0, 0.5i, 1), 2, dimnames = labels),
     matrix(0.5, 1, dimnames = list("a", "a"))
   )
   for (P in matrices) {
-    powers <- Ppowers(P, 11L)
-    expect_identical(Ppower(P, 0L), powers[[1L]])
-    expect_identical(Ppower(P, 1L), powers[[2L]])
-    for (k in c(2L, 4L, 7L, 11L)) {
-      expect_equal(Ppower(P, k), powers[[k + 1L]], tolerance = 1e-12)
+    identity <- diag(nrow(P))
+    dimnames(identity) <- dimnames(P)
+    reference <- list(identity)
+    for (j in seq_len(11L)) {
+      reference[[j + 1L]] <- reference[[j]] %*% P
     }
+    expect_equal(Ppower(P, 0:11), reference, tolerance = 1e-12)
+    expect_identical(Ppower(P, 0L), list(identity))
+    expect_equal(Ppower(P, 1L), list(reference[[2L]]))
+    k <- c(last = 11L, first = 0L, middle = 4L, again = 11L, early = 1L)
+    result <- Ppower(P, k)
+    expect_equal(result, reference[k + 1L], tolerance = 1e-12)
+    expect_identical(lapply(result, dimnames), rep(list(dimnames(P)), length(k)))
   }
-  expect_identical(Ppower(diag(2), 2^60), diag(2))
+  expect_identical(Ppower(diag(2), c(0, 2^60)), list(diag(2), diag(2)))
 })
 
 test_that("Ppower preserves rare transitions in nearly degenerate chains", {
@@ -260,19 +267,22 @@ test_that("Ppower preserves rare transitions in nearly degenerate chains", {
   slow <- matrix(c(1 - p, p, p, 1 - p), 2, byrow = TRUE)
   alternating <- matrix(c(p, 1 - p, 1 - p, p), 2, byrow = TRUE)
   for (P in list(slow, alternating)) {
-    reference <- Ppowers(P, 4L)[[5L]][1, 2]
-    expect_equal(Ppower(P, 4L)[1, 2] / reference, 1, tolerance = 1e-12)
-    expect_equal(Ppower(P, 4L)[1, 2] / p, 4, tolerance = 1e-12)
+    powers <- Ppower(P, c(4L, 0L, 8L))
+    expect_equal(powers[[1L]][1, 2] / p, 4, tolerance = 1e-12)
+    expect_equal(powers[[3L]][1, 2] / p, 8, tolerance = 1e-12)
   }
 })
 
 test_that("Ppower supports precomputed and fractional eigendecompositions", {
-  P <- diag(c(0.25, 0.64))
-  eigen <- Pdecomp(P)
-  expect_equal(Ppower(eigen, 3), Ppowers(P, 3L)[[4L]])
-  expect_equal(Ppower(P, 0.5), diag(c(0.5, 0.8)))
-  expect_equal(Ppower(P, -1), diag(c(4, 1 / 0.64)))
-  expect_equal(Ppower(Pdecomp(matrix(0.25, 1)), 0.5), matrix(0.5, 1))
+  values <- c(0.25, 0.64)
+  P <- diag(values)
+  decomposition <- Pdecomp(P)
+  k <- c(3, 0.5, -1, 0, 0.5)
+  reference <- lapply(k, function(exponent) diag(values ^ exponent))
+  expect_equal(Ppower(P, k), reference)
+  expect_equal(Ppower(decomposition, k), reference)
+  expect_identical(Ppower(decomposition, numeric()), list())
+  expect_equal(Ppower(Pdecomp(matrix(0.25, 1)), 0.5), list(matrix(0.5, 1)))
 })
 
 test_that("is_com_class() identifies communicating classes", {

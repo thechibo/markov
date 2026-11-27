@@ -26,7 +26,9 @@ Total Variation Mixing Time
 For a finite irreducible aperiodic chain, searches for the first
 positive step at which the maximum over all starting states of the
 total variation distance to stationarity is at most eps. See Levin and
-Peres (2017), section 4.5.
+Peres (2017), section 4.5. The search doubles the horizon until it
+brackets the threshold, then uses binary search with cached squared
+powers. Comparisons near the threshold are subject to rounding.
 }
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))

@@ -31,14 +31,15 @@
 #' operational states.
 #'
 #' Duplicate values in `up` are ignored.
-#' Powers are computed by repeated real matrix multiplication with [Ppowers()].
+#' The state probability vector advances by matrix squaring across gaps
+#' and by a single matrix-vector product at consecutive times.
 #'
 #' @return
 #' A numeric vector of the same length as `time`, where the \eqn{j}-th element
 #' is the probability that the system is available (in an up state) at
 #' `time[j]`.
 #'
-#' @seealso [MarkovChain()], [Ppowers()], [vcov_avail()]
+#' @seealso [MarkovChain()], [state_prob()], [vcov_avail()]
 #'
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
@@ -54,15 +55,13 @@ avail <- function(x, time, up) {
       !is_positive_integer(time)) {
     stop("`time` must be a nonempty positive integer vector.", call. = FALSE)
   }
-  up <- validate_avail_up(up, get_histories(x$P))
+  states <- get_histories(x$P)
+  up <- validate_avail_up(up, states)
+  if (!length(up)) return(numeric(length(time)))
+  if (length(up) == length(states)) return(rep(1, length(time)))
 
-  vec_ones <- as.numeric(get_histories(x$P) %in% up)
-  powers <- Ppowers(x$P, max(time))
-  y <- numeric(length(time))
-  for (i in seq_along(time)) {
-    y[i] <- as.numeric(x$a %*% powers[[time[i] + 1L]] %*% vec_ones)
-  }
-  y
+  indicator <- as.numeric(states %in% up)
+  transition_expectations(x$P, time, x$a, indicator, stochastic = TRUE)
 }
 
 #' Variance of availability
@@ -84,7 +83,7 @@ avail <- function(x, time, up) {
 #' requested time, using the operational-state indicator specified in
 #' Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). The derivative
 #' is assembled as a sum of Kronecker products, using real transition powers
-#' computed once by [Ppowers()]. No eigendecomposition or inverse eigenvector
+#' computed once by [Ppower()]. No eigendecomposition or inverse eigenvector
 #' matrix is required.
 #'
 #' @return
@@ -110,8 +109,7 @@ vcov_avail <- function(x, time, up) {
 
   s <- matrix(0, ncol = nstates(x) ^ 2, nrow = 1)
   vec_ones <- matrix(as.numeric(get_histories(x$P) %in% up), nrow = 1)
-  # Ppowers() requires a positive highest exponent; time = 1 only uses P^0.
-  powers <- Ppowers(x$P, max(1L, time - 1L))
+  powers <- Ppower(x$P, 0:(time - 1L))
 
   for (i in seq_len(time)) {
     tmp <- fastmatrix::kronecker.prod(x$a %*% powers[[i]],

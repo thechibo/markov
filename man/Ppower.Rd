@@ -4,7 +4,7 @@
 \alias{Ppower}
 \alias{Ppower.eigen}
 \alias{Ppower.matrix}
-\title{Power of a Transition Matrix}
+\title{Powers of a Transition Matrix}
 \usage{
 Ppower(x, k, ...)
 
@@ -13,31 +13,32 @@ Ppower(x, k, ...)
 \method{Ppower}{matrix}(x, k, ...)
 }
 \arguments{
-\item{x}{A nonempty square numeric or complex matrix with finite entries,
-or an \code{"eigen"} object returned by \code{\link[=Pdecomp]{Pdecomp()}}.}
+\item{x}{A nonempty square numeric, complex, or logical matrix with finite
+entries, or an \code{"eigen"} object returned by \code{\link[=Pdecomp]{Pdecomp()}}.}
 
-\item{k}{A numeric scalar giving the exponent. For Markov-chain transition
-matrices, this is normally a non-negative integer.}
+\item{k}{A numeric vector of finite exponents. For Markov-chain transition
+matrices, these are normally nonnegative integers.}
 
 \item{...}{Additional arguments passed to methods.}
 }
 \value{
-A numeric or complex matrix representing the transition matrix raised to
-the power \code{k}. For a nonnegative integer power of a matrix input, the
-result preserves its row and column names.
+An unnamed list of numeric or complex matrices in the order specified by
+\code{k}, with one matrix per exponent. A single exponent returns a one-element
+list, and an empty numeric vector returns an empty list. For a matrix input,
+the results preserve its row and column names.
 }
 \description{
-Raises a transition matrix to a specified power.
+Raises a transition matrix to each of the requested powers.
 }
 \details{
-For a matrix input and a nonnegative integer \code{k}, \code{Ppower()} uses
-repeated squaring. Power zero returns the identity matrix. For positive
-integer powers of real numeric matrices, the result corresponds to
-\code{Ppowers(x, k)[[k + 1]]}.
-The order of multiplication can produce floating-point differences.
+For nonnegative integer exponents and a matrix input, the function computes
+the powers in increasing order and reuses powers of two to advance from one
+exponent to the next. Consecutive powers are obtained by multiplying by
+\code{x}. Power zero is the identity matrix. Different multiplication orders
+can produce small floating-point differences.
 
-For other exponents of matrix inputs, \code{Ppower()} computes the
-eigendecomposition of \code{t(x)} using \code{\link[=Pdecomp]{Pdecomp()}}. An \code{"eigen"} input
+For negative or fractional exponents of matrix inputs, the function computes
+the eigendecomposition of \code{t(x)} using \code{\link[=Pdecomp]{Pdecomp()}}. An \code{"eigen"} input
 supplies that decomposition directly. If
 
 \deqn{P^\mathsf{T} = V D V^{-1},}
@@ -46,23 +47,23 @@ then the result is calculated as
 
 \deqn{P^k = \left(V D^k V^{-1}\right)^\mathsf{T}.}
 
-This method requires the eigenvector matrix to be invertible. An error is
-raised by \code{\link[base:solve]{base::solve()}} when the matrix cannot be inverted. Complex
-results may be returned when the eigendecomposition contains complex
-eigenvalues or eigenvectors. Very small transitions can be lost in the
-eigendecomposition. Supply the matrix directly for integer powers when
-those probabilities matter.
+This method requires an invertible eigenvector matrix. Complex results
+may be returned when the decomposition has complex eigenvalues or
+eigenvectors. Fractional powers of negative real eigenvalues can give
+\code{NaN}. Very small transitions can be lost in the eigendecomposition.
+Supply the matrix directly for integer powers when those probabilities matter.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 
-Ppower(P, k = 0)
-Ppower(P, k = 2)
+powers <- Ppower(P, k = c(0, 2, 5))
+powers[[2]] # P^2
+Ppower(P, k = 2)[[1]]
 
-Peigen <- Pdecomp(P)
-Ppower(Peigen, k = 2)
+decomposition <- Pdecomp(P)
+Ppower(decomposition, k = c(0.5, 2))
 
 }
 \seealso{
-\code{\link[=Pdecomp]{Pdecomp()}}, \code{\link[=Ppowers]{Ppowers()}}
+\code{\link[=Pdecomp]{Pdecomp()}}
 }

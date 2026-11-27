@@ -41,8 +41,8 @@ distribution is fixed and is not renormalized.
 
 The vector \eqn{J_U P e_D} is computed by summing down-transition
 probabilities directly and setting its down-state entries to zero.
-Powers are computed once by \code{\link[=Ppowers]{Ppowers()}}. Empty and full operational
-sets give zero intensity.
+Matrix squaring advances the state probability vector across gaps in the
+requested times. Empty and full operational sets give zero intensity.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)

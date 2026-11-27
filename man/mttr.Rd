@@ -29,6 +29,7 @@ state set. The non-operational subchain must be transient, so that
 \eqn{I_d-P_{\mathcal{D},\mathcal{D}}} is invertible. The asymptotic
 variance additionally requires an irreducible chain and treats the initial
 distribution as fixed.
+The numerical overflow limits documented in \code{\link[=mttf]{mttf()}} also apply here.
 
 The initial probabilities on \code{down} are not renormalized. Paths starting
 outside \code{down} have recovery time zero; to compute the mean conditional on

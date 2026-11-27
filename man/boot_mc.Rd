@@ -58,7 +58,7 @@ sequential execution. Use \code{\link[=set.seed]{set.seed()}} before calling for
 \value{
 A list with \code{summary}, a data frame giving the statistic label
 (or \code{from} and \code{to}), interval \code{type}, \code{estimate}, \code{boot_mean},
-\code{std.error}, \code{lower}, \code{upper}, and \code{n_usable} for each component and
+\code{std.error}, \code{lower}, and \code{upper} for each component and
 interval type. \code{boot} is the underlying \code{\link[boot:boot]{boot::boot()}} result with
 the original statistic in \code{t0} and one row per replicate in \code{t}.
 \code{sim} records the Markov resampling method, and \code{level} the confidence

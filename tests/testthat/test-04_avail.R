@@ -160,3 +160,14 @@ test_that("the component-wise reference handles noncontiguous named up states", 
   expect_equal(vcov_avail_sl(x, 3, labels[c(3, 1, 3)]), expected,
                tolerance = 1e-7)
 })
+test_that("availability and failure probabilities support gapped and dense times", {
+  p <- 2^-20
+  q <- 0.25
+  x <- MarkovChain(c(1, 0), matrix(c(1 - p, p, q, 1 - q), 2, byrow = TRUE))
+  availability <- function(t) (q + p * (1 - p - q)^t) / (p + q)
+  for (time in list(1:100, c(1e6, 1, 3, 1e6, 100))) {
+    expect_equal(avail(x, time, 1), availability(time), tolerance = 1e-11)
+    expect_equal(dti(x, time, 1) / p, availability(time - 1), tolerance = 1e-11)
+    expect_equal(ftp(x, time, 1) / p, (1 - p)^(time - 1), tolerance = 1e-10)
+  }
+})

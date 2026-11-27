@@ -108,7 +108,7 @@ vcov_rel <- function(x, time, up) {
   r <- length(up)
   if (time == 0L || r == 0L || r == nstates(x)) return(0)
 
-  powers <- Ppowers(x$P[up, up, drop = FALSE], max(1L, time - 1L))
+  powers <- Ppower(x$P[up, up, drop = FALSE], 0:(time - 1L))
   D <- matrix(0, nrow = 1, ncol = r^2)
   ones <- rep(1, r)
   for (i in seq_len(time)) {
@@ -153,7 +153,7 @@ vcov_rel_sl <- function(x, time, up) {
   r <- length(up)
   if (time == 0L || r == 0L || r == nstates(x)) return(0)
 
-  powers <- Ppowers(x$P[up, up, drop = FALSE], max(1L, time - 1L))
+  powers <- Ppower(x$P[up, up, drop = FALSE], 0:(time - 1L))
   J <- matrix(0, r^2, r^2)
   for (i in seq_len(r)) {
     for (j in seq_len(r)) {

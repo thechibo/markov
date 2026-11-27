@@ -20,13 +20,17 @@ test_that("boot_mc runs each resampling design with all three interval methods",
     expect_s3_class(result$boot, "boot")
     expect_equal(result$boot$sim, "parametric")
     expect_equal(result$summary$type, rep(types, 4))
-    expect_true(all(result$summary$n_usable == 12L))
+    expect_named(result$summary, c("from", "to", "type", "estimate",
+                                   "boot_mean", "std.error", "lower", "upper"))
+    expect_true(all(is.finite(result$boot$t)))
     expect_equal(unname(result$boot$t0), as.vector(t(fit(paths)$P)))
   }
   for (method in c("ordinary", "multinomial")) {
     result <- boot_mc(paths, R = 12, sim = method, type = types)
     expect_equal(result$summary$type, rep(types, 4))
-    expect_true(all(result$summary$n_usable == 12L))
+    expect_named(result$summary, c("from", "to", "type", "estimate",
+                                   "boot_mean", "std.error", "lower", "upper"))
+    expect_true(all(is.finite(result$boot$t)))
     expect_equal(unname(result$boot$t0), as.vector(t(fit(paths)$P)))
   }
 })
@@ -118,7 +122,7 @@ test_that("boot_mc aligns named custom statistics and reports undefined componen
   expect_warning(result <- boot_mc(paths, statistic, R = 20, sim = "ordinary"),
                  "20 of 20.*unestimable")
   expect_equal(unname(result$boot$t[, "a"]), boot::boot.array(result$boot)[, 1L] / 2)
-  expect_equal(result$summary$n_usable, c(20, 20, 0))
+  expect_equal(unname(colSums(is.finite(result$boot$t))), c(20, 20, 0))
   expect_true(is.na(result$summary$lower[3L]))
 })
 
@@ -126,15 +130,15 @@ test_that("boot_mc reports missing rows and validates the sampling design", {
   paths <- list(rep("a", 4), rep("b", 6))
   set.seed(12)
   expect_warning(result <- boot_mc(paths, R = 40, sim = "ordinary"), "unestimable component")
-  expect_true(all(result$summary$n_usable < 40L))
+  expect_true(all(colSums(is.finite(result$boot$t)) < 40L))
   expect_equal(result$summary$lower, c(1, 0, 0, 1))
   set.seed(12)
   expect_warning(custom <- boot_mc(paths, function(mc) mc$P["a", "a"], R = 40,
                                   sim = "ordinary"), "unestimable component")
-  expect_lt(custom$summary$n_usable, min(result$summary$n_usable))
+  expect_lt(sum(is.finite(custom$boot$t)), min(colSums(is.finite(result$boot$t))))
   expect_warning(partial <- boot_mc(c("a", "a", "b"), R = 5, sim = "multinomial"),
                  "5 of 5.*unestimable")
-  expect_equal(partial$summary$n_usable, c(5, 5, 0, 0))
+  expect_equal(unname(colSums(is.finite(partial$boot$t))), c(5, 5, 0, 0))
   expect_true(all(is.na(partial$summary$lower[3:4])))
   expect_error(boot_mc(c("a", "b"), R = 2), "observed departure")
   expect_error(boot_mc(paths, R = 2, initial = "stationary"), "unique stationary")

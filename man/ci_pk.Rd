@@ -32,8 +32,9 @@ for each entry of the k-step transition matrix \eqn{P^k}.
 }
 \details{
 The estimates are the entries of the fitted transition matrix raised to
-the kth power. The intervals use the diagonal of \code{\link[=vcov_pk]{vcov_pk()}}, based on
-Proposition 4, Equation (26), of Gavrilopoulos, Trevezas, and Votsi (2026).
+the kth power. The intervals use the marginal variances of \code{\link[=vcov_pk]{vcov_pk()}},
+based on Proposition 4, Equation (26), of Gavrilopoulos, Trevezas, and
+Votsi (2026). The calculation works one transition row at a time.
 The normal approximation follows Remark 3, as in \code{\link[=ci_p]{ci_p()}}. For \code{k = 1},
 the two functions give the same intervals.
 }
@@ -54,5 +55,5 @@ Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
 }
 \seealso{
-\code{\link[=ci_p]{ci_p()}}, \code{\link[=vcov_pk]{vcov_pk()}}, \code{\link[=Ppowers]{Ppowers()}}
+\code{\link[=ci_p]{ci_p()}}, \code{\link[=vcov_pk]{vcov_pk()}}, \code{\link[=Ppower]{Ppower()}}
 }

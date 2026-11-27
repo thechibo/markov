@@ -1,0 +1,790 @@
+% Adapted from the official JSS Sweave article template:
+% https://www.jstatsoft.org/public/journals/1/jss-article-rnw.zip
+% Style guide: https://www.jstatsoft.org/style (checked 2026-11-24).
+% Use [article] instead of [article,nojss] for journal submission.
+% Build from this directory in R:
+% utils::Sweave("markov-jss.Rnw")
+% tools::texi2pdf("markov-jss.tex")
+% Extract replication code with utils::Stangle("markov-jss.Rnw").
+\documentclass[article,nojss]{jss}
+
+% \VignetteIndexEntry{markov: JSS manuscript}
+% \VignetteEngine{utils::Sweave}
+% \VignetteEncoding{UTF-8}
+
+
+
+\author{Irene Votsi \And Samis Trevezas \And Ioannis Oikonomidis}
+\Plainauthor{Irene Votsi, Samis Trevezas, Ioannis Oikonomidis}
+\title{\pkg{markov}: Statistical Inference and Reliability for Finite Markov Chains in \proglang{R}}
+\Plaintitle{markov: Statistical Inference and Reliability for Finite Markov Chains in R}
+\Shorttitle{Statistical Inference and Reliability with \pkg{markov}}
+\Abstract{
+Finite Markov chains describe systems that move between a small number of
+states, such as working, degraded, and failed. The \proglang{R} package
+\pkg{markov} connects the construction and estimation of these models with
+the calculation of reliability measures and their uncertainty. This article
+introduces a workflow from observed trajectories to fitted transition
+probabilities, forecasts, stationary distributions, and reliability
+indicators. It explains analytical and bootstrap confidence intervals and
+tests of transition probabilities, time homogeneity, equality across groups,
+Markov order, and geometric sojourn times. A running example introduces the
+main ideas, while technical remarks describe assumptions and implementation
+details. This working outline also specifies a study of numerical accuracy
+and computational performance to be completed before submission.
+}
+\Keywords{Markov chains, statistical inference, reliability, bootstrap, \proglang{R}}
+\Plainkeywords{Markov chains, statistical inference, reliability, bootstrap, R}
+\Address{Ioannis Oikonomidis\\
+  E-mail: \email{goikon@math.uoa.gr}}
+
+\usepackage{Sweave}
+\begin{document}
+
+\section{Introduction}
+\label{sec:introduction}
+
+\subsection{Package scope}
+\label{sec:package-scope}
+
+A Markov chain describes a sequence of states when the current state
+contains the information needed to predict the next one. A machine, for
+example, may be working, degraded, or failed. Its transition matrix
+records the probabilities of moving between these states in one step.
+Once this matrix is estimated, we can ask how likely the machine is to
+be operational next week, how long it will operate before its first
+failure, and how uncertain these answers are.
+
+The package \pkg{markov} provides tools for finite, discrete-time,
+time-homogeneous chains observed at equally spaced steps. It supports
+first-order models and higher-order models represented through overlapping
+histories. The workflow combines construction, simulation, estimation,
+structural analysis, reliability calculations, and inference. Readers need
+basic familiarity with \proglang{R} vectors and matrices; the examples
+introduce the probability notation as it is needed.
+
+\subsection{Literature review}
+\label{sec:literature-review}
+
+\citet{AndersonGoodman1957} provide the classical basis for estimating
+transition probabilities and testing Markov models. Reliability inference
+builds on \citet{SadekLimnios2002}; the matrix calculus of
+\citet{GavrilopoulosEtAl2026} supplies a common framework for propagating
+transition estimation error to functions of a transition matrix.
+Bootstrap methods offer a complementary route when analytical
+calculations are inconvenient \citep{KulpergerRao1989,Efron1979}.
+
+For software context, \pkg{markovchain} provides a broad infrastructure
+for discrete-time Markov chains in \proglang{R} \citep{Spedicato2017}.
+The present article focuses on connecting fitted chains, reliability
+indicators, and their analytical or resampling uncertainty.
+
+\paragraph{To complete.}
+Extend the review to software relevant to the final applications. Add a
+cited feature table covering input formats, model order, reliability,
+uncertainty, tests, and parallel execution. Separate scope from speed;
+claims of novelty should follow from this comparison.
+
+\subsection{Package innovations}
+\label{sec:package-innovations}
+
+The package brings three parts of an analysis into a common interface:
+estimating a chain from one or more paths, evaluating its characteristics,
+and reporting their uncertainty. Reliability tools pair point estimates
+with asymptotic variances and confidence intervals. Bootstrap routines
+accommodate different sampling designs, and testing functions address
+distinct model assumptions. These contributions will be assessed against
+existing software in Section~\ref{sec:comparison}.
+
+Section~\ref{sec:markov-chains} introduces the objects and basic operations.
+Sections~\ref{sec:reliability} and~\ref{sec:confidence-intervals} develop
+reliability inference. Section~\ref{sec:hypothesis-testing} covers model
+checks, and Section~\ref{sec:performance} sets out the performance study.
+
+% ------------------------------------------------------------------------------
+% ------------------------------------------------------------------------------
+
+\section{Markov chains}
+\label{sec:markov-chains}
+
+\subsection{Creating and inspecting a chain}
+\label{sec:creating}
+
+Let $a$ and $P$ denote the initial distribution and transition matrix of a finite-state discrete-time Markov chain (MC) with possibly ordered states from the set $\mathcal S$. The easiest way to create an MC is to use the \code{MarkovChain} function, as in:
+
+\begin{Schunk}
+\begin{Sinput}
+R> library(markov)
+R> s1 <- c("working", "degraded", "failed")
+R> a1 <- setNames(c(0.5, 0.3, 0.2), s1)
+R> P1 <- matrix(c(0.35, 0.45, 0.20,
++                 0.40, 0.25, 0.35,
++                 0.35, 0.20, 0.45),
++               nrow = 3L, byrow = TRUE, dimnames = list(s1, s1))
+R> mc1 <- MarkovChain(a = a1, P = P1)
+\end{Sinput}
+\end{Schunk}
+
+The package introduces two core S3 classes: $a$ is represented as a \code{StochVec} and $P$ as a \code{StochMat}. These two allow us to validate that the initial distribution and the transition matrix satisfy the basic requirements of a stochastic vector and matrix, respectively. The are exported and can be directly used, but there is no need since \code{MarkovChain} does so internally. Its constructor accepts ordinary vectors and matrices, validates their probabilities, and checks that their dimensions and state labels agree in the same order.
+
+\begin{Schunk}
+\begin{Sinput}
+R> a1 <- StochVec(c(0.5, 0.3, 0.2))
+\end{Sinput}
+\end{Schunk}
+
+A \code{MarkovChain} is a list containing these two components. The dollar operator exposes the
+components directly. Several helpers give access to the state labels, the size of the state
+space, and the transition edges:
+
+\begin{Schunk}
+\begin{Sinput}
+R> mc1
+\end{Sinput}
+\begin{Soutput}
+Markov Chain
+  Order: 1 
+  Number of states: 3 
+  State names: working, degraded, failed 
+
+  Initial distribution (a):
+     working degraded   failed 
+         0.5      0.3      0.2 
+
+  Transition matrix (P):
+             working degraded failed
+    working     0.35     0.45   0.20
+    degraded    0.40     0.25   0.35
+    failed      0.35     0.20   0.45
+\end{Soutput}
+\begin{Sinput}
+R> mc1$a["working"]
+\end{Sinput}
+\begin{Soutput}
+working 
+    0.5 
+\end{Soutput}
+\begin{Sinput}
+R> mc1$P["working", "degraded"]
+\end{Sinput}
+\begin{Soutput}
+[1] 0.45
+\end{Soutput}
+\begin{Sinput}
+R> is.MarkovChain(mc1)
+\end{Sinput}
+\begin{Soutput}
+[1] TRUE
+\end{Soutput}
+\begin{Sinput}
+R> is.StochVec(mc1$a)
+\end{Sinput}
+\begin{Soutput}
+[1] TRUE
+\end{Soutput}
+\begin{Sinput}
+R> is.StochMat(mc1$P)
+\end{Sinput}
+\begin{Soutput}
+[1] TRUE
+\end{Soutput}
+\begin{Sinput}
+R> get_state_names(mc1)
+\end{Sinput}
+\begin{Soutput}
+[1] "working"  "degraded" "failed"  
+\end{Soutput}
+\begin{Sinput}
+R> nstates(mc1)
+\end{Sinput}
+\begin{Soutput}
+[1] 3
+\end{Soutput}
+\begin{Sinput}
+R> trans_edges(mc1, min_prob = 0.4)
+\end{Sinput}
+\begin{Soutput}
+      from       to prob
+1  working degraded 0.45
+2 degraded  working 0.40
+3   failed   failed 0.45
+\end{Soutput}
+\end{Schunk}
+
+\begin{Schunk}
+\begin{Sinput}
+R> plot(mc1, main = "Transitions between operating states")
+\end{Sinput}
+\end{Schunk}
+\includegraphics{markov-jss-transition-graph}
+
+Consider a version of the same system in which failure is absorbing. Both working and degraded can reach failed, but neither is accessible from failed. The following example demonstrates several helper functions for the chain classes and states.
+
+\begin{Schunk}
+\begin{Sinput}
+R> P0 <- P1
+R> P0["failed", ] <- c(0, 0, 1)
+R> P0 <- StochMat(P0)
+R> mc_classes(P0) # all classes
+\end{Sinput}
+\begin{Soutput}
+[[1]]
+[1] "working"  "degraded"
+
+[[2]]
+[1] "failed"
+\end{Soutput}
+\begin{Sinput}
+R> rec_classes(P0) # recurrent classes
+\end{Sinput}
+\begin{Soutput}
+[[1]]
+[1] "failed"
+\end{Soutput}
+\begin{Sinput}
+R> trans_classes(P0) # transient classes
+\end{Sinput}
+\begin{Soutput}
+[[1]]
+[1] "working"  "degraded"
+\end{Soutput}
+\begin{Sinput}
+R> is_accessible(P0, from = s1, to = s1)
+\end{Sinput}
+\begin{Soutput}
+         working degraded failed
+working     TRUE     TRUE   TRUE
+degraded    TRUE     TRUE   TRUE
+failed     FALSE    FALSE   TRUE
+\end{Soutput}
+\begin{Sinput}
+R> is_com_class(P0, s1[1:2]) # communicating class
+\end{Sinput}
+\begin{Soutput}
+[1] TRUE
+\end{Soutput}
+\begin{Sinput}
+R> is_rec_class(P0, s1[1:2]) # recurrent class
+\end{Sinput}
+\begin{Soutput}
+[1] FALSE
+\end{Soutput}
+\begin{Sinput}
+R> rec_states(P0) # recurrent
+\end{Sinput}
+\begin{Soutput}
+[1] "failed"
+\end{Soutput}
+\begin{Sinput}
+R> trans_states(P0) # transient
+\end{Sinput}
+\begin{Soutput}
+[1] "working"  "degraded"
+\end{Soutput}
+\begin{Sinput}
+R> abs_states(P0) # absorbing
+\end{Sinput}
+\begin{Soutput}
+[1] "failed"
+\end{Soutput}
+\end{Schunk}
+
+For the original chain we can also compute the period, test detailed balance, and obtain the first step at which the worst-case total variation distance to stationarity is at most $0.05$. The latter calculation requires an irreducible, aperiodic chain.
+
+\begin{Schunk}
+\begin{Sinput}
+R> is_irreducible(mc1)
+\end{Sinput}
+\begin{Soutput}
+[1] TRUE
+\end{Soutput}
+\begin{Sinput}
+R> period(mc1)
+\end{Sinput}
+\begin{Soutput}
+[1] 1
+\end{Soutput}
+\begin{Sinput}
+R> is_reversible(mc1)
+\end{Sinput}
+\begin{Soutput}
+[1] FALSE
+\end{Soutput}
+\begin{Sinput}
+R> mix_time(mc1, eps = 0.05)
+\end{Sinput}
+\begin{Soutput}
+[1] 2
+\end{Soutput}
+\end{Schunk}
+
+\subsection{Simulation and estimation}
+\label{sec:fit-simulation}
+
+For $K$ independent paths $(x_{\ell,0},\ldots,x_{\ell,m_\ell-1})$,
+\code{sim()} takes the number of observations $m_\ell$ in \code{m}.
+A common length and \code{n = K} give a matrix with one path per row
+when $K>1$. A vector of unequal lengths gives a list. By default each
+start is sampled from \code{x$a}. The \code{initial} argument accepts a
+fixed state, one starting label per path, or a common probability vector.
+
+\begin{Schunk}
+\begin{Sinput}
+R> set.seed(293)
+R> y1 <- sim(m = 1001L, x = mc1)
+R> fit1 <- fit(y1, states = s1)
+R> y2 <- sim(m = 11L, x = mc1, n = 1000L)
+R> fit2 <- fit(y2, states = s1)
+R> trans_counts(y2, states = s1)
+\end{Sinput}
+\begin{Soutput}
+         working degraded failed
+working     1345     1645    803
+degraded    1248      764   1037
+failed      1124      603   1431
+\end{Soutput}
+\begin{Sinput}
+R> fit2$P
+\end{Sinput}
+\begin{Soutput}
+Stochastic Matrix
+  dim: 3 x 3 
+             working  degraded    failed
+  working  0.3546006 0.4336936 0.2117058
+  degraded 0.4093145 0.2505740 0.3401115
+  failed   0.3559215 0.1909436 0.4531349
+\end{Soutput}
+\end{Schunk}
+
+\begin{Schunk}
+\begin{Sinput}
+R> plot_fit(fit2, paths = y2)
+\end{Sinput}
+\end{Schunk}
+\includegraphics{markov-jss-fit-occupancy}
+
+\begin{Schunk}
+\begin{Sinput}
+R> paths <- sim(m = c(20L, 35L, 50L), x = mc1, initial = s1)
+R> lengths(paths)
+\end{Sinput}
+\begin{Soutput}
+[1] 20 35 50
+\end{Soutput}
+\begin{Sinput}
+R> fit(paths, states = s1)$a
+\end{Sinput}
+\begin{Soutput}
+Stochastic Vector
+  length: 3 
+    working  degraded    failed 
+  0.3333333 0.3333333 0.3333333 
+\end{Soutput}
+\end{Schunk}
+
+The \code{x} argument of \code{fit()} accepts a vector or factor, a
+matrix of paths, or a list of paths. Set \code{states} to fix the
+alphabet and its order across fits. At \code{order = 1L}, let $N_{ij}$
+denote the pooled number of $i$-to-$j$ transitions within paths and
+$N_i=\sum_j N_{ij}$. The conditional maximum likelihood estimate is \citep{AndersonGoodman1957}
+\begin{equation}
+  \widehat p_{ij}=N_{ij}/N_i,\qquad N_i>0.
+  \label{eq:mle}
+\end{equation}
+Thus the second fit uses $1000\times 10$ transitions. If a state has no
+observed departures, \code{fit()} issues a warning and supplies an absorbing
+row. At higher orders \code{order = r}, counts refer to overlapping
+length-$r$ histories, and a history without departures raises an error.
+
+The argument \code{init} determines the initial distribution attached
+to the fit. The default, \code{"realized"}, weights all paths equally, giving
+$\widehat a_i=K^{-1}\sum_{\ell=1}^K\mathbf{1}\{x_{\ell,0}=i\}$.
+For \code{y1} this places all mass on the first observation. For
+\code{y2} it estimates $a$ from 1000 starts. At order $r$ the empirical distribution uses the first length-$r$ history, including for a path of exactly $r$
+observations that contributes no transitions. The choice \code{"uniform"}
+assigns equal mass to each fitted state or history, and \code{"stationary"}
+uses the unique stationary distribution of $\widehat P$, raising an error
+if there are several. All three choices use the same transition counts.
+
+\begin{Schunk}
+\begin{Sinput}
+R> rbind(realized = fit2$a,
++        uniform = fit(y2, states = s1, init = "uniform")$a,
++        stationary = fit(y2, states = s1, init = "stationary")$a)
+\end{Sinput}
+\begin{Soutput}
+             working  degraded    failed
+realized   0.4760000 0.3170000 0.2070000
+uniform    0.3333333 0.3333333 0.3333333
+stationary 0.3713914 0.2989238 0.3296848
+\end{Soutput}
+\begin{Sinput}
+R> fits <- MarkovChainList(list(single = fit1, pooled = fit2))
+R> vapply(fits, function(x) x$P["working", "failed"], numeric(1))
+\end{Sinput}
+\begin{Soutput}
+   single    pooled 
+0.2244318 0.2117058 
+\end{Soutput}
+\end{Schunk}
+
+For a known initial distribution, combine it with the estimated transition
+matrix as in \code{MarkovChain(a = a1, P = fit2$P)}. To change only the
+starting condition of a simulation, supply \code{initial} to \code{sim()}.
+
+\subsection{Stationarity and matrix powers}
+\label{sec:structure}
+
+For an irreducible chain, \code{stat()} returns a named stationary
+vector. With several recurrent classes it returns a list containing one
+extremal distribution per class. To select a particular closed class,
+pass its labels and the transition matrix to \code{stat_on_class()}.
+
+\begin{Schunk}
+\begin{Sinput}
+R> stat(mc1)
+\end{Sinput}
+\begin{Soutput}
+Stochastic Vector
+  length: 3 
+    working  degraded    failed 
+  0.3653333 0.3066667 0.3280000 
+\end{Soutput}
+\begin{Sinput}
+R> stat_on_class(P0, "failed")
+\end{Sinput}
+\begin{Soutput}
+Stochastic Vector
+  length: 3 
+   working degraded   failed 
+         0        0        1 
+\end{Soutput}
+\begin{Sinput}
+R> Ppower(mc1$P, k = 10L)
+\end{Sinput}
+\begin{Soutput}
+           working  degraded failed
+working  0.3653333 0.3066667  0.328
+degraded 0.3653333 0.3066667  0.328
+failed   0.3653333 0.3066667  0.328
+\end{Soutput}
+\begin{Sinput}
+R> Ppowers(mc1$P, k = 3L)[[4L]]
+\end{Sinput}
+\begin{Soutput}
+          working degraded   failed
+working  0.365500 0.308625 0.325875
+degraded 0.365625 0.306250 0.328125
+failed   0.364875 0.304875 0.330250
+\end{Soutput}
+\begin{Sinput}
+R> state_prob(mc1, time = 0:3)
+\end{Sinput}
+\begin{Soutput}
+    working  degraded   failed
+0 0.5000000 0.3000000 0.200000
+1 0.3650000 0.3400000 0.295000
+2 0.3670000 0.3082500 0.324750
+3 0.3654125 0.3071625 0.327425
+\end{Soutput}
+\end{Schunk}
+
+The list from \code{Ppowers()} starts at $P^0$, so its fourth element
+is $P^3$. Use \code{Ppower()} for a single exponent and \code{state_prob()}
+for $aP^t$ at selected times. For inference, \code{vcov_p()},
+\code{vcov_pk()}, and \code{vcov_stat()} give asymptotic covariance
+matrices for transition probabilities, powers, and stationary probabilities.
+
+\subsection{Hitting times, occupancy, and rewards}
+\label{sec:hitting}
+
+Starting from working, consider the first visit to failed, the chance
+of failure before degradation, and the number of visits to failed over
+three steps. A reward of one per working observation and one half per
+degraded observation gives a corresponding measure of productive time.
+
+\begin{Schunk}
+\begin{Sinput}
+R> hit_prob(P0, to = "failed", from = "working")
+\end{Sinput}
+\begin{Soutput}
+working 
+      1 
+\end{Soutput}
+\begin{Sinput}
+R> abs_prob(P0, by_class = TRUE)
+\end{Sinput}
+\begin{Soutput}
+         failed
+working       1
+degraded      1
+\end{Soutput}
+\begin{Sinput}
+R> abs_mean(P0)
+\end{Sinput}
+\begin{Soutput}
+ working degraded 
+3.902439 3.414634 
+\end{Soutput}
+\begin{Sinput}
+R> rec_mean(mc1)
+\end{Sinput}
+\begin{Soutput}
+ working degraded   failed 
+2.737226 3.260870 3.048780 
+\end{Soutput}
+\begin{Sinput}
+R> hit_mean(mc1, to = "failed", from = "working")
+\end{Sinput}
+\begin{Soutput}
+ working 
+3.902439 
+\end{Soutput}
+\begin{Sinput}
+R> hit_at(mc1, time = 1:3, to = "failed", from = "working")
+\end{Sinput}
+\begin{Soutput}
+          1      2     3
+working 0.2 0.2275 0.155
+\end{Soutput}
+\begin{Sinput}
+R> hit_before(mc1, to = "failed", before = "degraded", from = "working")
+\end{Sinput}
+\begin{Soutput}
+  working 
+0.3076923 
+\end{Soutput}
+\begin{Sinput}
+R> visits_mean(mc1, time = 3L, to = "failed", from = "working")
+\end{Sinput}
+\begin{Soutput}
+          failed
+working 0.843375
+\end{Soutput}
+\begin{Sinput}
+R> reward_mean(mc1, time = 3L, from = "working",
++              rewards = c(working = 1, degraded = 0.5, failed = 0))
+\end{Sinput}
+\begin{Soutput}
+ working 
+2.622312 
+\end{Soutput}
+\end{Schunk}
+
+The time origin matters when comparing these outputs. \code{hit_at()}
+counts first passages from step one, while \code{hit_mean()} assigns time
+zero to starts in the target. Visits exclude the initial observation and
+cumulative rewards include it. For eventual hitting probabilities use
+\code{hit_prob()}. For the no-repair matrix \code{P0}, \code{abs_mean(P0)}
+gives the mean time to enter a recurrent class from each transient state.
+With several recurrent classes, \code{abs_prob(P0, by_class = TRUE)}
+requests entry probabilities grouped by class. The function \code{rec_mean()}
+gives mean return times.
+
+\subsection{Aggregating states}
+\label{sec:aggregation}
+
+The \code{groups} argument of \code{aggr()} is a named partition. Here
+both states in \code{up} have transition probability $0.5$ into
+\code{down}, so the partition is lumpable \citep[Section~6.3]{KemenySnell1960}.
+
+\begin{Schunk}
+\begin{Sinput}
+R> P_lump <- StochMat(matrix(c(0.2, 0.3, 0.5,
++                             0.4, 0.1, 0.5,
++                             0.1, 0.2, 0.7),
++                           nrow = 3L, byrow = TRUE))
+R> groups_lump <- list(up = c("1", "2"), down = "3")
+R> aggr(P_lump, groups = groups_lump)
+\end{Sinput}
+\begin{Soutput}
+Stochastic Matrix
+  dim: 2 x 2 
+        up down
+  up   0.5  0.5
+  down 0.3  0.7
+\end{Soutput}
+\begin{Sinput}
+R> chain_lump <- MarkovChain(StochVec(0.5, 0.3, 0.2), P_lump)
+R> aggr(chain_lump, groups = groups_lump)$a
+\end{Sinput}
+\begin{Soutput}
+Stochastic Vector
+  length: 2 
+    up down 
+   0.8  0.2 
+\end{Soutput}
+\end{Schunk}
+
+A matrix input yields a \code{StochMat}. With a \code{MarkovChain} input,
+the result also includes the initial masses summed over groups.
+The argument \code{tol} sets the absolute tolerance for comparing group
+transition probabilities. If the partition fails the check,
+\code{force = TRUE} computes an approximation using stationary weights
+within each group, with uniform weights for groups of zero stationary mass.
+
+\subsection{Higher-order models and model selection}
+\label{sec:higher-order}
+
+For order $r>1$, \code{fit()} indexes the transition matrix by observed
+histories in first-appearance order. In the maize sequence \code{opaque2},
+position indexes the observations. The fitted entry from \code{"A-C"}
+to \code{"C-G"} estimates the probability of G following AC, while the
+first-order fit pools all contexts ending in C.
+
+\begin{Schunk}
+\begin{Sinput}
+R> dna1 <- fit(opaque2)
+R> dna2 <- fit(opaque2, order = 2L)
+R> get_histories(dna2)
+\end{Sinput}
+\begin{Soutput}
+ [1] "A-A" "A-T" "T-C" "C-C" "C-A" "A-G" "G-T" "T-G" "G-G" "T-T" "T-A"
+[12] "G-A" "A-C" "C-G" "G-C" "C-T"
+\end{Soutput}
+\begin{Sinput}
+R> sim(10L, dna2, initial = "A-C")
+\end{Sinput}
+\begin{Soutput}
+ [1] A C C G C G T G G A
+Levels: A < T < C < G
+\end{Soutput}
+\begin{Sinput}
+R> state_prob(dna2, time = 1L, initial = "A-C", type = "state")
+\end{Sinput}
+\begin{Soutput}
+          A         T        C        G
+1 0.3369565 0.2608696 0.201087 0.201087
+\end{Soutput}
+\begin{Sinput}
+R> c(after_C = dna1$P["C", "G"], after_AC = dna2$P["A-C", "C-G"])
+\end{Sinput}
+\begin{Soutput}
+  after_C  after_AC 
+0.2013245 0.2010870 
+\end{Soutput}
+\begin{Sinput}
+R> logLik(dna2, paths = opaque2)
+\end{Sinput}
+\begin{Soutput}
+'log Lik.' -4319.372 (df=48)
+\end{Soutput}
+\begin{Sinput}
+R> c(AIC = AIC(dna2, paths = opaque2), BIC = BIC(dna2, paths = opaque2))
+\end{Sinput}
+\begin{Soutput}
+     AIC      BIC 
+8734.745 9025.484 
+\end{Soutput}
+\begin{Sinput}
+R> select_order(opaque2, max_order = 2L, criterion = "BIC")$scores
+\end{Sinput}
+\begin{Soutput}
+  order    logLik df      AIC      BIC
+1     0 -4372.388  3 8750.776 8768.947
+2     1 -4359.267 12 8742.535 8815.220
+3     2 -4319.372 48 8734.745 9025.484
+\end{Soutput}
+\end{Schunk}
+
+Here the two conditional estimates both round to 0.201. Across the full
+sequence, BIC selects order zero among the three orders considered, while
+AIC favors order two. The disagreement reflects the increase from 12 to
+48 transition parameters between the first- and second-order fits.
+
+Transitions between incompatible histories have probability zero by
+construction. Use \code{get_histories(dna2)} to index the fitted matrix
+and \code{state_prob(dna2, time = 1L, type = "state")} to marginalize
+over histories ending in the same nucleotide. To simulate conditional on
+a particular dinucleotide, pass its history label to \code{sim()}, for
+example \code{sim(10L, dna2, initial = "A-C")}.
+
+The methods for \code{logLik()}, \code{AIC()}, and \code{BIC()} apply
+to individual fits. For order comparisons, \code{select_order()} scores
+the same outcomes after conditioning on a common initial history. Its
+parameter count for order $r$ on $s$ states is $s^r(s-1)$, including
+admissible successors with zero fitted counts.
+
+\section{Reliability}
+\label{sec:reliability}
+
+\subsection{Operational states and reliability questions}
+\label{sec:reliability-definitions}
+
+Let $U$ contain the operational states and let $D$ be its complement.
+Working and degraded are operational in our example. Availability asks
+whether the system is operational at a given time, allowing earlier
+failures and recoveries. Reliability asks whether it has remained
+operational throughout the interval. With $Q=P_{UU}$,
+\begin{equation}
+  A(t)=aP^t\mathbf{1}_U,\qquad R(t)=a_U Q^t\mathbf{1}.
+  \label{eq:availability-reliability}
+\end{equation}
+Here $\mathbf{1}_U$ is the indicator column vector for $U$ and $a_U$ is
+the restricted initial row vector. Equation~\ref{eq:availability-reliability}
+explains why these probabilities can differ for the same chain.
+
+\begin{Schunk}
+\begin{Sinput}
+R> # up <- c("working", "degraded")
+R> # down <- "failed"
+R> # time <- 3L
+R> # n1 <- length(y1) - 1L
+R> # mc1_hat <- MarkovChain(a = a1, P = fit1$P[s1, s1])
+R> # rbind(availability = avail(mc1_hat, time = 1:3, up = up),
+R> #       reliability = rel(mc1_hat, time = 1:3, up = up))
+\end{Sinput}
+\end{Schunk}
+
+We retain the specified initial distribution to compare true and fitted
+chains on the same basis. Neither $a_U$ nor $Q$ is renormalized.
+Thus $R(0)$ is the probability of starting operational, not necessarily one.
+
+\subsection{Implemented indicators}
+\label{sec:indicators}
+
+Table~\ref{tab:reliability-api} groups the indicators and their uncertainty
+functions. Every indicator has a corresponding \code{ci_} function,
+discussed in Section~\ref{sec:confidence-intervals}.
+
+\begin{table}[t!]
+\centering
+\begin{tabular}{lll}
+\hline
+Quantity & Estimate & Asymptotic variance \\
+\hline
+Availability & \code{avail} & \code{vcov_avail} \\
+Stationary availability & \code{savail} & \code{vcov_savail} \\
+Reliability & \code{rel} & \code{vcov_rel} \\
+Down-state survival & \code{dssc} & \code{vcov_dssc} \\
+Maintainability & \code{main} & \code{vcov_main} \\
+First-failure probability & \code{ftp} & \code{vcov_ftp} \\
+BMP failure rate & \code{bmpf} & \code{vcov_bmpf} \\
+RG failure rate & \code{rgf} & \code{vcov_rgf} \\
+Intensity of hitting down & \code{dti} & \code{vcov_dti} \\
+Mean time to failure & \code{mttf} & \code{var_mttf} \\
+Mean time to recovery & \code{mttr} & \code{var_mttr} \\
+\hline
+\end{tabular}
+\caption{Reliability indicators and analytical uncertainty functions.
+Time-dependent uncertainty functions are pointwise; their names do not
+imply joint covariance across a vector of times.}
+\label{tab:reliability-api}
+\end{table}
+
+Stationary availability sums stationary probabilities over $U$.
+Down-state survival is the probability of staying down from time zero
+through $t$; maintainability is its complement, the probability of having
+reached an operational state by $t$. Mean time to failure and mean time
+to recovery describe the corresponding first exits. When $Q$ is transient,
+$\mathrm{MTTF}=a_U(I-Q)^{-1}\mathbf{1}$.
+
+The function \code{ftp()} gives the probability of first failure at step
+$t$. In contrast, \code{dti()} counts an operational-to-down transition at
+$t$, including paths that failed and recovered earlier. The BMP rate is
+$1-R(t)/R(t-1)$ and the RG rate is $\log\{R(t-1)/R(t)\}$ when the ratios
+are defined \citep{SadekLimnios2002}.
+
+\begin{Schunk}
+\begin{Sinput}
+R> mttf(mc1_hat, up = up)
