@@ -1,0 +1,107 @@
+test_that("stationary intervals match the two-state delta formula", {
+  p <- 0.2
+  q <- 0.3
+  P <- StochMat(rbind(a = c(a = 1 - p, b = p), b = c(a = q, b = 1 - q)))
+  stationary <- c(q, p) / (p + q)
+  variance <- (q^2 * p * (1 - p) / stationary[1L] +
+               p^2 * q * (1 - q) / stationary[2L]) / (p + q)^4
+  n <- 500L
+  result <- ci_stat(P, n, level = 0.9)
+  expect_identical(result$state, c("a", "b"))
+  expect_equal(result$estimate, stationary)
+  expect_equal(result$std.error, rep(sqrt(variance / n), 2))
+  expect_equal(result$lower, stationary - stats::qnorm(0.95) * sqrt(variance / n))
+  expect_equal(result$upper, stationary + stats::qnorm(0.95) * sqrt(variance / n))
+  expect_equal(ci_stat(StochMat(matrix(1)), n)$std.error, 0)
+  expect_error(ci_stat(StochMat(diag(2)), n), "irreducible")
+  expect_error(ci_stat(P, n = 0), "positive integer")
+})
+
+test_that("forecast intervals use the full transition covariance", {
+  P <- StochMat(rbind(a = c(a = 0.5, b = 0.2, c = 0.3),
+                      b = c(a = 0.1, b = 0.7, c = 0.2),
+                      c = c(a = 0.1, b = 0.4, c = 0.5)))
+  initial <- c(a = 0.2, b = 0.3, c = 0.5)
+  time <- c(5, 0, 1, 5, 3)
+  n <- 200
+  result <- ci_state_prob(P, time, n, initial = rev(initial), level = 0.9)
+  reference <- kronecker(matrix(initial, nrow = 1L), diag(3))
+  expected <- unlist(lapply(time, function(k) {
+    if (k == 0) return(numeric(3))
+    diag(reference %*% vcov_pk(P, k) %*% t(reference))
+  }))
+  expect_equal(result$time, rep(time, each = 3))
+  expect_identical(result$state, rep(rownames(P), length(time)))
+  expect_equal(result$estimate, as.vector(t(state_prob(P, time, initial))))
+  expect_equal(result$std.error, sqrt(expected / n))
+  expect_equal(result$upper, result$estimate + stats::qnorm(0.95) * sqrt(expected / n))
+
+  candidate <- ci_state_prob(P, 1L, n, initial = "b")
+  one_step <- subset(ci_p(P, n), from == "b")
+  expect_equal(candidate$std.error, one_step$std.error)
+})
+
+test_that("higher-order forecast intervals aggregate histories and support path lists", {
+  histories <- c("a-a", "a-b", "b-a", "b-b")
+  P <- rbind(c(0.7, 0.3, 0, 0), c(0, 0, 0.6, 0.4),
+             c(0.2, 0.8, 0, 0), c(0, 0, 0.3, 0.7))
+  dimnames(P) <- list(histories, histories)
+  model <- MarkovChain(setNames(c(1, 0, 0, 0), histories), P, order = 2L)
+  times <- c(2, 0, 5)
+  n <- 250L
+  newdata <- list(first = c("b", "a", "b"), second = c("b", "a"))
+  result <- predict(model, newdata, time = times, n = n, level = 0.85)
+  expect_identical(names(result), names(newdata))
+  starts <- list("a-b", "b-a")
+  for (i in seq_along(starts)) {
+    expect_equal(result[[i]], ci_state_prob(model, times, n, level = 0.85,
+                                            initial = starts[[i]]))
+  }
+  weights <- outer(c("a", "b"), c("a", "b", "a", "b"), "==") * 1
+  reference <- kronecker(matrix(c(0, 1, 0, 0), nrow = 1L), weights)
+  expected <- diag(reference %*% vcov_pk(model, 5L) %*% t(reference))
+  expect_equal(subset(result$first, time == 5)$std.error, sqrt(expected / n))
+  history <- ci_state_prob(model, 0L, n, initial = "a-b", type = "history")
+  expect_identical(history$state, histories)
+  expect_equal(history$estimate, c(0, 1, 0, 0))
+  expect_equal(history$std.error, rep(0, 4))
+  expect_true(is.matrix(predict(model, newdata[[1L]], time = times)))
+})
+
+test_that("forecast intervals handle long horizons, rare transitions and deterministic starts", {
+  P <- StochMat(rbind(a = c(a = 0.8, b = 0.2), b = c(a = 0.3, b = 0.7)))
+  long <- ci_state_prob(P, 10^8, n = 1200, initial = "a")
+  stationary <- ci_stat(P, n = 1200)
+  expect_equal(long$estimate, stationary$estimate, tolerance = 1e-12)
+  expect_equal(long$std.error, stationary$std.error, tolerance = 1e-12)
+
+  tiny <- 1e-18
+  rare <- StochMat(rbind(a = c(a = 1 - tiny, b = tiny), b = c(a = tiny, b = 1 - tiny)))
+  interval <- ci_state_prob(rare, time = 1, n = 1, initial = "a")
+  expect_equal(interval$std.error / sqrt(2 * tiny), c(1, 1), tolerance = 1e-14)
+
+  reducible <- StochMat(diag(2))
+  expect_equal(ci_state_prob(reducible, time = 0, n = 10, initial = "1")$std.error, c(0, 0))
+  expect_error(ci_state_prob(reducible, time = 1, n = 10), "irreducible")
+  expect_error(ci_state_prob(P, time = 1, n = 10, initial = "missing"), "valid state names")
+  expect_error(ci_state_prob(P, time = -1, n = 10), "time")
+  expect_error(ci_state_prob(P, time = 1, n = 10, level = 1), "level.*between 0 and 1")
+  constraints <- rbind(a = c(a = NA, b = "p"), b = c(a = "p", b = NA))
+  model <- fit(c("a", "a", "b", "b", "a"), constraints = constraints)
+  expect_error(ci_stat(model, n = 10), "unrestricted fit")
+  expect_error(predict(model, "a", n = 10), "unrestricted fit")
+})
+test_that("forecast intervals validate higher-order starting observations", {
+  states <- c("a-b", "b-a")
+  P <- matrix(c(0, 1, 1, 0), 2L, dimnames = list(states, states))
+  model <- MarkovChain(setNames(c(1, 0), states), P, order = 2L)
+  expect_error(predict(model, list(matrix(c("a", "b"), 1))), "atomic vector")
+  expect_error(ci_state_prob(model, 1L, n = 20, initial = 1), "one probability per history")
+  expect_error(predict(model, c(NA_character_, "a")), "nonmissing, nonempty")
+  result <- predict(model, c("a", "b"), time = 0:2, n = 20)
+  expect_equal(result$estimate, c(0, 1, 1, 0, 0, 1))
+  expect_equal(result$std.error, rep(0, 6L))
+  expect_equal(ci_state_prob(model, 0:2, n = 20), result)
+  expect_error(ci_state_prob(StochMat(diag(2)), 1L, n = 20, initial = 1),
+               "one probability per state")
+})

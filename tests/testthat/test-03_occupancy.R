@@ -62,3 +62,50 @@ test_that("higher-order forecasts retain states with no history ending in them",
   dimnames(expected) <- list(as.character(times), c("c", "a", "b"))
   expect_equal(state_prob(chain, times), expected)
 })
+
+test_that("predict forecasts from the last observations of each path", {
+  histories <- c("a-a", "a-b", "b-a", "b-b")
+  P <- matrix(c(0.7, 0.3, 0, 0,
+                0, 0, 0.6, 0.4,
+                0.2, 0.8, 0, 0,
+                0, 0, 0.3, 0.7), 4, byrow = TRUE,
+              dimnames = list(histories, histories))
+  model <- MarkovChain(setNames(c(1, 0, 0, 0), histories), P, order = 2L)
+  times <- c(2, 0, 1, 2)
+  expected <- cbind(a = c(0.24, 0, 0.60, 0.24),
+                    b = c(0.76, 1, 0.40, 0.76))
+  rownames(expected) <- as.character(times)
+  expect_equal(stats::predict(model, c("b", "a", "a", "b"), times), expected)
+
+  paths <- list(first = factor(c("b", "a")), second = c("a", "b"),
+                third = c(NA, "a", "b"))
+  forecasts <- stats::predict(model, paths)
+  expect_identical(names(forecasts), names(paths))
+  expect_equal(forecasts$first, rbind("1" = c(a = 0.2, b = 0.8)))
+  expect_equal(forecasts$second, rbind("1" = c(a = 0.6, b = 0.4)))
+  expect_identical(forecasts$third, forecasts$second)
+})
+
+test_that("predict accepts one observation and matches precise numeric labels", {
+  a <- 1
+  b <- 1 + .Machine$double.eps
+  model <- fit(c(a, b, a, a, b, b, a))
+  states <- get_state_names(model)
+  forecast <- stats::predict(model, b, time = 0:1)
+  expected <- rbind("0" = c(0, 1), "1" = c(2/3, 1/3))
+  colnames(expected) <- states
+  expect_equal(forecast, expected)
+  expect_length(stats::predict(model, list(b)), 1L)
+})
+
+test_that("predict rejects invalid inputs and reports unavailable histories", {
+  model <- fit(rep(c("a", "b"), 4), order = 2L)
+  expect_error(stats::predict(model, list()), "nonempty list")
+  expect_error(stats::predict(model, matrix(c("a", "b"), nrow = 1L)), "path vector")
+  expect_error(stats::predict(model, list(c("a", "b"), "a")), "Path 2.*at least 2")
+  expect_error(stats::predict(model, c("a", NA)), "nonmissing")
+  expect_error(stats::predict(model, c("a", "")), "nonempty observations")
+  expect_error(stats::predict(model, c("a", "unknown")), "Unknown state.*unknown")
+  expect_error(stats::predict(model, c("a", "a")), "History .*a-a.*absent")
+  expect_error(stats::predict(model, c("a", "b"), time = -1), "time")
+})

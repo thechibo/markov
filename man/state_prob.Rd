@@ -40,9 +40,9 @@ in time order, using repeated squaring across gaps.
 For a higher-order chain, this calculation gives a probability for
 each history. The original-state probability sums the probabilities
 of all histories ending in that state. This also applies at step zero.
-For forecasts conditional on an observed path, join the last
-\eqn{k} observations from oldest to most recent with \code{"-"}, where
-\eqn{k} is the model order.
+Use \code{\link[=predict.MarkovChain]{predict.MarkovChain()}} to forecast directly from an observed path.
+To supply a history name, join the last \eqn{k} observations from
+oldest to most recent with \code{"-"}, where \eqn{k} is the model order.
 
 A \code{StochMat} carrying the order metadata of a higher-order chain
 follows the same rules. A standalone matrix without order metadata
@@ -72,5 +72,5 @@ Probability}, 2nd revised edition. American Mathematical Society.
 \url{https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html}
 }
 \seealso{
-\code{\link[=visits_mean]{visits_mean()}}, \code{\link[=stat]{stat()}}, \code{\link[=sim]{sim()}}, \code{\link[=plot_fit]{plot_fit()}}
+\code{\link[=ci_state_prob]{ci_state_prob()}}, \code{\link[=visits_mean]{visits_mean()}}, \code{\link[=stat]{stat()}}, \code{\link[=sim]{sim()}}, \code{\link[=plot_fit]{plot_fit()}}
 }

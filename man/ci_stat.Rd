@@ -49,5 +49,5 @@ arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
 See Proposition 7 for the stationary differential and covariance.
 }
 \seealso{
-\code{\link[=stat]{stat()}}, \code{\link[=vcov_stat]{vcov_stat()}}, \code{\link[=boot_mc]{boot_mc()}}
+\code{\link[=stat]{stat()}}, \code{\link[=vcov_stat]{vcov_stat()}}, \code{\link[=ci_state_prob]{ci_state_prob()}}, \code{\link[=boot_mc]{boot_mc()}}
 }

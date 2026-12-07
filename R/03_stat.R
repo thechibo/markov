@@ -258,7 +258,7 @@ vcov_stat.default <- function(x, ...) {
 #' @return A data frame with `state`, `estimate`, `std.error`, `lower`, and
 #'   `upper`. Rows follow the state or history order of [stat()].
 #' @inherit vcov_stat references
-#' @seealso [stat()], [vcov_stat()], [boot_mc()]
+#' @seealso [stat()], [vcov_stat()], [ci_state_prob()], [boot_mc()]
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 #' ci_stat(P, n = 1000)
