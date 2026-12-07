@@ -83,9 +83,6 @@ sim <- function(m, x, n = 1, initial = NULL) {
     stop("`m` must have length one or `n`.", call. = FALSE)
   }
   labels <- get_histories(x$P)
-  histories <- chain_state_components(x)
-  last_labels <- vapply(histories, function(history) history[[order]],
-                        character(1))
   start_prob <- x$a
   fixed <- integer()
   if (is.numeric(initial) || is.complex(initial)) {
@@ -103,21 +100,49 @@ sim <- function(m, x, n = 1, initial = NULL) {
   lengths <- rep_len(m, n)
   starts <- rep_len(fixed, n)
 
-  draw_path <- function(i) {
-    current <- starts[i]
-    if (is.na(current)) {
-      current <- sample.int(length(labels), size = 1L, prob = start_prob)
+  native <- identical(class(x$P), c("StochMat", "matrix")) &&
+    is.double(x$P) && is.double(start_prob)
+  if (native) {
+    history_lengths <- if (order == 1L) lengths else lengths - (order - 1L)
+    paths <- .Call(C_sim_paths, x$P, history_lengths, starts, start_prob)
+  }
+  if (native && order == 1L) {
+    if (n == 1L) {
+      return(structure(paths[[1L]], levels = as.character(labels),
+                       class = c("ordered", "factor")))
     }
-    m <- lengths[i]
-    path <- character(m)
-    path[seq_len(order)] <- histories[[current]]
-    if (m > order) {
-      for (time in seq.int(order + 1L, m)) {
-        current <- sample.int(length(labels), size = 1L, prob = x$P[current, ])
-        path[time] <- last_labels[current]
+    if (any(lengths != lengths[1L])) {
+      return(lapply(paths, function(indices) labels[indices]))
+    }
+    return(matrix(labels[unlist(paths, use.names = FALSE)],
+                  nrow = n, ncol = lengths[1L], byrow = TRUE))
+  }
+
+  histories <- chain_state_components(x)
+  last_labels <- vapply(histories, function(history) history[[order]],
+                        character(1))
+  if (native) {
+    draw_path <- function(i) {
+      indices <- paths[[i]]
+      c(histories[[indices[1L]]], last_labels[indices[-1L]])
+    }
+  } else {
+    draw_path <- function(i) {
+      current <- starts[i]
+      if (is.na(current)) {
+        current <- sample.int(length(labels), size = 1L, prob = start_prob)
       }
+      m <- lengths[i]
+      path <- character(m)
+      path[seq_len(order)] <- histories[[current]]
+      if (m > order) {
+        for (time in seq.int(order + 1L, m)) {
+          current <- sample.int(length(labels), size = 1L, prob = x$P[current, ])
+          path[time] <- last_labels[current]
+        }
+      }
+      path
     }
-    path
   }
 
   if (n == 1L) {
@@ -126,8 +151,8 @@ sim <- function(m, x, n = 1, initial = NULL) {
   }
 
   if (any(lengths != lengths[1L])) return(lapply(seq_len(n), draw_path))
-  paths <- vapply(seq_len(n), draw_path, character(lengths[1L]))
-  matrix(paths, nrow = n, ncol = lengths[1L], byrow = TRUE)
+  decoded <- vapply(seq_len(n), draw_path, character(lengths[1L]))
+  matrix(decoded, nrow = n, ncol = lengths[1L], byrow = TRUE)
 }
 
 sim_start_prob <- function(initial, labels) {

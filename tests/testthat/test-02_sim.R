@@ -109,6 +109,35 @@ test_that("sim() is reproducible when the random seed is fixed", {
   expect_identical(first_path, second_path)
 })
 
+test_that("first-order simulation preserves weighted draws and the RNG state", {
+  states <- c("first", "second", "third")
+  P <- rbind(c(.5, .25, .25), c(.875, 0, .125), c(.5, .5, 0))
+  dimnames(P) <- list(states, states)
+  a <- setNames(c(.25, .25, .5), states)
+  x <- MarkovChain(a, P)
+  sizes <- c(41L, 19L, 1L)
+
+  set.seed(193)
+  expected <- lapply(sizes, function(size) {
+    indices <- integer(size)
+    indices[1L] <- sample.int(3L, 1L, prob = a)
+    for (i in seq_len(size - 1L)) {
+      indices[i + 1L] <- sample.int(3L, 1L, prob = P[indices[i], ])
+    }
+    states[indices]
+  })
+  final_seed <- .Random.seed
+  set.seed(193)
+  expect_identical(sim(sizes, x, initial = rev(a)), expected)
+  expect_identical(.Random.seed, final_seed)
+
+  set.seed(193)
+  initial_seed <- .Random.seed
+  expect_identical(sim(1L, x, initial = states[2L]),
+                   ordered(states[2L], levels = states))
+  expect_identical(.Random.seed, initial_seed)
+})
+
 test_that("sim() produces only valid states", {
   chain <- MarkovChain(
     a = c("A" = 0.4, "B" = 0.6),
@@ -232,6 +261,36 @@ test_that("first-order simulation reads literal state labels", {
                    ordered(c("a-b", "a-b"), levels = "a-b"))
 })
 
+test_that("weighted higher-order simulation preserves draws and RNG state", {
+  histories <- c("a-a", "a-b", "b-a", "b-b")
+  P <- rbind(c(.25, .75, 0, 0), c(0, 0, .5, .5),
+             c(.75, .25, 0, 0), c(0, 0, .25, .75))
+  dimnames(P) <- list(histories, histories)
+  x <- MarkovChain(setNames(c(.25, .25, 0, .5), histories), P, order = 2L)
+  components <- strsplit(histories, "-", fixed = TRUE)
+  sizes <- c(2L, 41L, 19L)
+
+  set.seed(193)
+  expected <- lapply(sizes, function(size) {
+    state <- sample.int(4L, 1L, prob = x$a)
+    path <- c(components[[state]], character(size - 2L))
+    for (step in seq_len(size - 2L)) {
+      state <- sample.int(4L, 1L, prob = P[state, ])
+      path[step + 2L] <- components[[state]][2L]
+    }
+    path
+  })
+  final_seed <- .Random.seed
+  set.seed(193)
+  expect_identical(sim(sizes, x), expected)
+  expect_identical(.Random.seed, final_seed)
+
+  set.seed(193)
+  initial_seed <- .Random.seed
+  expect_identical(sim(2L, x, initial = "b-a"), ordered(c("b", "a"), c("a", "b")))
+  expect_identical(.Random.seed, initial_seed)
+})
+
 test_that("sim pairs unequal lengths with starting histories in path order", {
   histories <- c("a-b", "b-a", "b-b")
   P <- diag(3)[c(2, 1, 3), ]
@@ -316,4 +375,24 @@ test_that("sim rejects malformed initial probability vectors before drawing", {
   expect_error(sim(1, x, initial = c(1.1, -0.1)), "nonnegative")
   expect_error(sim(1, x, initial = c(NA, Inf)), "finite and non-missing")
   expect_identical(.Random.seed, before)
+})
+test_that("native and subclass simulations agree in values and RNG state", {
+  P <- rbind(c(0.4, 0.4, 0.2), c(0.3, 0.7, 0), c(0.8, 0, 0.2))
+  chain <- MarkovChain(c(0.2, 0.3, 0.5), P)
+  subclass <- chain
+  class(subclass$P) <- c("extended_StochMat", class(subclass$P))
+
+  set.seed(42)
+  expected <- sim(c(1L, 9L, 3L), chain)
+  after <- .Random.seed
+  set.seed(42)
+  expect_identical(sim(c(1L, 9L, 3L), subclass), expected)
+  expect_identical(.Random.seed, after)
+
+  set.seed(14)
+  expected <- sim(12L, chain, initial = "3")
+  after <- .Random.seed
+  set.seed(14)
+  expect_identical(sim(12L, subclass, initial = "3"), expected)
+  expect_identical(.Random.seed, after)
 })
