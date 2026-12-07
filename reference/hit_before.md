@@ -12,8 +12,11 @@ hit_before(x, to, before, from = NULL)
 
 - x:
 
-  A valid [`MarkovChain()`](MarkovChain.md) or
-  [`StochMat()`](StochMat.md) object.
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+  object.
 
 - to:
 
@@ -49,7 +52,8 @@ Probability*, 2nd revised edition. American Mathematical Society.
 
 ## See also
 
-[`hit_prob()`](hitting.md), [`abs_prob()`](absorption.md)
+[`hit_prob()`](https://thechibo.github.io/markov/reference/hitting.md),
+[`abs_prob()`](https://thechibo.github.io/markov/reference/absorption.md)
 
 ## Examples
 

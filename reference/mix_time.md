@@ -12,8 +12,11 @@ mix_time(x, eps = 0.25, max_time = 10000L)
 
 - x:
 
-  A valid [`MarkovChain()`](MarkovChain.md) or
-  [`StochMat()`](StochMat.md) object.
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+  object.
 
 - eps:
 

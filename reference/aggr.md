@@ -12,8 +12,11 @@ aggr(x, groups, force = FALSE, tol = sqrt(.Machine$double.eps))
 
 - x:
 
-  A valid [`MarkovChain()`](MarkovChain.md) or
-  [`StochMat()`](StochMat.md) object.
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+  object.
 
 - groups:
 
@@ -32,9 +35,12 @@ aggr(x, groups, force = FALSE, tol = sqrt(.Machine$double.eps))
 
 ## Value
 
-aggr() returns a [`StochMat()`](StochMat.md) for a StochMat input or a
-first-order [`MarkovChain()`](MarkovChain.md) with the initial
-probabilities summed over each group for a MarkovChain input.
+aggr() returns a
+[`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+for a StochMat input or a first-order
+[`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+with the initial probabilities summed over each group for a MarkovChain
+input.
 
 ## Details
 

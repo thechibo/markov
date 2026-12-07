@@ -34,7 +34,8 @@ The operational subchain must be transient, so that
 \\I_r-P\_{\mathcal{U},\mathcal{U}}\\ is invertible. The asymptotic
 variance additionally requires an irreducible chain and treats the
 initial distribution as fixed. The exit system is computed with the
-solver documented in [`solve_exit()`](solve_exit.md).
+solver documented in
+[`solve_exit()`](https://thechibo.github.io/markov/reference/solve_exit.md).
 
 Let \\\mathcal{U}\\ denote the set of operational states,
 \\P\_{\mathcal{U},\mathcal{U}}\\ be the submatrix of transition
@@ -55,8 +56,9 @@ p}\\ corresponding to transitions between operational states. Then: \$\$
 \mathbf{1}\_r^{\mathsf T}N^{\mathsf T} \right). \$\$
 
 The MTTF \\\psi\\ is returned by this function. The asymptotic variance
-\\\sigma\_\psi^2\\ is returned by [`var_mttf()`](var_mttf.md). The
-implementation evaluates each row's covariance contribution as a
+\\\sigma\_\psi^2\\ is returned by
+[`var_mttf()`](https://thechibo.github.io/markov/reference/var_mttf.md).
+The implementation evaluates each row's covariance contribution as a
 weighted variance of centered derivatives to preserve small
 contributions from rare exits.
 
@@ -85,8 +87,10 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`avail()`](avail.md) for the time-dependent availability function and
-[`hit_mean()`](hitting.md) for mean hitting times by starting state.
+[`avail()`](https://thechibo.github.io/markov/reference/avail.md) for
+the time-dependent availability function and
+[`hit_mean()`](https://thechibo.github.io/markov/reference/hitting.md)
+for mean hitting times by starting state.
 
 ## Examples
 

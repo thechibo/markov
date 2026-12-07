@@ -33,15 +33,19 @@ Equation (49) of Gavrilopoulos, Trevezas, and Votsi (2026) gives
 \$\$A\_\infty = \pi e_U = \sum\_{i\in U}\pi_i,\$\$ where \\\pi\\ is the
 stationary distribution of the full transition matrix and \\e_U\\ is the
 operational-state indicator vector. This function uses the same
-stationary solver as [`stat()`](stat.md). Both this function and
-[`vcov_savail()`](vcov_savail.md) require an irreducible chain, so the
-stationary distribution is unique. The result does not depend on the
-initial distribution, although the complete `MarkovChain` is validated.
+stationary solver as
+[`stat()`](https://thechibo.github.io/markov/reference/stat.md). Both
+this function and
+[`vcov_savail()`](https://thechibo.github.io/markov/reference/vcov_savail.md)
+require an irreducible chain, so the stationary distribution is unique.
+The result does not depend on the initial distribution, although the
+complete `MarkovChain` is validated.
 
 Periodic chains are supported. For them, stationary availability need
-not equal the limit of [`avail()`](avail.md) from an arbitrary initial
-distribution. Empty and full operational sets give zero and one,
-respectively.
+not equal the limit of
+[`avail()`](https://thechibo.github.io/markov/reference/avail.md) from
+an arbitrary initial distribution. Empty and full operational sets give
+zero and one, respectively.
 
 ## References
 
@@ -52,8 +56,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`stat()`](stat.md), [`avail()`](avail.md),
-[`vcov_savail()`](vcov_savail.md)
+[`stat()`](https://thechibo.github.io/markov/reference/stat.md),
+[`avail()`](https://thechibo.github.io/markov/reference/avail.md),
+[`vcov_savail()`](https://thechibo.github.io/markov/reference/vcov_savail.md)
 
 ## Examples
 

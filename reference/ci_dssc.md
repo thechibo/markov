@@ -1,7 +1,9 @@
 # Asymptotic Confidence Intervals for Down-State Survival
 
 Compute two-sided, pointwise normal-approximation confidence intervals
-using [`dssc()`](dssc.md) and [`vcov_dssc()`](vcov_dssc.md).
+using [`dssc()`](https://thechibo.github.io/markov/reference/dssc.md)
+and
+[`vcov_dssc()`](https://thechibo.github.io/markov/reference/vcov_dssc.md).
 
 ## Usage
 
@@ -50,7 +52,8 @@ and duplicates.
 
 The asymptotic normality result is Proposition 10 of Gavrilopoulos,
 Trevezas, and Votsi (2026). The domain restrictions of
-[`vcov_dssc()`](vcov_dssc.md) apply.
+[`vcov_dssc()`](https://thechibo.github.io/markov/reference/vcov_dssc.md)
+apply.
 
 ## Normal approximation
 
@@ -80,8 +83,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`dssc()`](dssc.md), [`vcov_dssc()`](vcov_dssc.md),
-[`ci_rel()`](ci_rel.md)
+[`dssc()`](https://thechibo.github.io/markov/reference/dssc.md),
+[`vcov_dssc()`](https://thechibo.github.io/markov/reference/vcov_dssc.md),
+[`ci_rel()`](https://thechibo.github.io/markov/reference/ci_rel.md)
 
 ## Examples
 

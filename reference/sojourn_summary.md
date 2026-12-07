@@ -15,8 +15,9 @@ sojourn_summary(x, state)
 
   An observed trajectory, a matrix with one independent trajectory per
   row, or a list of independent trajectories of possibly unequal
-  lengths, as in [`fit()`](fit.md). Observations must be equally spaced
-  and states must be non-missing.
+  lengths, as in
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
+  Observations must be equally spaced and states must be non-missing.
 
 - state:
 
@@ -60,10 +61,10 @@ multiplying the previous survivor probability by one minus the fraction
 of that risk set that exits. The fitted survivor probability is
 \\(1-p)^d\\.
 
-[`test_sojourn()`](test_sojourn.md) uses the same fitted and empirical
-curves to compute its discrepancy statistic and obtains a p-value by
-parametric bootstrap. The summary also describes states with fewer than
-two observed exits.
+[`test_sojourn()`](https://thechibo.github.io/markov/reference/test_sojourn.md)
+uses the same fitted and empirical curves to compute its discrepancy
+statistic and obtains a p-value by parametric bootstrap. The summary
+also describes states with fewer than two observed exits.
 
 ## References
 
@@ -75,7 +76,8 @@ Association*, 53(282), 457–481.
 
 ## See also
 
-[`test_sojourn()`](test_sojourn.md), [`fit()`](fit.md)
+[`test_sojourn()`](https://thechibo.github.io/markov/reference/test_sojourn.md),
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md)
 
 ## Examples
 

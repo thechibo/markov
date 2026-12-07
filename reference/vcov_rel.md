@@ -60,8 +60,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`rel()`](rel.md), [`vcov_rel_sl()`](vcov_rel_sl.md),
-[`vcov_p()`](vcov_p.md)
+[`rel()`](https://thechibo.github.io/markov/reference/rel.md),
+[`vcov_rel_sl()`](https://thechibo.github.io/markov/reference/vcov_rel_sl.md),
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md)
 
 ## Examples
 

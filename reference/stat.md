@@ -30,8 +30,9 @@ satisfies \$\$\pi^\top P = \pi^\top,\qquad \sum_i \pi_i = 1,\\ \pi_i \ge
 0.\$\$ For a `MarkovChain`, both components are validated and the
 stationary distribution depends only on the transition matrix. A plain
 matrix is checked using the same probability and state-name rules as
-[`StochMat()`](StochMat.md). Supply the matrix directly when only the
-transition probabilities are available.
+[`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md).
+Supply the matrix directly when only the transition probabilities are
+available.
 
 If the chain has a single closed communicating class, the stationary
 distribution is unique (though the chain may be periodic). If there are
@@ -56,7 +57,8 @@ The solver retries the GTH calculation in log space when it detects a
 risk of underflow in intermediate arithmetic. It converts the final
 probabilities back to double precision. True probabilities below the
 representable range can still round to zero, which can lead to nonfinite
-covariance estimates from [`vcov_p()`](vcov_p.md).
+covariance estimates from
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md).
 
 In this example, the stationary weight of state 3 is `p / (1 + p)`. The
 log-space retry preserves this probability even when the intermediate
@@ -75,8 +77,10 @@ Research*, 33(5), 1107–1116.
 
 ## See also
 
-[`ci_stat()`](ci_stat.md), [`MarkovChain()`](MarkovChain.md),
-[`sim()`](sim.md), [`fit()`](fit.md)
+[`ci_stat()`](https://thechibo.github.io/markov/reference/ci_stat.md),
+[`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md),
+[`sim()`](https://thechibo.github.io/markov/reference/sim.md),
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md)
 
 ## Examples
 

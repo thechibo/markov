@@ -30,12 +30,16 @@ before the chain first enters a state outside `down`.
 
 ## Details
 
-These functions use [`mttf()`](mttf.md) and [`var_mttf()`](var_mttf.md)
+These functions use
+[`mttf()`](https://thechibo.github.io/markov/reference/mttf.md) and
+[`var_mttf()`](https://thechibo.github.io/markov/reference/var_mttf.md)
 with `down` as the selected state set. The non-operational subchain must
 be transient, so that \\I_d-P\_{\mathcal{D},\mathcal{D}}\\ is
 invertible. The asymptotic variance additionally requires an irreducible
 chain and treats the initial distribution as fixed. The numerical
-overflow limits documented in [`mttf()`](mttf.md) also apply here.
+overflow limits documented in
+[`mttf()`](https://thechibo.github.io/markov/reference/mttf.md) also
+apply here.
 
 The initial probabilities on `down` are not renormalized. Paths starting
 outside `down` have recovery time zero; to compute the mean conditional
@@ -60,7 +64,8 @@ p}\\ corresponding to transitions between non-operational states. Then:
 \mathbf{1}\_d^{\mathsf T}N^{\mathsf T} \right). \$\$
 
 The MTTR \\\psi\\ is returned by this function. The asymptotic variance
-\\\sigma\_\psi^2\\ is returned by [`var_mttr()`](var_mttr.md).
+\\\sigma\_\psi^2\\ is returned by
+[`var_mttr()`](https://thechibo.github.io/markov/reference/var_mttr.md).
 
 ## References
 
@@ -78,7 +83,8 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`mttf()`](mttf.md), [`var_mttr()`](var_mttr.md)
+[`mttf()`](https://thechibo.github.io/markov/reference/mttf.md),
+[`var_mttr()`](https://thechibo.github.io/markov/reference/var_mttr.md)
 
 ## Examples
 

@@ -1,7 +1,9 @@
 # Asymptotic Confidence Intervals for Maintainability
 
 Compute two-sided, pointwise normal-approximation confidence intervals
-using [`main()`](main.md) and [`vcov_main()`](vcov_main.md).
+using [`main()`](https://thechibo.github.io/markov/reference/main.md)
+and
+[`vcov_main()`](https://thechibo.github.io/markov/reference/vcov_main.md).
 
 ## Usage
 
@@ -50,7 +52,8 @@ and duplicates.
 
 The asymptotic normality result is Proposition 10 of Gavrilopoulos,
 Trevezas, and Votsi (2026). The domain restrictions of
-[`vcov_main()`](vcov_main.md) apply.
+[`vcov_main()`](https://thechibo.github.io/markov/reference/vcov_main.md)
+apply.
 
 ## Normal approximation
 
@@ -80,8 +83,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`main()`](main.md), [`vcov_main()`](vcov_main.md),
-[`ci_rel()`](ci_rel.md)
+[`main()`](https://thechibo.github.io/markov/reference/main.md),
+[`vcov_main()`](https://thechibo.github.io/markov/reference/vcov_main.md),
+[`ci_rel()`](https://thechibo.github.io/markov/reference/ci_rel.md)
 
 ## Examples
 

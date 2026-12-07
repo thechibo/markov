@@ -60,8 +60,10 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`dssc()`](dssc.md), [`mttr()`](mttr.md), [`vcov_main()`](vcov_main.md),
-[`vcov_main_sl()`](vcov_main_sl.md)
+[`dssc()`](https://thechibo.github.io/markov/reference/dssc.md),
+[`mttr()`](https://thechibo.github.io/markov/reference/mttr.md),
+[`vcov_main()`](https://thechibo.github.io/markov/reference/vcov_main.md),
+[`vcov_main_sl()`](https://thechibo.github.io/markov/reference/vcov_main_sl.md)
 
 ## Examples
 

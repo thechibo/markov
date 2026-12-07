@@ -36,9 +36,10 @@ sim(m, x, n = 1, initial = NULL)
   name per trajectory. A numeric probability vector specifies a common
   distribution from which each trajectory draws its own start. Supply
   one probability per state or history in
-  [`get_histories()`](state_names.md) order, or name every probability
-  with its state or history to allow any order. Probabilities must be
-  finite, nonnegative, and sum to one within `1e-12`.
+  [`get_histories()`](https://thechibo.github.io/markov/reference/state_names.md)
+  order, or name every probability with its state or history to allow
+  any order. Probabilities must be finite, nonnegative, and sum to one
+  within `1e-12`.
 
 ## Value
 
@@ -47,7 +48,7 @@ state in first-appearance order across the chain's histories. For
 multiple paths of equal length, a character matrix with one path per
 row. For paths of unequal lengths, a list of character vectors in
 request order. Both formats contain the original state labels and can be
-passed to [`fit()`](fit.md).
+passed to [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
 
 ## Details
 
@@ -59,8 +60,10 @@ with that seed.
 
 ## See also
 
-[`MarkovChain()`](MarkovChain.md), [`fit()`](fit.md),
-[`stat()`](stat.md), [logLik.MarkovChain](logLik.MarkovChain.md)
+[`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md),
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md),
+[`stat()`](https://thechibo.github.io/markov/reference/stat.md),
+[logLik.MarkovChain](https://thechibo.github.io/markov/reference/logLik.MarkovChain.md)
 
 ## Examples
 

@@ -38,11 +38,13 @@ This is a pointwise variance, not a joint covariance across times.
 
 ## Details
 
-This function calls [`vcov_dssc_sl()`](vcov_dssc_sl.md) because
-subtracting down-state survival from one leaves its variance unchanged.
-The underlying reference applies Theorem 6 (p. 1850) of Sadek and
-Limnios (2002) to the down-state block, including every unordered
-pairwise covariance as documented in [`vcov_rel_sl()`](vcov_rel_sl.md).
+This function calls
+[`vcov_dssc_sl()`](https://thechibo.github.io/markov/reference/vcov_dssc_sl.md)
+because subtracting down-state survival from one leaves its variance
+unchanged. The underlying reference applies Theorem 6 (p. 1850) of Sadek
+and Limnios (2002) to the down-state block, including every unordered
+pairwise covariance as documented in
+[`vcov_rel_sl()`](https://thechibo.github.io/markov/reference/vcov_rel_sl.md).
 The initial distribution is fixed and is not renormalized on `down`.
 Time zero has variance zero. The reference constructs a dense component
 covariance and is intended for small down-state blocks.
@@ -57,8 +59,9 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`main()`](main.md), [`vcov_main()`](vcov_main.md),
-[`vcov_dssc_sl()`](vcov_dssc_sl.md)
+[`main()`](https://thechibo.github.io/markov/reference/main.md),
+[`vcov_main()`](https://thechibo.github.io/markov/reference/vcov_main.md),
+[`vcov_dssc_sl()`](https://thechibo.github.io/markov/reference/vcov_dssc_sl.md)
 
 ## Examples
 

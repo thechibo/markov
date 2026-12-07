@@ -38,5 +38,6 @@ nonhomogeneous Markov chains*. Statistics & Probability Letters, 60(4),
 
 ## See also
 
-[`avail()`](avail.md), [`mat_gamma()`](mat_gamma.md),
-[`mat_sigma()`](mat_sigma.md)
+[`avail()`](https://thechibo.github.io/markov/reference/avail.md),
+[`mat_gamma()`](https://thechibo.github.io/markov/reference/mat_gamma.md),
+[`mat_sigma()`](https://thechibo.github.io/markov/reference/mat_sigma.md)

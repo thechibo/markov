@@ -1,7 +1,8 @@
 # Asymptotic Confidence Intervals for Reliability
 
 Compute two-sided, pointwise normal-approximation confidence intervals
-using [`rel()`](rel.md) and [`vcov_rel()`](vcov_rel.md).
+using [`rel()`](https://thechibo.github.io/markov/reference/rel.md) and
+[`vcov_rel()`](https://thechibo.github.io/markov/reference/vcov_rel.md).
 
 ## Usage
 
@@ -51,7 +52,8 @@ and duplicates.
 
 The asymptotic normality result is Proposition 10 of Gavrilopoulos,
 Trevezas, and Votsi (2026). The domain restrictions of
-[`vcov_rel()`](vcov_rel.md) apply.
+[`vcov_rel()`](https://thechibo.github.io/markov/reference/vcov_rel.md)
+apply.
 
 ## Normal approximation
 
@@ -81,7 +83,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`rel()`](rel.md), [`vcov_rel()`](vcov_rel.md), `ci_rel()`
+[`rel()`](https://thechibo.github.io/markov/reference/rel.md),
+[`vcov_rel()`](https://thechibo.github.io/markov/reference/vcov_rel.md),
+`ci_rel()`
 
 ## Examples
 

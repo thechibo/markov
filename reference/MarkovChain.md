@@ -3,7 +3,10 @@
 Construct and validate a finite-state, discrete-time Markov chain,
 represented by an initial distribution vector `a` and a row-stochastic
 transition probability matrix `P`. Both are validated and coerced to
-classes [`StochVec`](StochVec.md) and [`StochMat`](StochMat.md).
+classes
+[`StochVec`](https://thechibo.github.io/markov/reference/StochVec.md)
+and
+[`StochMat`](https://thechibo.github.io/markov/reference/StochMat.md).
 
 ## Usage
 
@@ -38,8 +41,8 @@ x[i]
 - P:
 
   Square numeric row-stochastic matrix of transition probabilities. See
-  [`set_state_names()`](state_names.md) for the default names assigned
-  during construction.
+  [`set_state_names()`](https://thechibo.github.io/markov/reference/state_names.md)
+  for the default names assigned during construction.
 
 - order:
 
@@ -93,8 +96,10 @@ A `MarkovChain` is a list with two named elements:
 The integer `order` attribute records the chain's order. Objects created
 before this attribute was introduced are interpreted as order one.
 Higher-order components also carry the order so they can be inspected on
-their own with [`get_state_names()`](state_names.md) and
-[`get_histories()`](state_names.md).
+their own with
+[`get_state_names()`](https://thechibo.github.io/markov/reference/state_names.md)
+and
+[`get_histories()`](https://thechibo.github.io/markov/reference/state_names.md).
 
 ## Higher-order chains
 
@@ -131,7 +136,8 @@ are allowed.
 
 ## See also
 
-[`StochVec()`](StochVec.md), [`StochMat()`](StochMat.md),
+[`StochVec()`](https://thechibo.github.io/markov/reference/StochVec.md),
+[`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md),
 `is.MarkovChain()`
 
 ## Examples

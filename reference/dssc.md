@@ -39,8 +39,9 @@ For the set of down states \\D\\, the down-state survival curve is
 \$\$Q(t) = \Pr\\X_0,\ldots,X_t \in D\\ = a_D P\_{DD}^t \mathbf{1}\_d,
 \qquad d = \|D\|.\$\$ This is the reliability formula in Equation (2.5)
 of Sadek and Limnios (2002), with the selected states changed from
-operational to non-operational. The function calls [`rel()`](rel.md)
-with `up = down`. Neither the restricted initial distribution nor the
+operational to non-operational. The function calls
+[`rel()`](https://thechibo.github.io/markov/reference/rel.md) with
+`up = down`. Neither the restricted initial distribution nor the
 transition block is renormalized. Thus \\Q(0) = \sum\_{i \in D} a_i\\;
 to obtain survival conditional on starting down, supply an initial
 distribution supported on `down`. Paths that leave `down` and later
@@ -57,8 +58,10 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`rel()`](rel.md), [`mttr()`](mttr.md), [`vcov_dssc()`](vcov_dssc.md),
-[`vcov_dssc_sl()`](vcov_dssc_sl.md)
+[`rel()`](https://thechibo.github.io/markov/reference/rel.md),
+[`mttr()`](https://thechibo.github.io/markov/reference/mttr.md),
+[`vcov_dssc()`](https://thechibo.github.io/markov/reference/vcov_dssc.md),
+[`vcov_dssc_sl()`](https://thechibo.github.io/markov/reference/vcov_dssc_sl.md)
 
 ## Examples
 

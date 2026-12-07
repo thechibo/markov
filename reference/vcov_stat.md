@@ -1,6 +1,6 @@
-# Asymptotic Variance–Covariance Matrix of the stationary distribution MLE
+# Asymptotic Variance-Covariance Matrix of the stationary distribution MLE
 
-Computes the asymptotic variance–covariance matrix of the maximum
+Computes the asymptotic variance-covariance matrix of the maximum
 likelihood estimator (MLE) of the stationary distribution of an
 irreducible, finite-state Markov chain.
 
@@ -46,16 +46,18 @@ The implementation applies the matrix delta method using a Kronecker
 product: \$\$\Sigma\_\pi = M\\\Gamma\\M^\top,\$\$ where \\\Gamma\\ is
 the asymptotic covariance matrix for the row-wise vectorized transition
 estimator \\\mathrm{vec}(\hat P^\top)\\ returned by
-[`vcov_p()`](vcov_p.md). With \\\pi\\ written as a row vector, \\M = \pi
-\otimes G\\, where \\G\\ maps a zero-sum perturbation \\b\\ to the
-stationary derivative \\z\\ satisfying \$\$(I-P^\top)z=b, \qquad
-\mathbf{1}^\top z=0.\$\$ The calculation omits the balance equation for
-the most probable stationary state and solves the remaining system with
-[`solve_exit()`](solve_exit.md). It then projects the solution onto the
-zero-sum constraint. The exit solver uses the explicit transition
-probabilities into the omitted state to preserve small transitions at
-bottlenecks. Each transition row's covariance contribution is evaluated
-as a centered weighted cross-product.
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md).
+With \\\pi\\ written as a row vector, \\M = \pi \otimes G\\, where \\G\\
+maps a zero-sum perturbation \\b\\ to the stationary derivative \\z\\
+satisfying \$\$(I-P^\top)z=b, \qquad \mathbf{1}^\top z=0.\$\$ The
+calculation omits the balance equation for the most probable stationary
+state and solves the remaining system with
+[`solve_exit()`](https://thechibo.github.io/markov/reference/solve_exit.md).
+It then projects the solution onto the zero-sum constraint. The exit
+solver uses the explicit transition probabilities into the omitted state
+to preserve small transitions at bottlenecks. Each transition row's
+covariance contribution is evaluated as a centered weighted
+cross-product.
 
 ## References
 
@@ -67,8 +69,10 @@ differential and covariance.
 
 ## See also
 
-[`ci_stat()`](ci_stat.md), [`stat()`](stat.md), [`vcov_p()`](vcov_p.md),
-[`is_irreducible()`](is_irreducible.md)
+[`ci_stat()`](https://thechibo.github.io/markov/reference/ci_stat.md),
+[`stat()`](https://thechibo.github.io/markov/reference/stat.md),
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md),
+[`is_irreducible()`](https://thechibo.github.io/markov/reference/is_irreducible.md)
 
 ## Examples
 

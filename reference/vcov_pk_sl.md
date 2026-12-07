@@ -32,10 +32,11 @@ asymptotic variance-covariance matrix \\\Sigma\_{\mathbf p(k)}\\, where
 
 ## Details
 
-Unlike [`vcov_pk()`](vcov_pk.md), which uses a matrix and
-Kronecker-product implementation, this function follows the
-corresponding scalar or component-wise expressions. It is used for
-internal testing only.
+Unlike
+[`vcov_pk()`](https://thechibo.github.io/markov/reference/vcov_pk.md),
+which uses a matrix and Kronecker-product implementation, this function
+follows the corresponding scalar or component-wise expressions. It is
+used for internal testing only.
 
 ## References
 
@@ -48,8 +49,10 @@ Theorem 4 (p. 1847) for the component-wise covariance construction.
 
 ## See also
 
-[`vcov_pk()`](vcov_pk.md) for the primary implementation and
-[`vcov_p()`](vcov_p.md) for the one-step asymptotic covariance matrix.
+[`vcov_pk()`](https://thechibo.github.io/markov/reference/vcov_pk.md)
+for the primary implementation and
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md) for
+the one-step asymptotic covariance matrix.
 
 ## Examples
 

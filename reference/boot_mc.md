@@ -29,7 +29,8 @@ boot_mc(
 
   One observed trajectory, a matrix with one independent trajectory per
   row, or a list of independent trajectories of possibly unequal
-  lengths, as in [`fit()`](fit.md).
+  lengths, as in
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
 
 - statistic:
 
@@ -56,8 +57,9 @@ boot_mc(
   uniformly over the fitted states or histories, and `"stationary"`
   draws from the unique stationary distribution of the fit. A numeric
   probability vector supplies a common distribution, in fitted history
-  order or named with all fitted histories, as in [`sim()`](sim.md).
-  Omit this argument for `"multinomial"` and `"ordinary"`.
+  order or named with all fitted histories, as in
+  [`sim()`](https://thechibo.github.io/markov/reference/sim.md). Omit
+  this argument for `"multinomial"` and `"ordinary"`.
 
 - type:
 
@@ -74,7 +76,8 @@ boot_mc(
 
 - states:
 
-  Optional common alphabet, as in [`fit()`](fit.md).
+  Optional common alphabet, as in
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
 
 - parallel, ncpus:
 
@@ -88,8 +91,8 @@ boot_mc(
 - constraints:
 
   Optional named character matrix of transition constraints, as in
-  [`fit()`](fit.md). The original fit and every replicate use the same
-  matrix.
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md). The
+  original fit and every replicate use the same matrix.
 
 ## Value
 
@@ -195,9 +198,12 @@ Application*. Cambridge University Press, Chapter 5.
 
 ## See also
 
-[`fit()`](fit.md), [`sim()`](sim.md),
-[`trans_counts()`](trans_counts.md), [`ci_p()`](ci_p.md),
-[`ci_stat()`](ci_stat.md), [`ci_state_prob()`](ci_state_prob.md),
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md),
+[`sim()`](https://thechibo.github.io/markov/reference/sim.md),
+[`trans_counts()`](https://thechibo.github.io/markov/reference/trans_counts.md),
+[`ci_p()`](https://thechibo.github.io/markov/reference/ci_p.md),
+[`ci_stat()`](https://thechibo.github.io/markov/reference/ci_stat.md),
+[`ci_state_prob()`](https://thechibo.github.io/markov/reference/ci_state_prob.md),
 [`boot::boot.ci()`](https://rdrr.io/pkg/boot/man/boot.ci.html)
 
 ## Examples

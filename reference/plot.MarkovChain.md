@@ -16,8 +16,11 @@ plot(x, min_prob = 0, labels = TRUE, main = NULL, ...)
 
 - x:
 
-  A valid [`MarkovChain()`](MarkovChain.md) or
-  [`StochMat()`](StochMat.md) object.
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+  object.
 
 - min_prob:
 
@@ -52,7 +55,8 @@ probability labels are offset from the arrows.
 
 ## See also
 
-[`trans_edges()`](trans_edges.md), [`plot_fit()`](plot_fit.md)
+[`trans_edges()`](https://thechibo.github.io/markov/reference/trans_edges.md),
+[`plot_fit()`](https://thechibo.github.io/markov/reference/plot_fit.md)
 
 ## Examples
 

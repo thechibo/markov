@@ -45,8 +45,9 @@ chain with stationary distribution \\\pi\\. If \\\hat P\\ is the MLE of
 The implementation uses the delta method in matrix form and Kronecker:
 \$\$\Sigma\_\pi = M\\\Gamma\\M^\top,\$\$ where \\\Gamma\\ is the
 asymptotic covariance matrix of \\\mathrm{vec}(\hat P)\\ returned by
-[`mat_gamma()`](mat_gamma.md), and \$\$M = \pi^\top \otimes (I -
-P^\top + \mathbf{1}\mathbf{1}^\top)^{-1}.\$\$
+[`mat_gamma()`](https://thechibo.github.io/markov/reference/mat_gamma.md),
+and \$\$M = \pi^\top \otimes (I - P^\top +
+\mathbf{1}\mathbf{1}^\top)^{-1}.\$\$
 
 ## References
 
@@ -54,8 +55,9 @@ GSI
 
 ## See also
 
-[`mc_stat()`](mc_stat.md), [`mat_gamma()`](mat_gamma.md),
-[`is_irreducible()`](is_irreducible.md)
+[`mc_stat()`](https://thechibo.github.io/markov/reference/mc_stat.md),
+[`mat_gamma()`](https://thechibo.github.io/markov/reference/mat_gamma.md),
+[`is_irreducible()`](https://thechibo.github.io/markov/reference/is_irreducible.md)
 
 ## Examples
 

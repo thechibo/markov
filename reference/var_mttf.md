@@ -52,8 +52,9 @@ p}\\ corresponding to transitions between operational states. Then: \$\$
 \left( a\_{\mathcal{U}}^{\mathsf T}N \right) \mathbin{\otimes} \left(
 \mathbf{1}\_r^{\mathsf T}N^{\mathsf T} \right). \$\$
 
-The MTTF \\\psi\\ is returned by [`mttf()`](mttf.md). The asymptotic
-variance \\\sigma\_\psi^2\\ is returned by this function.
+The MTTF \\\psi\\ is returned by
+[`mttf()`](https://thechibo.github.io/markov/reference/mttf.md). The
+asymptotic variance \\\sigma\_\psi^2\\ is returned by this function.
 
 ## References
 
@@ -71,4 +72,4 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`mttf()`](mttf.md)
+[`mttf()`](https://thechibo.github.io/markov/reference/mttf.md)

@@ -38,16 +38,18 @@ This is a pointwise variance, not a joint covariance across times.
 
 ## Details
 
-This function calls [`vcov_rel_sl()`](vcov_rel_sl.md) with `up = down`,
-applying Theorem 6 (p. 1850) to the down-state block. It sums the
-weighted diagonal variances and twice every unordered pairwise
-covariance of the entries of \\P\_{DD}^t\\. As in
-[`vcov_rel_sl()`](vcov_rel_sl.md), all unordered pairs are included to
-implement the variance of the weighted sum; the printed simultaneous
-coordinate-wise pair bounds would omit crossed pairs. The initial
-distribution is fixed and its restriction to `down` is not renormalized.
-Time zero has variance zero. This reference constructs a dense component
-covariance and is intended for small down-state blocks.
+This function calls
+[`vcov_rel_sl()`](https://thechibo.github.io/markov/reference/vcov_rel_sl.md)
+with `up = down`, applying Theorem 6 (p. 1850) to the down-state block.
+It sums the weighted diagonal variances and twice every unordered
+pairwise covariance of the entries of \\P\_{DD}^t\\. As in
+[`vcov_rel_sl()`](https://thechibo.github.io/markov/reference/vcov_rel_sl.md),
+all unordered pairs are included to implement the variance of the
+weighted sum; the printed simultaneous coordinate-wise pair bounds would
+omit crossed pairs. The initial distribution is fixed and its
+restriction to `down` is not renormalized. Time zero has variance zero.
+This reference constructs a dense component covariance and is intended
+for small down-state blocks.
 
 ## References
 
@@ -59,8 +61,9 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`dssc()`](dssc.md), [`vcov_dssc()`](vcov_dssc.md),
-[`vcov_rel_sl()`](vcov_rel_sl.md)
+[`dssc()`](https://thechibo.github.io/markov/reference/dssc.md),
+[`vcov_dssc()`](https://thechibo.github.io/markov/reference/vcov_dssc.md),
+[`vcov_rel_sl()`](https://thechibo.github.io/markov/reference/vcov_rel_sl.md)
 
 ## Examples
 

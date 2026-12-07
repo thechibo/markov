@@ -1,7 +1,9 @@
 # Asymptotic Confidence Intervals for Mean Time to Repair
 
 Compute two-sided, pointwise normal-approximation confidence intervals
-using [`mttr()`](mttr.md) and [`var_mttr()`](var_mttr.md).
+using [`mttr()`](https://thechibo.github.io/markov/reference/mttr.md)
+and
+[`var_mttr()`](https://thechibo.github.io/markov/reference/var_mttr.md).
 
 ## Usage
 
@@ -43,7 +45,8 @@ confidence limits. There is one row.
 
 The asymptotic normality result is Proposition 11 of Gavrilopoulos,
 Trevezas, and Votsi (2026). The domain restrictions of
-[`var_mttr()`](var_mttr.md) apply.
+[`var_mttr()`](https://thechibo.github.io/markov/reference/var_mttr.md)
+apply.
 
 ## Normal approximation
 
@@ -73,8 +76,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`mttr()`](mttr.md), [`var_mttr()`](var_mttr.md),
-[`ci_rel()`](ci_rel.md)
+[`mttr()`](https://thechibo.github.io/markov/reference/mttr.md),
+[`var_mttr()`](https://thechibo.github.io/markov/reference/var_mttr.md),
+[`ci_rel()`](https://thechibo.github.io/markov/reference/ci_rel.md)
 
 ## Examples
 

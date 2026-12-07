@@ -31,7 +31,7 @@ The stationary probabilities within the class are computed with the
 Grassmann, Taksar and Heyman (1985) algorithm, using off-diagonal
 transition probabilities. The calculation retries in log space when
 intermediate arithmetic risks underflow, as described in
-[`stat()`](stat.md).
+[`stat()`](https://thechibo.github.io/markov/reference/stat.md).
 
 ## References
 

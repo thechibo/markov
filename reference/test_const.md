@@ -79,7 +79,8 @@ Section 3.2, especially Equations (3.6) and (3.8).
 
 ## See also
 
-[`test_prob()`](test_prob.md), [`fit()`](fit.md),
+[`test_prob()`](https://thechibo.github.io/markov/reference/test_prob.md),
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md),
 [`stats::chisq.test()`](https://rdrr.io/r/stats/chisq.test.html)
 
 ## Examples

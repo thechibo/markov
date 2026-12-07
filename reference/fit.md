@@ -29,17 +29,18 @@ fit(x, init = "realized", states = NULL, order = 1L, constraints = NULL)
 
   `"uniform"`
 
-  :   Uniform distribution over the state space.
+  : Uniform distribution over the state space.
 
   `"realized"`
 
-  :   Empirical distribution of the initial states or histories across
-      paths. This is the default.
+  : Empirical distribution of the initial states or histories across
+    paths. This is the default.
 
   `"stationary"`
 
-  :   The unique stationary distribution of the estimated transition
-      matrix (via [`stat()`](stat.md)).
+  : The unique stationary distribution of the estimated transition
+    matrix (via
+    [`stat()`](https://thechibo.github.io/markov/reference/stat.md)).
 
 - states:
 
@@ -94,7 +95,7 @@ history with no observed departures causes an error identifying that
 history.
 
 The row-normalized transition matrix is validated by
-[`StochMat()`](StochMat.md).
+[`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md).
 
 ## Constrained likelihood
 
@@ -129,8 +130,10 @@ Markov chains. *The Annals of Mathematical Statistics*, 28(1), 89–110.
 
 ## See also
 
-[`trans_counts()`](trans_counts.md), [`MarkovChain()`](MarkovChain.md),
-[`sim()`](sim.md), [`stat()`](stat.md)
+[`trans_counts()`](https://thechibo.github.io/markov/reference/trans_counts.md),
+[`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md),
+[`sim()`](https://thechibo.github.io/markov/reference/sim.md),
+[`stat()`](https://thechibo.github.io/markov/reference/stat.md)
 
 ## Examples
 

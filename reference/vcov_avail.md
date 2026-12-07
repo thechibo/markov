@@ -40,7 +40,8 @@ pointwise variance, not a joint covariance across times.
 This function evaluates the diagonal entry of Equation (29) for the
 requested time, using the operational-state indicator specified in
 Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). It uses the
-derivative of the matrix power computed from [`Ppower()`](Ppower.md).
+derivative of the matrix power computed from
+[`Ppower()`](https://thechibo.github.io/markov/reference/Ppower.md).
 Each row of the derivative is centered before applying its multinomial
 covariance factor. The variance is zero for an empty or full operational
 set.
@@ -54,8 +55,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`avail()`](avail.md), [`vcov_p()`](vcov_p.md),
-[`vcov_pk()`](vcov_pk.md)
+[`avail()`](https://thechibo.github.io/markov/reference/avail.md),
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md),
+[`vcov_pk()`](https://thechibo.github.io/markov/reference/vcov_pk.md)
 
 ## Examples
 

@@ -60,7 +60,9 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`rel()`](rel.md), [`ftp()`](ftp.md), [`vcov_bmpf()`](vcov_bmpf.md)
+[`rel()`](https://thechibo.github.io/markov/reference/rel.md),
+[`ftp()`](https://thechibo.github.io/markov/reference/ftp.md),
+[`vcov_bmpf()`](https://thechibo.github.io/markov/reference/vcov_bmpf.md)
 
 ## Examples
 

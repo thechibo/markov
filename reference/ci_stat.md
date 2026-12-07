@@ -13,7 +13,10 @@ ci_stat(x, n, level = 0.95)
 
 - x:
 
-  A [`MarkovChain()`](MarkovChain.md) or [`StochMat()`](StochMat.md)
+  A
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
   containing the unrestricted transition matrix estimate from a long
   trajectory. The chain must be irreducible.
 
@@ -30,14 +33,17 @@ ci_stat(x, n, level = 0.95)
 ## Value
 
 A data frame with `state`, `estimate`, `std.error`, `lower`, and
-`upper`. Rows follow the state or history order of [`stat()`](stat.md).
+`upper`. Rows follow the state or history order of
+[`stat()`](https://thechibo.github.io/markov/reference/stat.md).
 
 ## Details
 
-The estimates come from [`stat()`](stat.md). Standard errors use the
-diagonal of [`vcov_stat()`](vcov_stat.md) divided by the number of
-observed transitions. For a higher-order chain, the probabilities and
-intervals refer to its histories.
+The estimates come from
+[`stat()`](https://thechibo.github.io/markov/reference/stat.md).
+Standard errors use the diagonal of
+[`vcov_stat()`](https://thechibo.github.io/markov/reference/vcov_stat.md)
+divided by the number of observed transitions. For a higher-order chain,
+the probabilities and intervals refer to its histories.
 
 ## Pointwise coverage
 
@@ -56,8 +62,10 @@ differential and covariance.
 
 ## See also
 
-[`stat()`](stat.md), [`vcov_stat()`](vcov_stat.md),
-[`ci_state_prob()`](ci_state_prob.md), [`boot_mc()`](boot_mc.md)
+[`stat()`](https://thechibo.github.io/markov/reference/stat.md),
+[`vcov_stat()`](https://thechibo.github.io/markov/reference/vcov_stat.md),
+[`ci_state_prob()`](https://thechibo.github.io/markov/reference/ci_state_prob.md),
+[`boot_mc()`](https://thechibo.github.io/markov/reference/boot_mc.md)
 
 ## Examples
 

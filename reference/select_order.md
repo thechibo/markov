@@ -19,8 +19,9 @@ select_order(
 
 - x:
 
-  Observed paths in the formats accepted by [`fit()`](fit.md). Paths may
-  have different lengths.
+  Observed paths in the formats accepted by
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md). Paths
+  may have different lengths.
 
 - max_order:
 
@@ -39,9 +40,11 @@ select_order(
 
 - states:
 
-  Optional common alphabet, as in [`fit()`](fit.md). By default, use all
-  states observed in `x`, including those before `start`. Labels cannot
-  contain `-` when comparing orders greater than one.
+  Optional common alphabet, as in
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md). By
+  default, use all states observed in `x`, including those before
+  `start`. Labels cannot contain `-` when comparing orders greater than
+  one.
 
 ## Value
 
@@ -76,13 +79,13 @@ Akaike's information criterion. *Journal of Applied Probability*, 12(3),
 
 Katz, R. W. (1981). On some criteria for estimating the order of a
 Markov chain. *Technometrics*, 23(3), 243–249.
-[doi:10.1080/00401706.1981.10486293](https://doi.org/10.1080/00401706.1981.10486293)
-.
+[doi:10.2307/1267787](https://doi.org/10.2307/1267787) .
 
 ## See also
 
-[logLik.MarkovChain](logLik.MarkovChain.md), [`fit()`](fit.md),
-[`trans_counts()`](trans_counts.md)
+[logLik.MarkovChain](https://thechibo.github.io/markov/reference/logLik.MarkovChain.md),
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md),
+[`trans_counts()`](https://thechibo.github.io/markov/reference/trans_counts.md)
 
 ## Examples
 

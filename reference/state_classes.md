@@ -20,8 +20,11 @@ abs_states(x)
 
 - x:
 
-  A valid [`MarkovChain()`](MarkovChain.md) or
-  [`StochMat()`](StochMat.md) object.
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+  object.
 
 ## Value
 
@@ -38,7 +41,8 @@ forms a recurrent class by itself.
 
 ## See also
 
-[`mc_classes()`](mc_classes.md), [`is_rec_class()`](is_rec_class.md)
+[`mc_classes()`](https://thechibo.github.io/markov/reference/mc_classes.md),
+[`is_rec_class()`](https://thechibo.github.io/markov/reference/is_rec_class.md)
 
 ## Examples
 

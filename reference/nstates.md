@@ -2,8 +2,9 @@
 
 Returns the number of states in a Markov chain or stochastic matrix. For
 a higher-order chain, this is the number of history states in its
-transition matrix. Use [`get_state_names()`](state_names.md) for the
-original labels.
+transition matrix. Use
+[`get_state_names()`](https://thechibo.github.io/markov/reference/state_names.md)
+for the original labels.
 
 ## Usage
 

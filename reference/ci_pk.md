@@ -13,7 +13,10 @@ ci_pk(x, k, n, level = 0.95)
 
 - x:
 
-  A [`MarkovChain()`](MarkovChain.md) or [`StochMat()`](StochMat.md)
+  A
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
   containing the transition matrix estimated from a single observed
   trajectory. The estimated chain must be irreducible.
 
@@ -43,11 +46,12 @@ standard error, and its confidence limits.
 
 The estimates are the entries of the fitted transition matrix raised to
 the kth power. The intervals use the marginal variances of
-[`vcov_pk()`](vcov_pk.md), based on Proposition 4, Equation (26), of
-Gavrilopoulos, Trevezas, and Votsi (2026). The calculation works one
-transition row at a time. The normal approximation follows Remark 3, as
-in [`ci_p()`](ci_p.md). For `k = 1`, the two functions give the same
-intervals.
+[`vcov_pk()`](https://thechibo.github.io/markov/reference/vcov_pk.md),
+based on Proposition 4, Equation (26), of Gavrilopoulos, Trevezas, and
+Votsi (2026). The calculation works one transition row at a time. The
+normal approximation follows Remark 3, as in
+[`ci_p()`](https://thechibo.github.io/markov/reference/ci_p.md). For
+`k = 1`, the two functions give the same intervals.
 
 ## Pointwise coverage
 
@@ -65,7 +69,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`ci_p()`](ci_p.md), [`vcov_pk()`](vcov_pk.md), [`Ppower()`](Ppower.md)
+[`ci_p()`](https://thechibo.github.io/markov/reference/ci_p.md),
+[`vcov_pk()`](https://thechibo.github.io/markov/reference/vcov_pk.md),
+[`Ppower()`](https://thechibo.github.io/markov/reference/Ppower.md)
 
 ## Examples
 

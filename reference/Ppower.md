@@ -21,7 +21,8 @@ Ppower(x, k, ...)
 - x:
 
   A nonempty square numeric, complex, or logical matrix with finite
-  entries, or an `"eigen"` object returned by [`Pdecomp()`](Pdecomp.md).
+  entries, or an `"eigen"` object returned by
+  [`Pdecomp()`](https://thechibo.github.io/markov/reference/Pdecomp.md).
 
 - k:
 
@@ -49,8 +50,8 @@ multiplication orders can produce small floating-point differences.
 
 For negative or fractional exponents of matrix inputs, the function
 computes the eigendecomposition of `t(x)` using
-[`Pdecomp()`](Pdecomp.md). An `"eigen"` input supplies that
-decomposition directly. If
+[`Pdecomp()`](https://thechibo.github.io/markov/reference/Pdecomp.md).
+An `"eigen"` input supplies that decomposition directly. If
 
 \$\$P^\mathsf{T} = V D V^{-1},\$\$
 
@@ -71,7 +72,7 @@ squaring. Complex matrices use the matrix method of `Ppower()`.
 
 ## See also
 
-[`Pdecomp()`](Pdecomp.md)
+[`Pdecomp()`](https://thechibo.github.io/markov/reference/Pdecomp.md)
 
 ## Examples
 

@@ -31,7 +31,9 @@ the approximate variance of the estimator itself is
 
 ## Details
 
-These functions use [`mttf()`](mttf.md) and [`var_mttf()`](var_mttf.md)
+These functions use
+[`mttf()`](https://thechibo.github.io/markov/reference/mttf.md) and
+[`var_mttf()`](https://thechibo.github.io/markov/reference/var_mttf.md)
 with `down` as the selected state set. The non-operational subchain must
 be transient, so that \\I_d-P\_{\mathcal{D},\mathcal{D}}\\ is
 invertible. The asymptotic variance additionally requires an irreducible
@@ -59,8 +61,9 @@ p}\\ corresponding to transitions between non-operational states. Then:
 \left( a\_{\mathcal{D}}^{\mathsf T}N \right) \mathbin{\otimes} \left(
 \mathbf{1}\_d^{\mathsf T}N^{\mathsf T} \right). \$\$
 
-The MTTR \\\psi\\ is returned by [`mttr()`](mttr.md). The asymptotic
-variance \\\sigma\_\psi^2\\ is returned by this function.
+The MTTR \\\psi\\ is returned by
+[`mttr()`](https://thechibo.github.io/markov/reference/mttr.md). The
+asymptotic variance \\\sigma\_\psi^2\\ is returned by this function.
 
 ## References
 
@@ -78,7 +81,8 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`mttr()`](mttr.md), [`var_mttf()`](var_mttf.md)
+[`mttr()`](https://thechibo.github.io/markov/reference/mttr.md),
+[`var_mttf()`](https://thechibo.github.io/markov/reference/var_mttf.md)
 
 ## Examples
 

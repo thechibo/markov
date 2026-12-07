@@ -45,4 +45,4 @@ p\_{ij}\left(\delta\_{jk} - p\_{ik}\right), \qquad j,k = 1,\ldots,m,
 
 ## See also
 
-[`vcov_p()`](vcov_p.md)
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md)

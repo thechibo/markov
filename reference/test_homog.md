@@ -21,7 +21,8 @@ test_homog(
 
   A list with at least two independent groups. Each group can be one
   path, a matrix with one independent path per row, or a list of
-  independent paths of different lengths, as in [`fit()`](fit.md). All
+  independent paths of different lengths, as in
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md). All
   groups must use the same state type. Paths with at most `order`
   observations contribute no transitions.
 
@@ -32,16 +33,17 @@ test_homog(
 - ij:
 
   An optional pair or two-column matrix of distinct pairs, as in
-  [`test_const()`](test_const.md). The first column gives departure
-  states (order one) or encoded histories such as `"a-b"` (higher
-  orders). The second gives original destination states. Use `NULL` to
-  test every transition.
+  [`test_const()`](https://thechibo.github.io/markov/reference/test_const.md).
+  The first column gives departure states (order one) or encoded
+  histories such as `"a-b"` (higher orders). The second gives original
+  destination states. Use `NULL` to test every transition.
 
 - states:
 
-  Optional common state alphabet, as in [`fit()`](fit.md). Defaults to
-  the states observed across all groups. At least two states are
-  required. State labels cannot contain `-` for higher orders.
+  Optional common state alphabet, as in
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
+  Defaults to the states observed across all groups. At least two states
+  are required. State labels cannot contain `-` for higher orders.
 
 - method:
 
@@ -92,8 +94,9 @@ See Section 3.4, p. 103.
 
 ## See also
 
-[`test_const()`](test_const.md), [`test_prob()`](test_prob.md),
-[`test_order()`](test_order.md)
+[`test_const()`](https://thechibo.github.io/markov/reference/test_const.md),
+[`test_prob()`](https://thechibo.github.io/markov/reference/test_prob.md),
+[`test_order()`](https://thechibo.github.io/markov/reference/test_order.md)
 
 ## Examples
 

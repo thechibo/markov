@@ -45,7 +45,8 @@ trajectory, the result of `fun` is returned directly.
 
 ## Details
 
-Each fit estimates the transition matrix with [`fit()`](fit.md) and
+Each fit estimates the transition matrix with
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md) and
 retains the initial distribution from `x`. An error is raised if any
 trajectory omits a state, because the fit would have a smaller state
 space. Choose a trajectory length that gives adequate coverage of the
@@ -58,7 +59,8 @@ fresh R session with the package installed.
 
 ## See also
 
-[`sim()`](sim.md), [`fit()`](fit.md)
+[`sim()`](https://thechibo.github.io/markov/reference/sim.md),
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md)
 
 ## Examples
 

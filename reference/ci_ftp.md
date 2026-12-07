@@ -1,7 +1,8 @@
 # Asymptotic Confidence Intervals for Failure-Time Probability
 
 Compute two-sided, pointwise normal-approximation confidence intervals
-using [`ftp()`](ftp.md) and [`vcov_ftp()`](vcov_ftp.md).
+using [`ftp()`](https://thechibo.github.io/markov/reference/ftp.md) and
+[`vcov_ftp()`](https://thechibo.github.io/markov/reference/vcov_ftp.md).
 
 ## Usage
 
@@ -51,7 +52,8 @@ and duplicates.
 
 The asymptotic normality result is Proposition 10 of Gavrilopoulos,
 Trevezas, and Votsi (2026). The domain restrictions of
-[`vcov_ftp()`](vcov_ftp.md) apply.
+[`vcov_ftp()`](https://thechibo.github.io/markov/reference/vcov_ftp.md)
+apply.
 
 ## Normal approximation
 
@@ -81,7 +83,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`ftp()`](ftp.md), [`vcov_ftp()`](vcov_ftp.md), [`ci_rel()`](ci_rel.md)
+[`ftp()`](https://thechibo.github.io/markov/reference/ftp.md),
+[`vcov_ftp()`](https://thechibo.github.io/markov/reference/vcov_ftp.md),
+[`ci_rel()`](https://thechibo.github.io/markov/reference/ci_rel.md)
 
 ## Examples
 

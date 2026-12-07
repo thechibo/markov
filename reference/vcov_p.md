@@ -1,6 +1,6 @@
-# Asymptotic Variance–Covariance of the Transition Probability Vector
+# Asymptotic Variance-Covariance of the Transition Probability Vector
 
-Constructs the block-diagonal asymptotic variance–covariance matrix for
+Constructs the block-diagonal asymptotic variance-covariance matrix for
 the row-wise vectorization of an empirical transition matrix from an
 irreducible finite-state Markov chain.
 
@@ -62,9 +62,10 @@ p\_{i\bullet}p\_{i\bullet}^{\mathsf T}, \qquad i = 1,\ldots,s. \$\$
 
 Each row's covariance block is divided by its stationary probability. A
 stationary probability below the representable range can round to zero
-even after the log-space retry in [`stat()`](stat.md). Dividing by a
-zero or very small stationary probability can produce nonfinite
-covariance entries.
+even after the log-space retry in
+[`stat()`](https://thechibo.github.io/markov/reference/stat.md).
+Dividing by a zero or very small stationary probability can produce
+nonfinite covariance entries.
 
 ## References
 

@@ -14,8 +14,10 @@ predict(object, newdata, time = 1L, ..., n = NULL, level = 0.95)
 
 - object:
 
-  A valid [`MarkovChain()`](MarkovChain.md) object, for example from
-  [`fit()`](fit.md).
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  object, for example from
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
 
 - newdata:
 
@@ -39,7 +41,8 @@ predict(object, newdata, time = 1L, ..., n = NULL, level = 0.95)
 - n:
 
   Optional number of observed transitions for a pointwise confidence
-  interval, as in [`ci_state_prob()`](ci_state_prob.md).
+  interval, as in
+  [`ci_state_prob()`](https://thechibo.github.io/markov/reference/ci_state_prob.md).
 
 - level:
 
@@ -49,24 +52,27 @@ predict(object, newdata, time = 1L, ..., n = NULL, level = 0.95)
 
 For a vector or factor, a numeric matrix with one row per requested
 horizon, in input order including duplicates, and columns in
-[`get_state_names()`](state_names.md) order. For a list of paths, a list
-of such matrices in path order, with the input list's names if present.
-When `n` is supplied, each forecast is a data frame as returned by
-[`ci_state_prob()`](ci_state_prob.md).
+[`get_state_names()`](https://thechibo.github.io/markov/reference/state_names.md)
+order. For a list of paths, a list of such matrices in path order, with
+the input list's names if present. When `n` is supplied, each forecast
+is a data frame as returned by
+[`ci_state_prob()`](https://thechibo.github.io/markov/reference/ci_state_prob.md).
 
 ## Details
 
 The last \\k\\ observations of each path, where \\k\\ is the model
 order, determine the starting history for
-[`state_prob()`](state_prob.md). The forecast uses this history as its
-initial condition. For higher orders, it sums the probabilities of all
-histories that end in each state.
+[`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md).
+The forecast uses this history as its initial condition. For higher
+orders, it sums the probabilities of all histories that end in each
+state.
 
 ## See also
 
-[`fit()`](fit.md), [`state_prob()`](state_prob.md),
-[`ci_state_prob()`](ci_state_prob.md),
-[`logLik.MarkovChain()`](logLik.MarkovChain.md)
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md),
+[`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md),
+[`ci_state_prob()`](https://thechibo.github.io/markov/reference/ci_state_prob.md),
+[`logLik.MarkovChain()`](https://thechibo.github.io/markov/reference/logLik.MarkovChain.md)
 
 ## Examples
 

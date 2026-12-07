@@ -46,7 +46,7 @@ of length `order` contributes zero transitions.
 
 ## See also
 
-[`fit()`](fit.md)
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md)
 
 ## Examples
 

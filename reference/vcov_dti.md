@@ -66,7 +66,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`dti()`](dti.md), [`vcov_ftp()`](vcov_ftp.md), [`vcov_p()`](vcov_p.md)
+[`dti()`](https://thechibo.github.io/markov/reference/dti.md),
+[`vcov_ftp()`](https://thechibo.github.io/markov/reference/vcov_ftp.md),
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md)
 
 ## Examples
 

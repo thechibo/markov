@@ -64,7 +64,8 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`rel()`](rel.md), [`vcov_rel()`](vcov_rel.md)
+[`rel()`](https://thechibo.github.io/markov/reference/rel.md),
+[`vcov_rel()`](https://thechibo.github.io/markov/reference/vcov_rel.md)
 
 ## Examples
 

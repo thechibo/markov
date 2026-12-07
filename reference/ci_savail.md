@@ -1,7 +1,9 @@
 # Asymptotic Confidence Intervals for Stationary Availability
 
 Compute two-sided, pointwise normal-approximation confidence intervals
-using [`savail()`](savail.md) and [`vcov_savail()`](vcov_savail.md).
+using
+[`savail()`](https://thechibo.github.io/markov/reference/savail.md) and
+[`vcov_savail()`](https://thechibo.github.io/markov/reference/vcov_savail.md).
 
 ## Usage
 
@@ -44,7 +46,8 @@ confidence limits. There is one row.
 
 The asymptotic normality result is Proposition 12 of Gavrilopoulos,
 Trevezas, and Votsi (2026). The domain restrictions of
-[`vcov_savail()`](vcov_savail.md) apply.
+[`vcov_savail()`](https://thechibo.github.io/markov/reference/vcov_savail.md)
+apply.
 
 ## Normal approximation
 
@@ -74,8 +77,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`savail()`](savail.md), [`vcov_savail()`](vcov_savail.md),
-[`ci_rel()`](ci_rel.md)
+[`savail()`](https://thechibo.github.io/markov/reference/savail.md),
+[`vcov_savail()`](https://thechibo.github.io/markov/reference/vcov_savail.md),
+[`ci_rel()`](https://thechibo.github.io/markov/reference/ci_rel.md)
 
 ## Examples
 

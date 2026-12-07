@@ -13,7 +13,10 @@ solve_exit(x, states, rhs = NULL)
 
 - x:
 
-  A [`MarkovChain()`](MarkovChain.md) or [`StochMat()`](StochMat.md)
+  A
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
   containing the full transition matrix. For a higher-order chain,
   select history labels in `states`.
 
@@ -65,8 +68,9 @@ Computation*, 71(237), 217–236.
 
 ## See also
 
-[`abs_mean()`](absorption.md), [`hit_mean()`](hitting.md),
-[`mttf()`](mttf.md)
+[`abs_mean()`](https://thechibo.github.io/markov/reference/absorption.md),
+[`hit_mean()`](https://thechibo.github.io/markov/reference/hitting.md),
+[`mttf()`](https://thechibo.github.io/markov/reference/mttf.md)
 
 ## Examples
 

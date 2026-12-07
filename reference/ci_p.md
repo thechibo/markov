@@ -13,7 +13,10 @@ ci_p(x, n, level = 0.95)
 
 - x:
 
-  A [`MarkovChain()`](MarkovChain.md) or [`StochMat()`](StochMat.md)
+  A
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
   containing the transition matrix estimated from a single observed
   trajectory. The estimated chain must be irreducible.
 
@@ -38,10 +41,11 @@ standard error, and its confidence limits.
 ## Details
 
 The intervals use the diagonal of the row-wise asymptotic covariance
-matrix from [`vcov_p()`](vcov_p.md), as in Theorem 1, Equation (2), of
-Gavrilopoulos, Trevezas, and Votsi (2026). The standard errors divide
-the square roots of these variances by \\\sqrt{n}\\ before applying the
-normal quantile in Remark 3.
+matrix from
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md), as
+in Theorem 1, Equation (2), of Gavrilopoulos, Trevezas, and Votsi
+(2026). The standard errors divide the square roots of these variances
+by \\\sqrt{n}\\ before applying the normal quantile in Remark 3.
 
 ## Pointwise coverage
 
@@ -59,7 +63,8 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`vcov_p()`](vcov_p.md), [`ci_pk()`](ci_pk.md)
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md),
+[`ci_pk()`](https://thechibo.github.io/markov/reference/ci_pk.md)
 
 ## Examples
 

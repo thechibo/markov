@@ -40,16 +40,18 @@ Equation (2.9) of Sadek and Limnios (2002, p. 1842) defines
 When the reliability ratio is defined, this equals
 \\-\log(1-\lambda(t))\\, with BMP rate \\\lambda(t)\\. The
 implementation reuses the normalized survival recursion underlying
-[`bmp()`](bmp.md), avoiding underflow of the raw reliability powers. It
-uses [`log1p()`](https://rdrr.io/r/base/Log.html) for small failure
+[`bmp()`](https://thechibo.github.io/markov/reference/bmp.md), avoiding
+underflow of the raw reliability powers. It uses
+[`log1p()`](https://rdrr.io/r/base/Log.html) for small failure
 probabilities and the directly computed conditional survival probability
 when the BMP rate is close to one. The initial distribution is treated
 as fixed.
 
 If \\R(t-1)\>0\\ but \\R(t)=0\\, the rate is `Inf`. If both are zero,
 the defining ratio is undefined and `NaN` is returned, rather than
-applying the zero-rate convention of [`bmp()`](bmp.md). At time zero,
-\\R(0)=0\\ gives `Inf`. Full operational sets have rate zero.
+applying the zero-rate convention of
+[`bmp()`](https://thechibo.github.io/markov/reference/bmp.md). At time
+zero, \\R(0)=0\\ gives `Inf`. Full operational sets have rate zero.
 
 ## References
 
@@ -61,7 +63,9 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`bmp()`](bmp.md), [`rel()`](rel.md), [`vcov_rg()`](vcov_rg.md)
+[`bmp()`](https://thechibo.github.io/markov/reference/bmp.md),
+[`rel()`](https://thechibo.github.io/markov/reference/rel.md),
+[`vcov_rg()`](https://thechibo.github.io/markov/reference/vcov_rg.md)
 
 ## Examples
 

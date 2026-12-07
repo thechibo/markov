@@ -20,7 +20,8 @@ test_order(
 
 - x:
 
-  Observed paths in the formats accepted by [`fit()`](fit.md). Paths
+  Observed paths in the formats accepted by
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md). Paths
   must be independent and may have different lengths. A path with at
   most `alternative` observations contributes no outcomes.
 
@@ -41,9 +42,11 @@ test_order(
 
 - states:
 
-  Optional common alphabet, as in [`fit()`](fit.md). Defaults to all
-  states observed in `x`. At least two states are required. Labels
-  cannot contain `-` when `alternative` is greater than one.
+  Optional common alphabet, as in
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
+  Defaults to all states observed in `x`. At least two states are
+  required. Labels cannot contain `-` when `alternative` is greater than
+  one.
 
 ## Value
 
@@ -84,8 +87,9 @@ Markov chains. *The Annals of Mathematical Statistics*, 28(1), 89–110.
 
 ## See also
 
-[`select_order()`](select_order.md), [`test_const()`](test_const.md),
-[`test_prob()`](test_prob.md)
+[`select_order()`](https://thechibo.github.io/markov/reference/select_order.md),
+[`test_const()`](https://thechibo.github.io/markov/reference/test_const.md),
+[`test_prob()`](https://thechibo.github.io/markov/reference/test_prob.md)
 
 ## Examples
 

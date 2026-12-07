@@ -20,7 +20,10 @@ ci_state_prob(
 
 - x:
 
-  A [`MarkovChain()`](MarkovChain.md) or [`StochMat()`](StochMat.md).
+  A
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md).
   For positive horizons, the transition matrix must come from an
   unrestricted fit of an irreducible finite-state chain to a long
   trajectory.
@@ -44,10 +47,12 @@ ci_state_prob(
 - initial:
 
   A starting state or history name, or a probability vector, as in
-  [`state_prob()`](state_prob.md). The default uses the initial
-  distribution stored in a [`MarkovChain()`](MarkovChain.md) or the
-  uniform distribution for a [`StochMat()`](StochMat.md). The
-  calculation treats this distribution as fixed.
+  [`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md).
+  The default uses the initial distribution stored in a
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or the uniform distribution for a
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md).
+  The calculation treats this distribution as fixed.
 
 - type:
 
@@ -59,18 +64,20 @@ ci_state_prob(
 
 A data frame with `time`, `state`, `estimate`, `std.error`, `lower`, and
 `upper`. Horizons follow the input order, including duplicates. States
-or histories follow the column order of [`state_prob()`](state_prob.md).
+or histories follow the column order of
+[`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md).
 
 ## Details
 
 For a fixed initial row vector \\a\\ and a destination indicator vector
 \\w\\, the estimated probability at horizon \\t\\ is \\a\widehat P^t
 w\\. The variance follows from the differential of the matrix power and
-the one-step covariance in [`vcov_p()`](vcov_p.md). This is the scalar
-Markov-curve construction of Gavrilopoulos, Trevezas, and Votsi (2026,
-Proposition 5). For higher-order forecasts on original states, the
-indicator includes every history ending in that state, so the
-calculation incorporates covariance between their probabilities.
+the one-step covariance in
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md).
+This is the scalar Markov-curve construction of Gavrilopoulos, Trevezas,
+and Votsi (2026, Proposition 5). For higher-order forecasts on original
+states, the indicator includes every history ending in that state, so
+the calculation incorporates covariance between their probabilities.
 
 The implementation differentiates the products used in repeated squaring
 and contracts the resulting gradient with the row-wise covariance
@@ -92,9 +99,10 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`state_prob()`](state_prob.md),
-[`predict.MarkovChain()`](predict.MarkovChain.md),
-[`ci_stat()`](ci_stat.md), [`ci_pk()`](ci_pk.md)
+[`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md),
+[`predict.MarkovChain()`](https://thechibo.github.io/markov/reference/predict.MarkovChain.md),
+[`ci_stat()`](https://thechibo.github.io/markov/reference/ci_stat.md),
+[`ci_pk()`](https://thechibo.github.io/markov/reference/ci_pk.md)
 
 ## Examples
 

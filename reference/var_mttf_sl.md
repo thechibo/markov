@@ -34,10 +34,11 @@ ordered as in `x`.
 
 ## Details
 
-Unlike [`var_mttf()`](var_mttf.md), which uses a matrix and
-Kronecker-product implementation, this function follows the
-corresponding scalar or component-wise expressions. It is used for
-internal testing only.
+Unlike
+[`var_mttf()`](https://thechibo.github.io/markov/reference/var_mttf.md),
+which uses a matrix and Kronecker-product implementation, this function
+follows the corresponding scalar or component-wise expressions. It is
+used for internal testing only.
 
 ## References
 
@@ -55,4 +56,5 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`mttf()`](mttf.md), [`var_mttf()`](var_mttf.md)
+[`mttf()`](https://thechibo.github.io/markov/reference/mttf.md),
+[`var_mttf()`](https://thechibo.github.io/markov/reference/var_mttf.md)

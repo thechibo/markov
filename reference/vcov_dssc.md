@@ -46,9 +46,10 @@ Proposition 10, Equation (54), of Gavrilopoulos, Trevezas, and Votsi
 (P\_{DD}^{t-1-i}\mathbf{1}\_d)^{\mathsf T}.\$\$ The covariance
 \\\Sigma_D\\ selects the down-to-down transition coordinates in row-wise
 order from the full-chain transition covariance. The function calls
-[`vcov_rel()`](vcov_rel.md) with `up = down`, retaining the full-chain
-stationary distribution and the unnormalized restricted initial
-distribution. The variance at time zero is zero.
+[`vcov_rel()`](https://thechibo.github.io/markov/reference/vcov_rel.md)
+with `up = down`, retaining the full-chain stationary distribution and
+the unnormalized restricted initial distribution. The variance at time
+zero is zero.
 
 ## References
 
@@ -59,8 +60,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`dssc()`](dssc.md), [`vcov_rel()`](vcov_rel.md),
-[`vcov_dssc_sl()`](vcov_dssc_sl.md)
+[`dssc()`](https://thechibo.github.io/markov/reference/dssc.md),
+[`vcov_rel()`](https://thechibo.github.io/markov/reference/vcov_rel.md),
+[`vcov_dssc_sl()`](https://thechibo.github.io/markov/reference/vcov_dssc_sl.md)
 
 ## Examples
 

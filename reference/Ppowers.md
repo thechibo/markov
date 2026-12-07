@@ -27,9 +27,10 @@ column names of `P`.
 
 ## Details
 
-Unlike [`Ppower()`](Ppower.md), this function does not use an
-eigendecomposition. Instead, each power is obtained by multiplying the
-preceding power by `P`:
+Unlike
+[`Ppower()`](https://thechibo.github.io/markov/reference/Ppower.md),
+this function does not use an eigendecomposition. Instead, each power is
+obtained by multiplying the preceding power by `P`:
 
 \$\$P^j = P^{j-1}P.\$\$
 
@@ -40,7 +41,7 @@ The current implementation expects `k` to be at least one.
 
 ## See also
 
-[`Ppower()`](Ppower.md)
+[`Ppower()`](https://thechibo.github.io/markov/reference/Ppower.md)
 
 ## Examples
 

@@ -19,12 +19,14 @@ BIC(object, ..., paths, start = NULL)
 
 - object:
 
-  A fitted or manually constructed [`MarkovChain()`](MarkovChain.md).
+  A fitted or manually constructed
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md).
 
 - paths:
 
-  Observed paths in the formats accepted by [`fit()`](fit.md). Each path
-  must have at least as many observations as the chain's order.
+  Observed paths in the formats accepted by
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md). Each
+  path must have at least as many observations as the chain's order.
 
 - start:
 
@@ -102,13 +104,13 @@ Markov chains. *The Annals of Mathematical Statistics*, 28(1), 89–110.
 
 Katz, R. W. (1981). On some criteria for estimating the order of a
 Markov chain. *Technometrics*, 23(3), 243–249.
-[doi:10.1080/00401706.1981.10486293](https://doi.org/10.1080/00401706.1981.10486293)
-.
+[doi:10.2307/1267787](https://doi.org/10.2307/1267787) .
 
 ## See also
 
-[`fit()`](fit.md), [`trans_counts()`](trans_counts.md),
-[`select_order()`](select_order.md)
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md),
+[`trans_counts()`](https://thechibo.github.io/markov/reference/trans_counts.md),
+[`select_order()`](https://thechibo.github.io/markov/reference/select_order.md)
 
 ## Examples
 

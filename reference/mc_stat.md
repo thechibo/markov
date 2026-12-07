@@ -44,8 +44,9 @@ This function returns:
 
 ## See also
 
-[`MarkovChain()`](MarkovChain.md), [`mc_sim()`](mc_sim.md),
-[`mc_estim()`](mc_estim.md)
+[`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md),
+[`mc_sim()`](https://thechibo.github.io/markov/reference/mc_sim.md),
+[`mc_estim()`](https://thechibo.github.io/markov/reference/mc_estim.md)
 
 ## Examples
 

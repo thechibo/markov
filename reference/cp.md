@@ -17,7 +17,8 @@ cp(A, B)
 
 - B:
 
-  An object accepted by [`vcov_p()`](vcov_p.md).
+  An object accepted by
+  [`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md).
 
 ## Value
 

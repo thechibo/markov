@@ -41,8 +41,9 @@ joint covariance across times.
 Corollary 2 of Sadek and Limnios (2002, pp. 1851–1852) applies the delta
 method to \\r(t)=-\log(1-\lambda(t))\\, giving
 \$\$\sigma_r^2(t)=\frac{\sigma\_\lambda^2(t)}{(1-\lambda(t))^2}.\$\$
-This function reuses [`vcov_bmp()`](vcov_bmp.md) for
-\\\sigma\_\lambda^2(t)\\ and the normalized survival recursion for
+This function reuses
+[`vcov_bmp()`](https://thechibo.github.io/markov/reference/vcov_bmp.md)
+for \\\sigma\_\lambda^2(t)\\ and the normalized survival recursion for
 \\1-\lambda(t)=R(t)/R(t-1)\\. The scaling is performed by two successive
 divisions, avoiding premature underflow from squaring a small survival
 probability.
@@ -65,7 +66,8 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`rgf()`](rgf.md), [`vcov_bmp()`](vcov_bmp.md)
+[`rgf()`](https://thechibo.github.io/markov/reference/rgf.md),
+[`vcov_bmp()`](https://thechibo.github.io/markov/reference/vcov_bmp.md)
 
 ## Examples
 

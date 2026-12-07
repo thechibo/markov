@@ -55,8 +55,9 @@ product at consecutive times.
 
 ## See also
 
-[`MarkovChain()`](MarkovChain.md), [`state_prob()`](state_prob.md),
-[`vcov_avail()`](vcov_avail.md)
+[`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md),
+[`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md),
+[`vcov_avail()`](https://thechibo.github.io/markov/reference/vcov_avail.md)
 
 ## Examples
 

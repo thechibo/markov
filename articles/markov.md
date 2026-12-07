@@ -72,11 +72,11 @@ c(accuracy = mean(predicted == actual), log_loss = -mean(log(actual_prob)))
 
 In a homogeneous first-order chain, the probability of leaving a state
 is constant at every step of a run. Use
-[`sojourn_summary()`](../reference/sojourn_summary.md) to compare the
-empirical survivor curve with the fitted geometric curve. The risk set
-at each age includes runs with an observed stay or exit at that age.
-Runs still in progress at the end of a path contribute their observed
-stays.
+[`sojourn_summary()`](https://thechibo.github.io/markov/reference/sojourn_summary.md)
+to compare the empirical survivor curve with the fitted geometric curve.
+The risk set at each age includes runs with an observed stay or exit at
+that age. Runs still in progress at the end of a path contribute their
+observed stays.
 
 ``` r
 
@@ -106,14 +106,16 @@ test_sojourn(paths, state = "a", R = 199)
 #>        0.4285714
 ```
 
-[`test_sojourn()`](../reference/test_sojourn.md) scales the largest gap
-between the two curves by the square root of the number of runs with an
-observed transition. Its p-value compares the resulting statistic with
-those from paths simulated under the fitted model.
+[`test_sojourn()`](https://thechibo.github.io/markov/reference/test_sojourn.md)
+scales the largest gap between the two curves by the square root of the
+number of runs with an observed transition. Its p-value compares the
+resulting statistic with those from paths simulated under the fitted
+model.
 
 ## Fit a constrained transition matrix
 
-Supply a named character matrix to [`fit()`](../reference/fit.md). Rows
+Supply a named character matrix to
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md). Rows
 describe the current state and columns the next state. Use `NA` for free
 cells, numbers in quotes for fixed cells, and a shared parameter name to
 link probabilities.
@@ -140,13 +142,14 @@ In this fit the probabilities of moving from `a` to `b` and from `b` to
 `a` share the value `p`. The probability of moving from `a` to `c` is
 three times as large. To fix the shared probability at 0.1, set one of
 the linked cells to `"p = 0.1"` before calling
-[`fit()`](../reference/fit.md).
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md).
 
 ## Quantify uncertainty in forecasts and stationary probabilities
 
-For an unrestricted fit, [`ci_stat()`](../reference/ci_stat.md) gives
-pointwise intervals for its stationary probabilities. Supply the number
-of observed transitions as `n` to get intervals from
+For an unrestricted fit,
+[`ci_stat()`](https://thechibo.github.io/markov/reference/ci_stat.md)
+gives pointwise intervals for its stationary probabilities. Supply the
+number of observed transitions as `n` to get intervals from
 [`predict()`](https://rdrr.io/r/stats/predict.html), conditional on the
 supplied path.
 
@@ -168,9 +171,10 @@ predict(model, newdata = "a", time = c(1L, 3L), n = n)
 ```
 
 For a constrained model, pass the same constraint matrix to
-[`boot_mc()`](../reference/boot_mc.md). The original estimate and each
-bootstrap refit then satisfy the constraints. Here, the statistic
-extracts two forecast probabilities from each refit.
+[`boot_mc()`](https://thechibo.github.io/markov/reference/boot_mc.md).
+The original estimate and each bootstrap refit then satisfy the
+constraints. Here, the statistic extracts two forecast probabilities
+from each refit.
 
 ``` r
 

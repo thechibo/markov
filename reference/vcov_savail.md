@@ -35,17 +35,19 @@ Equation (60) in Proposition 12 of Gavrilopoulos, Trevezas, and Votsi
 (2026) gives the limiting variable \\W\_\pi e_U\\. Consequently,
 \$\$\sigma^2\_{A\_\infty} = e_U^{\mathsf T}\Sigma\_\pi e_U,\$\$ where
 \\\Sigma\_\pi\\ is the stationary-distribution asymptotic covariance
-from Proposition 7, computed by [`vcov_stat()`](vcov_stat.md). The
-function sums all entries of its operational-state submatrix, including
-the off-diagonal covariances. Since the stationary probabilities sum to
-one, the complementary state set has the same variance; the smaller set
-is used to reduce summation and cancellation. Empty and full sets return
-exactly zero after checking irreducibility.
+from Proposition 7, computed by
+[`vcov_stat()`](https://thechibo.github.io/markov/reference/vcov_stat.md).
+The function sums all entries of its operational-state submatrix,
+including the off-diagonal covariances. Since the stationary
+probabilities sum to one, the complementary state set has the same
+variance; the smaller set is used to reduce summation and cancellation.
+Empty and full sets return exactly zero after checking irreducibility.
 
 The result does not depend on the initial distribution. This is the
 asymptotic variance of the transition-MLE plug-in estimator of
 stationary availability. The numerical conditioning limitations of
-[`vcov_stat()`](vcov_stat.md) also apply here.
+[`vcov_stat()`](https://thechibo.github.io/markov/reference/vcov_stat.md)
+also apply here.
 
 ## References
 
@@ -56,8 +58,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`savail()`](savail.md), [`vcov_stat()`](vcov_stat.md),
-[`vcov_avail()`](vcov_avail.md)
+[`savail()`](https://thechibo.github.io/markov/reference/savail.md),
+[`vcov_stat()`](https://thechibo.github.io/markov/reference/vcov_stat.md),
+[`vcov_avail()`](https://thechibo.github.io/markov/reference/vcov_avail.md)
 
 ## Examples
 

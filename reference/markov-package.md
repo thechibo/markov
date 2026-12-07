@@ -1,7 +1,9 @@
 # markov: Discrete Time Markov Chains
 
-This package performs statistical inference on Markov Chains along with
-reliability indicators.
+Fits and simulates finite, discrete-time Markov chains from one or more
+observed trajectories. Provides tools for model selection, forecasting,
+and testing model assumptions. Computes reliability and availability
+measures with asymptotic and bootstrap confidence intervals.
 
 ## See also
 
@@ -21,8 +23,8 @@ Authors:
 - Ioannis Oikonomidis <goikon@math.uoa.gr>
   ([ORCID](https://orcid.org/0000-0001-8130-2104))
 
-- Irene Votsi <Eirini.Votsi@univ-lorraine.fr>
-  ([ORCID](https://orcid.org/0000-0002-7397-2025))
-
 - Samis Trevezas <strevezas@math.uoa.gr>
   ([ORCID](https://orcid.org/0000-0003-2262-8299))
+
+- Irene Votsi <Eirini.Votsi@univ-lorraine.fr>
+  ([ORCID](https://orcid.org/0000-0002-7397-2025))

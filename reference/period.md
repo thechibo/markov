@@ -12,8 +12,11 @@ period(x)
 
 - x:
 
-  A valid [`MarkovChain()`](MarkovChain.md) or
-  [`StochMat()`](StochMat.md) object.
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+  object.
 
 ## Value
 
@@ -28,7 +31,7 @@ the transition graph and takes the greatest common divisor of
 
 ## See also
 
-[`mix_time()`](mix_time.md)
+[`mix_time()`](https://thechibo.github.io/markov/reference/mix_time.md)
 
 ## Examples
 

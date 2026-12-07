@@ -17,8 +17,11 @@ hit_mean(x, to = NULL, from = NULL)
 
 - x:
 
-  A valid [`MarkovChain()`](MarkovChain.md) or
-  [`StochMat()`](StochMat.md) object.
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+  object.
 
 - from:
 
@@ -66,8 +69,10 @@ Probability*, 2nd revised edition. American Mathematical Society.
 
 ## See also
 
-[`rec_mean()`](rec_mean.md), [`abs_prob()`](absorption.md),
-[`ftp()`](ftp.md), [`mttf()`](mttf.md)
+[`rec_mean()`](https://thechibo.github.io/markov/reference/rec_mean.md),
+[`abs_prob()`](https://thechibo.github.io/markov/reference/absorption.md),
+[`ftp()`](https://thechibo.github.io/markov/reference/ftp.md),
+[`mttf()`](https://thechibo.github.io/markov/reference/mttf.md)
 
 ## Examples
 

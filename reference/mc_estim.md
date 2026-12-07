@@ -23,17 +23,18 @@ mc_estim(x, init = c("realized", "uniform", "stationary"))
 
   `"uniform"`
 
-  :   Uniform distribution over the observed state space.
+  : Uniform distribution over the observed state space.
 
   `"realized"`
 
-  :   Degenerate distribution concentrated on the first observed state
-      `x[1]`. This is the default choice.
+  : Degenerate distribution concentrated on the first observed state
+    `x[1]`. This is the default choice.
 
   `"stationary"`
 
-  :   Stationary distribution implied by the estimated transition matrix
-      (via [`mc_stat()`](mc_stat.md)).
+  : Stationary distribution implied by the estimated transition matrix
+    (via
+    [`mc_stat()`](https://thechibo.github.io/markov/reference/mc_stat.md)).
 
 ## Value
 
@@ -57,8 +58,9 @@ by by more than 1e-12 (tolerance), emitting a warning.
 
 ## See also
 
-[`MarkovChain()`](MarkovChain.md), [`mc_sim()`](mc_sim.md),
-[`mc_stat()`](mc_stat.md)
+[`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md),
+[`mc_sim()`](https://thechibo.github.io/markov/reference/mc_sim.md),
+[`mc_stat()`](https://thechibo.github.io/markov/reference/mc_stat.md)
 
 ## Examples
 

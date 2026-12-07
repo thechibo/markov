@@ -60,8 +60,10 @@ where \$\$ M_k = \sum\_{i=0}^{k-1} P^i \mathbin{\otimes}
 Kronecker product.
 
 The one-step covariance \\\Sigma\_{\mathbf p}\\ has the row blocks
-described in [`vcov_p()`](vcov_p.md). The calculation propagates a
-factor of each block through the corresponding columns of \\M_k\\.
+described in
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md). The
+calculation propagates a factor of each block through the corresponding
+columns of \\M_k\\.
 
 ## References
 
@@ -81,7 +83,8 @@ transition probabilities.
 
 ## See also
 
-[`vcov_p()`](vcov_p.md) for the one-step asymptotic covariance matrix.
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md) for
+the one-step asymptotic covariance matrix.
 
 ## Examples
 

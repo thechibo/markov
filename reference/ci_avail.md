@@ -1,7 +1,9 @@
 # Asymptotic Confidence Intervals for Availability
 
 Compute two-sided, pointwise normal-approximation confidence intervals
-using [`avail()`](avail.md) and [`vcov_avail()`](vcov_avail.md).
+using [`avail()`](https://thechibo.github.io/markov/reference/avail.md)
+and
+[`vcov_avail()`](https://thechibo.github.io/markov/reference/vcov_avail.md).
 
 ## Usage
 
@@ -49,7 +51,8 @@ and duplicates.
 
 The asymptotic normality result is Proposition 9 of Gavrilopoulos,
 Trevezas, and Votsi (2026). The domain restrictions of
-[`vcov_avail()`](vcov_avail.md) apply.
+[`vcov_avail()`](https://thechibo.github.io/markov/reference/vcov_avail.md)
+apply.
 
 ## Normal approximation
 
@@ -79,8 +82,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`avail()`](avail.md), [`vcov_avail()`](vcov_avail.md),
-[`ci_rel()`](ci_rel.md)
+[`avail()`](https://thechibo.github.io/markov/reference/avail.md),
+[`vcov_avail()`](https://thechibo.github.io/markov/reference/vcov_avail.md),
+[`ci_rel()`](https://thechibo.github.io/markov/reference/ci_rel.md)
 
 ## Examples
 

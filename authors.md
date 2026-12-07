@@ -12,7 +12,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/thechibo/markov/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/thechibo/markov/blob/HEAD/DESCRIPTION)
 
 Oikonomidis I, Trevezas S, Votsi I (2026). *markov: Discrete Time Markov
 Chains*. R package version 0.7.0, <https://thechibo.github.io/markov/>.

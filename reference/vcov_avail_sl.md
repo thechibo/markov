@@ -37,11 +37,13 @@ Theorem 5 (p. 1850) takes the variance of the sum of \\a_i f\_{ij}^{t}\\
 over all initial states \\i\\ and operational destination states \\j\\.
 The implementation adds the weighted diagonal variances and twice every
 unordered pairwise covariance. The covariance entries are computed by
-[`vcov_pk_sl()`](vcov_pk_sl.md) using Theorem 4 (p. 1847). If the
-complementary set has fewer states, its variance is used. Unlike
-[`vcov_avail()`](vcov_avail.md), this reference does not construct a
-Kronecker derivative. Arbitrary operational-state labels replace the
-paper's convention that the first \\r\\ states are operational.
+[`vcov_pk_sl()`](https://thechibo.github.io/markov/reference/vcov_pk_sl.md)
+using Theorem 4 (p. 1847). If the complementary set has fewer states,
+its variance is used. Unlike
+[`vcov_avail()`](https://thechibo.github.io/markov/reference/vcov_avail.md),
+this reference does not construct a Kronecker derivative. Arbitrary
+operational-state labels replace the paper's convention that the first
+\\r\\ states are operational.
 
 ## References
 

@@ -12,8 +12,11 @@ trans_edges(x, min_prob = 0)
 
 - x:
 
-  A valid [`MarkovChain()`](MarkovChain.md) or
-  [`StochMat()`](StochMat.md) object.
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+  object.
 
 - min_prob:
 
@@ -27,7 +30,7 @@ A data frame with character columns `from` and `to` and a numeric column
 
 ## See also
 
-[`plot.MarkovChain()`](plot.MarkovChain.md)
+[`plot.MarkovChain()`](https://thechibo.github.io/markov/reference/plot.MarkovChain.md)
 
 ## Examples
 

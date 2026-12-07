@@ -15,8 +15,9 @@ test_sojourn(x, state, R = 999L)
 
   An observed trajectory, a matrix with one independent trajectory per
   row, or a list of independent trajectories of possibly unequal
-  lengths, as in [`fit()`](fit.md). Observations must be equally spaced
-  and states must be non-missing.
+  lengths, as in
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
+  Observations must be equally spaced and states must be non-missing.
 
 - state:
 
@@ -59,22 +60,23 @@ exit at age \\d\\. The Kolmogorov–Smirnov discrepancy is the maximum
 absolute gap between the corresponding empirical CDF and the fitted
 geometric CDF over those ages, scaled by the square root of the number
 of runs with at least one observed transition. Use
-[`sojourn_summary()`](sojourn_summary.md) to inspect the runs, risk
-sets, and survivor probabilities used to calculate the observed
-discrepancy.
+[`sojourn_summary()`](https://thechibo.github.io/markov/reference/sojourn_summary.md)
+to inspect the runs, risk sets, and survivor probabilities used to
+calculate the observed discrepancy.
 
 This adapts the discrete empirical-CDF bootstrap of Henze (1996) and the
 sojourn test of Campillo et al. (2014, Section 4.1 and the parametric
 bootstrap appendix). The bootstrap simulates whole paths from the fitted
 chain with the original starting states and lengths. It re-estimates the
 exit probability and recomputes the discrepancy with the same censoring
-rules in each replicate. As in [`fit()`](fit.md), a state seen only at
-path ends is treated as absorbing in the simulator. Replicates with no
-observed exit have discrepancy zero, including replicates with no
-observed transitions from the selected state. If \\b\\ of the \\R\\
-bootstrap discrepancies are at least as large as the observed one, the
-approximate p-value is \\(b+1)/(R+1)\\. The test assesses duration fit
-in one state under the first-order model.
+rules in each replicate. As in
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md), a state
+seen only at path ends is treated as absorbing in the simulator.
+Replicates with no observed exit have discrepancy zero, including
+replicates with no observed transitions from the selected state. If
+\\b\\ of the \\R\\ bootstrap discrepancies are at least as large as the
+observed one, the approximate p-value is \\(b+1)/(R+1)\\. The test
+assesses duration fit in one state under the first-order model.
 
 ## References
 
@@ -82,15 +84,17 @@ Henze, N. (1996). Empirical-distribution-function goodness-of-fit tests
 for discrete models. *The Canadian Journal of Statistics*, 24(1), 81–93.
 [doi:10.2307/3315691](https://doi.org/10.2307/3315691) .
 
-Campillo, F., Hervé, D., Raherinirina, A., and Rakotozafy, R. (2014).
+Campillo, F., Herve, D., Raherinirina, A., and Rakotozafy, R. (2014).
 Markov analysis of land use dynamics: A case study in Madagascar. *Revue
-Africaine de Recherche en Informatique et Mathématiques Appliquées*, 17,
+Africaine de Recherche en Informatique et Mathematiques Appliquees*, 17,
 1–22. [doi:10.46298/arima.1964](https://doi.org/10.46298/arima.1964) .
 
 ## See also
 
-[`sojourn_summary()`](sojourn_summary.md),
-[`test_order()`](test_order.md), [`fit()`](fit.md), [`sim()`](sim.md)
+[`sojourn_summary()`](https://thechibo.github.io/markov/reference/sojourn_summary.md),
+[`test_order()`](https://thechibo.github.io/markov/reference/test_order.md),
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md),
+[`sim()`](https://thechibo.github.io/markov/reference/sim.md)
 
 ## Examples
 

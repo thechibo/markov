@@ -12,8 +12,11 @@ state_prob(x, time, initial = NULL, type = c("state", "history"))
 
 - x:
 
-  A valid [`MarkovChain()`](MarkovChain.md) or
-  [`StochMat()`](StochMat.md) object.
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+  object.
 
 - time:
 
@@ -40,8 +43,10 @@ state_prob(x, time, initial = NULL, type = c("state", "history"))
 
 A numeric matrix with one row per requested time, in input order
 including duplicates. Columns follow
-[`get_state_names()`](state_names.md) for original states and
-[`get_histories()`](state_names.md) for histories.
+[`get_state_names()`](https://thechibo.github.io/markov/reference/state_names.md)
+for original states and
+[`get_histories()`](https://thechibo.github.io/markov/reference/state_names.md)
+for histories.
 
 ## Details
 
@@ -52,10 +57,10 @@ repeated squaring across gaps.
 For a higher-order chain, this calculation gives a probability for each
 history. The original-state probability sums the probabilities of all
 histories ending in that state. This also applies at step zero. Use
-[`predict.MarkovChain()`](predict.MarkovChain.md) to forecast directly
-from an observed path. To supply a history name, join the last \\k\\
-observations from oldest to most recent with `"-"`, where \\k\\ is the
-model order.
+[`predict.MarkovChain()`](https://thechibo.github.io/markov/reference/predict.MarkovChain.md)
+to forecast directly from an observed path. To supply a history name,
+join the last \\k\\ observations from oldest to most recent with `"-"`,
+where \\k\\ is the model order.
 
 A `StochMat` carrying the order metadata of a higher-order chain follows
 the same rules. A standalone matrix without order metadata treats each
@@ -70,9 +75,11 @@ Probability*, 2nd revised edition. American Mathematical Society.
 
 ## See also
 
-[`ci_state_prob()`](ci_state_prob.md),
-[`visits_mean()`](visits_mean.md), [`stat()`](stat.md),
-[`sim()`](sim.md), [`plot_fit()`](plot_fit.md)
+[`ci_state_prob()`](https://thechibo.github.io/markov/reference/ci_state_prob.md),
+[`visits_mean()`](https://thechibo.github.io/markov/reference/visits_mean.md),
+[`stat()`](https://thechibo.github.io/markov/reference/stat.md),
+[`sim()`](https://thechibo.github.io/markov/reference/sim.md),
+[`plot_fit()`](https://thechibo.github.io/markov/reference/plot_fit.md)
 
 ## Examples
 

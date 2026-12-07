@@ -43,9 +43,10 @@ variance of maintainability equals that of down-state survival.
 Proposition 10 of Gavrilopoulos, Trevezas, and Votsi (2026) states this
 sign change after Equation (54). The variance is obtained from Equation
 (52) with the down-state block substituted for the operational block.
-This function calls [`vcov_dssc()`](vcov_dssc.md) without changing its
-result. The full-chain stationary distribution is used and the variance
-at time zero is zero.
+This function calls
+[`vcov_dssc()`](https://thechibo.github.io/markov/reference/vcov_dssc.md)
+without changing its result. The full-chain stationary distribution is
+used and the variance at time zero is zero.
 
 ## References
 
@@ -56,8 +57,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`main()`](main.md), [`vcov_dssc()`](vcov_dssc.md),
-[`vcov_main_sl()`](vcov_main_sl.md)
+[`main()`](https://thechibo.github.io/markov/reference/main.md),
+[`vcov_dssc()`](https://thechibo.github.io/markov/reference/vcov_dssc.md),
+[`vcov_main_sl()`](https://thechibo.github.io/markov/reference/vcov_main_sl.md)
 
 ## Examples
 

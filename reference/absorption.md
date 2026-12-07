@@ -14,8 +14,11 @@ abs_mean(x)
 
 - x:
 
-  A valid [`MarkovChain()`](MarkovChain.md) or
-  [`StochMat()`](StochMat.md) object.
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+  object.
 
 - by_class:
 
@@ -47,8 +50,9 @@ Probability*, 2nd revised edition. American Mathematical Society.
 
 ## See also
 
-[`hit_prob()`](hitting.md), [`hit_mean()`](hitting.md),
-[`rec_classes()`](state_classes.md)
+[`hit_prob()`](https://thechibo.github.io/markov/reference/hitting.md),
+[`hit_mean()`](https://thechibo.github.io/markov/reference/hitting.md),
+[`rec_classes()`](https://thechibo.github.io/markov/reference/state_classes.md)
 
 ## Examples
 

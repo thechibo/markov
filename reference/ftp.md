@@ -58,7 +58,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`rel()`](rel.md), [`vcov_ftp()`](vcov_ftp.md), [`hit_at()`](hitting.md)
+[`rel()`](https://thechibo.github.io/markov/reference/rel.md),
+[`vcov_ftp()`](https://thechibo.github.io/markov/reference/vcov_ftp.md),
+[`hit_at()`](https://thechibo.github.io/markov/reference/hitting.md)
 
 ## Examples
 

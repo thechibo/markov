@@ -40,7 +40,8 @@ the accession, coordinates, and strand specified above.
 
 ## See also
 
-[`fit()`](fit.md), [`test_prob()`](test_prob.md)
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md),
+[`test_prob()`](https://thechibo.github.io/markov/reference/test_prob.md)
 
 ## Examples
 

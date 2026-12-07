@@ -19,14 +19,18 @@ plot_fit(
 
 - x:
 
-  A valid [`MarkovChain()`](MarkovChain.md) or
-  [`StochMat()`](StochMat.md) object.
+  A valid
+  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+  or
+  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
+  object.
 
 - paths:
 
-  Observed paths in the formats accepted by [`fit()`](fit.md). Each path
-  must have at least as many observations as the model order, and its
-  starting state or history must be present in the model.
+  Observed paths in the formats accepted by
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md). Each
+  path must have at least as many observations as the model order, and
+  its starting state or history must be present in the model.
 
 - main:
 
@@ -46,8 +50,8 @@ plot_fit(
 
 Invisibly returns a list with `time` (step numbers), `observed` and
 `fitted` (time-by-original-state matrices with columns in
-[`get_state_names()`](state_names.md) order), and `n` (path counts per
-step).
+[`get_state_names()`](https://thechibo.github.io/markov/reference/state_names.md)
+order), and `n` (path counts per step).
 
 ## Details
 
@@ -57,13 +61,15 @@ is conditional on the first \\k\\ observations of its path, where \\k\\
 is the order of the model. Time zero is the \\k\\th observation, and
 time one is the next observation. For a higher-order chain, fitted
 probabilities for an original state sum the probabilities of histories
-ending in that state, as in [`state_prob()`](state_prob.md). The
-comparison uses a common transition matrix. A `StochMat` with
+ending in that state, as in
+[`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md).
+The comparison uses a common transition matrix. A `StochMat` with
 higher-order metadata uses the same rules.
 
 ## See also
 
-[`fit()`](fit.md), [`state_prob()`](state_prob.md)
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md),
+[`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md)
 
 ## Examples
 

@@ -58,8 +58,9 @@ U}Q\_{ij}G\_{ij}^2\right\\.\$\$ This avoids a dense transition
 covariance and subtractive cancellation.
 
 At positive times Theorem 7 requires \\R(t-1)\>0\\; an error is raised
-when this condition fails, even though [`bmpf()`](bmpf.md) defines the
-rate as zero there. At time zero the variance is zero because the
+when this condition fails, even though
+[`bmpf()`](https://thechibo.github.io/markov/reference/bmpf.md) defines
+the rate as zero there. At time zero the variance is zero because the
 initial distribution is fixed. Full operational sets also have zero
 variance.
 
@@ -73,8 +74,9 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`bmpf()`](bmpf.md), [`vcov_rel()`](vcov_rel.md),
-[`vcov_p()`](vcov_p.md)
+[`bmpf()`](https://thechibo.github.io/markov/reference/bmpf.md),
+[`vcov_rel()`](https://thechibo.github.io/markov/reference/vcov_rel.md),
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md)
 
 ## Examples
 

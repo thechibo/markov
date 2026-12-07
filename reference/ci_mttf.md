@@ -1,7 +1,9 @@
 # Asymptotic Confidence Intervals for Mean Time to Failure
 
 Compute two-sided, pointwise normal-approximation confidence intervals
-using [`mttf()`](mttf.md) and [`var_mttf()`](var_mttf.md).
+using [`mttf()`](https://thechibo.github.io/markov/reference/mttf.md)
+and
+[`var_mttf()`](https://thechibo.github.io/markov/reference/var_mttf.md).
 
 ## Usage
 
@@ -43,7 +45,8 @@ confidence limits. There is one row.
 
 The asymptotic normality result is Proposition 11 of Gavrilopoulos,
 Trevezas, and Votsi (2026). The domain restrictions of
-[`var_mttf()`](var_mttf.md) apply.
+[`var_mttf()`](https://thechibo.github.io/markov/reference/var_mttf.md)
+apply.
 
 ## Normal approximation
 
@@ -73,8 +76,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`mttf()`](mttf.md), [`var_mttf()`](var_mttf.md),
-[`ci_rel()`](ci_rel.md)
+[`mttf()`](https://thechibo.github.io/markov/reference/mttf.md),
+[`var_mttf()`](https://thechibo.github.io/markov/reference/var_mttf.md),
+[`ci_rel()`](https://thechibo.github.io/markov/reference/ci_rel.md)
 
 ## Examples
 

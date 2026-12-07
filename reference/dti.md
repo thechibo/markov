@@ -43,9 +43,10 @@ t\geq1,\$\$ where \\U\\ is the operational set, \\D\\ its complement,
 is the down-state indicator vector. The full transition matrix evolves
 the initial distribution to time \\t-1\\; paths may have failed and
 recovered before that time. This differs from the first-entry
-probability returned by [`ftp()`](ftp.md). Paths starting down can
-contribute after recovery. The initial distribution is fixed and is not
-renormalized.
+probability returned by
+[`ftp()`](https://thechibo.github.io/markov/reference/ftp.md). Paths
+starting down can contribute after recovery. The initial distribution is
+fixed and is not renormalized.
 
 The vector \\J_U P e_D\\ is computed by summing down-transition
 probabilities directly and setting its down-state entries to zero.
@@ -61,7 +62,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ## See also
 
-[`ftp()`](ftp.md), [`avail()`](avail.md), [`vcov_dti()`](vcov_dti.md)
+[`ftp()`](https://thechibo.github.io/markov/reference/ftp.md),
+[`avail()`](https://thechibo.github.io/markov/reference/avail.md),
+[`vcov_dti()`](https://thechibo.github.io/markov/reference/vcov_dti.md)
 
 ## Examples
 

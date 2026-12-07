@@ -1,7 +1,8 @@
 # Asymptotic Confidence Intervals for Discrete-Time Intensity
 
 Compute two-sided, pointwise normal-approximation confidence intervals
-using [`dti()`](dti.md) and [`vcov_dti()`](vcov_dti.md).
+using [`dti()`](https://thechibo.github.io/markov/reference/dti.md) and
+[`vcov_dti()`](https://thechibo.github.io/markov/reference/vcov_dti.md).
 
 ## Usage
 
@@ -51,7 +52,8 @@ and duplicates.
 
 The asymptotic normality result is Proposition 12 of Gavrilopoulos,
 Trevezas, and Votsi (2026). The domain restrictions of
-[`vcov_dti()`](vcov_dti.md) apply.
+[`vcov_dti()`](https://thechibo.github.io/markov/reference/vcov_dti.md)
+apply.
 
 ## Normal approximation
 
@@ -81,7 +83,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 ## See also
 
-[`dti()`](dti.md), [`vcov_dti()`](vcov_dti.md), [`ci_rel()`](ci_rel.md)
+[`dti()`](https://thechibo.github.io/markov/reference/dti.md),
+[`vcov_dti()`](https://thechibo.github.io/markov/reference/vcov_dti.md),
+[`ci_rel()`](https://thechibo.github.io/markov/reference/ci_rel.md)
 
 ## Examples
 

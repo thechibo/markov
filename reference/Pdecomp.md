@@ -23,7 +23,7 @@ of `t(P)`.
 
 The transpose is decomposed so that the resulting eigenvectors can be
 used to reconstruct powers of the original transition matrix with
-[`Ppower()`](Ppower.md).
+[`Ppower()`](https://thechibo.github.io/markov/reference/Ppower.md).
 
 No validation is performed to confirm that `P` is stochastic or square.
 Invalid inputs are handled by
@@ -32,7 +32,7 @@ Invalid inputs are handled by
 ## See also
 
 [`base::eigen()`](https://rdrr.io/r/base/eigen.html),
-[`Ppower()`](Ppower.md)
+[`Ppower()`](https://thechibo.github.io/markov/reference/Ppower.md)
 
 ## Examples
 

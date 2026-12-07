@@ -33,8 +33,9 @@ matrix `P`.
 
 ## See also
 
-[`MarkovChain()`](MarkovChain.md), [`mc_estim()`](mc_estim.md),
-[`mc_stat()`](mc_stat.md)
+[`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md),
+[`mc_estim()`](https://thechibo.github.io/markov/reference/mc_estim.md),
+[`mc_stat()`](https://thechibo.github.io/markov/reference/mc_stat.md)
 
 ## Examples
 

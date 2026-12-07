@@ -62,8 +62,10 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 
 ## See also
 
-[`avail()`](avail.md), [`mttf()`](mttf.md), [`vcov_rel()`](vcov_rel.md),
-[`vcov_rel_sl()`](vcov_rel_sl.md)
+[`avail()`](https://thechibo.github.io/markov/reference/avail.md),
+[`mttf()`](https://thechibo.github.io/markov/reference/mttf.md),
+[`vcov_rel()`](https://thechibo.github.io/markov/reference/vcov_rel.md),
+[`vcov_rel_sl()`](https://thechibo.github.io/markov/reference/vcov_rel_sl.md)
 
 ## Examples
 

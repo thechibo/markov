@@ -31,7 +31,7 @@ repository](https://github.com/thechibo/markov "markov Github repository").
 
 Detailed documentation, along with reproducible examples, can be found
 in the package vignette
-[`vignette(topic = "markov", package = "markov")`](articles/markov.md).
+[`vignette(topic = "markov", package = "markov")`](https://thechibo.github.io/markov/articles/markov.md).
 
 ## Team
 

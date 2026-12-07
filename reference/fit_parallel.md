@@ -47,7 +47,8 @@ trajectory, the result of `fun` is returned directly.
 
 ## Details
 
-Each fit estimates the transition matrix with [`fit()`](fit.md) at the
+Each fit estimates the transition matrix with
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md) at the
 order of `x` and retains its initial distribution. A trajectory must
 cover all states or histories in `x`. At higher orders every history
 must also have an observed departure.
@@ -60,7 +61,8 @@ package installed.
 
 ## See also
 
-[`sim()`](sim.md), [`fit()`](fit.md)
+[`sim()`](https://thechibo.github.io/markov/reference/sim.md),
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md)
 
 ## Examples
 

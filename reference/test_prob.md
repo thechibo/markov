@@ -17,9 +17,9 @@ test_prob(x, ij = NULL, p0)
   matrix with one independent trajectory per row and common observation
   times in columns. Vectors and matrix rows require at least two
   observations. With a matrix null, `x` can also be a list of
-  independent paths of different lengths, as in [`fit()`](fit.md).
-  Missing state observations are excluded from the accepted input
-  formats.
+  independent paths of different lengths, as in
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md). Missing
+  state observations are excluded from the accepted input formats.
 
 - ij:
 
@@ -92,7 +92,7 @@ single long chain.
 
 ## See also
 
-[`fit()`](fit.md),
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md),
 [`stats::chisq.test()`](https://rdrr.io/r/stats/chisq.test.html),
 [`stats::prop.test()`](https://rdrr.io/r/stats/prop.test.html)
 
