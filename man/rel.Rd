@@ -4,10 +4,10 @@
 \alias{rel}
 \title{Reliability of a Markov Chain}
 \usage{
-rel(x, time, up)
+rel(x, time, up, initial = NULL)
 }
 \arguments{
-\item{x}{An object of class \code{MarkovChain}.}
+\item{x}{A \code{MarkovChain}, \code{StochMat}, or square transition matrix.}
 
 \item{time}{A nonempty nonnegative integer vector of discrete time points.
 Values must be less than \code{.Machine$integer.max}; missing and infinite
@@ -16,7 +16,12 @@ values are not allowed.}
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
 not allowed. Duplicates are ignored; empty and full state sets are valid.
-States are used in their order in \code{x}.}
+States are used in their order in \code{x}. In a higher-order chain, positions
+and names refer to histories.}
+
+\item{initial}{A probability vector, required when \code{x} is a transition
+matrix. Unnamed values follow the row order of \code{x}. Named values are
+matched by state name. A \code{MarkovChain} supplies its initial distribution.}
 }
 \value{
 A numeric vector of the same length and order as \code{time} containing

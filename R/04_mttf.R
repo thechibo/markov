@@ -102,10 +102,12 @@
 #' mttf(x, up = 1)
 #' var_mttf(x, up = 1)
 mttf <- function(x, up) {
-
   x <- validate_MarkovChain(x)
   up <- validate_mttf_up(up, get_histories(x$P))
+  mttf_validated(x, up)
+}
 
+mttf_validated <- function(x, up) {
   exit_times <- solve_exit_validated(x$P, up, rep(1, length(up)))
   as.numeric(x$a[up] %*% exit_times)
 
@@ -201,16 +203,18 @@ mttf <- function(x, up) {
 #'
 #' @export
 var_mttf <- function(x, up) {
-
   x <- validate_MarkovChain(x)
   up <- validate_mttf_up(up, get_histories(x$P))
+  var_mttf_validated(x, up)
+}
 
+var_mttf_validated <- function(x, up) {
   r <- length(up)
   vec_ones <- rep(1, r)
   Nu <- solve_exit_validated(x$P, up, diag(r))
 
   M <- kp(x$a[up] %*% Nu, t(vec_ones) %*% t(Nu))
-  mttf_gradient_variance(x$P, up, M)
+  restricted_gradient_variance(x$P, up, M)
 
 }
 
@@ -252,13 +256,13 @@ var_mttf_sl <- function(x, up) {
   x <- validate_MarkovChain(x)
   up <- validate_mttf_up(up, get_histories(x$P))
 
-  mttf_gradient_variance(x$P, up, deriv_psi(x, up))
+  restricted_gradient_variance(x$P, up, deriv_psi(x, up))
 
 }
 
-# Center each row of derivatives before evaluating its multinomial variance.
-mttf_gradient_variance <- function(P, up, gradient) {
-  stationary <- stationary_for_covariance(P)
+# Evaluate a derivative with respect to the entries of P[up, up].
+restricted_gradient_variance <- function(P, up, gradient,
+                                         stationary = stationary_for_covariance(P)) {
   states <- get_histories(P)
   derivatives <- matrix(0, length(up), length(states))
   derivatives[, match(up, states)] <- matrix(gradient, length(up), byrow = TRUE)
@@ -343,6 +347,7 @@ validate_mttf_up <- function(up, state_names) {
 #' @export
 ci_mttf <- function(x, up, n, level = 0.95) {
   validate_ci_parameters(n, level)
-  estimate <- mttf(x, up)
-  norm_ci(estimate, var_mttf(x, up), n, level)
+  x <- validate_MarkovChain(x)
+  up <- validate_mttf_up(up, get_histories(x$P))
+  norm_ci(mttf_validated(x, up), var_mttf_validated(x, up), n, level)
 }

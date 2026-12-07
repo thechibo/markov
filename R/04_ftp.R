@@ -8,6 +8,7 @@
 #' Compute the probability that a finite-state Markov chain first enters a
 #' non-operational state at the requested positive time.
 #' @inheritParams rel
+#' @param x An object of class `MarkovChain`.
 #' @param time A nonempty positive integer vector of discrete time points,
 #'   each less than `.Machine$integer.max`. Missing and infinite values are
 #'   not allowed.

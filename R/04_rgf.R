@@ -8,6 +8,7 @@
 #' Compute the discrete-time RG failure rate as the logarithmic decrease
 #' in reliability over one time step.
 #' @inheritParams rel
+#' @param x An object of class `MarkovChain`.
 #'
 #' @details
 #' Equation (2.9) of Sadek and Limnios (2002, p. 1842) defines

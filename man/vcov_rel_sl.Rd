@@ -16,7 +16,8 @@ values are not allowed.}
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
 not allowed. Duplicates are ignored; empty and full state sets are valid.
-States are used in their order in \code{x}.}
+States are used in their order in \code{x}. In a higher-order chain, positions
+and names refer to histories.}
 }
 \value{
 A numeric scalar containing the variance in the \eqn{\sqrt{n}}
@@ -41,8 +42,9 @@ of the weighted sum; the printed simultaneous coordinate-wise pair
 bounds would omit crossed pairs. Powers and derivatives refer to the
 restricted block, not the corresponding entries of the full \eqn{P^t}.
 This reference uses a dense component covariance and is intended for
-small operational blocks. The initial distribution is fixed; time zero
-is extended to have variance zero.
+small operational blocks. Summing variances and covariances can lose
+precision when terms nearly cancel. The initial distribution is fixed
+and time zero has variance zero.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)

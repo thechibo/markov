@@ -8,14 +8,18 @@
 #' Compute the probability that a finite-state Markov chain remains in the
 #' operational states from time zero through the requested time.
 #'
-#' @param x An object of class \code{MarkovChain}.
+#' @param x A `MarkovChain`, `StochMat`, or square transition matrix.
 #' @param time A nonempty nonnegative integer vector of discrete time points.
 #'   Values must be less than `.Machine$integer.max`; missing and infinite
 #'   values are not allowed.
 #' @param up Integer-valued numeric vector of state positions or character
 #'   vector of state names giving the operational states. Missing values are
 #'   not allowed. Duplicates are ignored; empty and full state sets are valid.
-#'   States are used in their order in `x`.
+#'   States are used in their order in `x`. In a higher-order chain, positions
+#'   and names refer to histories.
+#' @param initial A probability vector, required when `x` is a transition
+#'   matrix. Unnamed values follow the row order of `x`. Named values are
+#'   matched by state name. A `MarkovChain` supplies its initial distribution.
 #'
 #' @details
 #' Equation (2.5) of Sadek and Limnios (2002) gives
@@ -43,25 +47,23 @@
 #' vcov_rel(x, time = 3L, up = 1L)
 #' vcov_rel_sl(x, time = 3L, up = 1L)
 #' @export
-rel <- function(x, time, up) {
+rel <- function(x, time, up, initial = NULL) {
+  if (is.matrix(x)) return(matrix_operational_curve(x, time, up, initial, TRUE))
+  if (!is.null(initial)) {
+    stop("Supply `initial` only when `x` is a transition matrix.", call. = FALSE)
+  }
   x <- validate_MarkovChain(x)
   validate_rel_time(time)
   up <- validate_avail_up(up, get_histories(x$P))
+  rel_validated(x, time, up)
+}
 
+rel_validated <- function(x, time, up) {
   if (length(up) == 0L) return(numeric(length(time)))
   if (length(up) == nstates(x)) return(rep(1, length(time)))
 
   Q <- x$P[up, up, drop = FALSE]
-  current <- as.numeric(x$a[up])
-  steps <- sort(unique(time))
-  gaps <- diff(c(0, steps))
-  powers <- matrix_squares(Q, max(gaps))
-  result <- numeric(length(steps))
-  for (i in seq_along(steps)) {
-    current <- apply_matrix_power(powers, gaps[i], current, row = TRUE)
-    result[i] <- sum(current)
-  }
-  result[match(time, steps)]
+  transition_expectations(Q, time, x$a[up], weights = NULL)
 }
 
 #' Asymptotic Variance of Reliability
@@ -71,6 +73,7 @@ rel <- function(x, time, up) {
 #' estimator for an irreducible finite-state Markov chain, treating the
 #' initial distribution as fixed.
 #' @inheritParams rel
+#' @param x An object of class `MarkovChain`.
 #' @param time A single nonnegative integer giving the discrete time point.
 #'   Values must be less than `.Machine$integer.max`; missing and infinite
 #'   values are not allowed.
@@ -82,10 +85,10 @@ rel <- function(x, time, up) {
 #'   (a_U Q^i) \otimes (Q^{t-1-i}\mathbf{1}_r)^{\mathsf T}.}
 #' Here \eqn{Q=P_{UU}} and \eqn{\Sigma_U} selects the operational-transition
 #' coordinates from the full-chain transition covariance in row-wise order.
-#' The Kronecker operator is contracted with the initial distribution and
-#' vector of ones before forming the variance, avoiding a dense
-#' \eqn{r^2 \times r^2} power derivative. The full-chain stationary
-#' distribution is used; the operational block is not renormalized.
+#' The derivative is assembled from the operational transition powers.
+#' Each derivative row is extended by zeros for failed destinations and
+#' centered before applying its full-chain multinomial covariance factor.
+#' The operational block keeps its original transition probabilities.
 #' At time zero the derivative and variance are zero.
 #'
 #' @return A numeric scalar containing the variance in the \eqn{\sqrt{n}}
@@ -103,8 +106,11 @@ vcov_rel <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_rel_time(time, scalar = TRUE)
   up <- validate_avail_up(up, get_histories(x$P))
-  Sigma <- rel_transition_covariance(x, up)
+  stationary <- stationary_for_covariance(x$P)
+  vcov_rel_validated(x, time, up, stationary)
+}
 
+vcov_rel_validated <- function(x, time, up, stationary) {
   r <- length(up)
   if (time == 0L || r == 0L || r == nstates(x)) return(0)
 
@@ -115,7 +121,7 @@ vcov_rel <- function(x, time, up) {
     D <- D + kp(x$a[up] %*% powers[[i]],
                 t(powers[[time - i + 1L]] %*% ones))
   }
-  as.numeric(D %*% Sigma %*% t(D))
+  restricted_gradient_variance(x$P, up, D, stationary)
 }
 
 #' Component-wise Reference for Reliability Variance
@@ -137,8 +143,9 @@ vcov_rel <- function(x, time, up) {
 #' bounds would omit crossed pairs. Powers and derivatives refer to the
 #' restricted block, not the corresponding entries of the full \eqn{P^t}.
 #' This reference uses a dense component covariance and is intended for
-#' small operational blocks. The initial distribution is fixed; time zero
-#' is extended to have variance zero.
+#' small operational blocks. Summing variances and covariances can lose
+#' precision when terms nearly cancel. The initial distribution is fixed
+#' and time zero has variance zero.
 #' @inherit vcov_rel return
 #' @inherit rel references
 #' @seealso [rel()], [vcov_rel()]
@@ -207,6 +214,7 @@ validate_rel_time <- function(time, scalar = FALSE) {
 #' Compute two-sided, pointwise normal-approximation confidence intervals using [rel()]
 #' and [vcov_rel()].
 #' @inheritParams rel
+#' @param x An object of class `MarkovChain`.
 #' @param n A single finite positive integer: the number of observed
 #'   transitions used to estimate `x$P` (a trajectory of length `n + 1`).
 #'   Missing values are not allowed.
@@ -249,9 +257,13 @@ validate_rel_time <- function(time, scalar = FALSE) {
 #' @export
 ci_rel <- function(x, time, up, n, level = 0.95) {
   validate_ci_parameters(n, level)
-  estimate <- rel(x, time, up)
+  x <- validate_MarkovChain(x)
+  validate_rel_time(time)
+  up <- validate_avail_up(up, get_histories(x$P))
+  estimate <- rel_validated(x, time, up)
+  stationary <- stationary_for_covariance(x$P)
   times <- unique(time)
-  variance <- vapply(times, function(t) vcov_rel(x, t, up),
+  variance <- vapply(times, function(t) vcov_rel_validated(x, t, up, stationary),
                      numeric(1), USE.NAMES = FALSE)
   norm_ci(estimate, variance[match(time, times)], n, level)
 }

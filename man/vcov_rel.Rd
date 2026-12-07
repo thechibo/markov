@@ -16,7 +16,8 @@ values are not allowed.}
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
 not allowed. Duplicates are ignored; empty and full state sets are valid.
-States are used in their order in \code{x}.}
+States are used in their order in \code{x}. In a higher-order chain, positions
+and names refer to histories.}
 }
 \value{
 A numeric scalar containing the variance in the \eqn{\sqrt{n}}
@@ -36,10 +37,10 @@ gives the variance as \eqn{D_t \Sigma_U D_t^{\mathsf T}}, where
   (a_U Q^i) \otimes (Q^{t-1-i}\mathbf{1}_r)^{\mathsf T}.}
 Here \eqn{Q=P_{UU}} and \eqn{\Sigma_U} selects the operational-transition
 coordinates from the full-chain transition covariance in row-wise order.
-The Kronecker operator is contracted with the initial distribution and
-vector of ones before forming the variance, avoiding a dense
-\eqn{r^2 \times r^2} power derivative. The full-chain stationary
-distribution is used; the operational block is not renormalized.
+The derivative is assembled from the operational transition powers.
+Each derivative row is extended by zeros for failed destinations and
+centered before applying its full-chain multinomial covariance factor.
+The operational block keeps its original transition probabilities.
 At time zero the derivative and variance are zero.
 }
 \examples{

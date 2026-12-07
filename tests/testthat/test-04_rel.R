@@ -1,7 +1,7 @@
 test_that("reliability excludes repairs and retains initial down mass", {
   x <- MarkovChain(c(0.4, 0.6), matrix(c(0.8, 0.2, 0.3, 0.7), 2,
                                     byrow = TRUE))
-  time <- c(3, 0, 1, 2, 1)
+  time <- c(31, 3, 0, 1, 2, 1, 30)
   expect_equal(rel(x, time, 1), 0.4 * 0.8^time)
   expect_lt(rel(x, 2, 1), avail(x, 2, 1))
   for (f in list(vcov_rel, vcov_rel_sl)) {
@@ -10,6 +10,28 @@ test_that("reliability excludes repairs and retains initial down mass", {
       expect_equal(f(x, t, 1), expected)
     }
   }
+})
+
+test_that("matrix operational curves agree with the MarkovChain entry points", {
+  states <- c("up-a", "up-b", "down")
+  P <- rbind(c(.5, .25, .25), c(.25, .5, .25), c(.5, .25, .25))
+  dimnames(P) <- list(states, states)
+  a <- setNames(c(.5, .25, .25), states)
+  x <- MarkovChain(a, P)
+
+  expect_equal(rel(P, c(0L, 1L, 3L, 128L), 1:2, initial = a),
+               rel(x, c(0L, 1L, 3L, 128L), 1:2), tolerance = 1e-12)
+  expect_equal(avail(P, c(1L, 2L, 128L, 2^30), 1:2, initial = a),
+               avail(x, c(1L, 2L, 128L, 2^30), 1:2), tolerance = 1e-12)
+  expect_equal(rel(P, c(3, 0, 3), c("up-b", "up-a", "up-a"), initial = rev(a)),
+               rel(x, c(3, 0, 3), 1:2))
+  expect_equal(avail(StochMat(P), c(3, 1, 3), 1:2, initial = unname(a)),
+               avail(x, c(3, 1, 3), 1:2))
+  expect_equal(rel(unname(P), 0L, integer(), initial = unname(a)), 0)
+  expect_equal(avail(unname(P), 1L, 1:3, initial = unname(a)), 1)
+  expect_error(rel(P, 1L, 1:2), "Supply `initial`")
+  expect_error(avail(P, 0L, 1:2, initial = a), "positive integer")
+  expect_error(avail(P, 1L, 1:2, initial = c(1, 0)), "one probability per state")
 })
 
 test_that("reliability variance matches independent stochastic perturbations", {
@@ -138,4 +160,16 @@ test_that("reliability rejects malformed inputs", {
   }
   expect_error(vcov_rel(x, 1:2, 1), "single")
   expect_error(vcov_rel_sl(x, 1:2, 1), "single")
+})
+test_that("reliability variance retains a rare exit from a multi-state up set", {
+  exit <- 1e-18
+  P <- rbind(c(0.45, exit, 0.55), c(1, 0, 0), c(0.5, 0, 0.5))
+  chain <- MarkovChain(c(1, 0, 0), P)
+  expect_error(rel(chain, 1L, 1L, initial = c(1, 0, 0)), "only when.*transition matrix")
+  # With state 1 as the origin, the one-step variance is that of its exit.
+  # Stationary flow gives pi[2] = exit * pi[1] and pi[3] = 1.1 * pi[1].
+  expected <- exit * (1 - exit) * (1 + exit + 1.1)
+  expect_equal(vcov_rel(chain, 1L, c(1L, 3L)) / expected, 1, tolerance = 1e-14)
+  interval <- ci_rel(chain, c(1L, 0L, 1L), c(1L, 3L), n = 100L)
+  expect_equal(interval$std.error / sqrt(expected / 100), c(1, 0, 1), tolerance = 1e-14)
 })

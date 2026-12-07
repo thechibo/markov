@@ -8,6 +8,7 @@
 #' Compute the stationary probability of being operational for an
 #' irreducible finite-state Markov chain.
 #' @inheritParams rel
+#' @param x An object of class `MarkovChain`.
 #'
 #' @details
 #' Equation (49) of Gavrilopoulos, Trevezas, and Votsi (2026) gives
@@ -35,7 +36,7 @@
 savail <- function(x, up) {
   x <- validate_MarkovChain(x)
   up <- validate_avail_up(up, get_histories(x$P))
-  stationary <- stationary_for_covariance(x$P)
+  stationary <- stationary_for_covariance(x$P, inference = FALSE)
   if (length(up) == nstates(x)) return(1)
   as.numeric(sum(stationary[up]))
 }

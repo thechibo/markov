@@ -8,6 +8,7 @@
 #' Compute the probability that a finite-state Markov chain remains in the
 #' non-operational states from time zero through the requested time.
 #' @inheritParams rel
+#' @param x An object of class `MarkovChain`.
 #' @param down Integer-valued numeric vector of state positions or character
 #'   vector of state names giving the non-operational states. Missing values
 #'   are not allowed. Duplicates are ignored; empty and full state sets are

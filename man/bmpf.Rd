@@ -16,7 +16,8 @@ values are not allowed.}
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
 not allowed. Duplicates are ignored; empty and full state sets are valid.
-States are used in their order in \code{x}.}
+States are used in their order in \code{x}. In a higher-order chain, positions
+and names refer to histories.}
 }
 \value{
 A numeric vector of the same length and order as \code{time} containing

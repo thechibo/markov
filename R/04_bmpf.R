@@ -8,6 +8,7 @@
 #' Compute the discrete-time BMP failure rate: the probability of first
 #' failure at a given time conditional on survival to the preceding time.
 #' @inheritParams rel
+#' @param x An object of class `MarkovChain`.
 #'
 #' @details
 #' Equation (2.7) of Sadek and Limnios (2002) defines
