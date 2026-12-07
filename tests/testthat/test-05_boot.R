@@ -148,3 +148,93 @@ test_that("boot_mc reports missing rows and validates the sampling design", {
   expect_error(boot_mc(paths, R = 2, level = 1), "between zero and one")
   expect_error(boot_mc(paths, statistic = function(mc) matrix(1), R = 2), "numeric vector")
 })
+
+test_that("constrained parametric bootstrap matches independent simulation and refitting", {
+  path <- rep(c("a", "a", "b", "b", "a", "b"), 20)
+  paths <- list(path, path[-1L])
+  constraints <- rbind(a = c(a = NA, b = "p"), b = c(a = "p", b = NA))
+  model <- fit(paths, constraints = constraints)
+  starts <- vapply(paths, `[[`, character(1), 1L)
+  set.seed(331)
+  boot <- boot_mc(paths, R = 8, constraints = constraints)
+  set.seed(331)
+  expected <- t(replicate(8, {
+    generated <- sim(lengths(paths), model, initial = starts)
+    as.vector(t(fit(generated, constraints = constraints)$P))
+  }))
+  expect_equal(unname(boot$boot$t0), as.vector(t(model$P)))
+  expect_equal(unname(boot$boot$t), expected)
+  expect_equal(boot$boot$t[, "a -> b"], boot$boot$t[, "b -> a"])
+})
+
+test_that("constrained multinomial and ordinary draws use the same cross-row restriction", {
+  paths <- list(c("a", "a", "b", "b", "a"), c("b", "a", "b", "a", "b", "b"))
+  constraints <- rbind(a = c(a = "1 - p", b = "p"), b = c(a = "p", b = "1-p"))
+  counts <- trans_counts(paths)
+  p <- (counts["a", "b"] + counts["b", "a"]) / sum(counts)
+  set.seed(912)
+  multinomial <- boot_mc(paths, R = 9, sim = "multinomial", constraints = constraints)
+  set.seed(912)
+  expected <- replicate(9, {
+    ab <- stats::rmultinom(1, sum(counts["a", ]), c(1 - p, p))[2L, 1L]
+    ba <- stats::rmultinom(1, sum(counts["b", ]), c(p, 1 - p))[1L, 1L]
+    (ab + ba) / sum(counts)
+  })
+  expect_equal(unname(multinomial$boot$t[, "a -> b"]), expected)
+
+  statistic <- function(mc) c(ab = mc$P["a", "b"], start = mc$a[["a"]])
+  set.seed(228)
+  ordinary <- boot_mc(paths, statistic, R = 9, sim = "ordinary", constraints = constraints)
+  weights <- boot::boot.array(ordinary$boot)
+  expected <- (2 * weights[, 1L] + 4 * weights[, 2L]) / as.numeric(weights %*% c(4, 5))
+  expect_equal(unname(ordinary$boot$t[, "ab"]), expected)
+  expect_equal(unname(ordinary$boot$t[, "start"]), weights[, 1L] / 2)
+})
+
+test_that("constrained bootstrap handles histories absent from original and resampled paths", {
+  paths <- list(c("a", "a", "b", "a", "b"), c("a", "b", "a", "b"))
+  constraints <- rbind("a-a" = c(a = "0", b = "1"),
+                       "a-b" = c(a = "1", b = "0"),
+                       "b-a" = c(a = "0", b = "1"),
+                       "b-b" = c(a = "1", b = "0"))
+  result <- boot_mc(paths, function(mc) mc$a["b-b"], R = 3, order = 2,
+                    initial = c("b-b" = 1, "b-a" = 0, "a-b" = 0, "a-a" = 0),
+                    constraints = constraints)
+  expect_equal(unname(result$boot$t0), 0)
+  expect_equal(unname(result$boot$t[, 1L]), rep(1, 3))
+  probabilities <- boot_mc(paths, R = 3, order = 2, constraints = constraints)
+  expect_equal(unname(probabilities$boot$t[, "b-b -> b-a"]), rep(1, 3))
+  expect_equal(unname(probabilities$boot$t[, "b-b -> b-b"]), rep(0, 3))
+})
+
+test_that("constrained bootstrap records unidentified replicates and propagates statistic errors", {
+  paths <- list(rep("a", 4), rep("b", 6))
+  free <- rbind(a = c(a = NA, b = NA), b = c(a = NA, b = NA))
+  set.seed(12)
+  expect_warning(boot <- boot_mc(paths, R = 20, sim = "ordinary", constraints = free),
+                 "unestimable component")
+  one_path <- rowSums(boot::boot.array(boot$boot) > 0) == 1L
+  expect_identical(rowSums(is.na(boot$boot$t)) == 4L, unname(one_path))
+
+  linked <- rbind(a = c(a = NA, b = "p"), b = c(a = "p", b = NA))
+  result <- boot_mc(paths, R = 20, sim = "ordinary", constraints = linked)
+  expect_true(all(is.finite(result$boot$t)))
+  expect_error(boot_mc(paths, function(mc) stop("callback failed"), R = 2,
+                       constraints = linked), "callback failed")
+})
+test_that("bootstrap validates worker counts and requires observed transitions", {
+  expect_error(boot_mc(c("a", "b", "a"), R = 2L, ncpus = 0L), "single positive integer")
+  expect_error(boot_mc(list("a", "b"), R = 2L), "observed transition")
+  expect_error(boot_mc(rep(c("a", "b"), 3), R = 2L,
+                       statistic = function(x) c(a = 0, a = 1)),
+               "unique, nonempty names")
+})
+
+test_that("bootstrap rejects functionals whose components vary between refits", {
+  paths <- list(rep(c("a", "b"), 5L), rep(c("a", "a", "b", "b"), 3L))
+  set.seed(14)
+  expect_error(
+    boot_mc(paths, R = 20L, sim = "ordinary", statistic = function(x) which(x$P["a", ] > 0)),
+    "same components for every fit"
+  )
+})

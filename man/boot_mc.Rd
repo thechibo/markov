@@ -15,7 +15,8 @@ boot_mc(
   order = 1L,
   states = NULL,
   parallel = c("no", "multicore", "snow"),
-  ncpus = 1L
+  ncpus = 1L,
+  constraints = NULL
 )
 }
 \arguments{
@@ -54,6 +55,9 @@ this argument for \code{"multinomial"} and \code{"ordinary"}.}
 \item{parallel, ncpus}{Parallel mode (\code{"no"}, \code{"multicore"}, or \code{"snow"})
 and positive integer worker count passed to \code{\link[boot:boot]{boot::boot()}}. Defaults to
 sequential execution. Use \code{\link[=set.seed]{set.seed()}} before calling for reproducibility.}
+
+\item{constraints}{Optional named character matrix of transition constraints,
+as in \code{\link[=fit]{fit()}}. The original fit and every replicate use the same matrix.}
 }
 \value{
 A list with \code{summary}, a data frame giving the statistic label
@@ -69,10 +73,10 @@ Estimate uncertainty in transition probabilities or other statistics of a
 finite, time-homogeneous Markov chain using \code{\link[boot:boot]{boot::boot()}}.
 }
 \details{
-The original estimate divides each transition count by the number
-of departures from its state or history. Counts are pooled across paths,
-with path boundaries preserved. All replicates use the same order and
-the same state or history labels as the original fit.
+Counts are pooled across paths with path boundaries preserved.
+All replicates use the same order and state or history labels as the
+original fit. Without constraints, the estimate divides each transition
+count by the number of departures from its state or history.
 \itemize{
 \item \code{"parametric"} simulates one replacement path for each observed path
 from the original-data fit, using the original lengths and the chosen
@@ -90,9 +94,10 @@ This applies Efron's ordinary bootstrap at the trajectory level.
 For custom statistics, the fitted chain's initial distribution is the
 empirical distribution of the starts in the corresponding dataset.
 The multinomial method uses the original empirical initial distribution.
-Parametric resampling and custom statistics require every fitted state
-or history to have at least one departure in the original data.
-In a replicate, a row with no departures is \code{NA}. The default statistic
+For unrestricted fits, parametric resampling and custom statistics require
+every fitted state or history to have at least one original departure.
+In a replicate with an unrestricted fit, a row with no departures is \code{NA}.
+The default statistic
 retains the estimates in the other rows. A custom statistic receives
 only complete fits, with \code{NA} recorded for every component if any row
 cannot be fitted. Intervals use finite replicates and require at least
@@ -100,6 +105,14 @@ two per component and a finite original-data estimate. A warning reports
 the number of replicates with any non-finite component. No smoothing is
 applied, so a fitted zero cannot
 generate a positive count under model-based resampling.
+
+With \code{constraints}, the parametric and multinomial methods sample from
+the constrained transition matrix. All three methods refit using the same
+constraints. A row with no departures is estimable if the constraints and
+other observations identify it. A replicate with multiple maximizers
+contributes \code{NA} for every component. Numerical solver errors propagate.
+Binding constraints at the true parameter can change the sampling law,
+so the usual bootstrap interval coverage need not hold on a boundary.
 
 With \eqn{\alpha=1-\mathrm{level}} and bootstrap quantiles \eqn{q_L,q_U}
 at \eqn{\alpha/2} and \eqn{1-\alpha/2}, the percentile interval is
@@ -120,6 +133,9 @@ boot_mc(x, R = 30, sim = "multinomial", type = c("basic", "normal"))$summary
 paths <- sim(c(120L, 135L, 150L), fit(x))
 boot_mc(paths, statistic = function(mc) c(p_ab = mc$P["a", "b"]),
         R = 30, sim = "ordinary")$summary
+
+constraints <- rbind(a = c(a = NA, b = "p"), b = c(a = "p", b = NA))
+boot_mc(x, R = 20, constraints = constraints)$summary
 }
 \references{
 Efron, B. (1979). Bootstrap methods: Another look at the jackknife.
@@ -131,7 +147,7 @@ state Markov chain. \emph{Sankhya, Series A}, 51(2), 178--191.
 
 Fuh, C.-D. (1989). \emph{The Bootstrap Method for Markov Chains}.
 PhD dissertation, Iowa State University, 9038.
-\url{https://lib.dr.iastate.edu/rtd/9038}.
+\doi{10.31274/RTD-180813-11210}.
 
 Basawa, I. V., Green, T. A., McCormick, W. P., and Taylor, R. L. (1990).
 Asymptotic bootstrap validity for finite Markov chains.
@@ -150,5 +166,6 @@ Davison, A. C., and Hinkley, D. V. (1997).
 Chapter 5. \doi{10.1017/CBO9780511802843}.
 }
 \seealso{
-\code{\link[=fit]{fit()}}, \code{\link[=sim]{sim()}}, \code{\link[=trans_counts]{trans_counts()}}, \code{\link[=ci_p]{ci_p()}}, \code{\link[boot:boot.ci]{boot::boot.ci()}}
+\code{\link[=fit]{fit()}}, \code{\link[=sim]{sim()}}, \code{\link[=trans_counts]{trans_counts()}}, \code{\link[=ci_p]{ci_p()}}, \code{\link[=ci_stat]{ci_stat()}},
+\code{\link[=ci_state_prob]{ci_state_prob()}}, \code{\link[boot:boot.ci]{boot::boot.ci()}}
 }

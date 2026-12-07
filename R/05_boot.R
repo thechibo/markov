@@ -29,11 +29,13 @@
 #' @param parallel,ncpus Parallel mode (`"no"`, `"multicore"`, or `"snow"`)
 #'   and positive integer worker count passed to [boot::boot()]. Defaults to
 #'   sequential execution. Use [set.seed()] before calling for reproducibility.
+#' @param constraints Optional named character matrix of transition constraints,
+#'   as in [fit()]. The original fit and every replicate use the same matrix.
 #'
-#' @details The original estimate divides each transition count by the number
-#'   of departures from its state or history. Counts are pooled across paths,
-#'   with path boundaries preserved. All replicates use the same order and
-#'   the same state or history labels as the original fit.
+#' @details Counts are pooled across paths with path boundaries preserved.
+#'   All replicates use the same order and state or history labels as the
+#'   original fit. Without constraints, the estimate divides each transition
+#'   count by the number of departures from its state or history.
 #'
 #'   - `"parametric"` simulates one replacement path for each observed path
 #'     from the original-data fit, using the original lengths and the chosen
@@ -50,9 +52,10 @@
 #'   For custom statistics, the fitted chain's initial distribution is the
 #'   empirical distribution of the starts in the corresponding dataset.
 #'   The multinomial method uses the original empirical initial distribution.
-#'   Parametric resampling and custom statistics require every fitted state
-#'   or history to have at least one departure in the original data.
-#'   In a replicate, a row with no departures is `NA`. The default statistic
+#'   For unrestricted fits, parametric resampling and custom statistics require
+#'   every fitted state or history to have at least one original departure.
+#'   In a replicate with an unrestricted fit, a row with no departures is `NA`.
+#'   The default statistic
 #'   retains the estimates in the other rows. A custom statistic receives
 #'   only complete fits, with `NA` recorded for every component if any row
 #'   cannot be fitted. Intervals use finite replicates and require at least
@@ -60,6 +63,14 @@
 #'   the number of replicates with any non-finite component. No smoothing is
 #'   applied, so a fitted zero cannot
 #'   generate a positive count under model-based resampling.
+#'
+#'   With `constraints`, the parametric and multinomial methods sample from
+#'   the constrained transition matrix. All three methods refit using the same
+#'   constraints. A row with no departures is estimable if the constraints and
+#'   other observations identify it. A replicate with multiple maximizers
+#'   contributes `NA` for every component. Numerical solver errors propagate.
+#'   Binding constraints at the true parameter can change the sampling law,
+#'   so the usual bootstrap interval coverage need not hold on a boundary.
 #'
 #'   With \eqn{\alpha=1-\mathrm{level}} and bootstrap quantiles \eqn{q_L,q_U}
 #'   at \eqn{\alpha/2} and \eqn{1-\alpha/2}, the percentile interval is
@@ -88,7 +99,7 @@
 #'
 #' Fuh, C.-D. (1989). \emph{The Bootstrap Method for Markov Chains}.
 #' PhD dissertation, Iowa State University, 9038.
-#' \url{https://lib.dr.iastate.edu/rtd/9038}.
+#' \doi{10.31274/RTD-180813-11210}.
 #'
 #' Basawa, I. V., Green, T. A., McCormick, W. P., and Taylor, R. L. (1990).
 #' Asymptotic bootstrap validity for finite Markov chains.
@@ -105,7 +116,8 @@
 #' Davison, A. C., and Hinkley, D. V. (1997).
 #' \emph{Bootstrap Methods and Their Application}. Cambridge University Press,
 #' Chapter 5. \doi{10.1017/CBO9780511802843}.
-#' @seealso [fit()], [sim()], [trans_counts()], [ci_p()], [boot::boot.ci()]
+#' @seealso [fit()], [sim()], [trans_counts()], [ci_p()], [ci_stat()],
+#'   [ci_state_prob()], [boot::boot.ci()]
 #' @examples
 #' x <- rep(c("a", "a", "b", "a", "b", "b"), 25)
 #' set.seed(34)
@@ -115,12 +127,16 @@
 #' paths <- sim(c(120L, 135L, 150L), fit(x))
 #' boot_mc(paths, statistic = function(mc) c(p_ab = mc$P["a", "b"]),
 #'         R = 30, sim = "ordinary")$summary
+#'
+#' constraints <- rbind(a = c(a = NA, b = "p"), b = c(a = "p", b = NA))
+#' boot_mc(x, R = 20, constraints = constraints)$summary
 #' @export
 boot_mc <- function(x, statistic = NULL, R = 999L,
                     sim = c("parametric", "multinomial", "ordinary"),
                     initial = "realized", type = "percentile", level = 0.95,
                     order = 1L, states = NULL,
-                    parallel = c("no", "multicore", "snow"), ncpus = 1L) {
+                    parallel = c("no", "multicore", "snow"), ncpus = 1L,
+                    constraints = NULL) {
   sim <- match.arg(sim)
   type <- unique(match.arg(type, c("percentile", "basic", "normal"), several.ok = TRUE))
   parallel <- match.arg(parallel)
@@ -142,28 +158,54 @@ boot_mc <- function(x, statistic = NULL, R = 999L,
   }
   if (!is.null(statistic)) statistic <- match.fun(statistic)
 
+  if (!is.null(constraints)) {
+    validate_constraint_matrix(constraints)
+    if (is.null(states)) states <- colnames(constraints)
+  }
   paths <- transition_paths(x, states, order)
-  histories <- paths$states
+  spec <- if (!is.null(constraints)) transition_constraint_spec(paths, states, order, constraints)
+  histories <- if (is.null(spec)) paths$states else spec$histories
   indices <- boot_mc_indices(paths, histories)
-  if (!length(indices$edge)) stop("At least one observed transition is required.", call. = FALSE)
+  if (is.null(spec) && !length(indices$edge)) {
+    stop("At least one observed transition is required.", call. = FALSE)
+  }
   if (sim == "ordinary" && length(indices$start) < 2L) {
     stop("Ordinary resampling requires at least two independent paths.", call. = FALSE)
   }
   data <- boot_mc_counts(indices$edge, indices$start, histories)
-  P <- boot_mc_matrix(data)
-  complete <- !anyNA(P)
-  if (!complete && (sim == "parametric" || !is.null(statistic))) {
-    stop("Every fitted state or history needs an observed departure for parametric resampling or a custom statistic.",
-         call. = FALSE)
+  if (is.null(spec)) {
+    P <- boot_mc_matrix(data)
+    model <- NULL
+    if (sim == "parametric" || !is.null(statistic)) {
+      if (anyNA(P)) {
+        stop("Every fitted state or history needs an observed departure for parametric resampling or a custom statistic.",
+             call. = FALSE)
+      }
+      model <- boot_mc_model(data, P, order)
+    }
+  } else {
+    model <- boot_mc_constrained_model(data, order, spec)
+    P <- model$P
   }
 
+  if (!is.null(spec) || !is.null(statistic)) {
+    refit <- boot_mc_refitter(data, model, order, spec)
+  }
   if (is.null(statistic)) {
-    evaluate <- function(d) as.vector(t(boot_mc_matrix(d)))
+    evaluate <- if (is.null(spec)) {
+      function(d) as.vector(t(boot_mc_matrix(d)))
+    } else {
+      function(d) {
+        fitted <- refit(d)
+        if (is.null(fitted)) return(rep(NA_real_, length(P)))
+        as.vector(t(fitted$P))
+      }
+    }
     labels <- data.frame(from = rep(histories, each = length(histories)),
                          to = rep(histories, times = length(histories)))
     component_names <- make.unique(paste(labels$from, labels$to, sep = " -> "))
   } else {
-    evaluate <- boot_mc_statistic(statistic, data, P, order)
+    evaluate <- boot_mc_statistic(statistic, data, model, refit)
     component_names <- names(evaluate(data))
     labels <- data.frame(statistic = component_names)
   }
@@ -179,7 +221,6 @@ boot_mc <- function(x, statistic = NULL, R = 999L,
     result <- boot::boot(ids, by_path, R, sim = "ordinary", parallel = parallel, ncpus = ncpus)
   } else {
     if (sim == "parametric") {
-      model <- boot_mc_model(data, P, order)
       starts <- boot_mc_starts(initial, model, histories[indices$start])
       settings <- list(model = model, initial = starts, sizes = paths$widths + (order - 1L),
                        order = order, histories = histories)
@@ -226,6 +267,27 @@ boot_mc_model <- function(data, P, order) {
   MarkovChain(initial, P, order = order)
 }
 
+boot_mc_constrained_model <- function(data, order, spec) {
+  counts <- data[, seq_len(nrow(data)), drop = FALSE]
+  estimated <- fit_constrained_transitions(counts, spec)
+  set_constraint_df(boot_mc_model(data, estimated$P, order), estimated$df)
+}
+
+boot_mc_refitter <- function(data, model, order, spec) {
+  if (is.null(spec)) {
+    return(function(d) {
+      P <- boot_mc_matrix(d)
+      if (anyNA(P)) return(NULL)
+      boot_mc_model(d, P, order)
+    })
+  }
+  function(d) {
+    if (identical(d, data)) return(model)
+    tryCatch(boot_mc_constrained_model(d, order, spec),
+             markov_unidentified_fit = function(e) NULL)
+  }
+}
+
 boot_mc_starts <- function(initial, model, realized) {
   histories <- get_histories(model)
   if (is.numeric(initial) || is.complex(initial)) return(sim_start_prob(initial, histories))
@@ -256,13 +318,13 @@ boot_mc_multinomial <- function(data, P) {
   data
 }
 
-boot_mc_statistic <- function(statistic, data, P, order) {
+boot_mc_statistic <- function(statistic, data, model, refit) {
   check_result <- function(value) {
     if (!is.numeric(value) || is.complex(value) || !is.null(dim(value)) || !length(value)) {
       stop("`statistic` must return a nonempty numeric vector.", call. = FALSE)
     }
   }
-  original <- statistic(boot_mc_model(data, P, order))
+  original <- statistic(model)
   check_result(original)
   labels <- names(original)
   if (!is.null(labels) && (anyNA(labels) || any(!nzchar(labels)) || anyDuplicated(labels))) {
@@ -272,9 +334,9 @@ boot_mc_statistic <- function(statistic, data, P, order) {
   names(original) <- component_names
   function(d) {
     if (identical(d, data)) return(original)
-    P <- boot_mc_matrix(d)
-    if (anyNA(P)) return(setNames(rep(NA_real_, length(original)), component_names))
-    value <- statistic(boot_mc_model(d, P, order))
+    model <- refit(d)
+    if (is.null(model)) return(setNames(rep(NA_real_, length(original)), component_names))
+    value <- statistic(model)
     check_result(value)
     if (length(value) != length(original) || !setequal(names(value), labels)) {
       stop("`statistic` must return the same components for every fit.", call. = FALSE)
