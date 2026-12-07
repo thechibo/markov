@@ -7,7 +7,7 @@
 stat(x, ...)
 }
 \arguments{
-\item{x}{A valid \code{MarkovChain} or \code{StochMat} object.}
+\item{x}{A square transition matrix, a \code{StochMat}, or a \code{MarkovChain}.}
 
 \item{...}{Additional arguments passed to methods. Currently unused.}
 }
@@ -23,6 +23,9 @@ For a transition matrix \eqn{P}, a stationary distribution \eqn{\pi}
 satisfies \deqn{\pi^\top P = \pi^\top,\qquad \sum_i \pi_i = 1,\ \pi_i \ge 0.}
 For a \code{MarkovChain}, both components are validated and the stationary
 distribution depends only on the transition matrix.
+A plain matrix is checked using the same probability and state-name rules
+as \code{\link[=StochMat]{StochMat()}}. Supply the matrix directly when only the transition
+probabilities are available.
 
 If the chain has a single closed communicating class, the stationary
 distribution is unique (though the chain may be periodic). If there are
@@ -43,19 +46,19 @@ stationary distributions of the corresponding recurrent classes.
 }
 \section{Numerical underflow}{
 
-Products of very small transition probabilities can underflow during
-elimination. A positive stationary probability can then be reported as
-zero, even if that probability alone is representable in double precision.
-In an irreducible chain, every state has positive stationary probability.
-An apparent zero in that setting can lead to nonfinite covariance estimates
-from \code{\link[=vcov_p]{vcov_p()}} and functions that use the same stationary weights.
+The solver retries the GTH calculation in log space when it detects
+a risk of underflow in intermediate arithmetic. It converts the final
+probabilities back to double precision. True probabilities below the
+representable range can still round to zero, which can lead to nonfinite
+covariance estimates from \code{\link[=vcov_p]{vcov_p()}}.
 
 In this example, the stationary weight of state 3 is \code{p / (1 + p)}.
-An intermediate product of two probabilities of size \code{p} can round to zero.
+The log-space retry preserves this probability even when the intermediate
+product of two probabilities of size \code{p} would round to zero.
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{p <- 1e-200
 rare <- StochMat(rbind(c(1 - p, p, 0), c(1 - p, 0, p), c(0, p, 1 - p)))
-stat(rare)
+stat(rare)[3L]
 }\if{html}{\out{</div>}}
 }
 
@@ -103,5 +106,5 @@ Regenerative Analysis and Steady State Distributions for Markov Chains.
 \doi{10.1287/opre.33.5.1107}
 }
 \seealso{
-\code{\link[=MarkovChain]{MarkovChain()}}, \code{\link[=sim]{sim()}}, \code{\link[=fit]{fit()}}
+\code{\link[=ci_stat]{ci_stat()}}, \code{\link[=MarkovChain]{MarkovChain()}}, \code{\link[=sim]{sim()}}, \code{\link[=fit]{fit()}}
 }

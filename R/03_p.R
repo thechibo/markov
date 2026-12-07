@@ -17,14 +17,18 @@
 #'
 #' @param p Numeric probability row vector \eqn{p_{i\bullet}}. Should be
 #'   non-negative and sum to 1 (row of a row-stochastic transition matrix).
+#' @param stationary Stationary probability of the origin state. The default
+#'   of one returns the unscaled multinomial covariance.
 #'
 #' @details
 #' This matrix is the covariance matrix of a single multinomial trial with
-#' category-probability vector \eqn{p_{i\bullet}}. It also forms the
-#' \eqn{i}-th diagonal block of the asymptotic covariance matrix of the
-#' empirical transition-probability MLE \eqn{\widehat{\mathbf P}(n)}.
+#' category-probability vector \eqn{p_{i\bullet}} when `stationary = 1`.
+#' For a positive stationary probability \eqn{\pi_i}, it returns
+#' \eqn{\Lambda_i / \pi_i}, the \eqn{i}-th diagonal block of the asymptotic
+#' covariance matrix of the empirical transition-probability MLE.
+#' A stationary probability that underflows to zero gives nonfinite entries.
 #'
-#' The \eqn{(j,k)} entry of the matrix is
+#' The \eqn{(j,k)} entry before stationary scaling is
 #' \deqn{
 #'   \Lambda_i(j,k)
 #'   =
@@ -39,12 +43,14 @@
 #' @seealso [vcov_p()]
 #'
 #' @keywords internal
-lambda_block <- function(p) {
-  block <- -tcrossprod(as.numeric(p))
+lambda_block <- function(p, stationary = 1) {
+  p <- as.numeric(p)
+  # Scale before multiplying so rare products can survive division by pi.
+  if (stationary > 0) p <- p / sqrt(stationary)
+  block <- -tcrossprod(p)
   diag(block) <- 0
-  # The diagonal is p[j] times the total probability of the other states.
   diag(block) <- -rowSums(block)
-  block
+  if (stationary == 0) block / stationary else block
 }
 
 #' @title Asymptotic Variance–Covariance of the Transition Probability Vector
@@ -107,10 +113,9 @@ lambda_block <- function(p) {
 #' }
 #' @section Numerical underflow:
 #' Each row's covariance block is divided by its stationary probability.
-#' If a positive stationary probability rounds to zero during the calculation
-#' described in [stat()], the corresponding covariance entries can be `Inf`
-#' or `NaN`. Check for nonfinite entries before using covariance estimates
-#' from chains with transitions of extreme magnitude.
+#' A stationary probability below the representable range can round to
+#' zero even after the log-space retry in [stat()]. Dividing by a zero or
+#' very small stationary probability can produce nonfinite covariance entries.
 #'
 #' @return
 #' A numeric block-diagonal matrix of dimension \eqn{s^2 \times s^2},
@@ -154,7 +159,17 @@ vcov_p.StochMat <- function(x, ...) {
 }
 
 vcov_p_validated <- function(x, ...) {
-  as.matrix(transition_covariance_sparse(x))
+  stationary <- stationary_for_covariance(x)
+  if (identical(class(x), c("StochMat", "matrix")) && is.double(x)) {
+    return(.Call(C_transition_covariance, x, stationary))
+  }
+  s <- nstates(x)
+  covariance <- matrix(0, s^2, s^2)
+  for (i in seq_len(s)) {
+    indices <- (i - 1L) * s + seq_len(s)
+    covariance[indices, indices] <- lambda_block(x[i, ], stationary[i])
+  }
+  covariance
 }
 
 
@@ -167,8 +182,12 @@ vcov_p.default <- function(x, ...) {
   )
 }
 
-stationary_for_covariance <- function(x) {
-  if (length(mc_classes_validated(x)) != 1L) {
+stationary_for_covariance <- function(x, inference = TRUE) {
+  if (inference && !is.null(attr(x, "constraint_df", exact = TRUE))) {
+    stop("The existing asymptotic covariance methods require an unrestricted fit.",
+         call. = FALSE)
+  }
+  if (!is_irreducible_validated(x)) {
     stop("The Markov Chain must be irreducible.", call. = FALSE)
   }
   stat_on_closed_class(x, get_histories(x))
@@ -176,7 +195,7 @@ stationary_for_covariance <- function(x) {
 
 transition_covariance_sparse <- function(x, stationary = stationary_for_covariance(x)) {
   blocks <- lapply(seq_len(nstates(x)), function(i) {
-    lambda_block(x[i, ]) / stationary[i]
+    lambda_block(x[i, ], stationary[i])
   })
   Matrix::bdiag(blocks)
 }
@@ -220,7 +239,10 @@ transition_covariance_sparse <- function(x, stationary = stationary_for_covarian
 ci_p <- function(x, n, level = 0.95) {
   validate_ci_parameters(n, level)
   P <- mc_matrix(x)
-  transition_ci(P, diag(vcov_p(x)), n, level)
+  standard <- identical(class(P), c("StochMat", "matrix")) &&
+    (identical(class(x), class(P)) || identical(class(x), c("MarkovChain", "list")))
+  covariance <- if (standard) vcov_p_validated(P) else vcov_p(x)
+  transition_ci(P, diag(covariance), n, level)
 }
 
 transition_ci <- function(P, variance, n, level) {

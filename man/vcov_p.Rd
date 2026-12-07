@@ -81,10 +81,9 @@ where
 \section{Numerical underflow}{
 
 Each row's covariance block is divided by its stationary probability.
-If a positive stationary probability rounds to zero during the calculation
-described in \code{\link[=stat]{stat()}}, the corresponding covariance entries can be \code{Inf}
-or \code{NaN}. Check for nonfinite entries before using covariance estimates
-from chains with transitions of extreme magnitude.
+A stationary probability below the representable range can round to
+zero even after the log-space retry in \code{\link[=stat]{stat()}}. Dividing by a zero or
+very small stationary probability can produce nonfinite covariance entries.
 }
 
 \examples{

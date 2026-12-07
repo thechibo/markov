@@ -58,8 +58,9 @@
 #' }
 #' and \eqn{\otimes} denotes the Kronecker product.
 #'
-#' The one-step covariance matrix \eqn{\Sigma_{\mathbf p}} is computed by
-#' [vcov_p()].
+#' The one-step covariance \eqn{\Sigma_{\mathbf p}} has the row blocks
+#' described in [vcov_p()]. The calculation propagates a factor of each
+#' block through the corresponding columns of \eqn{M_k}.
 #'
 #' @return
 #' A numeric matrix of dimension \eqn{s^2 \times s^2} containing
@@ -113,14 +114,38 @@ vcov_pk_validated <- function(x, k, ...) {
     return(method(x))
   }
 
-  Gamma <- transition_covariance_sparse(x)
+  stationary <- stationary_for_covariance(x)
   s <- nstates(x)
-  Pk <- Ppower(x, 0:(k - 1L))
-  Mk <- matrix(0, s ^ 2, s ^ 2)
-  for (i in seq_len(k)) {
-    Mk <- Mk + fastmatrix::kronecker.prod(Pk[[i]], t(Pk[[k - i + 1L]]))
+  powers <- Ppower(x, 0:(k - 1L))
+  if (all(stationary > 0) && identical(class(x), c("StochMat", "matrix")) && is.double(x)) {
+    return(tcrossprod(.Call(C_power_covariance, x, stationary, powers, FALSE)))
   }
-  tcrossprod(as.matrix(Mk %*% Gamma), Mk)
+  right_powers <- lapply(rev(powers), t)
+
+  if (any(stationary == 0)) {
+    # Preserve the nonfinite covariance from the explicit formula if a
+    # stationary probability is too small to represent in double precision.
+    Gamma <- transition_covariance_sparse(x, stationary)
+    Mk <- matrix(0, s^2, s^2)
+    for (j in seq_len(k)) {
+      Mk <- Mk + fastmatrix::kronecker.prod(powers[[j]], right_powers[[j]])
+    }
+    return(tcrossprod(as.matrix(Mk %*% Gamma), Mk))
+  }
+
+  support <- lapply(seq_len(s), function(i) which(x[i, ] > 0))
+  counts <- lengths(support)
+  active <- which(counts > 1L)
+  factor <- matrix(0, s^2, sum(counts[active]))
+  offset <- 0L
+  for (i in active) {
+    destinations <- support[[i]]
+    columns <- offset + seq_along(destinations)
+    factor[, columns] <- pk_factor_block(powers, right_powers, i, destinations,
+                                         x[i, destinations], stationary[i])
+    offset <- offset + counts[i]
+  }
+  tcrossprod(factor)
 }
 
 validate_pk_steps <- function(k) {
@@ -187,27 +212,38 @@ pk_variances <- function(P, k, powers, stationary) {
   s <- nrow(P)
   if (k == 1L) {
     return(as.vector(vapply(seq_len(s), function(i) {
-      diag(lambda_block(P[i, ])) / stationary[i]
+      diag(lambda_block(P[i, ], stationary[i]))
     }, numeric(s))))
   }
 
+  if (all(stationary > 0) && identical(class(P), c("StochMat", "matrix")) && is.double(P)) {
+    return(.Call(C_power_covariance, P, stationary, powers[seq_len(k)], TRUE))
+  }
+  right_powers <- lapply(powers[seq.int(k, 1L)], t)
   variance <- numeric(s^2)
   for (i in seq_len(s)) {
     destinations <- which(P[i, ] > 0)
     if (length(destinations) < 2L) next
-    p <- P[i, destinations]
-    gradient <- matrix(0, s^2, length(destinations))
-    for (j in seq_len(k)) {
-      left <- powers[[j]][, i, drop = FALSE]
-      right <- powers[[k - j + 1L]][destinations, , drop = FALSE]
-      gradient <- gradient + fastmatrix::kronecker.prod(left, t(right))
-    }
-    shifted <- gradient - gradient[, which.max(p)]
-    centered <- shifted - as.numeric(shifted %*% p)
-    weighted <- sweep(centered, 2L, sqrt(p) / sqrt(stationary[i]), "*")
+    weighted <- pk_factor_block(powers, right_powers, i, destinations,
+                                P[i, destinations], stationary[i])
     variance <- variance + rowSums(weighted^2)
   }
   variance
+}
+
+# Propagate one multinomial covariance factor using the corresponding columns
+# of the row-wise Kronecker derivative in Proposition 4.
+pk_factor_block <- function(powers, right_powers, row, destinations, p, stationary) {
+  gradient <- matrix(0, nrow(powers[[1L]])^2, length(destinations))
+  for (j in seq_along(right_powers)) {
+    left <- powers[[j]][, row, drop = FALSE]
+    right <- right_powers[[j]][, destinations, drop = FALSE]
+    gradient <- gradient + fastmatrix::kronecker.prod(left, right)
+  }
+  # Shift by the most likely destination before centering to retain rare effects.
+  shifted <- gradient - gradient[, which.max(p)]
+  centered <- shifted - as.numeric(shifted %*% p)
+  sweep(centered, 2L, sqrt(p) / sqrt(stationary), "*")
 }
 
 #' @title Reference Implementation of the k-Step Asymptotic Covariance Matrix

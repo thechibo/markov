@@ -8,7 +8,7 @@
 #' Computes stationary distribution(s) of a finite-state, time-homogeneous
 #' Markov chain.
 #'
-#' @param x A valid `MarkovChain` or `StochMat` object.
+#' @param x A square transition matrix, a `StochMat`, or a `MarkovChain`.
 #' @param ... Additional arguments passed to methods. Currently unused.
 #'
 #' @details
@@ -16,6 +16,9 @@
 #' satisfies \deqn{\pi^\top P = \pi^\top,\qquad \sum_i \pi_i = 1,\ \pi_i \ge 0.}
 #' For a `MarkovChain`, both components are validated and the stationary
 #' distribution depends only on the transition matrix.
+#' A plain matrix is checked using the same probability and state-name rules
+#' as [StochMat()]. Supply the matrix directly when only the transition
+#' probabilities are available.
 #'
 #' If the chain has a single closed communicating class, the stationary
 #' distribution is unique (though the chain may be periodic). If there are
@@ -34,20 +37,20 @@
 #'   stationary distributions of the corresponding recurrent classes.
 #' }
 #' @section Numerical underflow:
-#' Products of very small transition probabilities can underflow during
-#' elimination. A positive stationary probability can then be reported as
-#' zero, even if that probability alone is representable in double precision.
-#' In an irreducible chain, every state has positive stationary probability.
-#' An apparent zero in that setting can lead to nonfinite covariance estimates
-#' from [vcov_p()] and functions that use the same stationary weights.
+#' The solver retries the GTH calculation in log space when it detects
+#' a risk of underflow in intermediate arithmetic. It converts the final
+#' probabilities back to double precision. True probabilities below the
+#' representable range can still round to zero, which can lead to nonfinite
+#' covariance estimates from [vcov_p()].
 #'
 #' In this example, the stationary weight of state 3 is `p / (1 + p)`.
-#' An intermediate product of two probabilities of size `p` can round to zero.
+#' The log-space retry preserves this probability even when the intermediate
+#' product of two probabilities of size `p` would round to zero.
 #'
 #' ```r
 #' p <- 1e-200
 #' rare <- StochMat(rbind(c(1 - p, p, 0), c(1 - p, 0, p), c(0, p, 1 - p)))
-#' stat(rare)
+#' stat(rare)[3L]
 #' ```
 #'
 #' @return
@@ -59,7 +62,7 @@
 #' \emph{Operations Research}, 33(5), 1107--1116.
 #' \doi{10.1287/opre.33.5.1107}
 #'
-#' @seealso [MarkovChain()], [sim()], [fit()]
+#' @seealso [ci_stat()], [MarkovChain()], [sim()], [fit()]
 #'
 #' @inherit MarkovChain examples
 #'
@@ -80,12 +83,43 @@ stat.StochMat <- function(x, ...) {
   stat_validated(validate_StochMat(x), ...)
 }
 
+#' @export
+stat.matrix <- function(x, ...) {
+  dims <- dim(x)
+  labels <- dimnames(x)
+  states <- labels[[1L]]
+  if (!is.double(x) || is.object(x) || dims[1L] == 0L || dims[1L] != dims[2L] ||
+      !is.null(attr(x, "order", exact = TRUE)) || is.null(states) ||
+      !identical(states, labels[[2L]]) || anyNA(states) || any(states == "") ||
+      anyDuplicated(states) || any(!is.finite(x)) || any(x < 0) ||
+      any(rowSums(x) != 1)) {
+    return(stat_validated(StochMat(x), ...))
+  }
+
+  ids <- .Call(C_class_ids, x)
+  class_ids <- unique(ids)
+  if (length(class_ids) != 1L) {
+    return(stat_from_class_ids(new_StochMat(x), ids, class_ids))
+  }
+
+  pi <- stationary_gth_checked(x)
+  total <- sum(pi)
+  if (total != 1) pi <- pi / total
+  structure(pi, names = states, class = c("StochVec", "numeric"))
+}
+
 stat_validated <- function(x, ...) {
-  # Find extremals (stationary distributions for each recurrent class)
-  closed_classes <- Filter(
-    function(states) is_closed_class(x, states),
-    mc_classes_validated(x)
-  )
+  ids <- mc_class_ids(x)
+  stat_from_class_ids(x, ids, unique(ids))
+}
+
+# Find one extremal stationary distribution per closed class.
+stat_from_class_ids <- function(x, ids, class_ids) {
+  if (length(class_ids) == 1L) {
+    states <- get_histories(x)
+    return(stat_on_closed_class(x, states, states))
+  }
+  closed_classes <- mc_class_members(x, ids)[class_ids > 0L]
   extremals <- lapply(closed_classes, function(states) {
     stat_on_closed_class(x, states)
   })
@@ -139,7 +173,7 @@ stat_validated <- function(x, ...) {
 #' arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
 #' See Proposition 7 for the stationary differential and covariance.
 #'
-#' @seealso [stat()], [vcov_p()], [is_irreducible()]
+#' @seealso [ci_stat()], [stat()], [vcov_p()], [is_irreducible()]
 #'
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
@@ -166,7 +200,10 @@ vcov_stat.StochMat <- function(x, ...) {
 }
 
 vcov_stat_validated <- function(x, ...) {
-  pi_vec <- stationary_for_covariance(x)
+  stationary_covariance(x, stationary_for_covariance(x))
+}
+
+stationary_covariance <- function(x, pi_vec) {
   s <- length(pi_vec)
   if (s == 1L) return(matrix(0, 1L, 1L))
 
@@ -177,6 +214,10 @@ vcov_stat_validated <- function(x, ...) {
   G <- matrix(0, s, s)
   G[other, other] <- t(solve_exit_validated(x, states, diag(s - 1L)))
   G <- G - tcrossprod(as.numeric(pi_vec), colSums(G))
+  if (identical(class(x), c("StochMat", "matrix")) && is.double(x) &&
+      all(pi_vec > 0) && all(is.finite(G))) {
+    return(tcrossprod(.Call(C_stationary_factor, x, pi_vec, G)))
+  }
   M <- fastmatrix::kronecker.prod(matrix(pi_vec, nrow = 1L), G)
 
   # Center each multinomial block before applying its covariance weights.
@@ -198,4 +239,41 @@ vcov_stat.default <- function(x, ...) {
     "`x` must be a `MarkovChain` or `StochMat` object.",
     call. = FALSE
   )
+}
+
+#' Confidence Intervals for Stationary Probabilities
+#'
+#' Compute two-sided, pointwise normal-approximation confidence intervals
+#' for the stationary probabilities of a fitted finite-state Markov chain.
+#'
+#' @inheritParams ci_p
+#' @param x A [MarkovChain()] or [StochMat()] containing the unrestricted
+#'   transition matrix estimate from a long trajectory. The chain must be
+#'   irreducible.
+#' @details The estimates come from [stat()]. Standard errors use
+#'   the diagonal of [vcov_stat()] divided by the number of observed
+#'   transitions. For a higher-order chain, the probabilities and intervals
+#'   refer to its histories.
+#' @inheritSection ci_p Pointwise coverage
+#' @return A data frame with `state`, `estimate`, `std.error`, `lower`, and
+#'   `upper`. Rows follow the state or history order of [stat()].
+#' @inherit vcov_stat references
+#' @seealso [stat()], [vcov_stat()], [boot_mc()]
+#' @examples
+#' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
+#' ci_stat(P, n = 1000)
+#' @export
+ci_stat <- function(x, n, level = 0.95) {
+  validate_ci_parameters(n, level)
+  if (identical(class(x), c("StochMat", "matrix")) ||
+      (identical(class(x), c("MarkovChain", "list")) &&
+       identical(class(x$P), c("StochMat", "matrix")))) {
+    P <- mc_matrix(x)
+    estimate <- stationary_for_covariance(P)
+    variance <- diag(stationary_covariance(P, estimate))
+  } else {
+    variance <- diag(vcov_stat(x))
+    estimate <- stat(x)
+  }
+  data.frame(state = names(estimate), norm_ci(estimate, variance, n, level))
 }

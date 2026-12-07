@@ -73,6 +73,35 @@ test_that("vcov_p() stays finite for a representable rare stationary state", {
   expect_true(all(is.finite(vcov_p(P))))
 })
 
+test_that("GTH recovers rare masses lost by intermediate underflow", {
+  for (p in c(1e-160, 1e-200)) {
+    P <- make_stoch_mat(c(1 - p, p, 0,
+                         1 - p, 0, p,
+                         0, p, 1 - p), c("A", "B", "C"))
+    expected <- p / (1 + p)
+    for (states in list(c("A", "B", "C"), c("C", "A", "B"))) {
+      reordered <- StochMat(P[states, states])
+      observed <- stat(reordered)
+      expect_identical(names(observed), states)
+      expect_equal(as.numeric(observed[c("B", "C")]) / expected, c(1, 1),
+                   tolerance = 1e-12)
+      expect_equal(as.numeric(stat_on_class(reordered, rev(states))[c("B", "C")]) /
+                     expected, c(1, 1), tolerance = 1e-12)
+    }
+    expect_true(all(is.finite(vcov_p(P))))
+    expect_equal(unname(rec_mean(P)[c("B", "C")]) * expected, c(1, 1),
+                 tolerance = 1e-12)
+  }
+})
+
+test_that("GTH returns zero for a stationary mass below the double range", {
+  p <- 1e-200
+  P <- make_stoch_mat(c(1 - p, p, 0, 1 - p, 0, p, 0, 1, 0), c("A", "B", "C"))
+  observed <- stat(P)
+  expect_equal(observed[["B"]] / (p / (1 + p^2)), 1, tolerance = 1e-12)
+  expect_identical(observed[["C"]], 0)
+})
+
 test_that("covariance functions handle small transition rates", {
   a <- 1e-8
   b <- 2e-8
@@ -217,4 +246,38 @@ test_that("vcov_stat() accepts a StochMat object as documented", {
   P <- make_stoch_mat(c(0.8, 0.2, 0.3, 0.7), c("A", "B"))
   chain <- MarkovChain(a = c("A" = 1, "B" = 0), P = P)
   expect_equal(vcov_stat(P), vcov_stat(chain), tolerance = 1e-12)
+})
+
+test_that("stat() accepts ordinary matrices with StochMat validation rules", {
+  states <- c("B", "A")
+  P <- matrix(c(.75, .25, .50, .50), 2L, byrow = TRUE,
+              dimnames = list(states, states))
+  expect_identical(stat(P), stat(StochMat(P)))
+  expect_identical(stat(unname(P)), stat(StochMat(unname(P))))
+
+  near <- P
+  near[1, 1] <- near[1, 1] + 5e-13
+  expect_identical(stat(near), stat(StochMat(near)))
+  expect_warning(clipped <- stat(matrix(c(1, -1e-18, .5, .5), 2L, byrow = TRUE)),
+                 "Tiny negative entries")
+  expect_equal(as.numeric(clipped), c(1, 0))
+
+  expect_error(stat(matrix(1, 1L, 2L)), "square matrix")
+  expect_error(stat(matrix(NA_real_, 1L, 1L)), "finite and non-missing")
+  expect_error(stat(matrix(.5, 1L, 1L)), "Row values must sum")
+  colnames(P) <- rev(states)
+  expect_error(stat(P), "Row and column names must be identical")
+})
+
+test_that("stat() finds closed classes and preserves rare weights for plain matrices", {
+  states <- c("transient", "closed-b", "closed-a")
+  P <- rbind(c(.5, .5, 0), c(0, 1, 0), c(0, 0, 1))
+  dimnames(P) <- list(states, states)
+  expect_identical(stat(P), stat(StochMat(P)))
+
+  p <- 1e-200
+  P <- rbind(c(1, p, 0), c(1, 0, p), c(0, p, 1))
+  dimnames(P) <- list(states, states)
+  expect_identical(stat(P), stat(StochMat(P)))
+  expect_equal(as.numeric(stat(P)[2:3]) / p, c(1, 1), tolerance = 1e-12)
 })

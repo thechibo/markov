@@ -123,3 +123,25 @@ test_that("vcov_pk() agrees with vcov_pk_sl() for a two-state chain", {
     )
   }
 })
+
+test_that("powered covariance retains rare transitions and deterministic rows", {
+  p <- 1e-200
+  rare <- StochMat(rbind(c(1, p), c(p, 1)))
+  covariance <- vcov_pk(rare, 2L)
+  expect_equal(diag(covariance) / p, rep(8, 4), tolerance = 1e-12)
+  expect_equal(covariance[1, 2] / p, -8, tolerance = 1e-12)
+
+  cycle <- StochMat(rbind(c(0, 1), c(1, 0)))
+  expect_identical(vcov_pk(cycle, 4L), matrix(0, 4L, 4L))
+
+  sparse <- StochMat(rbind(c(0.2, 0.8, 0), c(0, 0, 1), c(0.7, 0.3, 0)))
+  expect_equal(vcov_pk(sparse, 4L), vcov_pk_sl(sparse, 4L), tolerance = 1e-12)
+})
+test_that("uncertainty handles stationary probabilities below the floating-point range", {
+  P <- StochMat(rbind(c(1, 1e-200, 0),
+                     c(1, 0, 1e-200),
+                     c(0.4, 0.6, 0)))
+  expect_identical(as.numeric(stat(P))[3L], 0)
+  expect_true(any(!is.finite(vcov_pk(P, 2L))))
+  expect_error(ci_pk(P, 2L, n = 100L), "finite nonnegative variances")
+})

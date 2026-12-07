@@ -9,6 +9,9 @@ static const R_CallMethodDef call_entries[] = {
     {"C_matrix_power", (DL_FUNC) &markov_matrix_power, 3},
     {"C_scalar_matrix_power", (DL_FUNC) &markov_scalar_matrix_power, 2},
     {"C_operational_curve", (DL_FUNC) &markov_operational_curve, 5},
+    {"C_transition_covariance", (DL_FUNC) &markov_transition_covariance, 2},
+    {"C_stationary_factor", (DL_FUNC) &markov_stationary_factor, 3},
+    {"C_power_covariance", (DL_FUNC) &markov_power_covariance, 4},
     {"C_exit_system", (DL_FUNC) &markov_exit_system, 2},
     {NULL, NULL, 0}
 };

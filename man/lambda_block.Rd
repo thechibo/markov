@@ -4,11 +4,14 @@
 \alias{lambda_block}
 \title{Row-Wise Asymptotic Covariance Block of Transition Probabilities}
 \usage{
-lambda_block(p)
+lambda_block(p, stationary = 1)
 }
 \arguments{
 \item{p}{Numeric probability row vector \eqn{p_{i\bullet}}. Should be
 non-negative and sum to 1 (row of a row-stochastic transition matrix).}
+
+\item{stationary}{Stationary probability of the origin state. The default
+of one returns the unscaled multinomial covariance.}
 }
 \value{
 A numeric matrix of dimension \eqn{s \times s}, where
@@ -27,11 +30,13 @@ transition probabilities from state \eqn{i}.
 }
 \details{
 This matrix is the covariance matrix of a single multinomial trial with
-category-probability vector \eqn{p_{i\bullet}}. It also forms the
-\eqn{i}-th diagonal block of the asymptotic covariance matrix of the
-empirical transition-probability MLE \eqn{\widehat{\mathbf P}(n)}.
+category-probability vector \eqn{p_{i\bullet}} when \code{stationary = 1}.
+For a positive stationary probability \eqn{\pi_i}, it returns
+\eqn{\Lambda_i / \pi_i}, the \eqn{i}-th diagonal block of the asymptotic
+covariance matrix of the empirical transition-probability MLE.
+A stationary probability that underflows to zero gives nonfinite entries.
 
-The \eqn{(j,k)} entry of the matrix is
+The \eqn{(j,k)} entry before stationary scaling is
 \deqn{
   \Lambda_i(j,k)
   =

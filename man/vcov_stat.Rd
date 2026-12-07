@@ -64,5 +64,5 @@ arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
 See Proposition 7 for the stationary differential and covariance.
 }
 \seealso{
-\code{\link[=stat]{stat()}}, \code{\link[=vcov_p]{vcov_p()}}, \code{\link[=is_irreducible]{is_irreducible()}}
+\code{\link[=ci_stat]{ci_stat()}}, \code{\link[=stat]{stat()}}, \code{\link[=vcov_p]{vcov_p()}}, \code{\link[=is_irreducible]{is_irreducible()}}
 }

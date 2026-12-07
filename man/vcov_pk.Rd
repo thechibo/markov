@@ -76,8 +76,9 @@ where
 }
 and \eqn{\otimes} denotes the Kronecker product.
 
-The one-step covariance matrix \eqn{\Sigma_{\mathbf p}} is computed by
-\code{\link[=vcov_p]{vcov_p()}}.
+The one-step covariance \eqn{\Sigma_{\mathbf p}} has the row blocks
+described in \code{\link[=vcov_p]{vcov_p()}}. The calculation propagates a factor of each
+block through the corresponding columns of \eqn{M_k}.
 }
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
