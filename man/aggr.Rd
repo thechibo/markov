@@ -10,7 +10,8 @@ aggr(x, groups, force = FALSE, tol = sqrt(.Machine$double.eps))
 \item{x}{A valid \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}} object.}
 
 \item{groups}{A named list of nonempty character vectors of state names.
-Group names must be unique and nonempty. Every state must occur once.}
+Group names must be unique and nonempty. Every state must occur once.
+For a higher-order chain, partition its histories.}
 
 \item{force}{A single logical value. If TRUE, allow approximate aggregation.}
 
@@ -19,7 +20,7 @@ transition probabilities into groups.}
 }
 \value{
 aggr() returns a \code{\link[=StochMat]{StochMat()}} for a StochMat input or a
-\code{\link[=MarkovChain]{MarkovChain()}} with the initial probabilities summed over each group
+first-order \code{\link[=MarkovChain]{MarkovChain()}} with the initial probabilities summed over each group
 for a MarkovChain input.
 }
 \description{

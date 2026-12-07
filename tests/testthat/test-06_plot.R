@@ -81,3 +81,6 @@ test_that("higher-order fit plots validate starts and allow later unseen histori
   expect_error(plot_fit(chain, list(c("c", "a", "a"), "b")), "Too short: 2")
   expect_error(plot_fit(chain, c("a", "a", "c")), "Starting histories absent.*a-a-c")
 })
+test_that("transition graph requires a scalar label flag", {
+  expect_error(plot(StochMat(diag(2)), labels = NA), "labels.*TRUE or FALSE")
+})

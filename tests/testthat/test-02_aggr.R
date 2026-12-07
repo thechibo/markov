@@ -31,3 +31,15 @@ test_that("approximate aggregation uses stationary or uniform weights", {
   expect_equal(aggr(transient, groups, force = TRUE)["A", "B"], 0.65)
 })
 
+test_that("aggregation partitions the histories of a higher-order chain", {
+  histories <- c("a-b", "b-a")
+  P <- matrix(c(0, 1, 1, 0), 2L, dimnames = list(histories, histories))
+  model <- MarkovChain(setNames(c(1, 0), histories), P, order = 2L)
+  groups <- list(merged = histories)
+  reduced <- aggr(model, groups)
+  expect_identical(attr(reduced, "order", exact = TRUE), 1L)
+  expect_identical(get_state_names(reduced), "merged")
+  expect_identical(as.numeric(reduced$a), 1)
+  expect_identical(as.numeric(reduced$P), 1)
+  expect_error(aggr(model, groups, force = NA), "force.*TRUE or FALSE")
+})

@@ -5,6 +5,7 @@
 #' @inheritParams hitting
 #' @param groups A named list of nonempty character vectors of state names.
 #'   Group names must be unique and nonempty. Every state must occur once.
+#'   For a higher-order chain, partition its histories.
 #' @param force A single logical value. If TRUE, allow approximate aggregation.
 #' @param tol A single finite nonnegative absolute tolerance for comparing
 #'   transition probabilities into groups.
@@ -24,7 +25,7 @@
 #' With `tol = 0`, even differences from floating-point rounding can fail
 #' the check.
 #' @return aggr() returns a [StochMat()] for a StochMat input or a
-#'   [MarkovChain()] with the initial probabilities summed over each group
+#'   first-order [MarkovChain()] with the initial probabilities summed over each group
 #'   for a MarkovChain input.
 #' @references
 #' Kemeny, J. G., and Snell, J. L. (1960). \emph{Finite Markov Chains}.
