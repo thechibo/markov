@@ -39,6 +39,9 @@ validate_StochVec <- function(x, tol = 1e-12) {
   # Set and check the state names
   x <- set_state_names(x)
 
+  if (total == 1 && is.double(x) && identical(class(x), c("StochVec", "numeric"))) {
+    return(x)
+  }
   x / total
 }
 
@@ -158,15 +161,24 @@ validate_StochMat <- function(x, tol = 1e-12) {
   if (!is.numeric(x)) {
     stop("Input must be a numeric matrix.", call. = FALSE)
   }
-  if (anyNA(x) || any(!is.finite(x))) {
+  plain <- is.double(x) && identical(class(x), c("StochMat", "matrix"))
+  if (plain) {
+    limits <- range(x)
+    invalid <- !all(is.finite(limits))
+  } else {
+    invalid <- anyNA(x) || any(!is.finite(x))
+  }
+  if (invalid) {
     stop("All values must be finite and non-missing.", call. = FALSE)
   }
 
-  # Allow tiny negatives from floating point.
-  if (any(x < -1e-16)) {
-    stop("All values must be >= 0 (within numerical tolerance).", call. = FALSE)
+  # Already nonnegative matrices skip the clipping pass.
+  if (!plain || limits[1L] < 0) {
+    if (any(x < -1e-16)) {
+      stop("All values must be >= 0 (within numerical tolerance).", call. = FALSE)
+    }
+    x[x < 0] <- 0
   }
-  x[x < 0] <- 0
 
   # Check the row sums after clipping.
   rs <- rowSums(x)
@@ -184,6 +196,9 @@ validate_StochMat <- function(x, tol = 1e-12) {
   # Set and check the state names
   x <- set_state_names(x)
 
+  if (plain && all(rs == 1)) {
+    return(x)
+  }
   x / rs
 }
 
@@ -272,6 +287,7 @@ print.StochMat <- function(x, digits = getOption("digits"), ...) {
   # drop class for printing but keep dimnames
   y <- unclass(x)
   attr(y, "order") <- NULL
+  attr(y, "constraint_df") <- NULL
   y[] <- signif(y, digits = digits)
   dimnames(y) <- dimnames(x)
 
@@ -313,12 +329,14 @@ validate_MarkovChain <- function(x) {
   if (!inherits(x, "MarkovChain") || !is.list(x)) {
     stop("`x` must be a MarkovChain object.", call. = FALSE)
   }
-  if (length(x) != 2L || !setequal(names(x), c("a", "P"))) {
+  components <- c("a", "P")
+  if (length(x) != 2L ||
+      (!identical(names(x), components) && !setequal(names(x), components))) {
     stop("A Markov Chain must have exactly two elements named 'a' and 'P'.",
          call. = FALSE)
   }
   order <- attr(x, "order", exact = TRUE)
-  order <- if (is.null(order)) 1L else validate_chain_order(order)
+  order <- if (is.null(order) || identical(order, 1L)) 1L else validate_chain_order(order)
   a <- tryCatch(validate_StochVec(x$a), error = function(e) NULL)
   if (is.null(a) || !inherits(x$a, "StochVec")) {
     stop("`a` must be a valid StochVec object.", call. = FALSE)
@@ -327,17 +345,28 @@ validate_MarkovChain <- function(x) {
   if (is.null(P) || !inherits(x$P, "StochMat")) {
     stop("`P` must be a valid StochMat object.", call. = FALSE)
   }
-  if (length(x$a) != nrow(x$P)) {
+  validate_chain_components(x, a, P, order)
+}
+
+# The component constructors and the chain validator both supply checked inputs.
+validate_chain_components <- function(x, a, P, order) {
+  if (length(a) != nrow(P)) {
     stop("The initial distribution and transition matrix must be of compatible dimensions.")
   }
   # Check the state names
-  if (!identical(get_histories(a), get_histories(P))) {
+  a_names <- if (identical(class(a), c("StochVec", "numeric"))) names(a) else get_histories(a)
+  P_names <- if (identical(class(P), c("StochMat", "matrix"))) rownames(P) else get_histories(P)
+  if (!identical(a_names, P_names)) {
     stop("The initial distribution and transition matrix must have identical state names.", call. = FALSE)
   }
   if (order > 1L) validate_history_transitions(P, order)
   component_order <- if (order > 1L) order else NULL
-  attr(a, "order") <- component_order
-  attr(P, "order") <- component_order
+  if (!identical(attr(a, "order", exact = TRUE), component_order)) {
+    attr(a, "order") <- component_order
+  }
+  if (!identical(attr(P, "order", exact = TRUE), component_order)) {
+    attr(P, "order") <- component_order
+  }
   x$a <- a
   x$P <- P
   attr(x, "order") <- order
@@ -466,7 +495,8 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #' get_histories(x2)
 #' print(x2)
 MarkovChain <- function(a, P, order = 1L) {
-  validate_MarkovChain(new_MarkovChain(a, P, order))
+  x <- new_MarkovChain(a, P, order)
+  validate_chain_components(x, x$a, x$P, attr(x, "order", exact = TRUE))
 }
 
 #' @rdname MarkovChain

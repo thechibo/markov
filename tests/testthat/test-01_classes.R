@@ -45,6 +45,28 @@ test_that("StochVec() preserves an existing valid object", {
   expect_false(is.StochVec(as.numeric(x)))
 })
 
+test_that("validation skips division only for normalized double probabilities", {
+  a <- new_StochVec(c(A = 0.25, B = 0.75))
+  P <- new_StochMat(make_test_matrix())
+  expect_identical(validate_StochVec(a), a)
+  expect_identical(validate_StochMat(P), P)
+
+  near <- 1 + 5e-13
+  a_near <- new_StochVec(c(A = 0.25, B = near - 0.25))
+  P_near <- P
+  P_near[1, 1] <- P_near[1, 1] + 5e-13
+  expect_identical(validate_StochVec(a_near), a_near / sum(a_near))
+  expect_identical(validate_StochMat(P_near), P_near / rowSums(P_near))
+
+  expect_type(StochVec(c(A = 1L, B = 0L)), "double")
+  expect_type(StochMat(matrix(1L, 1L, 1L)), "double")
+
+  names(a) <- c("A", "A")
+  colnames(P) <- c("B", "A")
+  expect_error(validate_StochVec(a), "State names must be unique")
+  expect_error(validate_StochMat(P), "Row and column names must be identical")
+})
+
 test_that("print.StochVec() prints a summary and returns invisibly", {
   x <- StochVec(c("A" = 0.4, "B" = 0.6))
   output <- capture.output(returned <- print(x))
@@ -480,4 +502,11 @@ test_that("MarkovChainList() accepts an empty list", {
   observed <- MarkovChainList(list())
   expect_s3_class(observed, "MarkovChainList")
   expect_length(observed, 0)
+})
+test_that("show methods print stochastic vectors, matrices and chains", {
+  x <- MarkovChain(c(1, 0), diag(2L))
+  expect_output(methods::show(x$a), "Stochastic Vector")
+  expect_output(methods::show(x$P), "Stochastic Matrix")
+  expect_output(methods::show(x), "Markov Chain")
+  expect_error(StochVec("1"), "Input must be numeric")
 })
