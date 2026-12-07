@@ -315,6 +315,8 @@ new_MarkovChain <- function(a, P, order = 1L) {
   structure(x, class = c("MarkovChain", "list"), order = order)
 }
 
+#' Normalize a positive scalar Markov order to an integer.
+#' @noRd
 validate_chain_order <- function(order) {
   if (length(order) != 1L || !is.null(dim(order)) || is.complex(order) ||
       !is_positive_integer(order)) {
@@ -349,6 +351,8 @@ validate_MarkovChain <- function(x) {
 }
 
 # The component constructors and the chain validator both supply checked inputs.
+#' Check dimensions and labels of validated probabilities and attach the chain order.
+#' @noRd
 validate_chain_components <- function(x, a, P, order) {
   if (length(a) != nrow(P)) {
     stop("The initial distribution and transition matrix must be of compatible dimensions.")
@@ -373,6 +377,8 @@ validate_chain_components <- function(x, a, P, order) {
   x
 }
 
+#' Check that positive transitions shift each history by one state.
+#' @noRd
 validate_history_transitions <- function(P, order) {
   states <- get_histories(P)
   validate_history_names(states, order)
@@ -390,6 +396,8 @@ validate_history_transitions <- function(P, order) {
 }
 
 # Reuse validation for the package's StochMat class and dispatch on subclasses.
+#' Use the validated implementation for standard StochMat objects and dispatch subclasses.
+#' @noRd
 validated_stochmat_method <- function(P, implementation, generic) {
   if (identical(class(P), c("StochMat", "matrix"))) {
     return(implementation)
@@ -558,6 +566,47 @@ print.MarkovChain <- function(x, digits = getOption("digits"), ...) {
 setMethod("show", "MarkovChain", function(object) {
   print.MarkovChain(object)
 })
+
+#' Summarize a Markov Chain
+#'
+#' @param object A [MarkovChain()] object.
+#' @param x A summary returned by `summary()` for a Markov chain.
+#' @param ... Additional arguments. Currently unused.
+#' @return `summary()` returns a list of class `summary.MarkovChain` with
+#'   `order`, original `states`, `histories`, and lists of
+#'   `recurrent_classes` and `transient_classes`. Classes contain history
+#'   labels. The print method displays this information and returns `x` invisibly.
+#' @seealso [mc_classes()], [get_histories()]
+#' @examples
+#' x <- MarkovChain(c(1, 0), rbind(c(0.7, 0.3), c(0, 1)))
+#' summary(x)
+#' @export
+summary.MarkovChain <- function(object, ...) {
+  object <- validate_MarkovChain(object)
+  ids <- mc_class_ids(object$P)
+  classes <- mc_class_members(object$P, ids)
+  recurrent <- unique(ids) > 0L
+  structure(
+    list(order = attr(object, "order", exact = TRUE),
+         states = get_state_names(object),
+         histories = get_histories(object),
+         recurrent_classes = classes[recurrent],
+         transient_classes = classes[!recurrent]),
+    class = "summary.MarkovChain"
+  )
+}
+
+#' @rdname summary.MarkovChain
+#' @export
+print.summary.MarkovChain <- function(x, ...) {
+  cat("Markov Chain Summary\n")
+  cat("  Order:", x$order, "\n")
+  cat("  States:", paste(x$states, collapse = ", "), "\n")
+  if (x$order > 1L) cat("  Histories:", length(x$histories), "\n")
+  cat("  Recurrent classes:", length(x$recurrent_classes), "\n")
+  cat("  Transient classes:", length(x$transient_classes), "\n")
+  invisible(x)
+}
 
 #' @rdname MarkovChain
 #' @keywords internal

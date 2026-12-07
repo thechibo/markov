@@ -122,6 +122,8 @@ vcov_ftp <- function(x, time, up) {
   as.numeric(variance)
 }
 
+#' Check positive time points for first-entry probabilities.
+#' @noRd
 validate_ftp_time <- function(time, scalar = FALSE) {
   validate_rel_time(time, scalar = scalar)
   if (any(time == 0L)) {

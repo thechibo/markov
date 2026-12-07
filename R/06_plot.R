@@ -15,6 +15,8 @@ trans_edges <- function(x, min_prob = 0) {
   transition_edges(mc_matrix(x), min_prob)
 }
 
+#' Extract labeled transitions that meet the displayed probability threshold.
+#' @noRd
 transition_edges <- function(P, min_prob) {
   if (!is.numeric(min_prob) || length(min_prob) != 1L ||
       !is.null(dim(min_prob)) || !is.finite(min_prob) ||
@@ -56,6 +58,8 @@ plot.StochMat <- function(x, min_prob = 0, labels = TRUE, main = NULL, ...) {
   plot_mc_graph(x, min_prob, labels, main, ...)
 }
 
+#' Draw a transition graph for a validated model or matrix.
+#' @noRd
 plot_mc_graph <- function(x, min_prob, labels, main, ...,
                           xlim = c(-1.65, 1.65), ylim = xlim) {
   P <- mc_matrix(x)
@@ -185,6 +189,8 @@ plot_fit <- function(x, paths, main = "Observed and fitted occupancy",
   invisible(comparison)
 }
 
+#' Compute observed and model-averaged occupancy along independent paths.
+#' @noRd
 occupancy_comparison <- function(P, paths) {
   widths <- paths$widths
   ids <- paths$ids

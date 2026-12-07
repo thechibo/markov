@@ -155,6 +155,8 @@ fit <- function(x, init = "realized", states = NULL, order = 1L,
   model
 }
 
+#' Normalize transition counts, handling origin rows with no departures.
+#' @noRd
 fit_unconstrained_transitions <- function(P, order) {
   labels <- rownames(P)
   rs <- rowSums(P)
@@ -199,6 +201,8 @@ trans_counts <- function(x, states = NULL, order = 1L) {
   count_transitions(transition_paths(x, states, order))
 }
 
+#' Encode observed paths as states or overlapping histories for transition counting.
+#' @noRd
 transition_paths <- function(x, states, order) {
   paths <- observed_paths(x, states)
   if (order == 1L) return(paths)
@@ -219,6 +223,8 @@ transition_paths <- function(x, states, order) {
   encoded
 }
 
+#' Join state labels into histories at the requested starting positions.
+#' @noRd
 history_labels_at <- function(labels, starts, order) {
   components <- lapply(seq_len(order) - 1L, function(offset) {
     labels[starts + offset]
@@ -226,6 +232,8 @@ history_labels_at <- function(labels, starts, order) {
   do.call(paste, c(components, list(sep = "-")))
 }
 
+#' Reject original state labels containing the history delimiter.
+#' @noRd
 validate_history_labels <- function(states) {
   reserved <- grepl("-", states, fixed = TRUE)
   if (any(reserved)) {
@@ -235,12 +243,16 @@ validate_history_labels <- function(states) {
   }
 }
 
+#' Tabulate origin and destination indices within encoded paths.
+#' @noRd
 count_transitions <- function(paths) {
   ids <- factor(paths$ids, levels = seq_along(paths$states),
                 labels = paths$states)
   unclass(table(ids[paths$from], ids[paths$to], dnn = NULL))
 }
 
+#' Validate trajectories and encode states in the requested alphabet order.
+#' @noRd
 observed_paths <- function(x, states = NULL) {
   paths <- if (is.list(x) && is.null(dim(x))) {
     list_trajectory_data(x)
@@ -282,6 +294,8 @@ observed_paths <- function(x, states = NULL) {
   paths
 }
 
+#' Match observed values to model states without losing numeric precision.
+#' @noRd
 match_trajectory_states <- function(values, states, labels, value_labels) {
   if (is.numeric(values) && is.numeric(states)) return(match(values, states))
 
@@ -293,6 +307,8 @@ match_trajectory_states <- function(values, states, labels, value_labels) {
   matched
 }
 
+#' Create distinct character labels for distinct numeric states when extra precision is needed.
+#' @noRd
 trajectory_labels <- function(values) {
   labels <- as.character(values)
   if (is.numeric(values) && !is.complex(values) && anyDuplicated(labels)) {
@@ -301,6 +317,8 @@ trajectory_labels <- function(values) {
   labels
 }
 
+#' Flatten compatible trajectories while retaining their boundaries.
+#' @noRd
 list_trajectory_data <- function(x) {
   valid <- vapply(x, function(path) {
     is.atomic(path) && is.null(dim(path)) && length(path) > 0L

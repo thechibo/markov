@@ -7,6 +7,8 @@
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 # Validate an observed trajectory without coercing its values or attributes.
+#' Check vector or matrix inputs representing ordered observations.
+#' @noRd
 validate_trajectories <- function(x) {
   if (!is.matrix(x) && length(x) < 2) {
     stop("`x` must have length >= 2 to estimate transitions.")
@@ -25,12 +27,16 @@ validate_trajectories <- function(x) {
 }
 
 # Common indexing for one path or matrix rows, without between-path transitions.
+#' Flatten fixed-width paths and retain their boundaries.
+#' @noRd
 trajectory_data <- function(x) {
   values <- if (is.matrix(x)) as.vector(t(x)) else x
   widths <- if (is.matrix(x)) rep.int(ncol(x), nrow(x)) else length(x)
   index_trajectories(values, widths)
 }
 
+#' Index the first observation and within-path pairs for each trajectory.
+#' @noRd
 index_trajectories <- function(values, widths) {
   last <- cumsum(widths)
   first <- last - widths + 1L
@@ -190,6 +196,8 @@ get_state_names.MarkovChain <- function(x, ...) {
   original_state_names(x)
 }
 
+#' Recover original state labels from a chain's state or history names.
+#' @noRd
 original_state_names <- function(x) {
   labels <- get_histories(x)
   order <- attr(x, "order", exact = TRUE)
@@ -228,6 +236,8 @@ get_histories.default <- function(x, ...) {
        call. = FALSE)
 }
 
+#' Split histories into their ordered original state labels.
+#' @noRd
 chain_state_components <- function(x) {
   states <- get_histories(x)
   order <- attr(x, "order", exact = TRUE)
@@ -235,6 +245,8 @@ chain_state_components <- function(x) {
   strsplit(states, "-", fixed = TRUE)
 }
 
+#' Check that labels encode exactly the specified number of states.
+#' @noRd
 validate_history_names <- function(states, order) {
   histories <- strsplit(states, "-", fixed = TRUE)
   malformed <- lengths(histories) != order | grepl("^-|--|-$", states)
@@ -489,12 +501,16 @@ Ppower.matrix <- function(x, k, ...) {
   if (reorder) powers[match(k, exponents)] else powers
 }
 
+#' Check a numeric vector of finite matrix exponents.
+#' @noRd
 validate_power_exponents <- function(k) {
   if (!is.numeric(k) || is.complex(k) || !is.null(dim(k)) || any(!is.finite(k))) {
     stop("`k` must be a numeric vector of finite exponents.", call. = FALSE)
   }
 }
 
+#' Compute requested integer powers with shared intermediate products.
+#' @noRd
 integer_matrix_powers <- function(x, exponents) {
   n <- length(exponents)
   if (n == 1L) return(list(single_matrix_power(x, exponents[1L])))
@@ -529,6 +545,8 @@ integer_matrix_powers <- function(x, exponents) {
   powers
 }
 
+#' Compute one nonnegative integer power by repeated squaring.
+#' @noRd
 single_matrix_power <- function(x, k) {
   if (k == 0) return(diag(nrow(x)))
   power <- NULL
@@ -544,6 +562,8 @@ single_matrix_power <- function(x, k) {
 }
 
 # Evaluate a curve directly from a transition matrix and initial probabilities.
+#' Evaluate availability or reliability directly from a matrix and initial law.
+#' @noRd
 matrix_operational_curve <- function(P, time, up, initial, reliability) {
   if (is.null(initial)) {
     stop("Supply `initial` when `x` is a transition matrix.", call. = FALSE)
@@ -568,6 +588,8 @@ matrix_operational_curve <- function(P, time, up, initial, reliability) {
 }
 
 # Evaluate a P^t b across requested times, reusing the current state vector.
+#' Evaluate weighted transition expectations by advancing across time gaps.
+#' @noRd
 transition_expectations <- function(P, time, initial, weights, stochastic = FALSE) {
   steps <- sort(unique(time))
   gaps <- diff(c(0, steps))

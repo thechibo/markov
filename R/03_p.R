@@ -53,10 +53,10 @@ lambda_block <- function(p, stationary = 1) {
   if (stationary == 0) block / stationary else block
 }
 
-#' @title Asymptotic Variance–Covariance of the Transition Probability Vector
+#' @title Asymptotic Variance-Covariance of the Transition Probability Vector
 #'
 #' @description
-#' Constructs the block-diagonal asymptotic variance–covariance matrix for the
+#' Constructs the block-diagonal asymptotic variance-covariance matrix for the
 #' row-wise vectorization of an empirical transition matrix from an
 #' irreducible finite-state Markov chain.
 #'
@@ -158,6 +158,8 @@ vcov_p.StochMat <- function(x, ...) {
   vcov_p_validated(validate_StochMat(x), ...)
 }
 
+#' Compute the dense one-step transition covariance for a validated matrix.
+#' @noRd
 vcov_p_validated <- function(x, ...) {
   stationary <- stationary_for_covariance(x)
   if (identical(class(x), c("StochMat", "matrix")) && is.double(x)) {
@@ -182,6 +184,8 @@ vcov_p.default <- function(x, ...) {
   )
 }
 
+#' Obtain stationary weights and enforce the inference domain when requested.
+#' @noRd
 stationary_for_covariance <- function(x, inference = TRUE) {
   if (inference && !is.null(attr(x, "constraint_df", exact = TRUE))) {
     stop("The existing asymptotic covariance methods require an unrestricted fit.",
@@ -193,6 +197,8 @@ stationary_for_covariance <- function(x, inference = TRUE) {
   stat_on_closed_class(x, get_histories(x))
 }
 
+#' Assemble the row-wise transition covariance as sparse diagonal blocks.
+#' @noRd
 transition_covariance_sparse <- function(x, stationary = stationary_for_covariance(x)) {
   blocks <- lapply(seq_len(nstates(x)), function(i) {
     lambda_block(x[i, ], stationary[i])
@@ -245,6 +251,8 @@ ci_p <- function(x, n, level = 0.95) {
   transition_ci(P, diag(covariance), n, level)
 }
 
+#' Label normal intervals for row-wise transition probability estimates.
+#' @noRd
 transition_ci <- function(P, variance, n, level) {
   intervals <- norm_ci(as.vector(t(P)), variance, n, level)
   data.frame(from = rep(rownames(P), each = ncol(P)),

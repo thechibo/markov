@@ -80,6 +80,8 @@ aggr <- function(x, groups, force = FALSE, tol = sqrt(.Machine$double.eps)) {
   StochMat(reduced)
 }
 
+#' Check that named groups partition the available states exactly once.
+#' @noRd
 validate_aggr_groups <- function(groups, states) {
   labels <- names(groups)
   if (!is.list(groups) || !is.null(dim(groups)) || !length(groups) ||
@@ -97,6 +99,8 @@ validate_aggr_groups <- function(groups, states) {
   invisible(NULL)
 }
 
+#' Sum each transition row over the destination groups.
+#' @noRd
 block_totals <- function(P, groups) {
   totals <- vapply(groups, function(states) {
     rowSums(P[, states, drop = FALSE])
@@ -105,6 +109,8 @@ block_totals <- function(P, groups) {
          dimnames = list(rownames(P), names(groups)))
 }
 
+#' Check whether within-group rows agree on all group probabilities within tolerance.
+#' @noRd
 equal_group_rows <- function(totals, groups, tol) {
   all(vapply(groups, function(states) {
     block <- totals[states, , drop = FALSE]

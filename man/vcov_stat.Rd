@@ -5,7 +5,7 @@
 \alias{vcov_stat.MarkovChain}
 \alias{vcov_stat.StochMat}
 \alias{vcov_stat.default}
-\title{Asymptotic Variance–Covariance Matrix of the stationary distribution MLE}
+\title{Asymptotic Variance-Covariance Matrix of the stationary distribution MLE}
 \usage{
 vcov_stat(x, ...)
 
@@ -25,7 +25,7 @@ A numeric \eqn{s \times s} matrix, where \eqn{s} is the number of
 states, giving the asymptotic covariance matrix \eqn{\Sigma_\pi}.
 }
 \description{
-Computes the asymptotic variance–covariance matrix of the maximum likelihood
+Computes the asymptotic variance-covariance matrix of the maximum likelihood
 estimator (MLE) of the stationary distribution of an irreducible,
 finite-state Markov chain.
 }

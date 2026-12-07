@@ -56,7 +56,7 @@
 #'
 #' Katz, R. W. (1981). On some criteria for estimating the order of a Markov
 #' chain. \emph{Technometrics}, 23(3), 243--249.
-#' \doi{10.1080/00401706.1981.10486293}.
+#' \doi{10.2307/1267787}.
 #' @seealso [fit()], [trans_counts()], [select_order()]
 #' @examples
 #' path <- c("a", "b", "a", "b", "b", "a", "b", "a")
@@ -86,6 +86,8 @@ logLik.MarkovChain <- function(object, paths, start = NULL, ..., by_path = FALSE
   chain_loglik(object, paths, start)
 }
 
+#' Wrap the conditional log likelihood with parameter and observation counts.
+#' @noRd
 chain_loglik <- function(object, paths, start) {
   score <- conditional_loglik(object, paths, start)
   order <- attr(object, "order", exact = TRUE)
@@ -96,6 +98,8 @@ chain_loglik <- function(object, paths, start) {
             nobs = score$nobs)
 }
 
+#' Count free transition parameters in an unrestricted model of the given order.
+#' @noRd
 chain_df <- function(size, order) {
   size^order * (size - 1)
 }
@@ -169,7 +173,7 @@ BIC.MarkovChain <- function(object, ..., paths, start = NULL) {
 #'
 #' Katz, R. W. (1981). On some criteria for estimating the order of a Markov
 #' chain. \emph{Technometrics}, 23(3), 243--249.
-#' \doi{10.1080/00401706.1981.10486293}.
+#' \doi{10.2307/1267787}.
 #' @examples
 #' path <- rep(c("a", "a", "b", "b"), 20)
 #' result <- select_order(path, max_order = 3)
@@ -208,11 +212,15 @@ select_order <- function(x, max_order = 3L, criterion = c("BIC", "AIC"),
        start = start, nobs = nobs, scores = scores)
 }
 
+#' Check whether an order is a scalar integer including zero.
+#' @noRd
 is_nonnegative_order <- function(order) {
   length(order) == 1L && is.null(dim(order)) && is.numeric(order) &&
     !is.complex(order) && (isTRUE(order == 0) || is_positive_integer(order))
 }
 
+#' Compute maximized conditional log likelihoods on a common set of outcomes.
+#' @noRd
 order_loglik <- function(ids, outcomes, max_order) {
   next_state <- ids[outcomes]
   history <- rep.int(1L, length(outcomes))
@@ -231,6 +239,8 @@ order_loglik <- function(ids, outcomes, max_order) {
   log_lik
 }
 
+#' Assign integer IDs to pairs in order of first appearance.
+#' @noRd
 group_pairs <- function(x, y) {
   if (is.integer(x) && is.integer(y) && !is.object(x) && !is.object(y) &&
       length(x) == length(y) && length(x) <= .Machine$integer.max) {
@@ -240,6 +250,8 @@ group_pairs <- function(x, y) {
   match(pairs, unique(pairs))
 }
 
+#' Score transitions conditional on their histories, optionally pooling by path.
+#' @noRd
 conditional_loglik <- function(object, paths, start, by_path = FALSE) {
   order <- attr(object, "order", exact = TRUE)
   start <- likelihood_start(start, order)
@@ -290,6 +302,8 @@ conditional_loglik <- function(object, paths, start, by_path = FALSE) {
   list(value = value, nobs = nobs)
 }
 
+#' Resolve the first scored observation and ensure enough preceding history.
+#' @noRd
 likelihood_start <- function(start, order) {
   if (is.null(start)) return(order + 1)
   if (length(start) != 1L || !is.null(dim(start)) || is.complex(start) ||
@@ -302,6 +316,8 @@ likelihood_start <- function(start, order) {
   start
 }
 
+#' Score models with a common state alphabet on the same within-path transitions.
+#' @noRd
 criterion_loglik <- function(models, paths, start) {
   models <- lapply(models, validate_MarkovChain)
   alphabet <- get_state_names(models[[1L]])
@@ -325,6 +341,8 @@ criterion_loglik <- function(models, paths, start) {
   scores
 }
 
+#' Return a single information criterion or a table for several models.
+#' @noRd
 criteria_table <- function(scores, criterion, name) {
   values <- vapply(scores, criterion, numeric(1))
   if (length(values) == 1L) return(unname(values))

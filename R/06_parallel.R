@@ -68,6 +68,8 @@ fit_parallel <- function(x, fun, k = 1e3, m = 500, ..., n_workers = 2L) {
   if (k == 1L) results[[1L]] else do.call(c, results)
 }
 
+#' Simulate, refit, and evaluate a functional for one parallel iteration.
+#' @noRd
 estimate_trajectory <- function(i, chain, m, callback, args) {
   order <- attr(chain, "order", exact = TRUE)
   fitted <- fit(sim(m, chain), order = order)

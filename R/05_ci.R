@@ -1,4 +1,6 @@
 # Shared validation and arithmetic for pointwise normal-approximation intervals.
+#' Check the transition count and confidence level for a normal interval.
+#' @noRd
 validate_ci_parameters <- function(n, level) {
   if (!is.numeric(n) || !is.null(dim(n)) || length(n) != 1L ||
       is.na(n) || !is.finite(n) || n <= 0 || n != floor(n)) {
@@ -12,6 +14,8 @@ validate_ci_parameters <- function(n, level) {
   invisible(NULL)
 }
 
+#' Compute pointwise normal intervals from finite estimates and nonnegative variances.
+#' @noRd
 norm_ci <- function(estimate, variance, n, level) {
   if (any(!is.finite(estimate))) {
     stop("Confidence intervals require finite point estimates.", call. = FALSE)

@@ -80,10 +80,10 @@ Henze, N. (1996). Empirical-distribution-function goodness-of-fit tests
 for discrete models. \emph{The Canadian Journal of Statistics},
 24(1), 81--93. \doi{10.2307/3315691}.
 
-Campillo, F., Hervé, D., Raherinirina, A., and Rakotozafy, R. (2014).
+Campillo, F., Herve, D., Raherinirina, A., and Rakotozafy, R. (2014).
 Markov analysis of land use dynamics: A case study in Madagascar.
-\emph{Revue Africaine de Recherche en Informatique et Mathématiques
-Appliquées}, 17, 1--22. \doi{10.46298/arima.1964}.
+\emph{Revue Africaine de Recherche en Informatique et Mathematiques
+Appliquees}, 17, 1--22. \doi{10.46298/arima.1964}.
 }
 \seealso{
 \code{\link[=sojourn_summary]{sojourn_summary()}}, \code{\link[=test_order]{test_order()}}, \code{\link[=fit]{fit()}}, \code{\link[=sim]{sim()}}

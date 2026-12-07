@@ -8,7 +8,7 @@
 \description{
 \if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
 
-This package performs statistical inference on Markov Chains along with reliability indicators.
+Fits and simulates finite, discrete-time Markov chains from one or more observed trajectories. Provides tools for model selection, forecasting, and testing model assumptions. Computes reliability and availability measures with asymptotic and bootstrap confidence intervals.
 }
 \seealso{
 Useful links:
@@ -24,8 +24,8 @@ Useful links:
 Authors:
 \itemize{
   \item Ioannis Oikonomidis \email{goikon@math.uoa.gr} (\href{https://orcid.org/0000-0001-8130-2104}{ORCID})
-  \item Irene Votsi \email{Eirini.Votsi@univ-lorraine.fr} (\href{https://orcid.org/0000-0002-7397-2025}{ORCID})
   \item Samis Trevezas \email{strevezas@math.uoa.gr} (\href{https://orcid.org/0000-0003-2262-8299}{ORCID})
+  \item Irene Votsi \email{Eirini.Votsi@univ-lorraine.fr} (\href{https://orcid.org/0000-0002-7397-2025}{ORCID})
 }
 
 }

@@ -1,3 +1,5 @@
+#' Check the shape and labels of the character constraint matrix.
+#' @noRd
 validate_constraint_matrix <- function(x) {
   if (!is.matrix(x) || any(dim(x) == 0L) ||
       !(is.character(x) || (is.logical(x) && all(is.na(x))))) {
@@ -12,6 +14,8 @@ validate_constraint_matrix <- function(x) {
   }
 }
 
+#' Split the named constraint matrix into fixed probabilities and affine relations.
+#' @noRd
 parse_transition_constraints <- function(x) {
   fixed <- matrix(NA_real_, nrow(x), ncol(x), dimnames = dimnames(x))
   relations <- vector("list", length(x))
@@ -55,6 +59,8 @@ parse_transition_constraints <- function(x) {
   list(fixed = fixed, relations = relations)
 }
 
+#' Tokenize and parse a single affine transition constraint.
+#' @noRd
 parse_affine_constraint <- function(text, number, symbol, invalid) {
   pattern <- paste(number, symbol, "[+*/()-]", "[^\\h\\v]", sep = "|")
   tokens <- regmatches(text, gregexpr(pattern, text, perl = TRUE))[[1L]]
@@ -71,6 +77,8 @@ parse_affine_constraint <- function(text, number, symbol, invalid) {
   constraint_coefficients(expr[[1L]], invalid)
 }
 
+#' Reduce an expression to its constant and named finite coefficients.
+#' @noRd
 constraint_coefficients <- function(expr, invalid) {
   if (is.double(expr) && is.finite(expr)) return(c("(constant)" = expr))
   if (is.symbol(expr)) {
@@ -102,6 +110,8 @@ constraint_coefficients <- function(expr, invalid) {
   result[seq_along(result) == 1L | result != 0]
 }
 
+#' Align constraints with observed states and map higher-order successors to histories.
+#' @noRd
 transition_constraint_spec <- function(paths, states, order, constraints) {
   alphabet <- if (order == 1L) paths$states else trajectory_labels(states)
   if (!setequal(colnames(constraints), alphabet)) {
@@ -139,6 +149,8 @@ transition_constraint_spec <- function(paths, states, order, constraints) {
        available = available, expanded = expanded)
 }
 
+#' Prepare a feasibility system when a specification has linked probabilities.
+#' @noRd
 prepare_constraint_spec <- function(spec) {
   if (any(lengths(spec$relations) > 0L)) {
     spec$linked <- prepare_linked_probabilities(spec$fixed, spec$relations)
@@ -146,6 +158,8 @@ prepare_constraint_spec <- function(spec) {
   spec
 }
 
+#' Fit constrained transition probabilities and expand history rows back to a square matrix.
+#' @noRd
 fit_constrained_transitions <- function(counts, data) {
   fixed <- data$spec$fixed
   if (!is.null(data$expanded)) {
@@ -178,6 +192,8 @@ fit_constrained_transitions <- function(counts, data) {
   result
 }
 
+#' Record model dimension on the transition matrix when it differs from the unrestricted dimension.
+#' @noRd
 set_constraint_df <- function(model, df) {
   if (df != chain_df(length(get_state_names(model)), attr(model, "order", exact = TRUE))) {
     attr(model$P, "constraint_df") <- df
@@ -185,6 +201,8 @@ set_constraint_df <- function(model, df) {
   model
 }
 
+#' Allocate leftover row mass in proportion to counts for free cells.
+#' @noRd
 fit_fixed_probabilities <- function(counts, fixed) {
   free <- is.na(fixed)
   P <- fixed
@@ -216,6 +234,8 @@ fit_fixed_probabilities <- function(counts, fixed) {
   list(P = P, df = sum(pmax(size[remaining > 0] - 1L, 0)))
 }
 
+#' Express the row sums and affine relations as linear equalities in transition probabilities.
+#' @noRd
 constraint_equations <- function(fixed, relations) {
   linked <- which(lengths(relations) > 0L)
   symbols <- unique(unlist(lapply(relations[linked], function(x) names(x)[-1L])))
@@ -253,6 +273,8 @@ constraint_equations <- function(fixed, relations) {
   list(A = A, b = b)
 }
 
+#' Scale the equality system and drop redundant equations after checking consistency.
+#' @noRd
 independent_constraint_rows <- function(A, b) {
   largest <- apply(abs(A), 1L, function(x) max(0, x))
   zero <- largest == 0
@@ -279,6 +301,8 @@ independent_constraint_rows <- function(A, b) {
   list(A = A[keep, , drop = FALSE] * signs, b = b[keep] * signs)
 }
 
+#' Optimize a linear objective over nonnegative probabilities subject to linear equalities.
+#' @noRd
 constraint_linear_program <- function(system, objective, infeasible = FALSE) {
   if (nrow(system$A) == length(objective)) {
     solution <- as.numeric(solve(system$A, system$b))
@@ -319,6 +343,8 @@ constraint_linear_program <- function(system, objective, infeasible = FALSE) {
 
 # The simplex solver can fail at a degenerate feasible basis. Eliminate
 # variables fixed by the equalities and retry on the smaller system.
+#' Retry a failed linear program after eliminating coordinates fixed by the equalities.
+#' @noRd
 constraint_program_on_face <- function(system, objective, infeasible) {
   A <- system$A
   basic <- qr(A, tol = 1e-12)$pivot[seq_len(nrow(A))]
@@ -345,6 +371,8 @@ constraint_program_on_face <- function(system, objective, infeasible) {
   solution
 }
 
+#' Average feasible points to find every coordinate that can be positive.
+#' @noRd
 constraint_face <- function(system, start) {
   # Average feasible points until each attainable coordinate is positive.
   total <- start
@@ -360,6 +388,8 @@ constraint_face <- function(system, start) {
   total / points
 }
 
+#' Find a feasible starting point and the dimension of the linked model.
+#' @noRd
 prepare_linked_probabilities <- function(fixed, relations) {
   equations <- constraint_equations(fixed, relations)
   free <- is.na(fixed)
@@ -379,6 +409,8 @@ prepare_linked_probabilities <- function(fixed, relations) {
   list(system = system, start = start, df = sum(positive) - nrow(system$A))
 }
 
+#' Maximize the conditional likelihood on the feasible face and restore fixed cells.
+#' @noRd
 fit_linked_probabilities <- function(counts, fixed, linked) {
   free <- is.na(fixed)
   start <- linked$start
@@ -399,6 +431,8 @@ fit_linked_probabilities <- function(counts, fixed, linked) {
   list(P = fixed, df = linked$df)
 }
 
+#' Optimize the count-weighted log likelihood and check feasibility and optimality.
+#' @noRd
 maximize_linked_likelihood <- function(system, start, weights) {
   observed <- weights > 0
   if (!any(observed)) return(start)
@@ -439,6 +473,8 @@ maximize_linked_likelihood <- function(system, start, weights) {
   p
 }
 
+#' Check for alternative maximizers after holding observed transition probabilities fixed.
+#' @noRd
 check_linked_identifiability <- function(system, estimate, observed) {
   free <- system$A[, !observed, drop = FALSE]
   if (!ncol(free) || qr(free, tol = 1e-12)$rank == ncol(free)) return(invisible(NULL))

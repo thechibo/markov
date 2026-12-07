@@ -107,6 +107,8 @@ mttf <- function(x, up) {
   mttf_validated(x, up)
 }
 
+#' Compute mean time to failure for a validated chain and operational set.
+#' @noRd
 mttf_validated <- function(x, up) {
   exit_times <- solve_exit_validated(x$P, up, rep(1, length(up)))
   as.numeric(x$a[up] %*% exit_times)
@@ -208,6 +210,8 @@ var_mttf <- function(x, up) {
   var_mttf_validated(x, up)
 }
 
+#' Compute the asymptotic mean time to failure variance from validated inputs.
+#' @noRd
 var_mttf_validated <- function(x, up) {
   r <- length(up)
   vec_ones <- rep(1, r)
@@ -261,6 +265,8 @@ var_mttf_sl <- function(x, up) {
 }
 
 # Evaluate a derivative with respect to the entries of P[up, up].
+#' Apply full-chain multinomial covariance to a derivative restricted to selected states.
+#' @noRd
 restricted_gradient_variance <- function(P, up, gradient,
                                          stationary = stationary_for_covariance(P)) {
   states <- get_histories(P)
@@ -299,6 +305,8 @@ deriv_psi <- function(x, up) {
 
 # Normalize positions and names to the chain's order so that the derivative
 # and covariance mask use the same coordinates.
+#' Validate a proper operational subset and arrange it in transition matrix order.
+#' @noRd
 validate_mttf_up <- function(up, state_names) {
   if (!is.null(dim(up)) || !(is.numeric(up) || is.character(up)) ||
       length(up) == 0L || anyNA(up)) {

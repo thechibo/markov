@@ -155,6 +155,8 @@ sim <- function(m, x, n = 1, initial = NULL) {
   matrix(decoded, nrow = n, ncol = lengths[1L], byrow = TRUE)
 }
 
+#' Validate and align initial probabilities to the simulation histories.
+#' @noRd
 sim_start_prob <- function(initial, labels) {
   if (is.complex(initial) || !is.null(dim(initial)) || length(initial) != length(labels)) {
     stop("`initial` must be a numeric vector with one probability per state or history.",

@@ -1,6 +1,6 @@
 Package: markov
 Title: Discrete Time Markov Chains
-Version: 0.7.0
+Version: 0.7.1
 Authors@R: c(
     person("Ioannis", "Oikonomidis", , "goikon@math.uoa.gr", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-8130-2104")),
@@ -9,8 +9,10 @@ Authors@R: c(
     person("Irene", "Votsi", , "Eirini.Votsi@univ-lorraine.fr ", role = "aut",
            comment = c(ORCID = "0000-0002-7397-2025"))
   )
-Description: This package performs statistical inference on Markov Chains along with
-    reliability indicators.
+Description: Fits and simulates finite, discrete-time Markov chains from one
+    or more observed trajectories. Provides tools for model selection,
+    forecasting, and testing model assumptions. Computes reliability and
+    availability measures with asymptotic and bootstrap confidence intervals.
 License: GPL (>= 3)
 URL: https://thechibo.github.io/markov/
 BugReports: https://github.com/thechibo/markov/issues

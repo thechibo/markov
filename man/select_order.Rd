@@ -71,7 +71,7 @@ information criterion. \emph{Journal of Applied Probability}, 12(3),
 
 Katz, R. W. (1981). On some criteria for estimating the order of a Markov
 chain. \emph{Technometrics}, 23(3), 243--249.
-\doi{10.1080/00401706.1981.10486293}.
+\doi{10.2307/1267787}.
 }
 \seealso{
 \link{logLik.MarkovChain}, \code{\link[=fit]{fit()}}, \code{\link[=trans_counts]{trans_counts()}}

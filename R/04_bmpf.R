@@ -105,6 +105,8 @@ vcov_bmpf <- function(x, time, up) {
 }
 
 # Conditional survival and its derivative with respect to row-wise Q entries.
+#' Propagate conditional survival and optionally differentiate the BMP failure rate.
+#' @noRd
 bmp_survival <- function(x, time, up, derivative = FALSE) {
   r <- length(up)
   mass <- sum(x$a[up])

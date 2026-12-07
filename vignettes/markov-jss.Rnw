@@ -20,13 +20,13 @@ options(prompt = "R> ", continue = "+  ", width = 70, useFancyQuotes = FALSE)
 @
 
 \author{
-  Irene Votsi\\Universit\'e de Lorraine\\LIEC, CNRS
+  Ioannis Oikonomidis\\National and Kapodistrian\\University of Athens
   \And
   Samis Trevezas\\National and Kapodistrian\\University of Athens
   \And
-  Ioannis Oikonomidis\\National and Kapodistrian\\University of Athens
+  Irene Votsi\\Universit\'e de Lorraine\\LIEC, CNRS
 }
-\Plainauthor{Irene Votsi, Samis Trevezas, Ioannis Oikonomidis}
+\Plainauthor{Ioannis Oikonomidis, Samis Trevezas, Irene Votsi}
 \title{\pkg{markov}: An \proglang{R} package for discrete time finite Markov chains}
 \Plaintitle{markov: An R package for discrete time finite Markov chains}
 \Shorttitle{Finite Discrete-Time Markov Chains with \pkg{markov}}

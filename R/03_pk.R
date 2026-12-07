@@ -106,6 +106,8 @@ vcov_pk.StochMat <- function(x, k, ...) {
   vcov_pk_validated(validate_StochMat(x), k = k, ...)
 }
 
+#' Compute the row-wise covariance of an integer transition power.
+#' @noRd
 vcov_pk_validated <- function(x, k, ...) {
   k <- validate_pk_steps(k)
 
@@ -148,6 +150,8 @@ vcov_pk_validated <- function(x, k, ...) {
   tcrossprod(factor)
 }
 
+#' Check and coerce a positive scalar transition horizon.
+#' @noRd
 validate_pk_steps <- function(k) {
   if (length(k) != 1L || !is.null(dim(k)) || !is_positive_integer(k)) {
     stop("`k` must be a single positive integer.", call. = FALSE)
@@ -208,6 +212,8 @@ ci_pk <- function(x, k, n, level = 0.95) {
   transition_ci(Pk, variance, n, level)
 }
 
+#' Compute marginal transition power variances without forming the full covariance.
+#' @noRd
 pk_variances <- function(P, k, powers, stationary) {
   s <- nrow(P)
   if (k == 1L) {
@@ -233,6 +239,8 @@ pk_variances <- function(P, k, powers, stationary) {
 
 # Propagate one multinomial covariance factor using the corresponding columns
 # of the row-wise Kronecker derivative in Proposition 4.
+#' Propagate one multinomial row factor through the transition power derivative.
+#' @noRd
 pk_factor_block <- function(powers, right_powers, row, destinations, p, stationary) {
   gradient <- matrix(0, nrow(powers[[1L]])^2, length(destinations))
   for (j in seq_along(right_powers)) {

@@ -5,7 +5,7 @@
 \alias{vcov_p.MarkovChain}
 \alias{vcov_p.StochMat}
 \alias{vcov_p.default}
-\title{Asymptotic Variance–Covariance of the Transition Probability Vector}
+\title{Asymptotic Variance-Covariance of the Transition Probability Vector}
 \usage{
 vcov_p(x, ...)
 
@@ -27,7 +27,7 @@ A numeric block-diagonal matrix of dimension \eqn{s^2 \times s^2},
 where \eqn{s} is the number of states.
 }
 \description{
-Constructs the block-diagonal asymptotic variance–covariance matrix for the
+Constructs the block-diagonal asymptotic variance-covariance matrix for the
 row-wise vectorization of an empirical transition matrix from an
 irreducible finite-state Markov chain.
 }

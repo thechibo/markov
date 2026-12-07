@@ -131,6 +131,8 @@ test_prob <- function(x, ij = NULL, p0) {
   ), class = "htest")
 }
 
+#' Perform a joint Pearson test against specified transition rows.
+#' @noRd
 test_prob_matrix <- function(x, p0, data_name) {
   if (!is.numeric(p0) || is.complex(p0) || any(is.nan(p0)) ||
       any(p0 < 0 | p0 > 1, na.rm = TRUE)) {
@@ -185,6 +187,8 @@ test_prob_matrix <- function(x, p0, data_name) {
   ), class = "htest")
 }
 
+#' Compute a Pearson contribution for a row of observed and expected counts.
+#' @noRd
 prob_test_row <- function(observed, expected) {
   positive <- expected > 0
   df <- max(0, sum(positive) - 1)
@@ -196,6 +200,8 @@ prob_test_row <- function(observed, expected) {
   list(statistic = statistic, df = df, small = df > 0 && any(expected[positive] < 5))
 }
 
+#' Convert a Pearson statistic to a p-value using the test's support checks.
+#' @noRd
 prob_test_pvalue <- function(statistic, df, small) {
   if (is.infinite(statistic)) return(0)
   if (small) {
@@ -351,6 +357,8 @@ test_const <- function(x, ij = NULL) {
   ), class = "htest")
 }
 
+#' Resolve origin and destination pairs for transition tests.
+#' @noRd
 transition_test_pairs <- function(ij, sources, destinations = sources) {
   if (is.null(ij)) {
     indices <- seq_along(sources)
@@ -664,6 +672,8 @@ test_order <- function(x, order = 1L, alternative = order + 1,
   ), class = "htest")
 }
 
+#' Report insufficient transition support for a test of Markov order.
+#' @noRd
 order_empty_margins <- function() {
   stop(paste("The test requires positive departures for every alternative",
              "history and positive counts for every outcome within each null history."),
@@ -732,10 +742,10 @@ order_empty_margins <- function() {
 #' for discrete models. \emph{The Canadian Journal of Statistics},
 #' 24(1), 81--93. \doi{10.2307/3315691}.
 #'
-#' Campillo, F., Hervé, D., Raherinirina, A., and Rakotozafy, R. (2014).
+#' Campillo, F., Herve, D., Raherinirina, A., and Rakotozafy, R. (2014).
 #' Markov analysis of land use dynamics: A case study in Madagascar.
-#' \emph{Revue Africaine de Recherche en Informatique et Mathématiques
-#' Appliquées}, 17, 1--22. \doi{10.46298/arima.1964}.
+#' \emph{Revue Africaine de Recherche en Informatique et Mathematiques
+#' Appliquees}, 17, 1--22. \doi{10.46298/arima.1964}.
 #' @seealso [sojourn_summary()], [test_order()], [fit()], [sim()]
 #' @examples
 #' paths <- list(c("a", "a", "b", "a", "b"),
@@ -845,6 +855,8 @@ sojourn_summary <- function(x, state) {
        curve = as.data.frame(fit$curve))
 }
 
+#' Resolve a selected state to its index in the observed paths.
+#' @noRd
 sojourn_state_index <- function(state, paths) {
   if (length(state) != 1L || !is.atomic(state) || !is.null(dim(state)) ||
       is.na(state)) {
@@ -859,6 +871,8 @@ sojourn_state_index <- function(state, paths) {
   index
 }
 
+#' Locate within-path runs and record their follow-up and observed exits.
+#' @noRd
 sojourn_runs <- function(paths, index) {
   in_state <- paths$ids == index
   from <- in_state[paths$from]
@@ -876,6 +890,8 @@ sojourn_runs <- function(paths, index) {
   list(start = start, end = end, event = event, followup = end - start + event)
 }
 
+#' Construct the empirical and fitted survivor curves from sojourn runs.
+#' @noRd
 sojourn_curve <- function(runs) {
   age <- seq_len(max(0L, runs$followup))
   at_risk <- rev(cumsum(rev(tabulate(runs$followup, length(age)))))
@@ -891,6 +907,8 @@ sojourn_curve <- function(runs) {
                                  empirical_survivor = empirical, fitted_survivor = fitted))
 }
 
+#' Measure the scaled difference between empirical and fitted sojourn curves.
+#' @noRd
 sojourn_discrepancy <- function(paths, index) {
   runs <- sojourn_runs(paths, index)
   n <- sum(runs$followup > 0L)

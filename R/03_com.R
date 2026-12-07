@@ -42,11 +42,15 @@ mc_classes.StochMat <- function(x, ...) {
   mc_classes_validated(validate_StochMat(x))
 }
 
+#' Return the communicating classes of a validated transition matrix.
+#' @noRd
 mc_classes_validated <- function(x) {
   mc_class_members(x, mc_class_ids(x))
 }
 
 # Closed classes have positive IDs and transient classes have negative IDs.
+#' Assign signed communicating class IDs, positive for closed classes.
+#' @noRd
 mc_class_ids <- function(P) {
   if (!identical(class(P), c("StochMat", "matrix")) || !is.double(P)) {
     P <- P > 0
@@ -55,6 +59,8 @@ mc_class_ids <- function(P) {
   .Call(C_class_ids, P)
 }
 
+#' Collect state labels in class order by their first appearance.
+#' @noRd
 mc_class_members <- function(P, ids) {
   states <- get_histories(P)
   ids_in_order <- unique(ids)
@@ -87,6 +93,8 @@ is_com_class <- function(P, c) {
   check_state_class(P, c)$communicating
 }
 
+#' Validate candidate members and identify their communication and recurrence properties.
+#' @noRd
 check_state_class <- function(P, c) {
   if (!inherits(P, "StochMat")) {
     stop("`P` must be a `StochMat` object.", call. = FALSE)
@@ -138,6 +146,8 @@ is_rec_class <- function(P, c) {
   is_recurrent_class_checked(check_state_class(P, c))
 }
 
+#' Return recurrence for a set already checked to form a communicating class.
+#' @noRd
 is_recurrent_class_checked <- function(state_class) {
   if (!state_class$communicating) {
     stop("`c` must identify a communicating class.", call. = FALSE)
@@ -187,6 +197,8 @@ stat_on_class <- function(P, c) {
   stat_on_closed_class(state_class$P, state_class$names)
 }
 
+#' Embed a closed class's stationary probabilities in the full state space.
+#' @noRd
 stat_on_closed_class <- function(P, class_names, state_names = get_histories(P)) {
   all_states <- identical(class_names, state_names)
   standard <- identical(class(P), c("StochMat", "matrix"))
@@ -210,6 +222,8 @@ stat_on_closed_class <- function(P, class_names, state_names = get_histories(P))
   result
 }
 
+#' Compute stationary probabilities and verify the stationarity residual.
+#' @noRd
 stationary_gth_checked <- function(P) {
   pi <- gth_stationary(P)
   if (max(abs(as.numeric(pi %*% P) - pi)) > sqrt(.Machine$double.eps)) {
@@ -220,6 +234,8 @@ stationary_gth_checked <- function(P) {
 
 # Grassmann, Taksar and Heyman (1985), doi:10.1287/opre.33.5.1107.
 # P is the transition matrix of one closed communicating class.
+#' Apply Grassmann-Taksar-Heyman elimination to a closed irreducible transition matrix.
+#' @noRd
 gth_stationary <- function(P) {
   if (!is.double(P)) storage.mode(P) <- "double"
   .Call(C_gth, P)
@@ -257,6 +273,8 @@ is_irreducible.StochMat <- function(x, ...) {
   is_irreducible_validated(validate_StochMat(x))
 }
 
+#' Test whether the validated matrix forms one communicating class.
+#' @noRd
 is_irreducible_validated <- function(P) {
   ids <- mc_class_ids(P)
   all(ids == ids[1L])
@@ -325,6 +343,8 @@ abs_states <- function(x) {
   rownames(P)[ids > 0L & class_sizes[abs(ids)] == 1L]
 }
 
+#' Partition communicating classes into recurrent and transient lists.
+#' @noRd
 classify_classes <- function(P) {
   ids <- mc_class_ids(P)
   classes <- mc_class_members(P, ids)
@@ -332,10 +352,14 @@ classify_classes <- function(P) {
   list(recurrent = classes[closed], transient = classes[!closed])
 }
 
+#' Select members of the given classes in transition matrix order.
+#' @noRd
 class_states <- function(P, classes) {
   rownames(P)[rownames(P) %in% unlist(classes, use.names = FALSE)]
 }
 
+#' Return labels for states with transient class IDs.
+#' @noRd
 transient_names <- function(P) {
   rownames(P)[mc_class_ids(P) < 0L]
 }
@@ -463,6 +487,8 @@ solve_exit <- function(x, states, rhs = NULL) {
   solution
 }
 
+#' Solve the exit system for a validated subset and supplied right-hand side.
+#' @noRd
 solve_exit_validated <- function(P, states, rhs) {
   if (identical(class(P), c("StochMat", "matrix")) && is.double(P)) {
     parts <- .Call(C_exit_system, P, match(states, colnames(P)))
@@ -510,6 +536,8 @@ solve_exit_validated <- function(P, states, rhs) {
 
 # Preserve explicit exit probabilities when internal transitions nearly cancel
 # the diagonal in a direct solve. Eliminate with nonnegative operations.
+#' Solve a near-singular exit system using nonnegative elimination.
+#' @noRd
 exit_elimination <- function(rates, exit, rhs) {
   values <- as.matrix(rhs)
   remaining <- seq_along(exit)
@@ -603,10 +631,14 @@ is_accessible <- function(x, from, to) {
   t(matrix(result, length(to), length(from), dimnames = list(to, from)))
 }
 
+#' Mark the vertices reachable from any supplied origin.
+#' @noRd
 graph_reach <- function(adjacency, origins) {
   is.finite(graph_distances(adjacency, origins))
 }
 
+#' Compute shortest directed distances from one or more origins.
+#' @noRd
 graph_distances <- function(adjacency, origins) {
   distance <- rep(Inf, nrow(adjacency))
   distance[origins] <- 0
@@ -638,6 +670,8 @@ period <- function(x) {
   chain_period(mc_matrix(x))
 }
 
+#' Find the period of a validated irreducible chain from its directed edges.
+#' @noRd
 chain_period <- function(P) {
   if (!is_irreducible_validated(P)) {
     stop("The chain must be irreducible.", call. = FALSE)
@@ -766,6 +800,8 @@ mix_time <- function(x, eps = 0.25, max_time = 10000L) {
   as.integer(lower)
 }
 
+#' Check a finite nonnegative scalar tolerance.
+#' @noRd
 validate_mc_tolerance <- function(tol) {
   if (!is.numeric(tol) || length(tol) != 1L || !is.null(dim(tol)) ||
       !is.finite(tol) || tol < 0) {
@@ -774,6 +810,8 @@ validate_mc_tolerance <- function(tol) {
 }
 
 
+#' Validate a chain or stochastic matrix and return its transition matrix.
+#' @noRd
 mc_matrix <- function(x) {
   if (inherits(x, "MarkovChain")) {
     return(validate_MarkovChain(x)$P)

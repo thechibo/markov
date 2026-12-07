@@ -108,12 +108,16 @@ stat.matrix <- function(x, ...) {
   structure(pi, names = states, class = c("StochVec", "numeric"))
 }
 
+#' Compute the extremal stationary distributions of a validated matrix.
+#' @noRd
 stat_validated <- function(x, ...) {
   ids <- mc_class_ids(x)
   stat_from_class_ids(x, ids, unique(ids))
 }
 
 # Find one extremal stationary distribution per closed class.
+#' Use computed class IDs to return the stationary distribution or list of extremals.
+#' @noRd
 stat_from_class_ids <- function(x, ids, class_ids) {
   if (length(class_ids) == 1L) {
     states <- get_histories(x)
@@ -132,10 +136,10 @@ stat_from_class_ids <- function(x, ids, class_ids) {
   extremals
 }
 
-#' @title Asymptotic Variance–Covariance Matrix of the stationary distribution MLE
+#' @title Asymptotic Variance-Covariance Matrix of the stationary distribution MLE
 #'
 #' @description
-#' Computes the asymptotic variance–covariance matrix of the maximum likelihood
+#' Computes the asymptotic variance-covariance matrix of the maximum likelihood
 #' estimator (MLE) of the stationary distribution of an irreducible,
 #' finite-state Markov chain.
 #'
@@ -199,10 +203,14 @@ vcov_stat.StochMat <- function(x, ...) {
   vcov_stat_validated(validate_StochMat(x), ...)
 }
 
+#' Compute the stationary covariance for a validated stochastic matrix.
+#' @noRd
 vcov_stat_validated <- function(x, ...) {
   stationary_covariance(x, stationary_for_covariance(x))
 }
 
+#' Propagate transition uncertainty through the constrained stationarity equations.
+#' @noRd
 stationary_covariance <- function(x, pi_vec) {
   s <- length(pi_vec)
   if (s == 1L) return(matrix(0, 1L, 1L))

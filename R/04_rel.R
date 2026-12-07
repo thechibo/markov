@@ -58,6 +58,8 @@ rel <- function(x, time, up, initial = NULL) {
   rel_validated(x, time, up)
 }
 
+#' Compute reliability from validated inputs and a restricted transition matrix.
+#' @noRd
 rel_validated <- function(x, time, up) {
   if (length(up) == 0L) return(numeric(length(time)))
   if (length(up) == nstates(x)) return(rep(1, length(time)))
@@ -110,6 +112,8 @@ vcov_rel <- function(x, time, up) {
   vcov_rel_validated(x, time, up, stationary)
 }
 
+#' Compute reliability variance from a validated chain and stationary weights.
+#' @noRd
 vcov_rel_validated <- function(x, time, up, stationary) {
   r <- length(up)
   if (time == 0L || r == 0L || r == nstates(x)) return(0)
@@ -189,6 +193,8 @@ vcov_rel_sl <- function(x, time, up) {
 }
 
 # Select row-wise coordinates without constructing a dense full covariance.
+#' Select the operational block's coordinates from the full transition covariance.
+#' @noRd
 rel_transition_covariance <- function(x, up) {
   positions <- match(up, get_histories(x$P))
   coordinates <- as.vector(t(outer((positions - 1L) * nstates(x),
@@ -196,6 +202,8 @@ rel_transition_covariance <- function(x, up) {
   transition_covariance_sparse(x$P)[coordinates, coordinates, drop = FALSE]
 }
 
+#' Check nonnegative discrete horizons below the integer limit.
+#' @noRd
 validate_rel_time <- function(time, scalar = FALSE) {
   if (!is.numeric(time) || !is.null(dim(time)) || length(time) == 0L ||
       (scalar && length(time) != 1L) || anyNA(time) ||

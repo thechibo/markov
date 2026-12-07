@@ -62,6 +62,8 @@ state_prob <- function(x, time, initial = NULL, type = c("state", "history")) {
   forecast(current)
 }
 
+#' Resolve a starting state or distribution in transition matrix order.
+#' @noRd
 occupancy_initial <- function(P, initial) {
   histories <- get_histories(P)
   order <- attr(P, "order", exact = TRUE)
@@ -186,6 +188,8 @@ predict.MarkovChain <- function(object, newdata, time = 1L, ..., n = NULL, level
   setNames(probabilities[match(starts, origins)], names(paths))
 }
 
+#' Resolve output labels and the grouping of histories by their final state.
+#' @noRd
 occupancy_layout <- function(P, type) {
   histories <- get_histories(P)
   order <- attr(P, "order", exact = TRUE)
@@ -198,6 +202,8 @@ occupancy_layout <- function(P, type) {
   list(labels = labels, group = group)
 }
 
+#' Prepare a reusable probability calculation for one or more starting distributions.
+#' @noRd
 occupancy_forecaster <- function(P, time, type,
                                 powers = matrix_squares(P, max(gaps), stochastic = TRUE)) {
   layout <- occupancy_layout(P, type)
@@ -224,6 +230,8 @@ occupancy_forecaster <- function(P, time, type,
   }
 }
 
+#' Map histories to the original states at their endpoints.
+#' @noRd
 history_end_groups <- function(P, states, order) {
   endpoints <- vapply(chain_state_components(P), function(history) history[[order]],
                       character(1))
@@ -280,6 +288,8 @@ ci_state_prob <- function(x, time, n, level = 0.95, initial = NULL,
   forecast(current)
 }
 
+#' Prepare pointwise forecast intervals with shared horizons and covariance weights.
+#' @noRd
 occupancy_interval_forecaster <- function(P, time, type, n, level) {
   steps <- sort(unique(time))
   positive <- which(steps > 0L)
@@ -307,6 +317,8 @@ occupancy_interval_forecaster <- function(P, time, type, n, level) {
   }
 }
 
+#' Propagate row-wise transition uncertainty into forecast probabilities.
+#' @noRd
 occupancy_variances <- function(P, time, initial, powers, group, weight, anchor, estimate) {
   # Store the row vector immediately before each selected binary power.
   bits <- as.logical(intToBits(as.integer(time)))

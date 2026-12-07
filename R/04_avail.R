@@ -64,6 +64,8 @@ avail <- function(x, time, up, initial = NULL) {
   avail_validated(x, time, up, states)
 }
 
+#' Compute availability from validated inputs and operational-state labels.
+#' @noRd
 avail_validated <- function(x, time, up, states) {
   if (!length(up)) return(numeric(length(time)))
   if (length(up) == length(states)) return(rep(1, length(time)))
@@ -116,6 +118,8 @@ vcov_avail <- function(x, time, up) {
   vcov_avail_validated(x, time, up, states, data)
 }
 
+#' Prepare covariance factors or a subclass-specific covariance for availability.
+#' @noRd
 avail_variance_data <- function(x) {
   if (identical(class(x), c("MarkovChain", "list")) &&
       identical(class(x$P), c("StochMat", "matrix"))) {
@@ -127,6 +131,8 @@ avail_variance_data <- function(x) {
   list(covariance = vcov_p(x))
 }
 
+#' Contract the availability derivative with the prepared covariance.
+#' @noRd
 vcov_avail_validated <- function(x, time, up, states, data) {
   size <- length(states)
   if (!length(up) || length(up) == size) return(0)
@@ -201,6 +207,8 @@ vcov_avail_sl <- function(x, time, up) {
   as.numeric(variance)
 }
 
+#' Check positive availability times, optionally requiring one horizon.
+#' @noRd
 validate_avail_time <- function(time, scalar = TRUE) {
   if (length(time) == 0L || (scalar && length(time) != 1L) || !is.null(dim(time)) ||
       !is_positive_integer(time)) {
@@ -211,6 +219,8 @@ validate_avail_time <- function(time, scalar = TRUE) {
 }
 
 # Availability uses a set: duplicates are ignored, and empty/full sets are valid.
+#' Resolve operational state positions or names in transition matrix order.
+#' @noRd
 validate_avail_up <- function(up, state_names) {
   if (!is.null(dim(up)) || !(is.numeric(up) || is.character(up)) || anyNA(up)) {
     stop("`up` must be a vector of state names or integer indices.",

@@ -242,12 +242,16 @@ boot_mc <- function(x, statistic = NULL, R = 999L,
        sim = sim, level = level)
 }
 
+#' Index observed transitions and starts in the bootstrap history order.
+#' @noRd
 boot_mc_indices <- function(paths, histories) {
   ids <- match(paths$states, histories)[paths$ids]
   list(edge = ids[paths$from] + length(histories) * (ids[paths$to] - 1),
        start = ids[paths$first])
 }
 
+#' Tabulate bootstrap transitions and append starting-history counts.
+#' @noRd
 boot_mc_counts <- function(edge, start, histories) {
   k <- length(histories)
   # The last column records starting-history counts for the empirical initial law.
@@ -255,24 +259,32 @@ boot_mc_counts <- function(edge, start, histories) {
          dimnames = list(histories, make.unique(c(histories, ".initial"))))
 }
 
+#' Normalize bootstrap counts, leaving rows with no departures undefined.
+#' @noRd
 boot_mc_matrix <- function(data) {
   counts <- data[, seq_len(nrow(data)), drop = FALSE]
   totals <- rowSums(counts)
   counts / replace(totals, totals == 0, NA_real_)
 }
 
+#' Construct the bootstrap chain with empirical initial probabilities.
+#' @noRd
 boot_mc_model <- function(data, P, order) {
   starts <- data[, ncol(data)]
   initial <- setNames(starts / sum(starts), rownames(data))
   MarkovChain(initial, P, order = order)
 }
 
+#' Refit a bootstrap chain subject to its original constraints.
+#' @noRd
 boot_mc_constrained_model <- function(data, order, spec) {
   counts <- data[, seq_len(nrow(data)), drop = FALSE]
   estimated <- fit_constrained_transitions(counts, spec)
   set_constraint_df(boot_mc_model(data, estimated$P, order), estimated$df)
 }
 
+#' Prepare the replicate refit, treating unidentified models as missing.
+#' @noRd
 boot_mc_refitter <- function(data, model, order, spec) {
   if (is.null(spec)) {
     return(function(d) {
@@ -288,6 +300,8 @@ boot_mc_refitter <- function(data, model, order, spec) {
   }
 }
 
+#' Resolve fixed starts or a starting distribution for parametric resampling.
+#' @noRd
 boot_mc_starts <- function(initial, model, realized) {
   histories <- get_histories(model)
   if (is.numeric(initial) || is.complex(initial)) return(sim_start_prob(initial, histories))
@@ -302,6 +316,8 @@ boot_mc_starts <- function(initial, model, realized) {
   stationary
 }
 
+#' Simulate complete bootstrap trajectories and retabulate transitions and starts.
+#' @noRd
 boot_mc_simulate <- function(data, settings) {
   generated <- sim(settings$sizes, settings$model, initial = settings$initial)
   paths <- transition_paths(generated, NULL, settings$order)
@@ -309,6 +325,8 @@ boot_mc_simulate <- function(data, settings) {
   boot_mc_counts(indices$edge, indices$start, settings$histories)
 }
 
+#' Resample each transition row with its departure total fixed.
+#' @noRd
 boot_mc_multinomial <- function(data, P) {
   k <- nrow(P)
   departures <- rowSums(data[, seq_len(k), drop = FALSE])
@@ -318,6 +336,8 @@ boot_mc_multinomial <- function(data, P) {
   data
 }
 
+#' Validate and align statistic components across the original and replicate fits.
+#' @noRd
 boot_mc_statistic <- function(statistic, data, model, refit) {
   check_result <- function(value) {
     if (!is.numeric(value) || is.complex(value) || !is.null(dim(value)) || !length(value)) {
@@ -346,6 +366,8 @@ boot_mc_statistic <- function(statistic, data, model, refit) {
   }
 }
 
+#' Summarize finite bootstrap draws and compute the requested intervals.
+#' @noRd
 boot_mc_intervals <- function(result, labels, type, level) {
   alpha <- (1 - level) / 2
   critical <- stats::qnorm(alpha, lower.tail = FALSE)

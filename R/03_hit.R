@@ -99,6 +99,8 @@ hit_mean <- function(x, to = NULL, from = NULL) {
 }
 
 # Find the origins that can reach a target and those that reach it surely.
+#' Find states outside the boundary that can or must reach the target.
+#' @noRd
 hit_origins <- function(P, to, before = character()) {
   outside <- setdiff(rownames(P), c(to, before))
   adjacency <- P[outside, outside, drop = FALSE] > 0
@@ -109,12 +111,16 @@ hit_origins <- function(P, to, before = character()) {
   list(possible = outside[possible], sure = outside[!can_miss])
 }
 
+#' Compute eventual hitting probabilities for a target set.
+#' @noRd
 hit_prob_set <- function(P, to) {
   probabilities <- hit_prob_boundary(P, to)
   probabilities[to] <- as.numeric(P[to, , drop = FALSE] %*% probabilities)
   probabilities
 }
 
+#' Solve hitting probabilities with success and competing boundaries.
+#' @noRd
 hit_prob_boundary <- function(P, to, before = character()) {
   origins <- hit_origins(P, to, before)
   probabilities <- setNames(numeric(nrow(P)), rownames(P))
@@ -160,6 +166,8 @@ hit_before <- function(x, to, before, from = NULL) {
   hit_prob_boundary(P, to, before)[from]
 }
 
+#' Compute mean hitting times, allowing infinite times for noncertain events.
+#' @noRd
 hit_mean_set <- function(P, to) {
   sure <- hit_origins(P, to)$sure
   result <- setNames(rep(Inf, nrow(P)), rownames(P))
@@ -170,6 +178,8 @@ hit_mean_set <- function(P, to) {
   result
 }
 
+#' Validate and select requested state labels from an available set.
+#' @noRd
 select_mc_states <- function(states, available, arg, allow_null = TRUE) {
   if (is.null(states) && allow_null) return(available)
   if (!is.character(states) || !is.null(dim(states)) || !length(states) ||
@@ -181,6 +191,8 @@ select_mc_states <- function(states, available, arg, allow_null = TRUE) {
 }
 
 # Matrix powers by squaring, also usable for substochastic blocks.
+#' Cache matrix powers of two up to the requested exponent.
+#' @noRd
 matrix_squares <- function(P, k, stochastic = FALSE) {
   powers <- list()
   while (k >= 1) {
@@ -194,6 +206,8 @@ matrix_squares <- function(P, k, stochastic = FALSE) {
   powers
 }
 
+#' Apply a cached matrix power to a row or column operand.
+#' @noRd
 apply_matrix_power <- function(powers, k, value, row = FALSE) {
   for (power in powers) {
     half <- k %/% 2
@@ -211,6 +225,8 @@ apply_matrix_power <- function(powers, k, value, row = FALSE) {
 }
 
 # Applies the sum of P^0 through P^(n - 1) to a vector or matrix.
+#' Apply a finite sum of matrix powers without constructing each power.
+#' @noRd
 sum_matrix_powers <- function(P, n, value) {
   result <- 0 * value
   while (n >= 1) {
