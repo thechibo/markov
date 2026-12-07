@@ -254,3 +254,8 @@ test_that("all initialization choices agree for a one-state chain", {
   expect_equal(fit(x, init = "uniform"), expected)
   expect_equal(fit(x, init = "stationary"), expected)
 })
+test_that("fitting rejects incomplete path observations and invalid alphabets", {
+  expect_error(fit(list(c("a", NA_character_), "b")), "contains NA")
+  expect_error(fit(c("a", "b"), states = c("a", "a", "b")), "distinct, non-missing")
+  expect_error(fit(c("a", "b"), states = c("", "a", "b")), "distinct, nonempty labels")
+})

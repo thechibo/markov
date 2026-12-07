@@ -4,7 +4,7 @@
 \alias{fit}
 \title{Estimate a Markov Chain from One or More Trajectories}
 \usage{
-fit(x, init = "realized", states = NULL, order = 1L)
+fit(x, init = "realized", states = NULL, order = 1L, constraints = NULL)
 }
 \arguments{
 \item{x}{An atomic vector or factor of observed states in time order, or
@@ -31,6 +31,14 @@ in the paths, in first-appearance order.}
 \item{order}{A single positive integer giving the chain's order. For
 orders greater than one, every path must have at least \code{order}
 observations and original state labels cannot contain \code{-}.}
+
+\item{constraints}{Optional named character matrix of transition constraints.
+Use \code{NA} for a free cell, a string such as \code{"0"} or \code{"0.25"} for a fixed
+probability, or an affine expression such as \code{"p"}, \code{"3p"}, \code{"3*p"},
+\code{"1 - p"} or \code{"p + q"}. A shared parameter name has the same value wherever
+it occurs. Use \code{"p = 0.1"} to fix a cell while linking it to other cells.
+Columns name the next states. Rows name origin states at order one and
+overlapping histories such as \code{"a-b"} at higher orders.}
 }
 \value{
 A \code{MarkovChain} object at the requested order.
@@ -54,20 +62,48 @@ count by its origin's total departures (Anderson and Goodman, 1957).
 For higher orders, the origins and destinations are overlapping
 histories. For example, the path \verb{a, b, c} contributes the transition
 \code{a-b} to \code{b-c} at order two. A path with exactly \code{order} observations
-contributes an initial history and zero transitions. Counts are pooled
-within paths, and estimation requires at least one observed transition.
+contributes an initial history and zero transitions. Counts exclude
+transitions between paths. An unrestricted fit requires at least one
+observed transition.
 
-At order one, a state with no observed departures is treated as
+In an unrestricted fit at order one, a state with no observed departures is treated as
 absorbing and triggers a warning. At higher orders, a history with
 no observed departures causes an error identifying that history.
 
 The row-normalized transition matrix is validated by \code{\link[=StochMat]{StochMat()}}.
 }
+\section{Constrained likelihood}{
+
+The column names of \code{constraints} define the state alphabet when \code{states}
+is omitted. When \code{states} is supplied, names are matched to that alphabet.
+At higher orders, include each observed history as a row. Additional
+histories can be supplied. A shift to a history outside the matrix is
+assigned probability zero.
+
+Fixed values, affine relations, nonnegativity and row sums are imposed
+jointly when maximizing the conditional log-likelihood. With fixed
+values alone, each row allocates its remaining mass in proportion to the
+counts of its free cells. With linked cells, linear programming determines
+feasibility and a sequential quadratic programming solver optimizes the
+likelihood. An observed transition must have positive fitted probability.
+Infeasible constraints and likelihoods with multiple maximizers give an
+error. An unobserved row can be estimated if the constraints and other
+observed transitions determine it.
+
+\code{\link[stats:logLik]{stats::logLik()}}, \code{\link[stats:AIC]{stats::AIC()}} and \code{\link[stats:BIC]{stats::BIC()}} use the dimension of
+the constrained transition model for fits made with \code{constraints}.
+The package's existing asymptotic covariance and confidence-interval
+methods are for unrestricted fits.
+}
+
 \examples{
 paths <- list(c("a", "b", "a", "b"), c("b", "a", "b"))
 x <- fit(paths, order = 2L)
 trans_counts(paths, order = 2L)
 sim(6, x, initial = "a-b")
+
+constraints <- rbind(a = c(a = NA, b = "p"), b = c(a = "p", b = NA))
+fit(paths, constraints = constraints)
 }
 \references{
 Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about

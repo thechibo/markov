@@ -59,7 +59,8 @@ The information criteria use \eqn{-2\ell + kd} for AIC and
 \eqn{-2\ell + d\log(N)} for BIC, with log-likelihood \eqn{\ell} and
 \eqn{N} scored transitions. For an order-\eqn{r} model on \eqn{s}
 original states, the parameter count is \eqn{d=s^r(s-1)}, the full
-conditional model.
+conditional model. When the chain was fitted with constraints, the
+count is the dimension of the feasible transition model.
 The parameter count excludes the initial distribution. For unrestricted
 fits it includes unobserved histories and allowed successors with zero
 fitted probability. Comparing criteria assumes that the supplied

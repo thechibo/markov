@@ -21,6 +21,13 @@
 #' @param order A single positive integer giving the chain's order. For
 #'   orders greater than one, every path must have at least `order`
 #'   observations and original state labels cannot contain `-`.
+#' @param constraints Optional named character matrix of transition constraints.
+#'   Use `NA` for a free cell, a string such as `"0"` or `"0.25"` for a fixed
+#'   probability, or an affine expression such as `"p"`, `"3p"`, `"3*p"`,
+#'   `"1 - p"` or `"p + q"`. A shared parameter name has the same value wherever
+#'   it occurs. Use `"p = 0.1"` to fix a cell while linking it to other cells.
+#'   Columns name the next states. Rows name origin states at order one and
+#'   overlapping histories such as `"a-b"` at higher orders.
 #' @param init Initial distribution to attach to the fitted Markov chain.
 #'   Must be exactly one of:
 #'   \describe{
@@ -45,14 +52,37 @@
 #' For higher orders, the origins and destinations are overlapping
 #' histories. For example, the path `a, b, c` contributes the transition
 #' `a-b` to `b-c` at order two. A path with exactly `order` observations
-#' contributes an initial history and zero transitions. Counts are pooled
-#' within paths, and estimation requires at least one observed transition.
+#' contributes an initial history and zero transitions. Counts exclude
+#' transitions between paths. An unrestricted fit requires at least one
+#' observed transition.
 #'
-#' At order one, a state with no observed departures is treated as
+#' In an unrestricted fit at order one, a state with no observed departures is treated as
 #' absorbing and triggers a warning. At higher orders, a history with
 #' no observed departures causes an error identifying that history.
 #'
 #' The row-normalized transition matrix is validated by [StochMat()].
+#'
+#' @section Constrained likelihood:
+#' The column names of `constraints` define the state alphabet when `states`
+#' is omitted. When `states` is supplied, names are matched to that alphabet.
+#' At higher orders, include each observed history as a row. Additional
+#' histories can be supplied. A shift to a history outside the matrix is
+#' assigned probability zero.
+#'
+#' Fixed values, affine relations, nonnegativity and row sums are imposed
+#' jointly when maximizing the conditional log-likelihood. With fixed
+#' values alone, each row allocates its remaining mass in proportion to the
+#' counts of its free cells. With linked cells, linear programming determines
+#' feasibility and a sequential quadratic programming solver optimizes the
+#' likelihood. An observed transition must have positive fitted probability.
+#' Infeasible constraints and likelihoods with multiple maximizers give an
+#' error. An unobserved row can be estimated if the constraints and other
+#' observed transitions determine it.
+#'
+#' [stats::logLik()], [stats::AIC()] and [stats::BIC()] use the dimension of
+#' the constrained transition model for fits made with `constraints`.
+#' The package's existing asymptotic covariance and confidence-interval
+#' methods are for unrestricted fits.
 #'
 #' @return A `MarkovChain` object at the requested order.
 #' @references
@@ -68,8 +98,12 @@
 #' x <- fit(paths, order = 2L)
 #' trans_counts(paths, order = 2L)
 #' sim(6, x, initial = "a-b")
+#'
+#' constraints <- rbind(a = c(a = NA, b = "p"), b = c(a = "p", b = NA))
+#' fit(paths, constraints = constraints)
 #' @export
-fit <- function(x, init = "realized", states = NULL, order = 1L) {
+fit <- function(x, init = "realized", states = NULL, order = 1L,
+                constraints = NULL) {
 
   if (!is.character(init) || length(init) != 1L ||
       !is.null(dim(init)) || !init %in% c("realized", "uniform", "stationary")) {
@@ -80,16 +114,49 @@ fit <- function(x, init = "realized", states = NULL, order = 1L) {
   }
 
   order <- validate_chain_order(order)
-  paths <- transition_paths(x, states, order)
-  if (!length(paths$from)) {
-    stop("At least one within-path transition is required to fit a chain.",
-         call. = FALSE)
+  if (!is.null(constraints)) {
+    validate_constraint_matrix(constraints)
+    if (is.null(states)) states <- colnames(constraints)
   }
-  P <- count_transitions(paths)
-  labels <- paths$states
+  paths <- transition_paths(x, states, order)
+  if (is.null(constraints)) {
+    if (!length(paths$from)) {
+      stop("At least one within-path transition is required to fit a chain.",
+           call. = FALSE)
+    }
+    P <- fit_unconstrained_transitions(count_transitions(paths), order)
+  } else {
+    data <- transition_constraint_spec(paths, states, order, constraints)
+    estimated <- fit_constrained_transitions(count_transitions(paths), data)
+    P <- estimated$P
+  }
+  labels <- rownames(P)
   s <- length(labels)
 
-  # Row-normalize to transition probabilities
+  if (init == "uniform") {
+    a <- setNames(rep(1 / s, s), labels)
+  } else if (init == "realized") {
+    starts <- paths$ids[paths$first]
+    if (!is.null(constraints) && order > 1L) {
+      starts <- match(paths$states, labels)[starts]
+    }
+    a <- setNames(tabulate(starts, nbins = s) / length(starts), labels)
+  } else {
+    a <- stat(StochMat(P))
+    if (is.list(a)) {
+      stop("A unique stationary distribution is required for 'init = \"stationary\"'.",
+           call. = FALSE)
+    }
+    a <- setNames(as.numeric(a), labels)
+  }
+
+  model <- MarkovChain(a = a, P = P, order = order)
+  if (!is.null(constraints)) model <- set_constraint_df(model, estimated$df)
+  model
+}
+
+fit_unconstrained_transitions <- function(P, order) {
+  labels <- rownames(P)
   rs <- rowSums(P)
 
   # Handle states that never appear as an origin (row sum = 0)
@@ -110,25 +177,7 @@ fit <- function(x, init = "realized", states = NULL, order = 1L) {
     rs <- rowSums(P)
   }
 
-  P <- sweep(P, 1, rs, "/")
-
-  # Initial distribution
-  if (init == "uniform") {
-    a <- rep(1 / s, s)
-    names(a) <- labels
-  } else if (init == "realized") {
-    a <- setNames(tabulate(paths$ids[paths$first], nbins = s) /
-                    length(paths$first), labels)
-  } else { # init == "stationary"
-    a <- stat(StochMat(P))
-    if (is.list(a)) {
-      stop("A unique stationary distribution is required for 'init = \"stationary\"'.",
-           call. = FALSE)
-    }
-    a <- setNames(as.numeric(a), labels)
-  }
-
-  MarkovChain(a = a, P = P, order = order)
+  sweep(P, 1, rs, "/")
 }
 
 #' Count Observed Transitions
@@ -224,22 +273,24 @@ observed_paths <- function(x, states = NULL) {
   if (anyNA(labels) || any(!nzchar(labels)) || anyDuplicated(labels)) {
     stop("`states` must have distinct, nonempty labels.", call. = FALSE)
   }
-  state_index <- if (is.numeric(observed) && is.numeric(states)) {
-    match(observed, states)
-  } else {
-    matched <- match(observed_labels, labels)
-    if (is.numeric(observed) && !is.complex(observed) && is.character(states)) {
-      precise <- match(sprintf("%.17g", observed), labels)
-      matched[!is.na(precise)] <- precise[!is.na(precise)]
-    }
-    matched
-  }
+  state_index <- match_trajectory_states(observed, states, labels, observed_labels)
   if (anyNA(state_index)) {
     stop("`states` must include every observed state.", call. = FALSE)
   }
   paths$states <- labels
   paths$ids <- state_index[indices]
   paths
+}
+
+match_trajectory_states <- function(values, states, labels, value_labels) {
+  if (is.numeric(values) && is.numeric(states)) return(match(values, states))
+
+  matched <- match(value_labels, labels)
+  if (is.numeric(values) && !is.complex(values) && is.character(states)) {
+    precise <- match(sprintf("%.17g", values), labels)
+    matched[!is.na(precise)] <- precise[!is.na(precise)]
+  }
+  matched
 }
 
 trajectory_labels <- function(values) {

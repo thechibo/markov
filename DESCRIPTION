@@ -23,6 +23,7 @@ Imports:
     graphics,
     Matrix,
     methods,
+    nloptr,
     parallel,
     stats
 Suggests:

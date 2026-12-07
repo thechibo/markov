@@ -27,7 +27,8 @@
 #' \eqn{-2\ell + d\log(N)} for BIC, with log-likelihood \eqn{\ell} and
 #' \eqn{N} scored transitions. For an order-\eqn{r} model on \eqn{s}
 #' original states, the parameter count is \eqn{d=s^r(s-1)}, the full
-#' conditional model.
+#' conditional model. When the chain was fitted with constraints, the
+#' count is the dimension of the feasible transition model.
 #' The parameter count excludes the initial distribution. For unrestricted
 #' fits it includes unobserved histories and allowed successors with zero
 #' fitted probability. Comparing criteria assumes that the supplied
@@ -89,7 +90,8 @@ chain_loglik <- function(object, paths, start) {
   score <- conditional_loglik(object, paths, start)
   order <- attr(object, "order", exact = TRUE)
   size <- length(get_state_names(object))
-  df <- chain_df(size, order)
+  df <- attr(object$P, "constraint_df", exact = TRUE)
+  if (is.null(df)) df <- chain_df(size, order)
   structure(score$value, class = "logLik", df = df,
             nobs = score$nobs)
 }
