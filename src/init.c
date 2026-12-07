@@ -13,6 +13,7 @@ static const R_CallMethodDef call_entries[] = {
     {"C_stationary_factor", (DL_FUNC) &markov_stationary_factor, 3},
     {"C_power_covariance", (DL_FUNC) &markov_power_covariance, 4},
     {"C_exit_system", (DL_FUNC) &markov_exit_system, 2},
+    {"C_group_pairs", (DL_FUNC) &markov_group_pairs, 2},
     {NULL, NULL, 0}
 };
 

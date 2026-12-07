@@ -13,5 +13,6 @@ SEXP markov_transition_covariance(SEXP x, SEXP stationary);
 SEXP markov_stationary_factor(SEXP x, SEXP stationary, SEXP derivative);
 SEXP markov_power_covariance(SEXP x, SEXP stationary, SEXP powers, SEXP diagonal);
 SEXP markov_exit_system(SEXP x, SEXP positions);
+SEXP markov_group_pairs(SEXP x, SEXP y);
 
 #endif

@@ -27,18 +27,17 @@
 #' \eqn{-2\ell + d\log(N)} for BIC, with log-likelihood \eqn{\ell} and
 #' \eqn{N} scored transitions. For an order-\eqn{r} model on \eqn{s}
 #' original states, the parameter count is \eqn{d=s^r(s-1)}, the full
-#' conditional model. This count excludes the initial distribution
-#' and includes unobserved histories and allowed successors with zero
+#' conditional model.
+#' The parameter count excludes the initial distribution. For unrestricted
+#' fits it includes unobserved histories and allowed successors with zero
 #' fitted probability. Comparing criteria assumes that the supplied
 #' models all use the same alphabet and were fitted by maximum likelihood
 #' on the same scored transitions. For different orders, trim the
 #' training prefixes of lower-order models accordingly.
 #' @section Numerical precision:
-#' `logLik()` sums the logarithms of the stored transition probabilities.
-#' A nearly certain self-transition can round to one in double precision,
-#' so its contribution is zero. For example, a self-transition with an exit
-#' probability of `1e-18` has a log contribution of about `-1e-18`. With one
-#' million observed self-transitions, the omitted sum is about `-1e-12`.
+#' For a nearly certain transition, `logLik()` uses `log1p()` and sums the
+#' probabilities of the other destinations. This retains the log contribution
+#' when the most likely transition probability has rounded to one.
 #'
 #' @return By default, [stats::logLik()] returns the pooled `logLik` object
 #'   with attributes `df` (free parameters) and `nobs` (scored transitions).
@@ -90,7 +89,8 @@ chain_loglik <- function(object, paths, start) {
   score <- conditional_loglik(object, paths, start)
   order <- attr(object, "order", exact = TRUE)
   size <- length(get_state_names(object))
-  structure(score$value, class = "logLik", df = chain_df(size, order),
+  df <- chain_df(size, order)
+  structure(score$value, class = "logLik", df = df,
             nobs = score$nobs)
 }
 
@@ -230,6 +230,10 @@ order_loglik <- function(ids, outcomes, max_order) {
 }
 
 group_pairs <- function(x, y) {
+  if (is.integer(x) && is.integer(y) && !is.object(x) && !is.object(y) &&
+      length(x) == length(y) && length(x) <= .Machine$integer.max) {
+    return(.Call(C_group_pairs, x, y))
+  }
   pairs <- paste(x, y, sep = ":")
   match(pairs, unique(pairs))
 }
@@ -262,7 +266,19 @@ conditional_loglik <- function(object, paths, start, by_path = FALSE) {
 
   known <- !is.na(from) & !is.na(to)
   log_prob <- rep.int(-Inf, nobs)
-  log_prob[known] <- log(object$P[cbind(from[known], to[known])])
+  origins <- from[known]
+  destinations <- to[known]
+  probability <- object$P[cbind(origins, destinations)]
+  scored_log_prob <- log(probability)
+  near_one <- which(probability > 1 - sqrt(.Machine$double.eps))
+  if (length(near_one)) {
+    rows <- origins[near_one]
+    first <- near_one[!duplicated(rows)]
+    other <- object$P[origins[first], , drop = FALSE]
+    other[cbind(seq_along(first), destinations[first])] <- 0
+    scored_log_prob[near_one] <- log1p(-rowSums(other))[match(rows, origins[first])]
+  }
+  log_prob[known] <- scored_log_prob
   if (by_path) {
     group <- rep.int(seq_along(scored), scored)
     value[active] <- rowsum(log_prob, group, reorder = FALSE)[, 1L]

@@ -59,8 +59,9 @@ The information criteria use \eqn{-2\ell + kd} for AIC and
 \eqn{-2\ell + d\log(N)} for BIC, with log-likelihood \eqn{\ell} and
 \eqn{N} scored transitions. For an order-\eqn{r} model on \eqn{s}
 original states, the parameter count is \eqn{d=s^r(s-1)}, the full
-conditional model. This count excludes the initial distribution
-and includes unobserved histories and allowed successors with zero
+conditional model.
+The parameter count excludes the initial distribution. For unrestricted
+fits it includes unobserved histories and allowed successors with zero
 fitted probability. Comparing criteria assumes that the supplied
 models all use the same alphabet and were fitted by maximum likelihood
 on the same scored transitions. For different orders, trim the
@@ -68,11 +69,9 @@ training prefixes of lower-order models accordingly.
 }
 \section{Numerical precision}{
 
-\code{logLik()} sums the logarithms of the stored transition probabilities.
-A nearly certain self-transition can round to one in double precision,
-so its contribution is zero. For example, a self-transition with an exit
-probability of \code{1e-18} has a log contribution of about \code{-1e-18}. With one
-million observed self-transitions, the omitted sum is about \code{-1e-12}.
+For a nearly certain transition, \code{logLik()} uses \code{log1p()} and sums the
+probabilities of the other destinations. This retains the log contribution
+when the most likely transition probability has rounded to one.
 }
 
 \examples{

@@ -104,6 +104,14 @@ test_that("order selection uses common outcomes from unequal independent paths",
   expect_identical(shifted$order, 0L)
 })
 
+test_that("integer pair grouping preserves first appearance and exact IDs", {
+  hi <- .Machine$integer.max
+  x <- c(hi, hi - 1L, hi, hi, NA_integer_, hi - 1L, NA_integer_)
+  y <- c(hi, hi, hi - 1L, hi, 1L, hi, 1L)
+  key <- paste(x, y, sep = ":")
+  expect_identical(group_pairs(x, y), match(key, unique(key)))
+})
+
 test_that("order selection handles zero-order, ties, and invalid windows", {
   paths <- rbind(c(0, 1, 1), c(1, 0, 0))
   independent <- select_order(paths, max_order = 0)
@@ -158,4 +166,44 @@ test_that("pathwise log-likelihood isolates impossible transitions in higher ord
   y <- MarkovChain(c(1, 0), diag(2))
   expect_equal(stats::logLik(y, list(c("1", "1", "2", "2"), c("2", "2")),
                              by_path = TRUE), c(-Inf, 0))
+})
+test_that("likelihood retains contributions from nearly certain transitions", {
+  p <- 1e-18
+  q <- 1e-23
+  P <- rbind(a = c(a = 1 - p, b = p), b = c(a = 1 - q, b = q))
+  mc <- MarkovChain(c(a = 1, b = 0), P)
+  paths <- list(stays = rep("a", 4), moves = c("b", "a"))
+  expected <- c(stays = 3 * log1p(-p), moves = log1p(-q))
+  actual <- logLik(mc, paths, by_path = TRUE)
+  expect_equal(actual / expected, c(stays = 1, moves = 1), tolerance = 1e-14)
+  expect_equal(as.numeric(logLik(mc, paths)) / sum(expected), 1, tolerance = 1e-14)
+  expect_equal(as.numeric(logLik(mc, c("a", "b"))), log(p))
+})
+
+test_that("likelihood and information criteria require compatible path scoring", {
+  mc <- MarkovChain(c(a = 1, b = 0), rbind(a = c(a = 0.5, b = 0.5),
+                                          b = c(a = 0.2, b = 0.8)))
+  different <- MarkovChain(c(1, 0), diag(2))
+  expect_error(logLik(mc), "observed trajectories")
+  expect_error(AIC(mc), "observed trajectories")
+  expect_error(AIC(mc, k = Inf, paths = c("a", "b")), "finite number")
+  expect_error(AIC(mc, different, paths = c("a", "b")), "same original states")
+})
+
+test_that("information criteria reject an unrepresentably large parameter count", {
+  order <- 1100L
+  states <- c(paste(rep("a", order), collapse = "-"),
+              paste(rep("b", order), collapse = "-"))
+  P <- diag(2L)
+  dimnames(P) <- list(states, states)
+  model <- MarkovChain(setNames(c(1, 0), states), P, order = order)
+  expect_error(AIC(model, paths = rep("a", order + 1L)), "parameters is too large")
+})
+
+test_that("pair grouping preserves first-appearance order in both implementations", {
+  origins <- c(3L, 3L, 2L, 3L, 2L)
+  destinations <- c(1L, 2L, 1L, 1L, 1L)
+  expected <- c(1L, 2L, 3L, 1L, 3L)
+  expect_identical(group_pairs(origins, destinations), expected)
+  expect_identical(group_pairs(as.numeric(origins), destinations), expected)
 })
