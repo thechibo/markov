@@ -236,6 +236,18 @@ test_that("Ppower validates matrix and exponent inputs", {
   }
 })
 
+test_that("the compiled power operator returns one labeled matrix", {
+  P <- matrix(c(0, 1, 1, 0), 2L, dimnames = list(letters[1:2], letters[1:2]))
+  expect_identical(P %^% 1L, P)
+  expect_identical(P %^% (2^40 + 1), P)
+  expect_identical(P %^% 0L, P %*% P)
+  expect_equal((P + 1i) %^% 3L, (P + 1i) %*% (P + 1i) %*% (P + 1i))
+  for (k in list(-1L, 0.5, NA_integer_, Inf, c(1L, 2L))) {
+    expect_error(P %^% k, "single nonnegative integer exponent")
+  }
+  expect_error(matrix(Inf, 1L) %^% 1L, "finite numeric entries")
+})
+
 test_that("Ppower agrees with successive multiplication for integer powers", {
   labels <- list(c("a", "b"), c("a", "b"))
   matrices <- list(
@@ -260,6 +272,18 @@ test_that("Ppower agrees with successive multiplication for integer powers", {
     expect_identical(lapply(result, dimnames), rep(list(dimnames(P)), length(k)))
   }
   expect_identical(Ppower(diag(2), c(0, 2^60)), list(diag(2), diag(2)))
+})
+
+test_that("Ppower handles large scalar powers and consecutive powers starting above zero", {
+  flip <- matrix(c(0L, 1L, 1L, 0L), 2L,
+                 dimnames = list(c("a", "b"), c("A", "B")))
+  identity <- diag(2)
+  dimnames(identity) <- dimnames(flip)
+  flipped <- flip
+  storage.mode(flipped) <- "double"
+  expect_identical(Ppower(flip, 2^60), list(identity))
+  expect_identical(Ppower(flip, 2^40 + 1), list(flipped))
+  expect_identical(Ppower(flip, 3:5), list(flipped, identity, flipped))
 })
 
 test_that("Ppower preserves rare transitions in nearly degenerate chains", {
@@ -367,4 +391,32 @@ test_that("stationary distribution is invariant on its class", {
   P <- make_closed_classes_matrix()
   result <- stat_on_class(P, c("a", "b"))
   expect_equal(as.numeric(result %*% P), as.numeric(result), tolerance = 1e-8)
+})
+test_that("positive integers must form a nonempty vector within R's integer range", {
+  expect_true(is_positive_integer(c(1, .Machine$integer.max)))
+  expect_identical(as_positive_integer(c(1, 2)), 1:2)
+  for (invalid in list(numeric(), matrix(1L), 1.5, 1 + 1i, 0L,
+                       NA_integer_, Inf, .Machine$integer.max + 1)) {
+    expect_false(is_positive_integer(invalid))
+    expect_error(as_positive_integer(invalid), "positive integer vector")
+  }
+})
+
+test_that("matrix power fallback preserves names and agrees with direct products", {
+  P <- rbind(a = c(a = 0.8, b = 0.2), b = c(a = 0.3, b = 0.7))
+  complex <- P + 0.1i
+  expect_equal(complex %^% 3L, complex %*% complex %*% complex)
+  expect_error(complex %^% -1L, "nonnegative integer")
+  expect_error(P %^% c(1L, 2L), "nonnegative integer")
+  expect_equal(Ppower(matrix(1e200), 2:3), list(matrix(Inf), matrix(Inf)))
+  exact <- rbind(a = c(a = 2L, b = 0L), b = c(a = 0L, b = 1L))
+  mixed <- Ppower(exact, c(1L, -1L))
+  expect_type(mixed[[1L]], "double")
+  expect_equal(mixed[[2L]], solve(exact))
+
+  original <- options(matprod = "internal")
+  on.exit(options(original))
+  expect_identical(Ppower(P, numeric()), list())
+  expect_equal(Ppower(P, 3L)[[1L]], P %*% P %*% P)
+  expect_error(Ppower(matrix("a"), 1L), "finite numeric entries")
 })

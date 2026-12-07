@@ -124,10 +124,12 @@ set_state_names <- function(x, ...) {
 #' @rdname state_names
 #' @export
 set_state_names.StochVec <- function(x, ...) {
-  if (is.null(names(x))) {
+  states <- names(x)
+  if (is.null(states)) {
     names(x) <- as.character(seq_along(x))
+    states <- names(x)
   }
-  if (anyNA(names(x)) || any(names(x) == "") || anyDuplicated(names(x))) {
+  if (anyNA(states) || any(states == "") || anyDuplicated(states)) {
     stop("State names must be unique, non-missing, and non-empty.",
          call. = FALSE)
   }
@@ -137,17 +139,21 @@ set_state_names.StochVec <- function(x, ...) {
 #' @rdname state_names
 #' @export
 set_state_names.StochMat <- function(x, ...) {
-  if (is.null(rownames(x))) {
+  rows <- rownames(x)
+  if (is.null(rows)) {
     rownames(x) <- as.character(seq_len(nrow(x)))
+    rows <- rownames(x)
   }
-  if (is.null(colnames(x))) {
+  cols <- colnames(x)
+  if (is.null(cols)) {
     colnames(x) <- as.character(seq_len(ncol(x)))
+    cols <- colnames(x)
+    rows <- rownames(x)
   }
-  if (!identical(rownames(x), colnames(x))) {
+  if (!identical(rows, cols)) {
     stop("Row and column names must be identical.", call. = FALSE)
   }
-  if (anyNA(rownames(x)) || any(rownames(x) == "") ||
-      anyDuplicated(rownames(x))) {
+  if (anyNA(rows) || any(rows == "") || anyDuplicated(rows)) {
     stop("State names must be unique, non-missing, and non-empty.",
          call. = FALSE)
   }
@@ -399,7 +405,29 @@ NULL
 #' @rdname Ppower
 #' @export
 Ppower <- function(x, k, ...) {
+  if (is.matrix(x) && !is.object(x) && !missing(k)) {
+    native <- .Call(C_scalar_matrix_power, x, k)
+    if (!is.null(native)) return(native)
+  }
   UseMethod("Ppower", x)
+}
+
+#' @rdname Ppower
+#' @name %^%
+#' @usage x \%^\% k
+#' @details `x %^% k` returns a single matrix for a single nonnegative integer
+#' exponent. Real and logical dense matrices use compiled multiplication by
+#' squaring. Complex matrices use the matrix method of `Ppower()`.
+#' @export
+`%^%` <- function(x, k) {
+  if (is.complex(x)) {
+    validate_power_exponents(k)
+    if (length(k) != 1L || k < 0 || k != floor(k)) {
+      stop("`k` must be a single nonnegative integer exponent.", call. = FALSE)
+    }
+    return(Ppower.matrix(x, k)[[1L]])
+  }
+  .Call(C_matrix_power, x, k, FALSE)
 }
 
 #' @rdname Ppower
@@ -420,6 +448,8 @@ Ppower.eigen <- function(x, k, ...) {
 #' @rdname Ppower
 #' @export
 Ppower.matrix <- function(x, k, ...) {
+  native <- .Call(C_matrix_power, x, k, TRUE)
+  if (!is.null(native)) return(native)
   validate_power_exponents(k)
   if (!(is.numeric(x) || is.complex(x) || is.logical(x)) ||
       nrow(x) == 0L || nrow(x) != ncol(x) || any(!is.finite(x))) {
@@ -427,22 +457,36 @@ Ppower.matrix <- function(x, k, ...) {
          call. = FALSE)
   }
 
-  exponents <- sort(unique(k))
+  if (!length(k)) return(list())
+  reorder <- is.unsorted(k, strictly = TRUE)
+  exponents <- if (reorder) sort(unique(k)) else k
   integer_powers <- exponents >= 0 & exponents == floor(exponents)
-  powers <- vector("list", length(exponents))
-  if (any(integer_powers)) {
-    powers[integer_powers] <- integer_matrix_powers(x, exponents[integer_powers])
+  dims <- dim(x)
+  labels <- dimnames(x)
+  all_integer <- all(integer_powers)
+  plain_integer_powers <- all_integer && !is.object(x)
+  if (plain_integer_powers) {
+    if (is.integer(x) || is.logical(x)) storage.mode(x) <- "double"
+    attributes(x) <- list(dim = dims)
   }
-  if (any(!integer_powers)) {
+  if (all_integer) {
+    powers <- integer_matrix_powers(x, exponents)
+  } else {
+    powers <- vector("list", length(exponents))
+    if (any(integer_powers)) {
+      powers[integer_powers] <- integer_matrix_powers(x, exponents[integer_powers])
+    }
     powers[!integer_powers] <- Ppower(Pdecomp(x), k = exponents[!integer_powers], ...)
   }
 
-  powers <- lapply(powers, function(power) {
-    if (is.integer(power) || is.logical(power)) storage.mode(power) <- "double"
-    attributes(power) <- list(dim = dim(x), dimnames = dimnames(x))
-    power
-  })
-  powers[match(k, exponents)]
+  if (!plain_integer_powers || !is.null(labels)) {
+    powers <- lapply(powers, function(power) {
+      if (is.integer(power) || is.logical(power)) storage.mode(power) <- "double"
+      attributes(power) <- list(dim = dims, dimnames = labels)
+      power
+    })
+  }
+  if (reorder) powers[match(k, exponents)] else powers
 }
 
 validate_power_exponents <- function(k) {
@@ -452,9 +496,27 @@ validate_power_exponents <- function(k) {
 }
 
 integer_matrix_powers <- function(x, exponents) {
-  gaps <- diff(c(0, exponents))
+  n <- length(exponents)
+  if (n == 1L) return(list(single_matrix_power(x, exponents[1L])))
+
+  powers <- vector("list", n)
+  gaps <- diff(exponents)
+  if (all(gaps == 1)) {
+    powers[[1L]] <- single_matrix_power(x, exponents[1L])
+    previous <- 1L
+    if (exponents[1L] == 0) {
+      powers[[2L]] <- x
+      previous <- 2L
+    }
+    while (previous < n) {
+      powers[[previous + 1L]] <- powers[[previous]] %*% x
+      previous <- previous + 1L
+    }
+    return(powers)
+  }
+
+  gaps <- c(exponents[1L], gaps)
   squares <- matrix_squares(x, max(gaps))
-  powers <- vector("list", length(exponents))
   current <- NULL
   for (i in seq_along(exponents)) {
     if (exponents[i] == 0) {
@@ -467,6 +529,44 @@ integer_matrix_powers <- function(x, exponents) {
   powers
 }
 
+single_matrix_power <- function(x, k) {
+  if (k == 0) return(diag(nrow(x)))
+  power <- NULL
+  while (k >= 1) {
+    half <- k %/% 2
+    if (k - 2 * half == 1) {
+      power <- if (is.null(power)) x else power %*% x
+    }
+    k <- half
+    if (k >= 1) x <- x %*% x
+  }
+  power
+}
+
+# Evaluate a curve directly from a transition matrix and initial probabilities.
+matrix_operational_curve <- function(P, time, up, initial, reliability) {
+  if (is.null(initial)) {
+    stop("Supply `initial` when `x` is a transition matrix.", call. = FALSE)
+  }
+  if (!is.object(P) && !is.object(initial) && !is.object(up) && !is.object(time) &&
+      identical(getOption("matprod"), "default")) {
+    result <- .Call(C_operational_curve, P, initial, up, time, reliability)
+    if (!is.null(result)) return(result)
+  }
+
+  P <- if (inherits(P, "StochMat")) validate_StochMat(P) else StochMat(P)
+  if (reliability) validate_rel_time(time) else validate_avail_time(time, scalar = FALSE)
+  states <- get_histories(P)
+  initial <- sim_start_prob(initial, states)
+  up <- validate_avail_up(up, states)
+  if (!length(up)) return(numeric(length(time)))
+  if (length(up) == length(states)) return(rep(1, length(time)))
+  if (reliability) {
+    return(transition_expectations(P[up, up, drop = FALSE], time, initial[up], NULL))
+  }
+  transition_expectations(P, time, initial, as.numeric(states %in% up), stochastic = TRUE)
+}
+
 # Evaluate a P^t b across requested times, reusing the current state vector.
 transition_expectations <- function(P, time, initial, weights, stochastic = FALSE) {
   steps <- sort(unique(time))
@@ -475,8 +575,13 @@ transition_expectations <- function(P, time, initial, weights, stochastic = FALS
   current <- as.numeric(initial)
   result <- numeric(length(steps))
   for (i in seq_along(steps)) {
-    current <- apply_matrix_power(powers, gaps[i], current, row = TRUE)
-    result[i] <- sum(current * weights)
+    gap <- gaps[i]
+    if (gap == 1) {
+      current <- current %*% P
+    } else if (gap > 1) {
+      current <- apply_matrix_power(powers, gap, current, row = TRUE)
+    }
+    result[i] <- if (is.null(weights)) sum(current) else sum(current * weights)
   }
   result[match(time, steps)]
 }
@@ -585,11 +690,9 @@ cron <- function(i, n) {
 #' @rdname positive_integer
 #' @export
 is_positive_integer <- function(m) {
-  !(any(!is.numeric(m)) ||
-    any(!is.finite(m)) ||
-    any(m < 1) ||
-    any(m %% 1 != 0) ||
-    any(m > .Machine$integer.max))
+  is.numeric(m) && is.null(dim(m)) && length(m) > 0L &&
+    all(is.finite(m)) &&
+    all(m >= 1 & m <= .Machine$integer.max & m == floor(m))
 }
 
 #' @rdname positive_integer

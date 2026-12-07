@@ -2,11 +2,14 @@
 % Please edit documentation in R/06_tools.R
 \name{Ppower}
 \alias{Ppower}
+\alias{\%^\%}
 \alias{Ppower.eigen}
 \alias{Ppower.matrix}
 \title{Powers of a Transition Matrix}
 \usage{
 Ppower(x, k, ...)
+
+x \%^\% k
 
 \method{Ppower}{eigen}(x, k, ...)
 
@@ -52,6 +55,10 @@ may be returned when the decomposition has complex eigenvalues or
 eigenvectors. Fractional powers of negative real eigenvalues can give
 \code{NaN}. Very small transitions can be lost in the eigendecomposition.
 Supply the matrix directly for integer powers when those probabilities matter.
+
+\code{x \%^\% k} returns a single matrix for a single nonnegative integer
+exponent. Real and logical dense matrices use compiled multiplication by
+squaring. Complex matrices use the matrix method of \code{Ppower()}.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
