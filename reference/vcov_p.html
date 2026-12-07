@@ -11,7 +11,7 @@ irreducible finite-state Markov chain."><meta property="og:image" content="/logo
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -126,10 +126,9 @@ $$</p>
 
 
 <p>Each row's covariance block is divided by its stationary probability.
-If a positive stationary probability rounds to zero during the calculation
-described in <code><a href="stat.html">stat()</a></code>, the corresponding covariance entries can be <code>Inf</code>
-or <code>NaN</code>. Check for nonfinite entries before using covariance estimates
-from chains with transitions of extreme magnitude.</p>
+A stationary probability below the representable range can round to
+zero even after the log-space retry in <code><a href="stat.html">stat()</a></code>. Dividing by a zero or
+very small stationary probability can produce nonfinite covariance entries.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -160,7 +159,7 @@ transition probabilities.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

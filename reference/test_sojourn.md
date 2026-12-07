@@ -58,7 +58,10 @@ multiplies the preceding survivor probability by \\1-e_d/r_d\\, where
 exit at age \\d\\. The Kolmogorov–Smirnov discrepancy is the maximum
 absolute gap between the corresponding empirical CDF and the fitted
 geometric CDF over those ages, scaled by the square root of the number
-of runs with at least one observed transition.
+of runs with at least one observed transition. Use
+[`sojourn_summary()`](sojourn_summary.md) to inspect the runs, risk
+sets, and survivor probabilities used to calculate the observed
+discrepancy.
 
 This adapts the discrete empirical-CDF bootstrap of Henze (1996) and the
 sojourn test of Campillo et al. (2014, Section 4.1 and the parametric
@@ -86,6 +89,7 @@ Africaine de Recherche en Informatique et Mathématiques Appliquées*, 17,
 
 ## See also
 
+[`sojourn_summary()`](sojourn_summary.md),
 [`test_order()`](test_order.md), [`fit()`](fit.md), [`sim()`](sim.md)
 
 ## Examples
@@ -93,6 +97,11 @@ Africaine de Recherche en Informatique et Mathématiques Appliquées*, 17,
 ``` r
 paths <- list(c("a", "a", "b", "a", "b"),
               c("b", "a", "a", "a", "b", "a", "a"))
+sojourn_summary(paths, state = "a")$curve
+#>   age at_risk exits empirical_survivor fitted_survivor
+#> 1   1       4     1              0.750       0.5714286
+#> 2   2       2     1              0.375       0.3265306
+#> 3   3       1     1              0.000       0.1865889
 set.seed(42)
 test_sojourn(paths, state = "a", R = 49)
 #> 

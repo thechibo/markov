@@ -26,7 +26,8 @@ rgf(x, time, up)
   Integer-valued numeric vector of state positions or character vector
   of state names giving the operational states. Missing values are not
   allowed. Duplicates are ignored; empty and full state sets are valid.
-  States are used in their order in `x`.
+  States are used in their order in `x`. In a higher-order chain,
+  positions and names refer to histories.
 
 ## Value
 

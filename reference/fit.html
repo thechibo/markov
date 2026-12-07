@@ -9,7 +9,7 @@ sequence of states or independent trajectories sharing a transition matrix."><me
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@ sequence of states or independent trajectories sharing a transition matrix.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">fit</span><span class="op">(</span><span class="va">x</span>, init <span class="op">=</span> <span class="st">"realized"</span>, states <span class="op">=</span> <span class="cn">NULL</span>, order <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">fit</span><span class="op">(</span><span class="va">x</span>, init <span class="op">=</span> <span class="st">"realized"</span>, states <span class="op">=</span> <span class="cn">NULL</span>, order <span class="op">=</span> <span class="fl">1L</span>, constraints <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -85,6 +85,16 @@ in the paths, in first-appearance order.</p></dd>
 orders greater than one, every path must have at least <code>order</code>
 observations and original state labels cannot contain <code>-</code>.</p></dd>
 
+
+<dt id="arg-constraints">constraints<a class="anchor" aria-label="anchor" href="#arg-constraints"></a></dt>
+<dd><p>Optional named character matrix of transition constraints.
+Use <code>NA</code> for a free cell, a string such as <code>"0"</code> or <code>"0.25"</code> for a fixed
+probability, or an affine expression such as <code>"p"</code>, <code>"3p"</code>, <code>"3*p"</code>,
+<code>"1 - p"</code> or <code>"p + q"</code>. A shared parameter name has the same value wherever
+it occurs. Use <code>"p = 0.1"</code> to fix a cell while linking it to other cells.
+Columns name the next states. Rows name origin states at order one and
+overlapping histories such as <code>"a-b"</code> at higher orders.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -105,12 +115,36 @@ count by its origin's total departures (Anderson and Goodman, 1957).
 For higher orders, the origins and destinations are overlapping
 histories. For example, the path <code>a, b, c</code> contributes the transition
 <code>a-b</code> to <code>b-c</code> at order two. A path with exactly <code>order</code> observations
-contributes an initial history and zero transitions. Counts are pooled
-within paths, and estimation requires at least one observed transition.</p>
-<p>At order one, a state with no observed departures is treated as
+contributes an initial history and zero transitions. Counts exclude
+transitions between paths. An unrestricted fit requires at least one
+observed transition.</p>
+<p>In an unrestricted fit at order one, a state with no observed departures is treated as
 absorbing and triggers a warning. At higher orders, a history with
 no observed departures causes an error identifying that history.</p>
 <p>The row-normalized transition matrix is validated by <code><a href="StochMat.html">StochMat()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="constrained-likelihood">Constrained likelihood<a class="anchor" aria-label="anchor" href="#constrained-likelihood"></a></h2>
+
+
+<p>The column names of <code>constraints</code> define the state alphabet when <code>states</code>
+is omitted. When <code>states</code> is supplied, names are matched to that alphabet.
+At higher orders, include each observed history as a row. Additional
+histories can be supplied. A shift to a history outside the matrix is
+assigned probability zero.</p>
+<p>Fixed values, affine relations, nonnegativity and row sums are imposed
+jointly when maximizing the conditional log-likelihood. With fixed
+values alone, each row allocates its remaining mass in proportion to the
+counts of its free cells. With linked cells, linear programming determines
+feasibility and a sequential quadratic programming solver optimizes the
+likelihood. An observed transition must have positive fitted probability.
+Infeasible constraints and likelihoods with multiple maximizers give an
+error. An unobserved row can be estimated if the constraints and other
+observed transitions determine it.</p>
+<p><code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">stats::logLik()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">stats::AIC()</a></code> and <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">stats::BIC()</a></code> use the dimension of
+the constrained transition model for fits made with <code>constraints</code>.
+The package's existing asymptotic covariance and confidence-interval
+methods are for unrestricted fits.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -135,6 +169,24 @@ Markov chains. <em>The Annals of Mathematical Statistics</em>, 28(1), 89–110.
 <span class="r-in"><span><span class="fu"><a href="sim.html">sim</a></span><span class="op">(</span><span class="fl">6</span>, <span class="va">x</span>, initial <span class="op">=</span> <span class="st">"a-b"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] a b a b a b</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Levels: a &lt; b</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">constraints</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="cn">NA</span>, b <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"p"</span>, b <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">fit</span><span class="op">(</span><span class="va">paths</span>, constraints <span class="op">=</span> <span class="va">constraints</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Markov Chain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Order: 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of states: 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   State names: a, b </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Initial distribution (a):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       a   b </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     0.5 0.5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Transition matrix (P):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  a            b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     a 1.232595e-32 1.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     b 1.000000e+00 5.551115e-17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     attr(,"constraint_df")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     [1] 1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
@@ -142,7 +194,7 @@ Markov chains. <em>The Annals of Mathematical Statistics</em>, 28(1), 89–110.
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

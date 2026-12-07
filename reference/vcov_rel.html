@@ -11,7 +11,7 @@ initial distribution as fixed."><meta property="og:image" content="/logo.svg"></
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,8 @@ values are not allowed.</p></dd>
 <dd><p>Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
 not allowed. Duplicates are ignored; empty and full state sets are valid.
-States are used in their order in <code>x</code>.</p></dd>
+States are used in their order in <code>x</code>. In a higher-order chain, positions
+and names refer to histories.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -83,10 +84,10 @@ $$D_t = \sum_{i=0}^{t-1}
   (a_U Q^i) \otimes (Q^{t-1-i}\mathbf{1}_r)^{\mathsf T}.$$
 Here \(Q=P_{UU}\) and \(\Sigma_U\) selects the operational-transition
 coordinates from the full-chain transition covariance in row-wise order.
-The Kronecker operator is contracted with the initial distribution and
-vector of ones before forming the variance, avoiding a dense
-\(r^2 \times r^2\) power derivative. The full-chain stationary
-distribution is used; the operational block is not renormalized.
+The derivative is assembled from the operational transition powers.
+Each derivative row is extended by zeros for failed destinations and
+centered before applying its full-chain multinomial covariance factor.
+The operational block keeps its original transition probabilities.
 At time zero the derivative and variance are zero.</p>
     </div>
     <div class="section level2">
@@ -117,7 +118,7 @@ arXiv preprint arXiv:2607.17161. <a href="https://arxiv.org/abs/2607.17161" clas
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

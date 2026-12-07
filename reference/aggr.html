@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,8 @@
 
 <dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
 <dd><p>A named list of nonempty character vectors of state names.
-Group names must be unique and nonempty. Every state must occur once.</p></dd>
+Group names must be unique and nonempty. Every state must occur once.
+For a higher-order chain, partition its histories.</p></dd>
 
 
 <dt id="arg-force">force<a class="anchor" aria-label="anchor" href="#arg-force"></a></dt>
@@ -66,7 +67,7 @@ transition probabilities into groups.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>aggr() returns a <code><a href="StochMat.html">StochMat()</a></code> for a StochMat input or a
-<code><a href="MarkovChain.html">MarkovChain()</a></code> with the initial probabilities summed over each group
+first-order <code><a href="MarkovChain.html">MarkovChain()</a></code> with the initial probabilities summed over each group
 for a MarkovChain input.</p>
     </div>
     <div class="section level2">
@@ -128,7 +129,7 @@ D. Van Nostrand, Princeton, NJ. Section 6.3.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

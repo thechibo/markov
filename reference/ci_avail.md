@@ -24,7 +24,8 @@ ci_avail(x, time, up, n, level = 0.95)
 
   Integer-valued numeric vector of state positions or character vector
   of state names giving the operational states. Missing values are not
-  allowed. Duplicates are ignored; empty and full state sets are valid.
+  allowed. Duplicates are ignored. Empty and full state sets are valid.
+  In a higher-order chain, positions and names refer to histories.
 
 - n:
 

@@ -9,7 +9,7 @@ law implied by a time-homogeneous first-order Markov chain."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,7 +93,9 @@ where \(e_d\) counts exits and \(r_d\) counts runs with an observed
 stay or exit at age \(d\). The Kolmogorov–Smirnov discrepancy is
 the maximum absolute gap between the corresponding empirical CDF and
 the fitted geometric CDF over those ages, scaled by the square root
-of the number of runs with at least one observed transition.</p>
+of the number of runs with at least one observed transition.
+Use <code><a href="sojourn_summary.html">sojourn_summary()</a></code> to inspect the runs, risk sets, and survivor
+probabilities used to calculate the observed discrepancy.</p>
 <p>This adapts the discrete empirical-CDF bootstrap of Henze (1996) and
 the sojourn test of Campillo et al. (2014, Section 4.1 and the
 parametric bootstrap appendix). The bootstrap simulates whole paths
@@ -122,13 +124,18 @@ Appliquées</em>, 17, 1–22. <a href="https://doi.org/10.46298/arima.1964" clas
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="test_order.html">test_order()</a></code>, <code><a href="fit.html">fit()</a></code>, <code><a href="sim.html">sim()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="sojourn_summary.html">sojourn_summary()</a></code>, <code><a href="test_order.html">test_order()</a></code>, <code><a href="fit.html">fit()</a></code>, <code><a href="sim.html">sim()</a></code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"a"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="sojourn_summary.html">sojourn_summary</a></span><span class="op">(</span><span class="va">paths</span>, state <span class="op">=</span> <span class="st">"a"</span><span class="op">)</span><span class="op">$</span><span class="va">curve</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   age at_risk exits empirical_survivor fitted_survivor</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   1       4     1              0.750       0.5714286</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   2       2     1              0.375       0.3265306</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   3       1     1              0.000       0.1865889</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">test_sojourn</span><span class="op">(</span><span class="va">paths</span>, state <span class="op">=</span> <span class="st">"a"</span>, R <span class="op">=</span> <span class="fl">49</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -147,7 +154,7 @@ Appliquées</em>, 17, 1–22. <a href="https://doi.org/10.46298/arima.1964" clas
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

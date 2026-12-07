@@ -25,7 +25,8 @@ vcov_avail(x, time, up)
 
   Integer-valued numeric vector of state positions or character vector
   of state names giving the operational states. Missing values are not
-  allowed. Duplicates are ignored; empty and full state sets are valid.
+  allowed. Duplicates are ignored. Empty and full state sets are valid.
+  In a higher-order chain, positions and names refer to histories.
 
 ## Value
 
@@ -38,10 +39,11 @@ pointwise variance, not a joint covariance across times.
 
 This function evaluates the diagonal entry of Equation (29) for the
 requested time, using the operational-state indicator specified in
-Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). The
-derivative is assembled as a sum of Kronecker products, using real
-transition powers computed once by [`Ppower()`](Ppower.md). No
-eigendecomposition or inverse eigenvector matrix is required.
+Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). It uses the
+derivative of the matrix power computed from [`Ppower()`](Ppower.md).
+Each row of the derivative is centered before applying its multinomial
+covariance factor. The variance is zero for an empty or full operational
+set.
 
 ## References
 

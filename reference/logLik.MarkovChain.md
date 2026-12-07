@@ -76,22 +76,23 @@ observed state labels must belong to the model.
 The information criteria use \\-2\ell + kd\\ for AIC and \\-2\ell +
 d\log(N)\\ for BIC, with log-likelihood \\\ell\\ and \\N\\ scored
 transitions. For an order-\\r\\ model on \\s\\ original states, the
-parameter count is \\d=s^r(s-1)\\, the full conditional model. This
-count excludes the initial distribution and includes unobserved
-histories and allowed successors with zero fitted probability. Comparing
-criteria assumes that the supplied models all use the same alphabet and
-were fitted by maximum likelihood on the same scored transitions. For
+parameter count is \\d=s^r(s-1)\\, the full conditional model. When the
+chain was fitted with constraints, the count is the dimension of the
+feasible transition model. The parameter count excludes the initial
+distribution. For unrestricted fits it includes unobserved histories and
+allowed successors with zero fitted probability. Comparing criteria
+assumes that the supplied models all use the same alphabet and were
+fitted by maximum likelihood on the same scored transitions. For
 different orders, trim the training prefixes of lower-order models
 accordingly.
 
 ## Numerical precision
 
-[`logLik()`](https://rdrr.io/r/stats/logLik.html) sums the logarithms of
-the stored transition probabilities. A nearly certain self-transition
-can round to one in double precision, so its contribution is zero. For
-example, a self-transition with an exit probability of `1e-18` has a log
-contribution of about `-1e-18`. With one million observed
-self-transitions, the omitted sum is about `-1e-12`.
+For a nearly certain transition,
+[`logLik()`](https://rdrr.io/r/stats/logLik.html) uses
+[`log1p()`](https://rdrr.io/r/base/Log.html) and sums the probabilities
+of the other destinations. This retains the log contribution when the
+most likely transition probability has rounded to one.
 
 ## References
 
@@ -134,7 +135,7 @@ BIC(mc1, mc2, paths = path)
 p <- 1e-18
 rare <- MarkovChain(c(1, 0), matrix(c(1 - p, p, 0.5, 0.5), 2, byrow = TRUE))
 logLik(rare, paths = rep("1", 4))
-#> 'log Lik.' 0 (df=2)
+#> 'log Lik.' -3e-18 (df=2)
 3 * log1p(-p) # Reference for the three self-transitions
 #> [1] -3e-18
 ```

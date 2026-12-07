@@ -2,25 +2,25 @@
 
 ## Authors
 
-- **Irene Votsi**. Author. [](https://orcid.org/0000-0002-7397-2025)
+- **Ioannis Oikonomidis**. Author, maintainer.
+  [](https://orcid.org/0000-0001-8130-2104)
 
 - **Samis Trevezas**. Author. [](https://orcid.org/0000-0003-2262-8299)
 
-- **Ioannis Oikonomidis**. Author, maintainer.
-  [](https://orcid.org/0000-0001-8130-2104)
+- **Irene Votsi**. Author. [](https://orcid.org/0000-0002-7397-2025)
 
 ## Citation
 
 Source:
 [`DESCRIPTION`](https://github.com/thechibo/markov/blob/main/DESCRIPTION)
 
-Votsi I, Trevezas S, Oikonomidis I (2026). *markov: Discrete Time Markov
-Chains*. R package version 0.6.3, <https://thechibo.github.io/markov/>.
+Oikonomidis I, Trevezas S, Votsi I (2026). *markov: Discrete Time Markov
+Chains*. R package version 0.7.0, <https://thechibo.github.io/markov/>.
 
     @Manual{,
       title = {markov: Discrete Time Markov Chains},
-      author = {Irene Votsi and Samis Trevezas and Ioannis Oikonomidis},
+      author = {Ioannis Oikonomidis and Samis Trevezas and Irene Votsi},
       year = {2026},
-      note = {R package version 0.6.3},
+      note = {R package version 0.7.0},
       url = {https://thechibo.github.io/markov/},
     }

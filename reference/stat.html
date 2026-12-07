@@ -9,7 +9,7 @@ Markov chain."><meta property="og:image" content="/logo.svg"></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,7 +49,7 @@ Markov chain.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A valid <code>MarkovChain</code> or <code>StochMat</code> object.</p></dd>
+<dd><p>A square transition matrix, a <code>StochMat</code>, or a <code>MarkovChain</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -65,7 +65,10 @@ Markov chain.</p>
     <p>For a transition matrix \(P\), a stationary distribution \(\pi\)
 satisfies $$\pi^\top P = \pi^\top,\qquad \sum_i \pi_i = 1,\ \pi_i \ge 0.$$
 For a <code>MarkovChain</code>, both components are validated and the stationary
-distribution depends only on the transition matrix.</p>
+distribution depends only on the transition matrix.
+A plain matrix is checked using the same probability and state-name rules
+as <code><a href="StochMat.html">StochMat()</a></code>. Supply the matrix directly when only the transition
+probabilities are available.</p>
 <p>If the chain has a single closed communicating class, the stationary
 distribution is unique (though the chain may be periodic). If there are
 multiple closed communicating classes, stationary distributions are not
@@ -82,17 +85,17 @@ stationary distributions of the corresponding recurrent classes.</p></li>
     <h2 id="numerical-underflow">Numerical underflow<a class="anchor" aria-label="anchor" href="#numerical-underflow"></a></h2>
 
 
-<p>Products of very small transition probabilities can underflow during
-elimination. A positive stationary probability can then be reported as
-zero, even if that probability alone is representable in double precision.
-In an irreducible chain, every state has positive stationary probability.
-An apparent zero in that setting can lead to nonfinite covariance estimates
-from <code><a href="vcov_p.html">vcov_p()</a></code> and functions that use the same stationary weights.</p>
+<p>The solver retries the GTH calculation in log space when it detects
+a risk of underflow in intermediate arithmetic. It converts the final
+probabilities back to double precision. True probabilities below the
+representable range can still round to zero, which can lead to nonfinite
+covariance estimates from <code><a href="vcov_p.html">vcov_p()</a></code>.</p>
 <p>In this example, the stationary weight of state 3 is <code>p / (1 + p)</code>.
-An intermediate product of two probabilities of size <code>p</code> can round to zero.</p>
+The log-space retry preserves this probability even when the intermediate
+product of two probabilities of size <code>p</code> would round to zero.</p>
 <p></p><div class="sourceCode r"><pre><code><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fl">1e-200</span></span>
 <span><span class="va">rare</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/StochMat.html">StochMat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p</span>, <span class="va">p</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p</span>, <span class="fl">0</span>, <span class="va">p</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">p</span>, <span class="fl">1</span> <span class="op">-</span> <span class="va">p</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/stat.html">stat</a></span><span class="op">(</span><span class="va">rare</span><span class="op">)</span></span></code></pre><p></p></div>
+<span><span class="fu"><a href="../reference/stat.html">stat</a></span><span class="op">(</span><span class="va">rare</span><span class="op">)</span><span class="op">[</span><span class="fl">3L</span><span class="op">]</span></span></code></pre><p></p></div>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -103,7 +106,7 @@ Regenerative Analysis and Steady State Distributions for Markov Chains.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="MarkovChain.html">MarkovChain()</a></code>, <code><a href="sim.html">sim()</a></code>, <code><a href="fit.html">fit()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="ci_stat.html">ci_stat()</a></code>, <code><a href="MarkovChain.html">MarkovChain()</a></code>, <code><a href="sim.html">sim()</a></code>, <code><a href="fit.html">fit()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -183,7 +186,7 @@ Regenerative Analysis and Steady State Distributions for Markov Chains.
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

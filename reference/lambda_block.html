@@ -23,7 +23,7 @@ transition probabilities from state \(i\)."><meta property="og:image" content="/
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,7 +62,7 @@ transition probabilities from state \(i\).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">lambda_block</span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">lambda_block</span><span class="op">(</span><span class="va">p</span>, stationary <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -73,6 +73,11 @@ transition probabilities from state \(i\).</p>
 <dd><p>Numeric probability row vector \(p_{i\bullet}\). Should be
 non-negative and sum to 1 (row of a row-stochastic transition matrix).</p></dd>
 
+
+<dt id="arg-stationary">stationary<a class="anchor" aria-label="anchor" href="#arg-stationary"></a></dt>
+<dd><p>Stationary probability of the origin state. The default
+of one returns the unscaled multinomial covariance.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -82,10 +87,12 @@ non-negative and sum to 1 (row of a row-stochastic transition matrix).</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This matrix is the covariance matrix of a single multinomial trial with
-category-probability vector \(p_{i\bullet}\). It also forms the
-\(i\)-th diagonal block of the asymptotic covariance matrix of the
-empirical transition-probability MLE \(\widehat{\mathbf P}(n)\).</p>
-<p>The \((j,k)\) entry of the matrix is
+category-probability vector \(p_{i\bullet}\) when <code>stationary = 1</code>.
+For a positive stationary probability \(\pi_i\), it returns
+\(\Lambda_i / \pi_i\), the \(i\)-th diagonal block of the asymptotic
+covariance matrix of the empirical transition-probability MLE.
+A stationary probability that underflows to zero gives nonfinite entries.</p>
+<p>The \((j,k)\) entry before stationary scaling is
 $$
   \Lambda_i(j,k)
   =
@@ -104,7 +111,7 @@ where \(\delta_{jk}\) is the Kronecker delta.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

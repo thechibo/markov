@@ -11,7 +11,7 @@ initial distribution as fixed."><meta property="og:image" content="/logo.svg"></
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,8 @@ asymptotic variance is evaluated.</p></dd>
 <dt id="arg-up">up<a class="anchor" aria-label="anchor" href="#arg-up"></a></dt>
 <dd><p>Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
-not allowed. Duplicates are ignored; empty and full state sets are valid.</p></dd>
+not allowed. Duplicates are ignored. Empty and full state sets are valid.
+In a higher-order chain, positions and names refer to histories.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -77,10 +78,10 @@ This is a pointwise variance, not a joint covariance across times.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This function evaluates the diagonal entry of Equation (29) for the
 requested time, using the operational-state indicator specified in
-Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). The derivative
-is assembled as a sum of Kronecker products, using real transition powers
-computed once by <code><a href="Ppower.html">Ppower()</a></code>. No eigendecomposition or inverse eigenvector
-matrix is required.</p>
+Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). It uses
+the derivative of the matrix power computed from <code><a href="Ppower.html">Ppower()</a></code>. Each row of
+the derivative is centered before applying its multinomial covariance
+factor. The variance is zero for an empty or full operational set.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -109,7 +110,7 @@ arXiv preprint arXiv:2607.17161. <a href="https://arxiv.org/abs/2607.17161" clas
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

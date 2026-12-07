@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,9 +84,9 @@ in time order, using repeated squaring across gaps.</p>
 <p>For a higher-order chain, this calculation gives a probability for
 each history. The original-state probability sums the probabilities
 of all histories ending in that state. This also applies at step zero.
-For forecasts conditional on an observed path, join the last
-\(k\) observations from oldest to most recent with <code>"-"</code>, where
-\(k\) is the model order.</p>
+Use <code><a href="predict.MarkovChain.html">predict.MarkovChain()</a></code> to forecast directly from an observed path.
+To supply a history name, join the last \(k\) observations from
+oldest to most recent with <code>"-"</code>, where \(k\) is the model order.</p>
 <p>A <code>StochMat</code> carrying the order metadata of a higher-order chain
 follows the same rules. A standalone matrix without order metadata
 treats each row label as a state. Use <code>type = "history"</code> to recover
@@ -101,7 +101,7 @@ Probability</em>, 2nd revised edition. American Mathematical Society.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="visits_mean.html">visits_mean()</a></code>, <code><a href="stat.html">stat()</a></code>, <code><a href="sim.html">sim()</a></code>, <code><a href="plot_fit.html">plot_fit()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="ci_state_prob.html">ci_state_prob()</a></code>, <code><a href="visits_mean.html">visits_mean()</a></code>, <code><a href="stat.html">stat()</a></code>, <code><a href="sim.html">sim()</a></code>, <code><a href="plot_fit.html">plot_fit()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -144,7 +144,7 @@ Probability</em>, 2nd revised edition. American Mathematical Society.
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

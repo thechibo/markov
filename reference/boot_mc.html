@@ -9,7 +9,7 @@ finite, time-homogeneous Markov chain using boot::boot()."><meta property="og:im
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,8 @@ finite, time-homogeneous Markov chain using <code><a href="https://rdrr.io/pkg/b
 <span>  order <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  states <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  parallel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"multicore"</span>, <span class="st">"snow"</span><span class="op">)</span>,</span>
-<span>  ncpus <span class="op">=</span> <span class="fl">1L</span></span>
+<span>  ncpus <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  constraints <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -115,6 +116,11 @@ this argument for <code>"multinomial"</code> and <code>"ordinary"</code>.</p></d
 and positive integer worker count passed to <code><a href="https://rdrr.io/pkg/boot/man/boot.html" class="external-link">boot::boot()</a></code>. Defaults to
 sequential execution. Use <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> before calling for reproducibility.</p></dd>
 
+
+<dt id="arg-constraints">constraints<a class="anchor" aria-label="anchor" href="#arg-constraints"></a></dt>
+<dd><p>Optional named character matrix of transition constraints,
+as in <code><a href="fit.html">fit()</a></code>. The original fit and every replicate use the same matrix.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -128,10 +134,10 @@ level. The Markov summaries implement the interval formulas above.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The original estimate divides each transition count by the number
-of departures from its state or history. Counts are pooled across paths,
-with path boundaries preserved. All replicates use the same order and
-the same state or history labels as the original fit.</p><ul><li><p><code>"parametric"</code> simulates one replacement path for each observed path
+    <p>Counts are pooled across paths with path boundaries preserved.
+All replicates use the same order and state or history labels as the
+original fit. Without constraints, the estimate divides each transition
+count by the number of departures from its state or history.</p><ul><li><p><code>"parametric"</code> simulates one replacement path for each observed path
 from the original-data fit, using the original lengths and the chosen
 starting rule, then refits the chain. This is the plug-in procedure
 studied by Kulperger and Prakasa Rao (1989) and Fuh (1989, Section 2.3).</p></li>
@@ -145,9 +151,10 @@ This applies Efron's ordinary bootstrap at the trajectory level.</p></li>
 </ul><p>For custom statistics, the fitted chain's initial distribution is the
 empirical distribution of the starts in the corresponding dataset.
 The multinomial method uses the original empirical initial distribution.
-Parametric resampling and custom statistics require every fitted state
-or history to have at least one departure in the original data.
-In a replicate, a row with no departures is <code>NA</code>. The default statistic
+For unrestricted fits, parametric resampling and custom statistics require
+every fitted state or history to have at least one original departure.
+In a replicate with an unrestricted fit, a row with no departures is <code>NA</code>.
+The default statistic
 retains the estimates in the other rows. A custom statistic receives
 only complete fits, with <code>NA</code> recorded for every component if any row
 cannot be fitted. Intervals use finite replicates and require at least
@@ -155,6 +162,13 @@ two per component and a finite original-data estimate. A warning reports
 the number of replicates with any non-finite component. No smoothing is
 applied, so a fitted zero cannot
 generate a positive count under model-based resampling.</p>
+<p>With <code>constraints</code>, the parametric and multinomial methods sample from
+the constrained transition matrix. All three methods refit using the same
+constraints. A row with no departures is estimable if the constraints and
+other observations identify it. A replicate with multiple maximizers
+contributes <code>NA</code> for every component. Numerical solver errors propagate.
+Binding constraints at the true parameter can change the sampling law,
+so the usual bootstrap interval coverage need not hold on a boundary.</p>
 <p>With \(\alpha=1-\mathrm{level}\) and bootstrap quantiles \(q_L,q_U\)
 at \(\alpha/2\) and \(1-\alpha/2\), the percentile interval is
 \([q_L,q_U]\), and the basic interval is
@@ -175,7 +189,8 @@ state Markov chain. <em>Sankhya, Series A</em>, 51(2), 178–191.
 <a href="https://www.jstor.org/stable/25050735" class="external-link">https://www.jstor.org/stable/25050735</a>.</p>
 <p>Fuh, C.-D. (1989). <em>The Bootstrap Method for Markov Chains</em>.
 PhD dissertation, Iowa State University, 9038.
-<a href="https://lib.dr.iastate.edu/rtd/9038" class="external-link">https://lib.dr.iastate.edu/rtd/9038</a>.</p>
+<a href="https://doi.org/10.31274/RTD-180813-11210" class="external-link">doi:10.31274/RTD-180813-11210</a>
+.</p>
 <p>Basawa, I. V., Green, T. A., McCormick, W. P., and Taylor, R. L. (1990).
 Asymptotic bootstrap validity for finite Markov chains.
 <em>Communications in Statistics: Theory and Methods</em>, 19(4), 1493–1510.
@@ -194,7 +209,8 @@ Chapter 5. <a href="https://doi.org/10.1017/CBO9780511802843" class="external-li
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="fit.html">fit()</a></code>, <code><a href="sim.html">sim()</a></code>, <code><a href="trans_counts.html">trans_counts()</a></code>, <code><a href="ci_p.html">ci_p()</a></code>, <code><a href="https://rdrr.io/pkg/boot/man/boot.ci.html" class="external-link">boot::boot.ci()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="fit.html">fit()</a></code>, <code><a href="sim.html">sim()</a></code>, <code><a href="trans_counts.html">trans_counts()</a></code>, <code><a href="ci_p.html">ci_p()</a></code>, <code><a href="ci_stat.html">ci_stat()</a></code>,
+<code><a href="ci_state_prob.html">ci_state_prob()</a></code>, <code><a href="https://rdrr.io/pkg/boot/man/boot.ci.html" class="external-link">boot::boot.ci()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -223,6 +239,14 @@ Chapter 5. <a href="https://doi.org/10.1017/CBO9780511802843" class="external-li
 <span class="r-in"><span>        R <span class="op">=</span> <span class="fl">30</span>, sim <span class="op">=</span> <span class="st">"ordinary"</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   statistic       type  estimate boot_mean  std.error     lower     upper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1      p_ab percentile 0.7180851 0.7180681 0.02646857 0.6716418 0.7513812</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">constraints</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="cn">NA</span>, b <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"p"</span>, b <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">boot_mc</span><span class="op">(</span><span class="va">x</span>, R <span class="op">=</span> <span class="fl">20</span>, constraints <span class="op">=</span> <span class="va">constraints</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   from to       type  estimate boot_mean  std.error     lower     upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    a  a percentile 0.3355705 0.3275168 0.04174839 0.2818792 0.4062081</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    a  b percentile 0.6644295 0.6724832 0.04174839 0.5937919 0.7181208</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    b  a percentile 0.6644295 0.6724832 0.04174839 0.5937919 0.7181208</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    b  b percentile 0.3355705 0.3275168 0.04174839 0.2818792 0.4062081</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
@@ -230,7 +254,7 @@ Chapter 5. <a href="https://doi.org/10.1017/CBO9780511802843" class="external-li
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

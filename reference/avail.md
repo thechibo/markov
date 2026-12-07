@@ -9,14 +9,14 @@ Availability at time \\t\\ is defined as \$\$ A(t) = \Pr\\ X_t \in
 ## Usage
 
 ``` r
-avail(x, time, up)
+avail(x, time, up, initial = NULL)
 ```
 
 ## Arguments
 
 - x:
 
-  An object of class `MarkovChain`.
+  A `MarkovChain`, `StochMat`, or square transition matrix.
 
 - time:
 
@@ -27,7 +27,14 @@ avail(x, time, up)
 
   Integer-valued numeric vector of state positions or character vector
   of state names giving the operational states. Missing values are not
-  allowed. Duplicates are ignored; empty and full state sets are valid.
+  allowed. Duplicates are ignored. Empty and full state sets are valid.
+  In a higher-order chain, positions and names refer to histories.
+
+- initial:
+
+  A probability vector, required when `x` is a transition matrix.
+  Unnamed values follow the row order of `x`. Named values are matched
+  by state name. A `MarkovChain` supplies its initial distribution.
 
 ## Value
 

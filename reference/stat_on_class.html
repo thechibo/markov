@@ -9,7 +9,7 @@ communicating class and embeds it in the full state space."><meta property="og:i
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -66,8 +66,8 @@ recurrent class have probability zero.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The stationary probabilities within the class are computed with the
 Grassmann, Taksar and Heyman (1985) algorithm, using off-diagonal
-transition probabilities. See <code><a href="stat.html">stat()</a></code> for the limits of this calculation
-when intermediate transition products underflow.</p>
+transition probabilities. The calculation retries in log space when
+intermediate arithmetic risks underflow, as described in <code><a href="stat.html">stat()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -102,7 +102,7 @@ Regenerative Analysis and Steady State Distributions for Markov Chains.
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

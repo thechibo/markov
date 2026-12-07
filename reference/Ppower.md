@@ -7,6 +7,8 @@ Raises a transition matrix to each of the requested powers.
 ``` r
 Ppower(x, k, ...)
 
+x %^% k
+
 # S3 method for class 'eigen'
 Ppower(x, k, ...)
 
@@ -62,6 +64,10 @@ eigenvectors. Fractional powers of negative real eigenvalues can give
 `NaN`. Very small transitions can be lost in the eigendecomposition.
 Supply the matrix directly for integer powers when those probabilities
 matter.
+
+`x %^% k` returns a single matrix for a single nonnegative integer
+exponent. Real and logical dense matrices use compiled multiplication by
+squaring. Complex matrices use the matrix method of `Ppower()`.
 
 ## See also
 

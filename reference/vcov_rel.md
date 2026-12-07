@@ -27,7 +27,8 @@ vcov_rel(x, time, up)
   Integer-valued numeric vector of state positions or character vector
   of state names giving the operational states. Missing values are not
   allowed. Duplicates are ignored; empty and full state sets are valid.
-  States are used in their order in `x`.
+  States are used in their order in `x`. In a higher-order chain,
+  positions and names refer to histories.
 
 ## Value
 
@@ -43,12 +44,12 @@ Proposition 10, Equation (52), of Gavrilopoulos, Trevezas, and Votsi
 \$\$D_t = \sum\_{i=0}^{t-1} (a_U Q^i) \otimes
 (Q^{t-1-i}\mathbf{1}\_r)^{\mathsf T}.\$\$ Here \\Q=P\_{UU}\\ and
 \\\Sigma_U\\ selects the operational-transition coordinates from the
-full-chain transition covariance in row-wise order. The Kronecker
-operator is contracted with the initial distribution and vector of ones
-before forming the variance, avoiding a dense \\r^2 \times r^2\\ power
-derivative. The full-chain stationary distribution is used; the
-operational block is not renormalized. At time zero the derivative and
-variance are zero.
+full-chain transition covariance in row-wise order. The derivative is
+assembled from the operational transition powers. Each derivative row is
+extended by zeros for failed destinations and centered before applying
+its full-chain multinomial covariance factor. The operational block
+keeps its original transition probabilities. At time zero the derivative
+and variance are zero.
 
 ## References
 

@@ -67,7 +67,7 @@ differential and covariance.
 
 ## See also
 
-[`stat()`](stat.md), [`vcov_p()`](vcov_p.md),
+[`ci_stat()`](ci_stat.md), [`stat()`](stat.md), [`vcov_p()`](vcov_p.md),
 [`is_irreducible()`](is_irreducible.md)
 
 ## Examples

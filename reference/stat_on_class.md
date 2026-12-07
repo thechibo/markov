@@ -29,8 +29,9 @@ recurrent class have probability zero.
 
 The stationary probabilities within the class are computed with the
 Grassmann, Taksar and Heyman (1985) algorithm, using off-diagonal
-transition probabilities. See [`stat()`](stat.md) for the limits of this
-calculation when intermediate transition products underflow.
+transition probabilities. The calculation retries in log space when
+intermediate arithmetic risks underflow, as described in
+[`stat()`](stat.md).
 
 ## References
 

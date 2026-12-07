@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,8 @@
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">Ppower</span><span class="op">(</span><span class="va">x</span>, <span class="va">k</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">x</span> <span class="op">%^%</span> <span class="va">k</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'eigen'</span></span>
 <span><span class="fu">Ppower</span><span class="op">(</span><span class="va">x</span>, <span class="va">k</span>, <span class="va">...</span><span class="op">)</span></span>
@@ -90,6 +92,9 @@ may be returned when the decomposition has complex eigenvalues or
 eigenvectors. Fractional powers of negative real eigenvalues can give
 <code>NaN</code>. Very small transitions can be lost in the eigendecomposition.
 Supply the matrix directly for integer powers when those probabilities matter.</p>
+<p><code>x %^% k</code> returns a single matrix for a single nonnegative integer
+exponent. Real and logical dense matrices use compiled multiplication by
+squaring. Complex matrices use the matrix method of <code>Ppower()</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -130,7 +135,7 @@ Supply the matrix directly for integer powers when those probabilities matter.</
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

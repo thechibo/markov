@@ -9,7 +9,7 @@ operational states from time zero through the requested time."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@ operational states from time zero through the requested time.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">rel</span><span class="op">(</span><span class="va">x</span>, <span class="va">time</span>, <span class="va">up</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">rel</span><span class="op">(</span><span class="va">x</span>, <span class="va">time</span>, <span class="va">up</span>, initial <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -49,7 +49,7 @@ operational states from time zero through the requested time.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>An object of class <code>MarkovChain</code>.</p></dd>
+<dd><p>A <code>MarkovChain</code>, <code>StochMat</code>, or square transition matrix.</p></dd>
 
 
 <dt id="arg-time">time<a class="anchor" aria-label="anchor" href="#arg-time"></a></dt>
@@ -62,7 +62,14 @@ values are not allowed.</p></dd>
 <dd><p>Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
 not allowed. Duplicates are ignored; empty and full state sets are valid.
-States are used in their order in <code>x</code>.</p></dd>
+States are used in their order in <code>x</code>. In a higher-order chain, positions
+and names refer to histories.</p></dd>
+
+
+<dt id="arg-initial">initial<a class="anchor" aria-label="anchor" href="#arg-initial"></a></dt>
+<dd><p>A probability vector, required when <code>x</code> is a transition
+matrix. Unnamed values follow the row order of <code>x</code>. Named values are
+matched by state name. A <code>MarkovChain</code> supplies its initial distribution.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -112,7 +119,7 @@ Communications in Statistics - Theory and Methods, 31(10), 1837–1861.
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

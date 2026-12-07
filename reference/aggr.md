@@ -18,7 +18,8 @@ aggr(x, groups, force = FALSE, tol = sqrt(.Machine$double.eps))
 - groups:
 
   A named list of nonempty character vectors of state names. Group names
-  must be unique and nonempty. Every state must occur once.
+  must be unique and nonempty. Every state must occur once. For a
+  higher-order chain, partition its histories.
 
 - force:
 
@@ -32,8 +33,8 @@ aggr(x, groups, force = FALSE, tol = sqrt(.Machine$double.eps))
 ## Value
 
 aggr() returns a [`StochMat()`](StochMat.md) for a StochMat input or a
-[`MarkovChain()`](MarkovChain.md) with the initial probabilities summed
-over each group for a MarkovChain input.
+first-order [`MarkovChain()`](MarkovChain.md) with the initial
+probabilities summed over each group for a MarkovChain input.
 
 ## Details
 

@@ -3,7 +3,8 @@
 ## All functions
 
 - [`Pdecomp()`](Pdecomp.md) : Eigendecomposition of a Transition Matrix
-- [`Ppower()`](Ppower.md) : Powers of a Transition Matrix
+- [`Ppower()`](Ppower.md) [`` `%^%` ``](Ppower.md) : Powers of a
+  Transition Matrix
 - [`abs_prob()`](absorption.md) [`abs_mean()`](absorption.md) :
   Absorption Probabilities and Mean Times
 - [`aggr()`](aggr.md) : Aggregate Markov Chain States
@@ -37,6 +38,10 @@
   Failure Rate
 - [`ci_savail()`](ci_savail.md) : Asymptotic Confidence Intervals for
   Stationary Availability
+- [`ci_stat()`](ci_stat.md) : Confidence Intervals for Stationary
+  Probabilities
+- [`ci_state_prob()`](ci_state_prob.md) : Confidence Intervals for State
+  Occupancy Forecasts
 - [`cron()`](cron.md) : Kronecker Delta Vector
 - [`dssc()`](dssc.md) : Down-State Survival Curve of a Markov Chain
 - [`dti()`](dti.md) : Discrete-Time Intensity of Hitting Down
@@ -75,6 +80,8 @@
 - [`is_positive_integer()`](positive_integer.md)
   [`as_positive_integer()`](positive_integer.md) : Validate or Coerce
   Positive Integer Values
+- [`predict(`*`<MarkovChain>`*`)`](predict.MarkovChain.md) : Predict
+  Future States from Observed Paths
 - [`rec_mean()`](rec_mean.md) : Mean Recurrence Time
 - [`rel()`](rel.md) : Reliability of a Markov Chain
 - [`reward_mean()`](reward_mean.md) : Expected Cumulative State Reward
@@ -83,6 +90,8 @@
 - [`select_order()`](select_order.md) : Select the Order of a Markov
   Chain
 - [`sim()`](sim.md) : Simulate Markov Chain Trajectories
+- [`sojourn_summary()`](sojourn_summary.md) : Summarize Sojourn Times in
+  a Markov Chain
 - [`solve_exit()`](solve_exit.md) : Solve a Markov Chain Exit System by
   Gaussian Elimination
 - [`stat()`](stat.md) : Stationary Distribution of a Markov Chain

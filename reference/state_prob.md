@@ -51,8 +51,9 @@ repeated squaring across gaps.
 
 For a higher-order chain, this calculation gives a probability for each
 history. The original-state probability sums the probabilities of all
-histories ending in that state. This also applies at step zero. For
-forecasts conditional on an observed path, join the last \\k\\
+histories ending in that state. This also applies at step zero. Use
+[`predict.MarkovChain()`](predict.MarkovChain.md) to forecast directly
+from an observed path. To supply a history name, join the last \\k\\
 observations from oldest to most recent with `"-"`, where \\k\\ is the
 model order.
 
@@ -69,6 +70,7 @@ Probability*, 2nd revised edition. American Mathematical Society.
 
 ## See also
 
+[`ci_state_prob()`](ci_state_prob.md),
 [`visits_mean()`](visits_mean.md), [`stat()`](stat.md),
 [`sim()`](sim.md), [`plot_fit()`](plot_fit.md)
 

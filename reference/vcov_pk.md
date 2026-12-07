@@ -59,8 +59,9 @@ where \$\$ M_k = \sum\_{i=0}^{k-1} P^i \mathbin{\otimes}
 \left(P^{k-1-i}\right)^{\top}, \$\$ and \\\otimes\\ denotes the
 Kronecker product.
 
-The one-step covariance matrix \\\Sigma\_{\mathbf p}\\ is computed by
-[`vcov_p()`](vcov_p.md).
+The one-step covariance \\\Sigma\_{\mathbf p}\\ has the row blocks
+described in [`vcov_p()`](vcov_p.md). The calculation propagates a
+factor of each block through the corresponding columns of \\M_k\\.
 
 ## References
 

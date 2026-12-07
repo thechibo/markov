@@ -9,7 +9,7 @@ component-wise covariance expansion of Sadek and Limnios (2002)."><meta property
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,7 +60,8 @@ asymptotic variance is evaluated.</p></dd>
 <dt id="arg-up">up<a class="anchor" aria-label="anchor" href="#arg-up"></a></dt>
 <dd><p>Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
-not allowed. Duplicates are ignored; empty and full state sets are valid.</p></dd>
+not allowed. Duplicates are ignored. Empty and full state sets are valid.
+In a higher-order chain, positions and names refer to histories.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -74,6 +75,7 @@ not allowed. Duplicates are ignored; empty and full state sets are valid.</p></d
 destination states \(j\). The implementation adds the weighted diagonal
 variances and twice every unordered pairwise covariance. The covariance
 entries are computed by <code><a href="vcov_pk_sl.html">vcov_pk_sl()</a></code> using Theorem 4 (p. 1847).
+If the complementary set has fewer states, its variance is used.
 Unlike <code><a href="vcov_avail.html">vcov_avail()</a></code>, this reference does not construct a Kronecker
 derivative. Arbitrary operational-state labels replace the paper's
 convention that the first \(r\) states are operational.</p>
@@ -94,7 +96,7 @@ for the covariance of transition powers.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

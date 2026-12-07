@@ -10,7 +10,7 @@ state \\i\\.
 ## Usage
 
 ``` r
-lambda_block(p)
+lambda_block(p, stationary = 1)
 ```
 
 ## Arguments
@@ -20,6 +20,11 @@ lambda_block(p)
   Numeric probability row vector \\p\_{i\bullet}\\. Should be
   non-negative and sum to 1 (row of a row-stochastic transition matrix).
 
+- stationary:
+
+  Stationary probability of the origin state. The default of one returns
+  the unscaled multinomial covariance.
+
 ## Value
 
 A numeric matrix of dimension \\s \times s\\, where \\s =
@@ -28,11 +33,13 @@ A numeric matrix of dimension \\s \times s\\, where \\s =
 ## Details
 
 This matrix is the covariance matrix of a single multinomial trial with
-category-probability vector \\p\_{i\bullet}\\. It also forms the
-\\i\\-th diagonal block of the asymptotic covariance matrix of the
-empirical transition-probability MLE \\\widehat{\mathbf P}(n)\\.
+category-probability vector \\p\_{i\bullet}\\ when `stationary = 1`. For
+a positive stationary probability \\\pi_i\\, it returns \\\Lambda_i /
+\pi_i\\, the \\i\\-th diagonal block of the asymptotic covariance matrix
+of the empirical transition-probability MLE. A stationary probability
+that underflows to zero gives nonfinite entries.
 
-The \\(j,k)\\ entry of the matrix is \$\$ \Lambda_i(j,k) =
+The \\(j,k)\\ entry before stationary scaling is \$\$ \Lambda_i(j,k) =
 p\_{ij}\left(\delta\_{jk} - p\_{ik}\right), \qquad j,k = 1,\ldots,m,
 \$\$ where \\\delta\_{jk}\\ is the Kronecker delta.
 

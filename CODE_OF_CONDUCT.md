@@ -124,8 +124,9 @@ Covenant](https://www.contributor-covenant.org), version 2.1, available
 at
 <https://www.contributor-covenant.org/version/2/1/code_of_conduct.html>.
 
-Community Impact Guidelines were inspired by \[Mozilla’s code of conduct
-enforcement ladder\]\[<https://github.com/mozilla/inclusion>\].
+Community Impact Guidelines were inspired by [Mozilla’s code of conduct
+enforcement
+ladder](https://github.com/mozilla/inclusion/blob/master/code-of-conduct-enforcement/consequence-ladder.md).
 
 For answers to common questions about this code of conduct, see the FAQ
 at <https://www.contributor-covenant.org/faq>. Translations are

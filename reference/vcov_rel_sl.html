@@ -11,7 +11,7 @@ The full Markov chain must be irreducible."><meta property="og:image" content="/
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,8 @@ values are not allowed.</p></dd>
 <dd><p>Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
 not allowed. Duplicates are ignored; empty and full state sets are valid.
-States are used in their order in <code>x</code>.</p></dd>
+States are used in their order in <code>x</code>. In a higher-order chain, positions
+and names refer to histories.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -88,8 +89,9 @@ of the weighted sum; the printed simultaneous coordinate-wise pair
 bounds would omit crossed pairs. Powers and derivatives refer to the
 restricted block, not the corresponding entries of the full \(P^t\).
 This reference uses a dense component covariance and is intended for
-small operational blocks. The initial distribution is fixed; time zero
-is extended to have variance zero.</p>
+small operational blocks. Summing variances and covariances can lose
+precision when terms nearly cancel. The initial distribution is fixed
+and time zero has variance zero.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -121,7 +123,7 @@ Communications in Statistics - Theory and Methods, 31(10), 1837–1861.
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Irene Votsi, Samis Trevezas, Ioannis Oikonomidis.</p>
+  <p>Developed by Ioannis Oikonomidis, Samis Trevezas, Irene Votsi.</p>
 </div>
 
 <div class="pkgdown-footer-right">

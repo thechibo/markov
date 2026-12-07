@@ -6,14 +6,14 @@ operational states from time zero through the requested time.
 ## Usage
 
 ``` r
-rel(x, time, up)
+rel(x, time, up, initial = NULL)
 ```
 
 ## Arguments
 
 - x:
 
-  An object of class `MarkovChain`.
+  A `MarkovChain`, `StochMat`, or square transition matrix.
 
 - time:
 
@@ -26,7 +26,14 @@ rel(x, time, up)
   Integer-valued numeric vector of state positions or character vector
   of state names giving the operational states. Missing values are not
   allowed. Duplicates are ignored; empty and full state sets are valid.
-  States are used in their order in `x`.
+  States are used in their order in `x`. In a higher-order chain,
+  positions and names refer to histories.
+
+- initial:
+
+  A probability vector, required when `x` is a transition matrix.
+  Unnamed values follow the row order of `x`. Named values are matched
+  by state name. A `MarkovChain` supplies its initial distribution.
 
 ## Value
 
