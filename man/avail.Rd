@@ -4,17 +4,22 @@
 \alias{avail}
 \title{Availability of a Markov Chain}
 \usage{
-avail(x, time, up)
+avail(x, time, up, initial = NULL)
 }
 \arguments{
-\item{x}{An object of class \code{MarkovChain}.}
+\item{x}{A \code{MarkovChain}, \code{StochMat}, or square transition matrix.}
 
 \item{time}{A nonempty positive integer vector giving the discrete time points
 \eqn{t} at which availability \eqn{A(t)} is evaluated.}
 
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
-not allowed. Duplicates are ignored; empty and full state sets are valid.}
+not allowed. Duplicates are ignored. Empty and full state sets are valid.
+In a higher-order chain, positions and names refer to histories.}
+
+\item{initial}{A probability vector, required when \code{x} is a transition
+matrix. Unnamed values follow the row order of \code{x}. Named values are
+matched by state name. A \code{MarkovChain} supplies its initial distribution.}
 }
 \value{
 A numeric vector of the same length as \code{time}, where the \eqn{j}-th element

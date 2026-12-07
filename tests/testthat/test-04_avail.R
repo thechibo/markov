@@ -3,7 +3,7 @@ test_that("availability agrees with the two-state formula", {
   q <- 0.3
   a <- c(0.4, 0.6)
   x <- MarkovChain(a, matrix(c(1 - p, p, q, 1 - q), 2, byrow = TRUE))
-  time <- c(3L, 1L, 2L, 1L)
+  time <- c(9L, 3L, 1L, 2L, 1L, 8L)
   expected <- q / (p + q) + (a[1] - q / (p + q)) * (1 - p - q)^time
   expect_equal(avail(x, time, 1), expected)
   expect_equal(avail(x, time, c(1, 1)), expected)
@@ -43,37 +43,43 @@ test_that("the availability reference includes every initial state", {
   expect_equal(vcov_avail_sl(x, 1, 2), expected)
 })
 
-# test_that("rare transitions retain positive variance for complementary up sets", {
-#   entry <- 1e-12
-#   stay <- 1e-18
-#   P <- rbind(c(1 - entry, entry, 0),
-#              c(0.45, stay, 0.55 - stay),
-#              c(0.55, 0, 0.45))
-#   x <- MarkovChain(c(0, 1, 0), P)
-#   # From stationary flow into states 2 and 3, relative to state 1.
-#   weights <- c(1, entry / (1 - stay),
-#                entry / (1 - stay) * (0.55 - stay) / 0.55)
-#   expected <- stay * (1 - stay) * sum(weights) / weights[2]
-#   for (f in list(vcov_avail, vcov_avail_sl)) {
-#     expect_equal(f(x, 1L, c(1L, 3L)) / expected, 1, tolerance = 1e-12)
-#     expect_equal(f(x, 1L, 2L) / expected, 1, tolerance = 1e-12)
-#   }
-# })
+test_that("rare transitions retain positive variance for complementary up sets", {
+  entry <- 1e-12
+  stay <- 1e-18
+  P <- rbind(c(1 - entry, entry, 0),
+             c(0.45, stay, 0.55 - stay),
+             c(0.55, 0, 0.45))
+  x <- MarkovChain(c(0, 1, 0), P)
+  # From stationary flow into states 2 and 3, relative to state 1.
+  weights <- c(1, entry / (1 - stay),
+               entry / (1 - stay) * (0.55 - stay) / 0.55)
+  expected <- stay * (1 - stay) * sum(weights) / weights[2]
+  for (f in list(vcov_avail, vcov_avail_sl)) {
+    expect_equal(f(x, 1L, c(1L, 3L)) / expected, 1, tolerance = 1e-12)
+    expect_equal(f(x, 1L, 2L) / expected, 1, tolerance = 1e-12)
+  }
+})
 
-# test_that("availability variance handles deterministic up sets exactly", {
-#   entry <- 1e-12
-#   P <- rbind(c(1 - entry, entry, 0),
-#              c(0.45, 0.2, 0.35),
-#              c(0.55, 0.2, 0.25))
-#   x <- MarkovChain(c(0, 1, 0), P)
-#   reducible <- MarkovChain(c(0, 1, 0), diag(3))
-#   for (f in list(vcov_avail, vcov_avail_sl)) {
-#     expect_identical(f(x, 3L, 1:3), 0)
-#     expect_identical(f(x, 3L, integer()), 0)
-#     expect_error(f(reducible, 3L, 1:3), "irreducible")
-#     expect_error(f(reducible, 3L, integer()), "irreducible")
-#   }
-# })
+test_that("availability intervals collapse for full and empty up sets", {
+  P <- rbind(c(0.35, 0.45, 0.20),
+             c(0.40, 0.25, 0.35),
+             c(0.35, 0.20, 0.45))
+  x <- MarkovChain(c(0.5, 0.3, 0.2), P)
+  reducible <- MarkovChain(c(0, 1, 0), diag(3))
+  for (up in list(1:3, integer())) {
+    estimate <- rep(as.numeric(length(up) > 0L), 3L)
+    expect_identical(avail(x, c(4, 1, 4), up), estimate)
+    expect_identical(vcov_avail(x, 3L, up), 0)
+    expect_identical(vcov_avail_sl(x, 3L, up), 0)
+    expect_error(vcov_avail(reducible, 3L, up), "irreducible")
+    expect_error(vcov_avail_sl(reducible, 3L, up), "irreducible")
+    expect_identical(
+      ci_avail(x, c(4, 1, 4), up, n = 100L),
+      data.frame(estimate = estimate, std.error = rep(0, 3),
+                 lower = estimate, upper = estimate)
+    )
+  }
+})
 
 test_that("availability supports ordinary chains with complex eigenvalues", {
   P <- matrix(c(0.6, 0.3, 0.1, 0.2, 0.5, 0.3, 0.4, 0.1, 0.5),
@@ -117,6 +123,7 @@ test_that("availability validates its object and scalar variance time", {
                                     2, byrow = TRUE))
   expect_error(vcov_avail(x, c(1, 2), 1), "time")
   expect_error(avail(x, -1, 1), "time")
+  expect_error(avail(x, 1, 1, initial = c(1, 0)), "only when.*transition matrix")
   invalid <- x
   invalid$a[] <- c(2, 0)
   expect_error(avail(invalid, 1, 1), "valid StochVec")
@@ -170,4 +177,15 @@ test_that("availability and failure probabilities support gapped and dense times
     expect_equal(dti(x, time, 1) / p, availability(time - 1), tolerance = 1e-11)
     expect_equal(ftp(x, time, 1) / p, (1 - p)^(time - 1), tolerance = 1e-10)
   }
+})
+test_that("matrix availability uses the same law for larger transition matrices", {
+  size <- 10L
+  P <- diag(0.5, size)
+  P[cbind(seq_len(size), c(2:size, 1L))] <- 0.5
+  initial <- c(1, rep(0, size - 1L))
+  times <- c(1L, 3L, 7L)
+  # Before a full circuit, the chain occupies states 1 and 2 after 0 or 1 moves.
+  expect_equal(avail(P, times, 1:2, initial), stats::pbinom(1L, times, 0.5))
+  expect_identical(avail(StochMat(P), times, integer(), initial), rep(0, 3))
+  expect_identical(avail(StochMat(P), times, seq_len(size), initial), rep(1, 3))
 })

@@ -14,7 +14,8 @@ asymptotic variance is evaluated.}
 
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
-not allowed. Duplicates are ignored; empty and full state sets are valid.}
+not allowed. Duplicates are ignored. Empty and full state sets are valid.
+In a higher-order chain, positions and names refer to histories.}
 }
 \value{
 A numeric scalar containing the pointwise asymptotic variance.
@@ -29,6 +30,7 @@ Theorem 5 (p. 1850) takes the variance of the sum of
 destination states \eqn{j}. The implementation adds the weighted diagonal
 variances and twice every unordered pairwise covariance. The covariance
 entries are computed by \code{\link[=vcov_pk_sl]{vcov_pk_sl()}} using Theorem 4 (p. 1847).
+If the complementary set has fewer states, its variance is used.
 Unlike \code{\link[=vcov_avail]{vcov_avail()}}, this reference does not construct a Kronecker
 derivative. Arbitrary operational-state labels replace the paper's
 convention that the first \eqn{r} states are operational.

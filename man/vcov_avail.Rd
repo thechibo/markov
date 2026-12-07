@@ -14,7 +14,8 @@ asymptotic variance is evaluated.}
 
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
-not allowed. Duplicates are ignored; empty and full state sets are valid.}
+not allowed. Duplicates are ignored. Empty and full state sets are valid.
+In a higher-order chain, positions and names refer to histories.}
 }
 \value{
 A numeric scalar containing the variance in the \eqn{\sqrt{m}} limit
@@ -30,10 +31,10 @@ initial distribution as fixed.
 \details{
 This function evaluates the diagonal entry of Equation (29) for the
 requested time, using the operational-state indicator specified in
-Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). The derivative
-is assembled as a sum of Kronecker products, using real transition powers
-computed once by \code{\link[=Ppower]{Ppower()}}. No eigendecomposition or inverse eigenvector
-matrix is required.
+Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). It uses
+the derivative of the matrix power computed from \code{\link[=Ppower]{Ppower()}}. Each row of
+the derivative is centered before applying its multinomial covariance
+factor. The variance is zero for an empty or full operational set.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)

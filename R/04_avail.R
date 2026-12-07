@@ -14,12 +14,16 @@
 #' where \eqn{X_t} is the state of the chain at time \eqn{t} and
 #' \eqn{\mathcal{U}} is the set of \emph{up} (operational) states.
 #'
-#' @param x An object of class \code{MarkovChain}.
+#' @param x A `MarkovChain`, `StochMat`, or square transition matrix.
 #' @param time A nonempty positive integer vector giving the discrete time points
 #'   \eqn{t} at which availability \eqn{A(t)} is evaluated.
 #' @param up Integer-valued numeric vector of state positions or character
 #'   vector of state names giving the operational states. Missing values are
-#'   not allowed. Duplicates are ignored; empty and full state sets are valid.
+#'   not allowed. Duplicates are ignored. Empty and full state sets are valid.
+#'   In a higher-order chain, positions and names refer to histories.
+#' @param initial A probability vector, required when `x` is a transition
+#'   matrix. Unnamed values follow the row order of `x`. Named values are
+#'   matched by state name. A `MarkovChain` supplies its initial distribution.
 #'
 #' @details
 #' For each time \eqn{t}, the function computes
@@ -48,15 +52,19 @@
 #' vcov_avail(x, time = 3L, up = 1L)
 #'
 #' @export
-avail <- function(x, time, up) {
-
-  x <- validate_MarkovChain(x)
-  if (length(time) == 0L || !is.null(dim(time)) ||
-      !is_positive_integer(time)) {
-    stop("`time` must be a nonempty positive integer vector.", call. = FALSE)
+avail <- function(x, time, up, initial = NULL) {
+  if (is.matrix(x)) return(matrix_operational_curve(x, time, up, initial, FALSE))
+  if (!is.null(initial)) {
+    stop("Supply `initial` only when `x` is a transition matrix.", call. = FALSE)
   }
+  x <- validate_MarkovChain(x)
+  validate_avail_time(time, scalar = FALSE)
   states <- get_histories(x$P)
   up <- validate_avail_up(up, states)
+  avail_validated(x, time, up, states)
+}
+
+avail_validated <- function(x, time, up, states) {
   if (!length(up)) return(numeric(length(time)))
   if (length(up) == length(states)) return(rep(1, length(time)))
 
@@ -74,17 +82,15 @@ avail <- function(x, time, up) {
 #' @param x An object of class \code{MarkovChain}.
 #' @param time A single positive integer giving the time at which the
 #' asymptotic variance is evaluated.
-#' @param up Integer-valued numeric vector of state positions or character
-#'   vector of state names giving the operational states. Missing values are
-#'   not allowed. Duplicates are ignored; empty and full state sets are valid.
+#' @inheritParams avail
 #'
 #' @details
 #' This function evaluates the diagonal entry of Equation (29) for the
 #' requested time, using the operational-state indicator specified in
-#' Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). The derivative
-#' is assembled as a sum of Kronecker products, using real transition powers
-#' computed once by [Ppower()]. No eigendecomposition or inverse eigenvector
-#' matrix is required.
+#' Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). It uses
+#' the derivative of the matrix power computed from [Ppower()]. Each row of
+#' the derivative is centered before applying its multinomial covariance
+#' factor. The variance is zero for an empty or full operational set.
 #'
 #' @return
 #' A numeric scalar containing the variance in the \eqn{\sqrt{m}} limit
@@ -102,23 +108,47 @@ avail <- function(x, time, up) {
 #' @inherit avail examples
 #' @export
 vcov_avail <- function(x, time, up) {
-
   x <- validate_MarkovChain(x)
   validate_avail_time(time)
-  up <- validate_avail_up(up, get_histories(x$P))
+  states <- get_histories(x$P)
+  up <- validate_avail_up(up, states)
+  data <- avail_variance_data(x)
+  vcov_avail_validated(x, time, up, states, data)
+}
 
-  s <- matrix(0, ncol = nstates(x) ^ 2, nrow = 1)
-  vec_ones <- matrix(as.numeric(get_histories(x$P) %in% up), nrow = 1)
+avail_variance_data <- function(x) {
+  if (identical(class(x), c("MarkovChain", "list")) &&
+      identical(class(x$P), c("StochMat", "matrix"))) {
+    P <- x$P
+    stationary <- stationary_for_covariance(P)
+    return(list(weight = sqrt(P) / sqrt(stationary),
+                anchor = cbind(seq_len(nrow(P)), max.col(P, ties.method = "first"))))
+  }
+  list(covariance = vcov_p(x))
+}
+
+vcov_avail_validated <- function(x, time, up, states, data) {
+  size <- length(states)
+  if (!length(up) || length(up) == size) return(0)
+
+  indicator <- states %in% up
+  # Availability and its complement have the same variance.
+  if (length(up) > size / 2) indicator <- !indicator
   powers <- Ppower(x$P, 0:(time - 1L))
-
+  gradient <- matrix(0, size, size)
   for (i in seq_len(time)) {
-    tmp <- fastmatrix::kronecker.prod(x$a %*% powers[[i]],
-                                      t(powers[[time - i + 1L]] %*% t(vec_ones)))
-    s <- s + tmp
+    left <- as.numeric(x$a %*% powers[[i]])
+    right <- as.numeric(powers[[time - i + 1L]] %*% indicator)
+    gradient <- gradient + tcrossprod(left, right)
   }
 
-  as.numeric(s %*% vcov_p(x) %*% t(s))
-
+  if (!is.null(data$covariance)) {
+    derivative <- matrix(as.vector(t(gradient)), nrow = 1L)
+    return(as.numeric(derivative %*% data$covariance %*% t(derivative)))
+  }
+  shifted <- gradient - gradient[data$anchor]
+  centered <- shifted - rowSums(shifted * x$P)
+  sum((centered * data$weight)^2)
 }
 
 #' Component-wise Reference for Availability Variance
@@ -131,6 +161,7 @@ vcov_avail <- function(x, time, up) {
 #' destination states \eqn{j}. The implementation adds the weighted diagonal
 #' variances and twice every unordered pairwise covariance. The covariance
 #' entries are computed by [vcov_pk_sl()] using Theorem 4 (p. 1847).
+#' If the complementary set has fewer states, its variance is used.
 #' Unlike [vcov_avail()], this reference does not construct a Kronecker
 #' derivative. Arbitrary operational-state labels replace the paper's
 #' convention that the first \eqn{r} states are operational.
@@ -146,11 +177,13 @@ vcov_avail <- function(x, time, up) {
 vcov_avail_sl <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_avail_time(time)
-  up <- validate_avail_up(up, get_histories(x$P))
+  states <- get_histories(x$P)
+  up <- validate_avail_up(up, states)
 
   S <- vcov_pk_sl(x, time)
-  k <- nstates(x)
-  destinations <- match(up, get_histories(x$P))
+  k <- length(states)
+  if (length(up) > k / 2) up <- setdiff(states, up)
+  destinations <- match(up, states)
   coordinates <- as.vector(t(outer((seq_len(k) - 1L) * k,
                                    destinations, "+")))
   weights <- rep(as.numeric(x$a), each = length(destinations))
@@ -168,10 +201,11 @@ vcov_avail_sl <- function(x, time, up) {
   as.numeric(variance)
 }
 
-validate_avail_time <- function(time) {
-  if (length(time) != 1L || !is.null(dim(time)) ||
+validate_avail_time <- function(time, scalar = TRUE) {
+  if (length(time) == 0L || (scalar && length(time) != 1L) || !is.null(dim(time)) ||
       !is_positive_integer(time)) {
-    stop("`time` must be a single positive integer.", call. = FALSE)
+    message <- if (scalar) "a single positive integer" else "a nonempty positive integer vector"
+    stop(paste0("`time` must be ", message, "."), call. = FALSE)
   }
   invisible(NULL)
 }
@@ -200,6 +234,7 @@ validate_avail_up <- function(up, state_names) {
 #' Compute two-sided, pointwise normal-approximation confidence intervals using [avail()]
 #' and [vcov_avail()].
 #' @inheritParams avail
+#' @param x An object of class `MarkovChain`.
 #' @inheritParams ci_rel
 #' @inheritSection ci_rel Normal approximation
 #' @details
@@ -218,9 +253,14 @@ validate_avail_up <- function(up, state_names) {
 #' @export
 ci_avail <- function(x, time, up, n, level = 0.95) {
   validate_ci_parameters(n, level)
-  estimate <- avail(x, time, up)
+  x <- validate_MarkovChain(x)
+  validate_avail_time(time, scalar = FALSE)
+  states <- get_histories(x$P)
+  up <- validate_avail_up(up, states)
+  estimate <- avail_validated(x, time, up, states)
+  data <- avail_variance_data(x)
   times <- unique(time)
-  variance <- vapply(times, function(t) vcov_avail(x, t, up),
+  variance <- vapply(times, function(t) vcov_avail_validated(x, t, up, states, data),
                      numeric(1), USE.NAMES = FALSE)
   norm_ci(estimate, variance[match(time, times)], n, level)
 }

@@ -14,7 +14,8 @@ ci_avail(x, time, up, n, level = 0.95)
 
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
-not allowed. Duplicates are ignored; empty and full state sets are valid.}
+not allowed. Duplicates are ignored. Empty and full state sets are valid.
+In a higher-order chain, positions and names refer to histories.}
 
 \item{n}{A single finite positive integer: the number of observed
 transitions used to estimate \code{x$P} (a trajectory of length \code{n + 1}).
