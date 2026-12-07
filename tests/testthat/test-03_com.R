@@ -36,6 +36,42 @@ test_that("absorption handles empty results and very small exit probabilities", 
   expect_identical(abs_states(tiny), "2")
 })
 
+test_that("a positive exit separates an interleaved transient class from closed classes", {
+  states <- c("z", "early", "a", "late", "hold", "sink")
+  P <- matrix(0, 6L, 6L, dimnames = list(states, states))
+  P[cbind(seq_along(states), c(3L, 4L, 1L, 2L, 5L, 6L))] <- 1
+  P["late", "hold"] <- 1e-300
+  P <- StochMat(P)
+  x <- MarkovChain(setNames(rep(1 / 6, 6L), states), P)
+
+  expect_identical(mc_classes(x), list(c("z", "a"), c("early", "late"), "hold", "sink"))
+  expect_identical(rec_classes(x), list(c("z", "a"), "hold", "sink"))
+  expect_identical(trans_classes(x), list(c("early", "late")))
+  expect_identical(rec_states(x), c("z", "a", "hold", "sink"))
+  expect_identical(trans_states(x), c("early", "late"))
+  expect_identical(abs_states(x), c("hold", "sink"))
+  expect_true(is_com_class(P, c("late", "early")))
+  expect_false(is_rec_class(P, c("late", "early")))
+  expect_false(is_irreducible(x))
+  expect_error(stat_on_class(P, c("early", "late")), "recurrent class")
+
+  stationary <- stat(x)
+  expect_identical(lapply(stationary, as.numeric), list(
+    c(.5, 0, .5, 0, 0, 0), c(0, 0, 0, 0, 1, 0), c(0, 0, 0, 0, 0, 1)
+  ))
+  expect_identical(stat_on_class(P, c("a", "z")), stationary[[1L]])
+  expect_identical(stat_on_class(P, c("a", "z", "a")), stationary[[1L]])
+})
+
+test_that("mixing allows aperiodic chains without self-transitions", {
+  P <- StochMat(rbind(c(0, 0.6, 0.4), c(0, 0, 1), c(1, 0, 0)))
+  expect_identical(period(P), 1L)
+  expect_identical(mix_time(StochMat(matrix(1))), 0L)
+  expect_error(mix_time(P, eps = 1e-8, max_time = 1L), "threshold was not reached")
+  expect_error(mix_time(P, max_time = .Machine$integer.max), "max_time.*less than")
+  expect_error(is_irreducible(unclass(P)), "MarkovChain.*StochMat")
+})
+
 test_that("exit systems retain small leaks out of a nearly closed cycle", {
   leak <- 1e-22
   P <- StochMat(matrix(c(0, 1, leak, 0,

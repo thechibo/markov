@@ -43,33 +43,23 @@ mc_classes.StochMat <- function(x, ...) {
 }
 
 mc_classes_validated <- function(x) {
-  # Preliminaries
-  state_names <- get_histories(x)
-  s <- nstates(x)
-  adj <- (x > 0)
-  diag(adj) <- TRUE
-  id <- seq_len(s)
+  mc_class_members(x, mc_class_ids(x))
+}
 
-  reach <- adj
-  for (k in seq_len(s)) {
-    reach <- reach | outer(reach[id, k], reach[k, id], "&")
+# Closed classes have positive IDs and transient classes have negative IDs.
+mc_class_ids <- function(P) {
+  if (!identical(class(P), c("StochMat", "matrix")) || !is.double(P)) {
+    P <- P > 0
+    storage.mode(P) <- "double"
   }
+  .Call(C_class_ids, P)
+}
 
-  comm <- reach & t(reach)
-
-  classes <- list()
-  visited <- rep(FALSE, s)
-
-  for (i in seq_len(s)) {
-    if (visited[i]) {
-      next
-    }
-    idx <- which(comm[i, ])
-    visited[idx] <- TRUE
-    classes[[length(classes) + 1L]] <- state_names[idx]
-  }
-
-  classes
+mc_class_members <- function(P, ids) {
+  states <- get_histories(P)
+  ids_in_order <- unique(ids)
+  if (length(ids_in_order) == 1L) return(list(states))
+  unname(split(states, factor(ids, levels = ids_in_order)))
 }
 
 #' Validate a Communicating Class
@@ -108,15 +98,18 @@ check_state_class <- function(P, c) {
   if (anyNA(c)) {
     stop("`c` contains NAs.", call. = FALSE)
   }
-  class_names <- as.character(c)
+  class_names <- unique(as.character(c))
   state_names <- get_histories(P)
-  if (!all(class_names %in% state_names)) {
+  positions <- match(class_names, state_names)
+  if (anyNA(positions)) {
     stop("All values in `c` must be valid state names.", call. = FALSE)
   }
 
-  classes <- mc_classes_validated(P)
-  communicating <- any(vapply(classes, setequal, logical(1), y = class_names))
-  list(P = P, names = class_names, communicating = communicating)
+  ids <- mc_class_ids(P)
+  id <- ids[positions[1L]]
+  communicating <- setequal(which(ids == id), positions)
+  list(P = P, names = class_names, communicating = communicating,
+       recurrent = id > 0L)
 }
 
 #' Identify a Recurrent Class
@@ -149,16 +142,7 @@ is_recurrent_class_checked <- function(state_class) {
   if (!state_class$communicating) {
     stop("`c` must identify a communicating class.", call. = FALSE)
   }
-  is_closed_class(state_class$P, state_class$names)
-}
-
-# Check a known communicating class for transitions to outside states.
-is_closed_class <- function(P, class_names) {
-  outside <- setdiff(get_histories(P), class_names)
-  if (length(outside) == 0L) {
-    return(TRUE)
-  }
-  !any(P[class_names, outside, drop = FALSE] > 0)
+  state_class$recurrent
 }
 
 #' Stationary Distribution on a Recurrent Class
@@ -174,8 +158,8 @@ is_closed_class <- function(P, class_names) {
 #' @details
 #' The stationary probabilities within the class are computed with the
 #' Grassmann, Taksar and Heyman (1985) algorithm, using off-diagonal
-#' transition probabilities. See [stat()] for the limits of this calculation
-#' when intermediate transition products underflow.
+#' transition probabilities. The calculation retries in log space when
+#' intermediate arithmetic risks underflow, as described in [stat()].
 #'
 #' @return
 #' A `StochVec` containing the stationary probabilities. States outside the
@@ -203,65 +187,42 @@ stat_on_class <- function(P, c) {
   stat_on_closed_class(state_class$P, state_class$names)
 }
 
-stat_on_closed_class <- function(P, class_names) {
-  state_names <- get_histories(P)
-  Pc <- P[class_names, class_names, drop = FALSE]
-  pic <- gth_stationary(Pc)
-  if (max(abs(as.numeric(pic %*% Pc) - pic)) >
-      sqrt(.Machine$double.eps)) {
-    stop("Could not compute a valid stationary distribution.", call. = FALSE)
+stat_on_closed_class <- function(P, class_names, state_names = get_histories(P)) {
+  all_states <- identical(class_names, state_names)
+  standard <- identical(class(P), c("StochMat", "matrix"))
+  Pc <- if (all_states && standard) {
+    unclass(P)
+  } else {
+    P[class_names, class_names, drop = FALSE]
   }
+  pic <- stationary_gth_checked(Pc)
 
-  # Embed in full state space
-  pi_full <- setNames(
-    numeric(length(state_names)),
-    state_names
-  )
-  pi_full[class_names] <- pic
-  result <- StochVec(pi_full)
+  # Embed in the full state space when the class is a subset.
+  if (all_states) {
+    pi_full <- setNames(pic, state_names)
+  } else {
+    pi_full <- setNames(numeric(length(state_names)), state_names)
+    pi_full[class_names] <- pic
+  }
+  # GTH yields finite nonnegative weights. Validated state names are reused.
+  result <- if (standard && sum(pi_full) == 1) new_StochVec(pi_full) else StochVec(pi_full)
   attr(result, "order") <- attr(P, "order", exact = TRUE)
   result
+}
+
+stationary_gth_checked <- function(P) {
+  pi <- gth_stationary(P)
+  if (max(abs(as.numeric(pi %*% P) - pi)) > sqrt(.Machine$double.eps)) {
+    stop("Could not compute a valid stationary distribution.", call. = FALSE)
+  }
+  pi
 }
 
 # Grassmann, Taksar and Heyman (1985), doi:10.1287/opre.33.5.1107.
 # P is the transition matrix of one closed communicating class.
 gth_stationary <- function(P) {
-  n <- nrow(P)
-  remaining <- seq_len(n)
-  eliminated <- integer(n - 1L)
-  diag(P) <- 0
-
-  for (step in seq_along(eliminated)) {
-    exit_rates <- rowSums(P[remaining, remaining, drop = FALSE])
-    # The largest exit rate keeps every elimination multiplier at most one.
-    pivot <- which.max(exit_rates)
-    state <- remaining[pivot]
-    exit_rate <- exit_rates[pivot]
-    if (!is.finite(exit_rate) || exit_rate <= 0) {
-      stop("Could not compute a valid stationary distribution.", call. = FALSE)
-    }
-    eliminated[step] <- state
-    remaining <- remaining[-pivot]
-
-    incoming <- P[remaining, state] / exit_rate
-    reduced <- P[remaining, remaining, drop = FALSE] +
-      outer(incoming, P[state, remaining])
-    diag(reduced) <- 0
-    P[remaining, remaining] <- reduced
-    P[remaining, state] <- incoming
-  }
-
-  # Restore the eliminated states in reverse order. Rescale at each step
-  # so the weights stay bounded even when stationary probabilities vary widely.
-  probabilities <- numeric(n)
-  probabilities[remaining] <- 1
-  for (state in rev(eliminated)) {
-    weight <- sum(probabilities[remaining] * P[remaining, state])
-    probabilities[remaining] <- probabilities[remaining] / (1 + weight)
-    probabilities[state] <- weight / (1 + weight)
-    remaining <- c(remaining, state)
-  }
-  probabilities
+  if (!is.double(P)) storage.mode(P) <- "double"
+  .Call(C_gth, P)
 }
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -287,15 +248,19 @@ is_irreducible <- function(x, ...) {
 #' @rdname is_irreducible
 #' @export
 is_irreducible.MarkovChain <- function(x, ...) {
-  length(mc_classes.MarkovChain(x, ...)) == 1L
+  is_irreducible_validated(validate_MarkovChain(x)$P)
 }
 
 #' @rdname is_irreducible
 #' @export
 is_irreducible.StochMat <- function(x, ...) {
-  length(mc_classes.StochMat(x, ...)) == 1L
+  is_irreducible_validated(validate_StochMat(x))
 }
 
+is_irreducible_validated <- function(P) {
+  ids <- mc_class_ids(P)
+  all(ids == ids[1L])
+}
 #' @rdname is_irreducible
 #' @export
 is_irreducible.default <- function(x, ...) {
@@ -342,7 +307,7 @@ trans_classes <- function(x) {
 #' @export
 rec_states <- function(x) {
   P <- mc_matrix(x)
-  setdiff(rownames(P), transient_names(P))
+  rownames(P)[mc_class_ids(P) > 0L]
 }
 
 #' @rdname state_classes
@@ -355,15 +320,15 @@ trans_states <- function(x) {
 #' @export
 abs_states <- function(x) {
   P <- mc_matrix(x)
-  outgoing <- P > 0
-  diag(outgoing) <- FALSE
-  rownames(P)[rowSums(outgoing) == 0]
+  ids <- mc_class_ids(P)
+  class_sizes <- tabulate(abs(ids))
+  rownames(P)[ids > 0L & class_sizes[abs(ids)] == 1L]
 }
 
 classify_classes <- function(P) {
-  classes <- mc_classes_validated(P)
-  closed <- vapply(classes, function(states) is_closed_class(P, states),
-                   logical(1))
+  ids <- mc_class_ids(P)
+  classes <- mc_class_members(P, ids)
+  closed <- unique(ids) > 0L
   list(recurrent = classes[closed], transient = classes[!closed])
 }
 
@@ -372,7 +337,7 @@ class_states <- function(P, classes) {
 }
 
 transient_names <- function(P) {
-  class_states(P, classify_classes(P)$transient)
+  rownames(P)[mc_class_ids(P) < 0L]
 }
 
 #' Absorption Probabilities and Mean Times
@@ -499,28 +464,47 @@ solve_exit <- function(x, states, rhs = NULL) {
 }
 
 solve_exit_validated <- function(P, states, rhs) {
-  rates <- P[states, states, drop = FALSE]
-  diag(rates) <- 0
-  exit <- rowSums(P[states, setdiff(colnames(P), states), drop = FALSE])
-  if (any(exit == 0) && !all(graph_reach(t(rates) > 0, which(exit > 0)))) {
+  if (identical(class(P), c("StochMat", "matrix")) && is.double(P)) {
+    parts <- .Call(C_exit_system, P, match(states, colnames(P)))
+    system <- parts[[1L]]
+    dimnames(system) <- list(states, states)
+    exit <- parts[[2L]]
+    scale <- parts[[3L]]
+  } else {
+    rates <- P[states, states, drop = FALSE]
+    exit <- rowSums(P[states, setdiff(colnames(P), states), drop = FALSE])
+    diag(rates) <- 0
+    scale <- exit + rowSums(rates)
+    system <- -rates
+    diag(system) <- scale
+  }
+  indirect <- any(exit == 0)
+  if (indirect && !all(graph_reach(t(system) < 0, which(exit > 0)))) {
     stop("Every selected state must be able to exit the selected set.",
          call. = FALSE)
   }
 
-  # Assemble and scale the system from explicit off-diagonal probabilities.
-  scale <- exit + rowSums(rates)
-  system <- -rates
-  diag(system) <- scale
+  tol <- sqrt(.Machine$double.eps)
+  # A substantial direct exit in every row gives strict diagonal dominance.
+  # Leave tiny scales and right-hand sides to the existing scaled solver.
+  if (!indirect && all(exit >= 1e-4 * scale) && all(scale >= tol) && all(rhs >= tol)) {
+    result <- tryCatch(solve(system, rhs, tol = tol), error = function(e) NULL)
+    if (!is.null(result) && all(is.finite(result)) && all(result >= 0)) {
+      return(result)
+    }
+  }
   scaled_rhs <- rhs / scale
   if (all(is.finite(scaled_rhs))) {
     result <- tryCatch(
-      solve(system / scale, scaled_rhs, tol = sqrt(.Machine$double.eps)),
+      solve(system / scale, scaled_rhs, tol = tol),
       error = function(e) NULL
     )
     if (!is.null(result) && all(is.finite(result)) && all(result >= 0)) {
       return(result)
     }
   }
+  rates <- -system
+  diag(rates) <- 0
   exit_elimination(rates, exit, rhs)
 }
 
@@ -655,12 +639,12 @@ period <- function(x) {
 }
 
 chain_period <- function(P) {
-  adjacency <- P > 0
-  distance <- graph_distances(adjacency, 1L)
-  if (any(!is.finite(distance)) || !all(graph_reach(t(adjacency), 1L))) {
+  if (!is_irreducible_validated(P)) {
     stop("The chain must be irreducible.", call. = FALSE)
   }
+  adjacency <- P > 0
   if (any(diag(adjacency))) return(1L)
+  distance <- graph_distances(adjacency, 1L)
   edges <- which(adjacency, arr.ind = TRUE)
   gcd <- 0
   for (difference in unique(abs(distance[edges[, 1L]] + 1 -
@@ -702,9 +686,7 @@ chain_period <- function(P) {
 is_reversible <- function(x, tol = sqrt(.Machine$double.eps)) {
   P <- mc_matrix(x)
   validate_mc_tolerance(tol)
-  adjacency <- P > 0
-  if (!all(graph_reach(adjacency, 1L)) ||
-      !all(graph_reach(t(adjacency), 1L))) {
+  if (!is_irreducible_validated(P)) {
     stop("The chain must be irreducible.", call. = FALSE)
   }
   flow <- gth_stationary(P) * P

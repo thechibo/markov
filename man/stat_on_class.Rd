@@ -23,8 +23,8 @@ communicating class and embeds it in the full state space.
 \details{
 The stationary probabilities within the class are computed with the
 Grassmann, Taksar and Heyman (1985) algorithm, using off-diagonal
-transition probabilities. See \code{\link[=stat]{stat()}} for the limits of this calculation
-when intermediate transition products underflow.
+transition probabilities. The calculation retries in log space when
+intermediate arithmetic risks underflow, as described in \code{\link[=stat]{stat()}}.
 }
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0,
