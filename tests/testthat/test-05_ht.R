@@ -459,3 +459,77 @@ test_that("test_sojourn checks its inputs and sparse state observations", {
                  "treating them as absorbing states")
   expect_equal(result$estimate, c("exit probability" = 2 / 3))
 })
+
+test_that("sojourn_summary gives run locations, destinations and survivor curves", {
+  paths <- list(c("a", "a", "b", "a", "c"),
+                c("b", "a", "a", "a", "b", "a", "a"), "a")
+  result <- sojourn_summary(paths, "a")
+  expect_identical(result$state, "a")
+  expect_equal(result$exit_prob, 3 / 7)
+  expect_equal(result$runs, data.frame(
+    path = c(1L, 1L, 2L, 2L, 3L),
+    start = c(1L, 4L, 2L, 6L, 1L),
+    end = c(2L, 4L, 4L, 7L, 1L),
+    duration = c(2L, 1L, 3L, 2L, 1L),
+    exit_observed = c(TRUE, TRUE, TRUE, FALSE, FALSE),
+    destination = c("b", "c", "b", NA, NA)
+  ))
+  expect_equal(result$curve, data.frame(
+    age = 1:3,
+    at_risk = c(4L, 2L, 1L),
+    exits = c(1L, 1L, 1L),
+    empirical_survivor = c(3 / 4, 3 / 8, 0),
+    fitted_survivor = (4 / 7)^(1:3)
+  ))
+})
+
+test_that("sojourn_summary provides the observed inputs to test_sojourn", {
+  paths <- rbind(c("a", "b", "a"), c("a", "a", "b"))
+  summary <- sojourn_summary(paths, "a")
+  set.seed(42)
+  tested <- test_sojourn(paths, "a", R = 5)
+  expect_equal(unname(tested$estimate), summary$exit_prob)
+  expect_equal(tested$nobs, summary$curve$at_risk[1L])
+  expect_equal(tested$n_exits, sum(summary$curve$exits))
+  with(summary$curve, {
+    gap <- max(abs(empirical_survivor - fitted_survivor))
+    expect_equal(unname(tested$statistic), sqrt(at_risk[1L]) * gap)
+  })
+})
+
+test_that("sojourn_summary handles unobserved, censored, and certain exits", {
+  result <- sojourn_summary(list("a", c("b", "a")), "a")
+  expect_identical(result$exit_prob, NA_real_)
+  expect_equal(nrow(result$curve), 0L)
+  expect_equal(result$runs$duration, c(1L, 1L))
+  expect_identical(result$runs$exit_observed, c(FALSE, FALSE))
+
+  censored <- sojourn_summary(c("a", "a", "a"), "a")
+  expect_equal(censored$exit_prob, 0)
+  expect_equal(censored$curve$at_risk, c(1L, 1L))
+  expect_equal(censored$curve$empirical_survivor, c(1, 1))
+  expect_equal(censored$curve$fitted_survivor, c(1, 1))
+
+  single_exit <- sojourn_summary(factor(c("a", "b")), "a")
+  expect_equal(single_exit$exit_prob, 1)
+  expect_equal(single_exit$curve$empirical_survivor, 0)
+  expect_equal(single_exit$curve$fitted_survivor, 0)
+})
+
+test_that("sojourn_summary validates paths and selects numeric states exactly", {
+  next_value <- 1 + .Machine$double.eps
+  paths <- c(1, 1, next_value, 2)
+  result <- sojourn_summary(paths, next_value)
+  expect_identical(result$state, sprintf("%.17g", next_value))
+  expect_equal(result$runs$start, 3L)
+  expect_identical(result$runs$destination, "2")
+  expect_error(sojourn_summary(c(1, 2), next_value), "observed in")
+  expect_error(sojourn_summary(paths, c(1, 2)), "single observed state")
+  expect_error(sojourn_summary(paths, NA), "single observed state")
+  expect_error(sojourn_summary(c(paths, NA), 1), "NA")
+})
+test_that("homogeneity and order tests check minimum state and history support", {
+  expect_error(test_homog(list(rep("a", 3L), rep("a", 3L))), "At least two states")
+  expect_error(test_order(c("a", "b", "a"), order = 1L, alternative = 2L),
+               "positive departures for every alternative history")
+})

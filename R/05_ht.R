@@ -705,6 +705,8 @@ order_empty_margins <- function() {
 #'   the maximum absolute gap between the corresponding empirical CDF and
 #'   the fitted geometric CDF over those ages, scaled by the square root
 #'   of the number of runs with at least one observed transition.
+#'   Use [sojourn_summary()] to inspect the runs, risk sets, and survivor
+#'   probabilities used to calculate the observed discrepancy.
 #'
 #'   This adapts the discrete empirical-CDF bootstrap of Henze (1996) and
 #'   the sojourn test of Campillo et al. (2014, Section 4.1 and the
@@ -734,30 +736,22 @@ order_empty_margins <- function() {
 #' Markov analysis of land use dynamics: A case study in Madagascar.
 #' \emph{Revue Africaine de Recherche en Informatique et Mathématiques
 #' Appliquées}, 17, 1--22. \doi{10.46298/arima.1964}.
-#' @seealso [test_order()], [fit()], [sim()]
+#' @seealso [sojourn_summary()], [test_order()], [fit()], [sim()]
 #' @examples
 #' paths <- list(c("a", "a", "b", "a", "b"),
 #'               c("b", "a", "a", "a", "b", "a", "a"))
+#' sojourn_summary(paths, state = "a")$curve
 #' set.seed(42)
 #' test_sojourn(paths, state = "a", R = 49)
 #' @export
 test_sojourn <- function(x, state, R = 999L) {
-  if (length(state) != 1L || !is.atomic(state) || !is.null(dim(state)) ||
-      is.na(state)) {
-    stop("`state` must be a single observed state label.", call. = FALSE)
-  }
   if (length(R) != 1L || !is.null(dim(R)) || is.complex(R) ||
       !is_positive_integer(R)) {
     stop("`R` must be a single positive integer.", call. = FALSE)
   }
 
   paths <- observed_paths(x)
-  index <- if (is.numeric(state) && is.numeric(paths$values)) {
-    paths$ids[match(state, paths$values)]
-  } else {
-    match(as.character(state), paths$states)
-  }
-  if (is.na(index)) stop("`state` must be observed in `x`.", call. = FALSE)
+  index <- sojourn_state_index(state, paths)
   label <- paths$states[index]
   observed <- sojourn_discrepancy(paths, index)
   if (observed$n_exits < 2L) {
@@ -785,7 +779,87 @@ test_sojourn <- function(x, state, R = 999L) {
   ), class = "htest")
 }
 
-sojourn_discrepancy <- function(paths, index) {
+#' Summarize Sojourn Times in a Markov Chain
+#'
+#' Compare observed runs in one state with the fitted geometric law of a
+#' time-homogeneous first-order Markov chain.
+#'
+#' @inheritParams test_sojourn
+#' @param state A single observed state label.
+#' @details A run starts at the first observation in the selected state or
+#'   when a path enters that state. Its observed duration counts observations
+#'   in the run. An initial run is measured from the first observation. Under
+#'   the geometric law, the remaining duration has the same distribution as
+#'   a new run. A final run of observed length \eqn{c} is right-censored and
+#'   contributes \eqn{c-1} observed stays. A run with an observed exit at age
+#'   \eqn{d} contributes \eqn{d-1} stays and one exit.
+#'
+#'   The fitted exit probability \eqn{p} is the number of observed exits divided
+#'   by all observed transitions from the selected state. At age \eqn{d},
+#'   the risk set contains runs with an observed stay or exit at that age.
+#'   The empirical survivor probability \eqn{\Pr(D > d)} is the product-limit
+#'   estimate of Kaplan and Meier (1958), obtained by multiplying the previous
+#'   survivor probability by one minus the fraction of that risk set that exits.
+#'   The fitted survivor probability is \eqn{(1-p)^d}.
+#'
+#'   [test_sojourn()] uses the same fitted and empirical curves to compute its
+#'   discrepancy statistic and obtains a p-value by parametric bootstrap.
+#'   The summary also describes states with fewer than two observed exits.
+#' @return A list with `state`, the selected state label, `exit_prob`, the
+#'   fitted exit probability, and two data frames.
+#'   * `runs` has one row per observed run in path order. `path` is the input
+#'     path index, and `start` and `end` are the first and last observation
+#'     positions within that path, starting at one. `duration` counts observed
+#'     states in the run. `exit_observed` flags runs with an observed exit, and
+#'     `destination` gives the next state label or `NA` for a right-censored run.
+#'   * `curve` has one row per age with a nonempty risk set. Its columns are
+#'     `age`, `at_risk`, `exits`, `empirical_survivor`, and `fitted_survivor`.
+#'     When stays are observed and there are zero exits, `exit_prob` is zero
+#'     and both survivor curves equal one. When the selected state has no
+#'     observed departures or stays, `exit_prob` is `NA` and `curve` is empty.
+#' @references
+#' Kaplan, E. L., and Meier, P. (1958). Nonparametric estimation from
+#' incomplete observations. \emph{Journal of the American Statistical
+#' Association}, 53(282), 457--481. \doi{10.1080/01621459.1958.10501452}.
+#' @seealso [test_sojourn()], [fit()]
+#' @examples
+#' paths <- list(c("a", "a", "b", "a", "b"),
+#'               c("b", "a", "a", "a", "b", "a", "a"))
+#' durations <- sojourn_summary(paths, state = "a")
+#' durations$runs
+#' durations$curve
+#' @export
+sojourn_summary <- function(x, state) {
+  paths <- observed_paths(x)
+  index <- sojourn_state_index(state, paths)
+  runs <- sojourn_runs(paths, index)
+  path <- findInterval(runs$start, paths$first)
+  offset <- paths$first[path] - 1L
+  destination <- rep(NA_character_, length(path))
+  destination[runs$event] <- paths$states[paths$ids[runs$end[runs$event] + 1L]]
+  observed <- data.frame(path = path, start = runs$start - offset,
+                         end = runs$end - offset, duration = runs$end - runs$start + 1L,
+                         exit_observed = runs$event, destination = destination)
+  fit <- sojourn_curve(runs)
+  list(state = paths$states[index], exit_prob = fit$prob, runs = observed,
+       curve = as.data.frame(fit$curve))
+}
+
+sojourn_state_index <- function(state, paths) {
+  if (length(state) != 1L || !is.atomic(state) || !is.null(dim(state)) ||
+      is.na(state)) {
+    stop("`state` must be a single observed state label.", call. = FALSE)
+  }
+  index <- if (is.numeric(state) && is.numeric(paths$values)) {
+    paths$ids[match(state, paths$values)]
+  } else {
+    match(as.character(state), paths$states)
+  }
+  if (is.na(index)) stop("`state` must be observed in `x`.", call. = FALSE)
+  index
+}
+
+sojourn_runs <- function(paths, index) {
   in_state <- paths$ids == index
   from <- in_state[paths$from]
   to <- in_state[paths$to]
@@ -795,20 +869,36 @@ sojourn_discrepancy <- function(paths, index) {
   censored <- last[in_state[last]]
 
   start <- sort(c(paths$first[in_state[paths$first]], entries))
-  end <- order(c(exits, censored))
-  event <- end <= length(exits)
-  followup <- c(exits, censored)[end] - start + event
-  n <- sum(followup > 0L)
-  if (!length(exits)) {
+  endpoints <- c(exits, censored)
+  position <- order(endpoints)
+  end <- endpoints[position]
+  event <- position <= length(exits)
+  list(start = start, end = end, event = event, followup = end - start + event)
+}
+
+sojourn_curve <- function(runs) {
+  age <- seq_len(max(0L, runs$followup))
+  at_risk <- rev(cumsum(rev(tabulate(runs$followup, length(age)))))
+  exits <- tabulate(runs$followup[runs$event], length(age))
+  prob <- if (length(age)) sum(exits) / sum(runs$followup) else NA_real_
+  empirical <- cumprod(1 - exits / at_risk)
+  fitted <- if (length(age) && prob > 0) {
+    stats::pgeom(age - 1L, prob, lower.tail = FALSE)
+  } else {
+    rep(1, length(age))
+  }
+  list(prob = prob, curve = list(age = age, at_risk = at_risk, exits = exits,
+                                 empirical_survivor = empirical, fitted_survivor = fitted))
+}
+
+sojourn_discrepancy <- function(paths, index) {
+  runs <- sojourn_runs(paths, index)
+  n <- sum(runs$followup > 0L)
+  n_exits <- sum(runs$event)
+  if (n_exits == 0L) {
     return(list(statistic = 0, prob = 0, nobs = n, n_exits = 0L))
   }
-
-  age <- seq_len(max(followup))
-  at_risk <- rev(cumsum(rev(tabulate(followup, length(age)))))
-  failures <- tabulate(followup[event], length(age))
-  prob <- length(exits) / sum(followup)
-  empirical_survivor <- cumprod(1 - failures / at_risk)
-  fitted_survivor <- stats::pgeom(age - 1L, prob, lower.tail = FALSE)
-  list(statistic = sqrt(n) * max(abs(empirical_survivor - fitted_survivor)),
-       prob = prob, nobs = n, n_exits = length(exits))
+  fit <- sojourn_curve(runs)
+  gap <- max(abs(fit$curve$empirical_survivor - fit$curve$fitted_survivor))
+  list(statistic = sqrt(n) * gap, prob = fit$prob, nobs = n, n_exits = n_exits)
 }

@@ -51,6 +51,8 @@ stay or exit at age \eqn{d}. The Kolmogorov--Smirnov discrepancy is
 the maximum absolute gap between the corresponding empirical CDF and
 the fitted geometric CDF over those ages, scaled by the square root
 of the number of runs with at least one observed transition.
+Use \code{\link[=sojourn_summary]{sojourn_summary()}} to inspect the runs, risk sets, and survivor
+probabilities used to calculate the observed discrepancy.
 
 This adapts the discrete empirical-CDF bootstrap of Henze (1996) and
 the sojourn test of Campillo et al. (2014, Section 4.1 and the
@@ -69,6 +71,7 @@ the first-order model.
 \examples{
 paths <- list(c("a", "a", "b", "a", "b"),
               c("b", "a", "a", "a", "b", "a", "a"))
+sojourn_summary(paths, state = "a")$curve
 set.seed(42)
 test_sojourn(paths, state = "a", R = 49)
 }
@@ -83,5 +86,5 @@ Markov analysis of land use dynamics: A case study in Madagascar.
 Appliquées}, 17, 1--22. \doi{10.46298/arima.1964}.
 }
 \seealso{
-\code{\link[=test_order]{test_order()}}, \code{\link[=fit]{fit()}}, \code{\link[=sim]{sim()}}
+\code{\link[=sojourn_summary]{sojourn_summary()}}, \code{\link[=test_order]{test_order()}}, \code{\link[=fit]{fit()}}, \code{\link[=sim]{sim()}}
 }
