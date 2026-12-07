@@ -12,15 +12,15 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/thechibo/markov/blob/HEAD/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/thechibo/markov/blob/main/DESCRIPTION)
 
 Oikonomidis I, Trevezas S, Votsi I (2026). *markov: Discrete Time Markov
-Chains*. R package version 0.7.0, <https://thechibo.github.io/markov/>.
+Chains*. R package version 0.7.1, <https://thechibo.github.io/markov/>.
 
     @Manual{,
       title = {markov: Discrete Time Markov Chains},
       author = {Ioannis Oikonomidis and Samis Trevezas and Irene Votsi},
       year = {2026},
-      note = {R package version 0.7.0},
+      note = {R package version 0.7.1},
       url = {https://thechibo.github.io/markov/},
     }

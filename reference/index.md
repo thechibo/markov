@@ -2,6 +2,11 @@
 
 ## All functions
 
+- [`Pdecomp()`](https://thechibo.github.io/markov/reference/Pdecomp.md)
+  : Eigendecomposition of a Transition Matrix
+- [`Ppower()`](https://thechibo.github.io/markov/reference/Ppower.md)
+  [`` `%^%` ``](https://thechibo.github.io/markov/reference/Ppower.md) :
+  Powers of a Transition Matrix
 - [`abs_prob()`](https://thechibo.github.io/markov/reference/absorption.md)
   [`abs_mean()`](https://thechibo.github.io/markov/reference/absorption.md)
   : Absorption Probabilities and Mean Times
@@ -55,12 +60,12 @@
   : Simulate and Estimate Markov Chain Functionals
 - [`ftp()`](https://thechibo.github.io/markov/reference/ftp.md) :
   Failure-Time Probability of a Markov Chain
+- [`hit_before()`](https://thechibo.github.io/markov/reference/hit_before.md)
+  : Probability of Reaching One Set Before Another
 - [`hit_prob()`](https://thechibo.github.io/markov/reference/hitting.md)
   [`hit_at()`](https://thechibo.github.io/markov/reference/hitting.md)
   [`hit_mean()`](https://thechibo.github.io/markov/reference/hitting.md)
   : Hitting Probabilities and Times
-- [`hit_before()`](https://thechibo.github.io/markov/reference/hit_before.md)
-  : Probability of Reaching One Set Before Another
 - [`is_accessible()`](https://thechibo.github.io/markov/reference/is_accessible.md)
   : Test State Accessibility
 - [`is_com_class()`](https://thechibo.github.io/markov/reference/is_com_class.md)
@@ -91,8 +96,6 @@
   : Number of States
 - [`opaque2`](https://thechibo.github.io/markov/reference/opaque2.md) :
   Maize Opaque-2 Genomic DNA Sequence
-- [`Pdecomp()`](https://thechibo.github.io/markov/reference/Pdecomp.md)
-  : Eigendecomposition of a Transition Matrix
 - [`period()`](https://thechibo.github.io/markov/reference/period.md) :
   Period of an Irreducible Chain
 - [`plot(`*`<MarkovChain>`*`)`](https://thechibo.github.io/markov/reference/plot.MarkovChain.md)
@@ -103,9 +106,6 @@
 - [`is_positive_integer()`](https://thechibo.github.io/markov/reference/positive_integer.md)
   [`as_positive_integer()`](https://thechibo.github.io/markov/reference/positive_integer.md)
   : Validate or Coerce Positive Integer Values
-- [`Ppower()`](https://thechibo.github.io/markov/reference/Ppower.md)
-  [`` `%^%` ``](https://thechibo.github.io/markov/reference/Ppower.md) :
-  Powers of a Transition Matrix
 - [`predict(`*`<MarkovChain>`*`)`](https://thechibo.github.io/markov/reference/predict.MarkovChain.md)
   : Predict Future States from Observed Paths
 - [`rec_mean()`](https://thechibo.github.io/markov/reference/rec_mean.md)
@@ -128,6 +128,8 @@
   : Solve a Markov Chain Exit System by Gaussian Elimination
 - [`stat()`](https://thechibo.github.io/markov/reference/stat.md) :
   Stationary Distribution of a Markov Chain
+- [`stat_on_class()`](https://thechibo.github.io/markov/reference/stat_on_class.md)
+  : Stationary Distribution on a Recurrent Class
 - [`rec_classes()`](https://thechibo.github.io/markov/reference/state_classes.md)
   [`trans_classes()`](https://thechibo.github.io/markov/reference/state_classes.md)
   [`rec_states()`](https://thechibo.github.io/markov/reference/state_classes.md)
@@ -140,8 +142,6 @@
   : Get State or History Names
 - [`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md)
   : Forecast State Occupancy
-- [`stat_on_class()`](https://thechibo.github.io/markov/reference/stat_on_class.md)
-  : Stationary Distribution on a Recurrent Class
 - [`summary(`*`<MarkovChain>`*`)`](https://thechibo.github.io/markov/reference/summary.MarkovChain.md)
   [`print(`*`<summary.MarkovChain>`*`)`](https://thechibo.github.io/markov/reference/summary.MarkovChain.md)
   : Summarize a Markov Chain

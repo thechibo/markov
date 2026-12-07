@@ -29,18 +29,18 @@ fit(x, init = "realized", states = NULL, order = 1L, constraints = NULL)
 
   `"uniform"`
 
-  : Uniform distribution over the state space.
+  :   Uniform distribution over the state space.
 
   `"realized"`
 
-  : Empirical distribution of the initial states or histories across
-    paths. This is the default.
+  :   Empirical distribution of the initial states or histories across
+      paths. This is the default.
 
   `"stationary"`
 
-  : The unique stationary distribution of the estimated transition
-    matrix (via
-    [`stat()`](https://thechibo.github.io/markov/reference/stat.md)).
+  :   The unique stationary distribution of the estimated transition
+      matrix (via
+      [`stat()`](https://thechibo.github.io/markov/reference/stat.md)).
 
 - states:
 
