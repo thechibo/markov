@@ -311,5 +311,5 @@ test_that("trajectory entry points distinguish undefined numeric states from lab
                "`state` cannot contain NaN, Inf, or -Inf as state values.",
                fixed = TRUE)
   expect_warning(fit(c(1, 2)),
-                 "treating them as absorbing states: 2", fixed = TRUE)
+                 "absorbing states: 2", fixed = TRUE)
 })

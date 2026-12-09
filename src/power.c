@@ -109,13 +109,18 @@ static int use_native_power(SEXP x, SEXP k)
     return standard;
 }
 
+static void invalid_scalar_exponent(void)
+{
+    Rf_error("`k` must be a single nonnegative integer exponent.");
+}
+
 static SEXP matrix_power(SEXP x, SEXP k, int batch)
 {
     if (batch && !use_native_power(x, k)) return R_NilValue;
     if (!batch && ((TYPEOF(k) != REALSXP && TYPEOF(k) != INTSXP) ||
                    Rf_isObject(k) || Rf_getAttrib(k, R_DimSymbol) != R_NilValue ||
                    XLENGTH(k) != 1))
-        Rf_error("`k` must be a single nonnegative integer exponent.");
+        invalid_scalar_exponent();
     const R_xlen_t length = XLENGTH(k);
 
     double previous = 0;
@@ -124,20 +129,20 @@ static SEXP matrix_power(SEXP x, SEXP k, int batch)
         if (!R_FINITE(step) || step < 0 || step != floor(step) ||
             (i > 0 && step - previous != 1)) {
             if (batch) return R_NilValue;
-            Rf_error("`k` must be a single nonnegative integer exponent.");
+            invalid_scalar_exponent();
         }
         previous = step;
     }
 
     if (!Rf_isMatrix(x) || Rf_nrows(x) == 0 || Rf_nrows(x) != Rf_ncols(x) ||
         (TYPEOF(x) != REALSXP && TYPEOF(x) != INTSXP && TYPEOF(x) != LGLSXP))
-        Rf_error("`x` must be a nonempty square matrix with finite numeric entries.");
+        Rf_error("`x` must be a nonempty square numeric matrix for native exponentiation.");
     const int n = Rf_nrows(x);
     SEXP labels = Rf_getAttrib(x, R_DimNamesSymbol);
     SEXP input = PROTECT(Rf_coerceVector(x, REALSXP));
     const double *values = REAL(input);
     if (!all_finite(values, XLENGTH(input)))
-        Rf_error("`x` must be a nonempty square matrix with finite numeric entries.");
+        Rf_error("The transition-power matrix contains a nonfinite entry.");
 
     SEXP result = PROTECT(batch ? Rf_allocVector(VECSXP, length) : R_NilValue);
     const double *last = NULL;

@@ -82,7 +82,7 @@
 #' @importFrom stats logLik
 #' @export
 logLik.MarkovChain <- function(object, paths, start = NULL, ..., by_path = FALSE) {
-  if (missing(paths)) stop("Supply observed trajectories in `paths`.", call. = FALSE)
+  if (missing(paths)) stop("Supply observed trajectories in `paths` for logLik().", call. = FALSE)
   if (!is.logical(by_path) || length(by_path) != 1L ||
       !is.null(dim(by_path)) || is.na(by_path)) {
     stop("`by_path` must be TRUE or FALSE.", call. = FALSE)
@@ -114,7 +114,7 @@ chain_df <- function(size, order) {
 #' @importFrom stats AIC
 #' @export
 AIC.MarkovChain <- function(object, ..., k = 2, paths, start = NULL) {
-  if (missing(paths)) stop("Supply observed trajectories in `paths`.", call. = FALSE)
+  if (missing(paths)) stop("Supply observed trajectories in `paths` for AIC().", call. = FALSE)
   if (!is_plain_numeric(k) || length(k) != 1L ||
       !is.null(dim(k)) || !is.finite(k)) {
     stop("`k` must be a single finite number.", call. = FALSE)
@@ -127,7 +127,7 @@ AIC.MarkovChain <- function(object, ..., k = 2, paths, start = NULL) {
 #' @importFrom stats BIC
 #' @export
 BIC.MarkovChain <- function(object, ..., paths, start = NULL) {
-  if (missing(paths)) stop("Supply observed trajectories in `paths`.", call. = FALSE)
+  if (missing(paths)) stop("Supply observed trajectories in `paths` for BIC().", call. = FALSE)
   scores <- criterion_loglik(list(object, ...), paths, start)
   criteria_table(scores, stats::BIC, "BIC")
 }

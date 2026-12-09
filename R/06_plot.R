@@ -256,11 +256,7 @@ occupancy_comparison <- function(P, paths, n_transitions, level, vcov = NULL) {
   order <- attr(P, "order", exact = TRUE)
   group <- NULL
   if (!is.null(order) && order > 1L) {
-    short <- which(widths < order)
-    if (length(short)) {
-      stop(sprintf("Paths must have at least %d observations. Too short: %s.",
-                   order, paste(short, collapse = ", ")), call. = FALSE)
-    }
+    validate_history_widths(widths, order)
     histories <- history_labels_at(states[ids], paths$first, order)
     start <- match(histories, get_histories(P))
     if (anyNA(start)) {

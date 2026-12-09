@@ -23,12 +23,13 @@
 #' @srrstats {G3.1a} The interval help documents the covariance scale, argument
 #'   order and result layout. ci_rel() shows how to supply an alternative
 #'   covariance function, and ci_p() shows how to supply a matrix.
-#' @srrstatsTODO {G5.2} Finish the audit of warnings and errors across public
-#'   API boundaries.
-#' @srrstatsTODO {G5.2a} Audit repeated messages across validators and provide
-#'   uniquely attributable conditions where appropriate.
-#' @srrstatsTODO {G5.2b} Exact diagnostic text is tested for nonfinite
-#'   states and interval inputs. Audit remaining public warnings and errors.
+#' @srrstats {G5.2} Tests demonstrate errors, warnings and messages at public
+#'   entry points and on defensive solver paths.
+#' @srrstats {G5.2a} Shared validators emit a diagnostic for a common failure.
+#'   Distinct failures have distinct diagnostic text.
+#' @srrstats {G5.2b} Tests trigger R diagnostic sites and compare conditions
+#'   with expected messages. test-06_diagnostics.R also checks returned fits
+#'   after warnings and exercises defensive native input checks.
 #' @srrstatsTODO {G5.3} Reliability, forecast and stationary interval tests
 #'   check finiteness. Extend that audit to remaining applicable return values.
 #' @srrstatsTODO {TS1.0} The indexed path and paths interfaces use as.path()

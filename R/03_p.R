@@ -178,10 +178,7 @@ vcov_p_validated <- function(x, ...) {
 #' @rdname vcov_p
 #' @export
 vcov_p.default <- function(x, ...) {
-  stop(
-    "`x` must be a `MarkovChain` or `StochMat` object.",
-    call. = FALSE
-  )
+  invalid_chain_input()
 }
 
 #' Obtain stationary weights and enforce the inference domain when requested.

@@ -256,9 +256,8 @@ fit_unconstrained_transitions <- function(P, order) {
            paste(sQuote(zero_states), collapse = ", "), ".", call. = FALSE)
     }
     warning(
-      "Some states never appear as an origin in `x`;
-      treating them as absorbing states: ",
-      paste(zero_states, collapse = ", ")
+      "Treating states with no observed departures in `x` as absorbing states: ",
+      paste(zero_states, collapse = ", "), call. = FALSE
     )
     for (i in which(rs == 0)) {
       P[i, i] <- 1
@@ -303,11 +302,7 @@ transition_paths <- function(x, states, order) {
 encode_transition_histories <- function(paths, order) {
   if (order == 1L) return(paths)
 
-  short <- which(paths$widths < order)
-  if (length(short)) {
-    stop(sprintf("Paths must have at least %d observations. Too short: %s.",
-                 order, paste(short, collapse = ", ")), call. = FALSE)
-  }
+  validate_history_widths(paths$widths, order)
   validate_history_labels(paths$states)
 
   widths <- paths$widths - order + 1L
@@ -326,6 +321,16 @@ encode_transition_histories <- function(paths, order) {
   encoded$states <- unique(histories)
   encoded$ids <- match(histories, encoded$states)
   encoded
+}
+
+#' Require enough observations to form the first history of each path.
+#' @noRd
+validate_history_widths <- function(widths, order) {
+  short <- which(widths < order)
+  if (length(short)) {
+    stop(sprintf("Paths must have at least %d observations. Too short: %s.",
+                 order, paste(short, collapse = ", ")), call. = FALSE)
+  }
 }
 
 #' Join state labels into histories at the requested starting positions.
@@ -459,9 +464,7 @@ list_trajectory_data <- function(x, check_gaps = TRUE, allow_missing = FALSE) {
   x <- lapply(rows, `[[`, "states")
   x <- lapply(x, normalize_state_values, argument = "x")
   for (path in x) validate_finite_states(path, "x")
-  if (!allow_missing && any(vapply(x, anyNA, logical(1)))) {
-    stop("`x` contains NA values.", call. = FALSE)
-  }
+  if (!allow_missing && any(vapply(x, anyNA, logical(1)))) missing_trajectory_values()
   modes <- vapply(x, trajectory_state_type, character(1))
   if (allow_missing) {
     # A bare NA or all-NA logical vector has no observed state type.

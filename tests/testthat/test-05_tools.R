@@ -228,8 +228,8 @@ test_that("graph methods validate transition matrices and Markov chains", {
 test_that("Ppower validates matrix and exponent inputs", {
   P <- diag(2)
   expect_identical(Ppower(P, numeric()), list())
-  expect_error(Ppower(matrix(1:6, 2L), 2L), "square matrix")
-  expect_error(Ppower(matrix(Inf, 1L), 1), "finite numeric entries")
+  expect_error(Ppower(matrix(1:6, 2L), 2L), "square numeric matrix")
+  expect_error(Ppower(matrix(Inf, 1L), 1), "contains a nonfinite entry")
   for (k in list(NULL, TRUE, "1", NA_real_, NaN, Inf, 1i, matrix(1))) {
     expect_error(Ppower(P, k), "numeric vector of finite exponents")
     expect_error(Ppower(Pdecomp(P), k), "numeric vector of finite exponents")
@@ -245,7 +245,7 @@ test_that("the compiled power operator returns one labeled matrix", {
   for (k in list(-1L, 0.5, NA_integer_, Inf, c(1L, 2L))) {
     expect_error(P %^% k, "single nonnegative integer exponent")
   }
-  expect_error(matrix(Inf, 1L) %^% 1L, "finite numeric entries")
+  expect_error(matrix(Inf, 1L) %^% 1L, "contains a nonfinite entry")
 })
 
 test_that("Ppower agrees with successive multiplication for integer powers", {

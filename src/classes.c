@@ -10,7 +10,7 @@ SEXP markov_class_ids(SEXP transition)
 {
     if (TYPEOF(transition) != REALSXP || !Rf_isMatrix(transition) ||
         Rf_nrows(transition) == 0 || Rf_nrows(transition) != Rf_ncols(transition))
-        Rf_error("Expected a nonempty square double matrix.");
+        Rf_error("Communicating class computation requires a nonempty square double matrix.");
 
     int n = Rf_nrows(transition);
     const double *p = REAL(transition);

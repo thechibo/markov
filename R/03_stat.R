@@ -243,10 +243,7 @@ stationary_covariance <- function(x, pi_vec) {
 #' @rdname vcov_stat
 #' @export
 vcov_stat.default <- function(x, ...) {
-  stop(
-    "`x` must be a `MarkovChain` or `StochMat` object.",
-    call. = FALSE
-  )
+  invalid_chain_input()
 }
 
 #' Confidence Intervals for Stationary Probabilities

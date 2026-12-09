@@ -55,7 +55,7 @@
 avail <- function(x, time, up, initial = NULL) {
   if (is.matrix(x)) return(matrix_operational_curve(x, time, up, initial, FALSE))
   if (!is.null(initial)) {
-    stop("Supply `initial` only when `x` is a transition matrix.", call. = FALSE)
+    stop("For avail(), supply `initial` only when `x` is a transition matrix.", call. = FALSE)
   }
   x <- validate_MarkovChain(x)
   validate_avail_time(time, scalar = FALSE)
@@ -227,6 +227,13 @@ validate_avail_up <- function(up, state_names) {
     stop("`up` must be a vector of state names or integer indices.",
          call. = FALSE)
   }
+  up <- resolve_operational_states(up, state_names)
+  state_names[state_names %in% up]
+}
+
+#' Resolve validated names or indices without removing duplicate states.
+#' @noRd
+resolve_operational_states <- function(up, state_names) {
   if (is.numeric(up)) {
     if (any(!is.finite(up)) || any(up != floor(up)) ||
         any(up < 1 | up > length(state_names))) {
@@ -237,7 +244,7 @@ validate_avail_up <- function(up, state_names) {
   } else if (!all(up %in% state_names)) {
     stop("`up` contains unknown state names.", call. = FALSE)
   }
-  state_names[state_names %in% up]
+  up
 }
 
 #' Asymptotic Confidence Intervals for Availability

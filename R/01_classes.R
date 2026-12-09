@@ -175,7 +175,7 @@ validate_StochMat <- function(x, tol = 1e-12) {
     invalid <- anyNA(x) || any(!is.finite(x))
   }
   if (invalid) {
-    stop("All values must be finite and non-missing.", call. = FALSE)
+    stop("All stochastic matrix entries must be finite and non-missing.", call. = FALSE)
   }
 
   # Already nonnegative matrices skip the clipping pass.
@@ -638,16 +638,22 @@ print.summary.MarkovChain <- function(x, ...) {
 #' @rdname MarkovChain
 #' @keywords internal
 new_MarkovChainList <- function(x) {
-  stopifnot(is.list(x))
+  validate_chain_list_input(x)
   structure(x, class = c("MarkovChainList", "list"))
+}
+
+#' Check the input container for a list of Markov chains.
+#' @noRd
+validate_chain_list_input <- function(x) {
+  if (!is.list(x)) {
+    stop("`x` must be a list of valid MarkovChain objects.", call. = FALSE)
+  }
 }
 
 #' @rdname MarkovChain
 #' @keywords internal
 validate_MarkovChainList <- function(x) {
-  if (!is.list(x)) {
-    stop("`x` must be a list of valid MarkovChain objects.", call. = FALSE)
-  }
+  validate_chain_list_input(x)
   for (i in seq_along(x)) {
     if (!is.MarkovChain(x[[i]])) {
       stop("All list elements must be valid MarkovChain objects. Stopped at index ",

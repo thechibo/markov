@@ -285,10 +285,7 @@ is_irreducible_validated <- function(P) {
 #' @rdname is_irreducible
 #' @export
 is_irreducible.default <- function(x, ...) {
-  stop(
-    "`x` must be a `MarkovChain` or `StochMat` object.",
-    call. = FALSE
-  )
+  invalid_chain_input()
 }
 
 
@@ -677,7 +674,7 @@ period <- function(x) {
 #' @noRd
 chain_period <- function(P) {
   if (!is_irreducible_validated(P)) {
-    stop("The chain must be irreducible.", call. = FALSE)
+    stop("The chain must be irreducible to compute its period.", call. = FALSE)
   }
   adjacency <- P > 0
   if (any(diag(adjacency))) return(1L)
@@ -724,7 +721,7 @@ is_reversible <- function(x, tol = sqrt(.Machine$double.eps)) {
   P <- mc_matrix(x)
   validate_mc_tolerance(tol)
   if (!is_irreducible_validated(P)) {
-    stop("The chain must be irreducible.", call. = FALSE)
+    stop("The chain must be irreducible to test reversibility.", call. = FALSE)
   }
   flow <- gth_stationary(P) * P
   all(abs(flow - t(flow)) <= tol)
@@ -813,6 +810,12 @@ validate_mc_tolerance <- function(tol) {
 }
 
 
+#' Report an unsupported input to an operation on a chain or transition matrix.
+#' @noRd
+invalid_chain_input <- function() {
+  stop("`x` must be a `MarkovChain` or `StochMat` object.", call. = FALSE)
+}
+
 #' Validate a chain or stochastic matrix and return its transition matrix.
 #' @noRd
 mc_matrix <- function(x) {
@@ -822,5 +825,5 @@ mc_matrix <- function(x) {
   if (inherits(x, "StochMat")) {
     return(validate_StochMat(x))
   }
-  stop("`x` must be a `MarkovChain` or `StochMat` object.", call. = FALSE)
+  invalid_chain_input()
 }

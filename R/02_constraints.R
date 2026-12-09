@@ -220,8 +220,7 @@ fit_fixed_probabilities <- function(counts, fixed) {
   free_counts[!free] <- 0
   totals <- rowSums(free_counts)
   if (any(remaining == 0 & totals > 0 & size > 0L)) {
-    stop("The constraints force an observed transition to have probability zero.",
-         call. = FALSE)
+    observed_transition_excluded()
   }
   unidentified <- remaining > 0 & size > 1L & totals == 0
   if (any(unidentified)) {
@@ -273,13 +272,25 @@ constraint_equations <- function(fixed, relations) {
   list(A = A, b = b)
 }
 
+#' Report an infeasible transition constraint system.
+#' @noRd
+infeasible_transition_constraints <- function() {
+  stop("The fixed values and relations are infeasible.", call. = FALSE)
+}
+
+#' Report a transition with positive count and zero feasible probability.
+#' @noRd
+observed_transition_excluded <- function() {
+  stop("The constraints force an observed transition to have probability zero.", call. = FALSE)
+}
+
 #' Scale the equality system and drop redundant equations after checking consistency.
 #' @noRd
 independent_constraint_rows <- function(A, b) {
   largest <- apply(abs(A), 1L, function(x) max(0, x))
   zero <- largest == 0
   if (any(abs(b[zero]) > 1e-12)) {
-    stop("The fixed values and relations are infeasible.", call. = FALSE)
+    infeasible_transition_constraints()
   }
   A <- A[!zero, , drop = FALSE]
   b <- b[!zero]
@@ -294,7 +305,7 @@ independent_constraint_rows <- function(A, b) {
     basis <- A[keep, , drop = FALSE]
     estimate <- if (length(keep)) qr.solve(basis, b[keep], tol = 1e-12) else rep(0, ncol(A))
     if (max(abs(A %*% estimate - b)) > 1e-12) {
-      stop("The fixed values and relations are infeasible.", call. = FALSE)
+      infeasible_transition_constraints()
     }
   }
   signs <- ifelse(b[keep] < 0, -1, 1)
@@ -307,7 +318,7 @@ constraint_linear_program <- function(system, objective, infeasible = FALSE) {
   if (nrow(system$A) == length(objective)) {
     solution <- as.numeric(solve(system$A, system$b))
     if (any(solution < -1e-12)) {
-      stop("The fixed values and relations are infeasible.", call. = FALSE)
+      infeasible_transition_constraints()
     }
     return(pmax(solution, 0))
   }
@@ -330,7 +341,7 @@ constraint_linear_program <- function(system, objective, infeasible = FALSE) {
     solution <- constraint_program_on_face(system, objective, infeasible)
   } else {
     if (result$solved == -1L && infeasible) {
-      stop("The fixed values and relations are infeasible.", call. = FALSE)
+      infeasible_transition_constraints()
     }
     solution <- if (result$solved == 1L) result$soln
   }
@@ -359,7 +370,7 @@ constraint_program_on_face <- function(system, objective, infeasible) {
 
   values <- reduced[fixed, 1L]
   if (any(values < -1e-12)) {
-    stop("The fixed values and relations are infeasible.", call. = FALSE)
+    infeasible_transition_constraints()
   }
   solution <- numeric(length(objective))
   known <- basic[fixed]
@@ -417,8 +428,7 @@ fit_linked_probabilities <- function(counts, fixed, linked) {
   positive <- start > 0
   observed <- counts[free] > 0
   if (any(observed & !positive)) {
-    stop("The constraints force an observed transition to have probability zero.",
-         call. = FALSE)
+    observed_transition_excluded()
   }
 
   if (linked$df > 0L) {

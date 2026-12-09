@@ -213,8 +213,7 @@ prob_test_row <- function(observed, expected) {
 prob_test_pvalue <- function(statistic, df, small) {
   if (is.infinite(statistic)) return(0)
   if (small) {
-    warning("Chi-squared approximation may be incorrect: expected counts below 5.",
-            call. = FALSE)
+    warn_small_expected_counts()
   }
   if (df == 0) return(1)
   stats::pchisq(statistic, df = df, lower.tail = FALSE)
@@ -494,7 +493,7 @@ test_homog <- function(x, order = 1L, ij = NULL, states = NULL,
   })
   paths <- observed_paths(unlist(groups, recursive = FALSE, use.names = FALSE), states)
   m <- length(paths$states)
-  if (m < 2L) stop("At least two states are required.", call. = FALSE)
+  if (m < 2L) stop("At least two states are required for homogeneity testing.", call. = FALSE)
   if (order > 1L) validate_history_labels(paths$states)
 
   outcomes <- which(sequence(paths$widths) > order)
@@ -636,7 +635,7 @@ test_order <- function(x, order = 1L, alternative = order + 1,
   method <- match.arg(method)
   paths <- observed_paths(x, states)
   m <- length(paths$states)
-  if (m < 2L) stop("At least two states are required.", call. = FALSE)
+  if (m < 2L) stop("At least two states are required for Markov order testing.", call. = FALSE)
   if (alternative > 1L) validate_history_labels(paths$states)
   outcomes <- which(sequence(paths$widths) > alternative)
   nobs <- length(outcomes)
@@ -667,8 +666,7 @@ test_order <- function(x, order = 1L, alternative = order + 1,
   min_expected <- tapply(departures, history_suffix, min) *
     (tapply(pooled_counts, cell_suffix, min) / suffix_departures)
   if (any(min_expected < 5)) {
-    warning("Chi-squared approximation may be incorrect: expected counts below 5.",
-            call. = FALSE)
+    warn_small_expected_counts()
   }
 
   joint <- group_pairs(history, next_state)
@@ -951,4 +949,11 @@ sojourn_discrepancy <- function(paths, index) {
   fit <- sojourn_curve(runs)
   gap <- max(abs(fit$curve$empirical_survivor - fit$curve$fitted_survivor))
   list(statistic = sqrt(n) * gap, prob = fit$prob, nobs = n, n_exits = n_exits)
+}
+
+#' Warn when low expected counts weaken the chi-squared approximation.
+#' @noRd
+warn_small_expected_counts <- function() {
+  warning("Chi-squared approximation may be incorrect: expected counts below 5.",
+          call. = FALSE)
 }

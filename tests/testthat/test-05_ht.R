@@ -456,7 +456,7 @@ test_that("test_sojourn checks its inputs and sparse state observations", {
   expect_error(test_sojourn(rep("a", 5), "a"), "two observed exits")
   paths <- list(c("a", "a", "b"), c("a", "b"))
   expect_warning(result <- test_sojourn(paths, "a", R = 5),
-                 "treating them as absorbing states")
+                 "absorbing states")
   expect_equal(result$estimate, c("exit probability" = 2 / 3))
 })
 

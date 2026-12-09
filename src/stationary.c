@@ -158,7 +158,7 @@ static void gth_log(struct gth_workspace *work)
         if (m % 32 == 0) R_CheckUserInterrupt();
         double rate = prepare_pivot(work, m);
         if (!R_FINITE(rate))
-            Rf_error("Could not compute a valid stationary distribution.");
+            Rf_error("Could not compute a valid stationary distribution: no finite elimination rate.");
         double *incoming = work->matrix + (size_t) n * m;
         for (int i = 0; i < m; ++i) {
             incoming[i] -= rate;
@@ -182,7 +182,7 @@ static void gth_log(struct gth_workspace *work)
         for (int i = 0; i < m; ++i)
             weight = log_add(weight, work->weights[i] + incoming[i]);
         if (!R_FINITE(weight))
-            Rf_error("Could not compute a valid stationary distribution.");
+            Rf_error("Could not compute a valid stationary distribution: no finite state weight.");
         double scale = log1p(exp(weight));
         for (int i = 0; i < m; ++i) work->weights[i] -= scale;
         work->weights[m] = weight - scale;
@@ -195,7 +195,7 @@ SEXP markov_gth(SEXP transition)
 {
     if (TYPEOF(transition) != REALSXP || !Rf_isMatrix(transition) ||
         Rf_nrows(transition) == 0 || Rf_nrows(transition) != Rf_ncols(transition))
-        Rf_error("Expected a nonempty square double matrix.");
+        Rf_error("Stationary distribution computation requires a nonempty square double matrix.");
     int n = Rf_nrows(transition);
     if (n == 1) return Rf_ScalarReal(1.0);
     struct gth_workspace work = {

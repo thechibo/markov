@@ -162,7 +162,7 @@ validate_pk_steps <- function(k) {
 #' @rdname vcov_pk
 #' @export
 vcov_pk.default <- function(x, k, ...) {
-  stop("`x` must be a `MarkovChain` or `StochMat` object.", call. = FALSE)
+  invalid_chain_input()
 }
 
 #' Confidence Intervals for k-Step Transition Probabilities
@@ -301,15 +301,12 @@ pk_factor_block <- function(powers, right_powers, row, destinations, p, stationa
 #'
 #' @keywords internal
 vcov_pk_sl <- function(x, k) {
-  if (length(k) != 1L || !is.null(dim(k)) || !is_positive_integer(k)) {
-    stop("`k` must be a single positive integer.", call. = FALSE)
-  }
-  k <- as.integer(k)
+  k <- validate_pk_steps(k)
   if (inherits(x, "MarkovChain")) {
     x <- validate_MarkovChain(x)$P
   } else {
     if (!inherits(x, "StochMat")) {
-      stop("`x` must be a `MarkovChain` or `StochMat` object.", call. = FALSE)
+      invalid_chain_input()
     }
     x <- validate_StochMat(x)
   }

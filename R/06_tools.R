@@ -31,10 +31,14 @@ validate_trajectories <- function(x, allow_missing = FALSE) {
   }
   x <- normalize_state_values(x, "x")
   validate_finite_states(x, "x")
-  if (!allow_missing && anyNA(x)) {
-    stop("`x` contains NA values.", call. = FALSE)
-  }
+  if (!allow_missing && anyNA(x)) missing_trajectory_values()
   x
+}
+
+#' Report explicit missing observations in a complete-data analysis.
+#' @noRd
+missing_trajectory_values <- function() {
+  stop("`x` contains NA values.", call. = FALSE)
 }
 
 #' Reject numeric undefined or infinite values used as state labels.
@@ -165,10 +169,7 @@ set_state_names.StochVec <- function(x, ...) {
     names(x) <- as.character(seq_along(x))
     states <- names(x)
   }
-  if (anyNA(states) || any(states == "") || anyDuplicated(states)) {
-    stop("State names must be unique, non-missing, and non-empty.",
-         call. = FALSE)
-  }
+  validate_state_names(states)
   x
 }
 
@@ -189,11 +190,23 @@ set_state_names.StochMat <- function(x, ...) {
   if (!identical(rows, cols)) {
     stop("Row and column names must be identical.", call. = FALSE)
   }
-  if (anyNA(rows) || any(rows == "") || anyDuplicated(rows)) {
-    stop("State names must be unique, non-missing, and non-empty.",
-         call. = FALSE)
-  }
+  validate_state_names(rows)
   x
+}
+
+#' Validate the labels of a stochastic vector or matrix.
+#' @noRd
+validate_state_names <- function(states) {
+  if (anyNA(states) || any(!nzchar(states)) || anyDuplicated(states)) {
+    stop("State names must be unique, non-missing, and non-empty.", call. = FALSE)
+  }
+}
+
+#' Report an unsupported input to a state or history accessor.
+#' @noRd
+invalid_state_accessor_input <- function() {
+  stop("`x` must be a `StochVec`, a `StochMat`, or a `MarkovChain` object.",
+       call. = FALSE)
 }
 
 #' @rdname state_names
@@ -262,8 +275,7 @@ get_histories.MarkovChain <- function(x, ...) {
 #' @rdname state_names
 #' @export
 get_histories.default <- function(x, ...) {
-  stop("`x` must be a `StochVec`, a `StochMat`, or a `MarkovChain` object.",
-       call. = FALSE)
+  invalid_state_accessor_input()
 }
 
 #' Split histories into their ordered original state labels.
@@ -293,8 +305,7 @@ validate_history_names <- function(states, order) {
 #' @rdname state_names
 #' @export
 get_state_names.default <- function(x, ...) {
-  stop("`x` must be a `StochVec`, a `StochMat`, or a `MarkovChain` object.",
-       call. = FALSE)
+  invalid_state_accessor_input()
 }
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -351,8 +362,7 @@ nstates.MarkovChain <- function(x) {
 #' @rdname nstates
 #' @export
 nstates.default <- function(x) {
-  stop("`x` must be a `StochVec`, a `StochMat`, or a `MarkovChain` object.",
-       call. = FALSE)
+  invalid_state_accessor_input()
 }
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

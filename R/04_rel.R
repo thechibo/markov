@@ -50,7 +50,7 @@
 rel <- function(x, time, up, initial = NULL) {
   if (is.matrix(x)) return(matrix_operational_curve(x, time, up, initial, TRUE))
   if (!is.null(initial)) {
-    stop("Supply `initial` only when `x` is a transition matrix.", call. = FALSE)
+    stop("For rel(), supply `initial` only when `x` is a transition matrix.", call. = FALSE)
   }
   x <- validate_MarkovChain(x)
   validate_rel_time(time)

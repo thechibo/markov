@@ -315,16 +315,7 @@ validate_mttf_up <- function(up, state_names) {
     stop("`up` must be a nonempty vector of state names or integer indices.",
          call. = FALSE)
   }
-  if (is.numeric(up)) {
-    if (any(!is.finite(up)) || any(up != floor(up)) ||
-        any(up < 1 | up > length(state_names))) {
-      stop("`up` indices must be integers between 1 and the number of states.",
-           call. = FALSE)
-    }
-    up <- state_names[up]
-  } else if (!all(up %in% state_names)) {
-    stop("`up` contains unknown state names.", call. = FALSE)
-  }
+  up <- resolve_operational_states(up, state_names)
   if (anyDuplicated(up)) {
     stop("`up` must contain distinct states.", call. = FALSE)
   }
