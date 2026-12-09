@@ -10,11 +10,13 @@ ci_state_prob(
   n,
   level = 0.95,
   initial = NULL,
-  type = c("state", "history")
+  type = c("state", "history"),
+  vcov = NULL
 )
 }
 \arguments{
-\item{x}{A \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}}. For positive horizons, the
+\item{x}{A \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}}. For the package variance at
+positive horizons, the
 transition matrix must come from an unrestricted fit of an irreducible
 finite-state chain to a long trajectory.}
 
@@ -36,6 +38,15 @@ The calculation treats this distribution as fixed.}
 \item{type}{Output columns. Use \code{"state"} (default) for original states
 or \code{"history"} for transition matrix histories. The two outputs coincide
 for first-order chains.}
+
+\item{vcov}{Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+\code{n} before supplying it. The default \code{NULL} uses the package variance.}
 }
 \value{
 A data frame with \code{time}, \code{state}, \code{estimate}, \code{std.error},
@@ -59,7 +70,7 @@ calculation incorporates covariance between their probabilities.
 
 The implementation differentiates the products used in repeated
 squaring and contracts the resulting gradient with the row-wise
-covariance blocks. At horizon zero the variance is zero.
+covariance blocks. At horizon zero the package variance is zero.
 The standard errors describe uncertainty in the estimated probabilities
 from estimating the transition matrix. They depend on the starting
 state or distribution, the transition matrix, and the number of
@@ -68,6 +79,14 @@ need not increase monotonically. If the chain is also aperiodic,
 forecast probabilities and their standard errors approach the
 corresponding stationary quantities.
 }
+\section{Custom covariance}{
+
+A function is called as \code{vcov(x, time, initial, type)}, with a named
+starting probability vector and all requested horizons in their original
+order. Supply variances or covariance entries in horizon order, then
+in state or history order within each horizon.
+}
+
 \section{Pointwise coverage}{
 
 The confidence level applies to each entry separately. Bounds may extend

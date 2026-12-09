@@ -4,7 +4,7 @@
 \alias{ci_avail}
 \title{Asymptotic Confidence Intervals for Availability}
 \usage{
-ci_avail(x, time, up, n, level = 0.95)
+ci_avail(x, time, up, n, level = 0.95, vcov = NULL)
 }
 \arguments{
 \item{x}{An object of class \code{MarkovChain}.}
@@ -23,6 +23,15 @@ Missing values are not allowed.}
 
 \item{level}{A single finite numeric confidence level strictly between
 zero and one. Defaults to \code{0.95}; missing values are not allowed.}
+
+\item{vcov}{Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+\code{n} before supplying it. The default \code{NULL} uses the package variance.}
 }
 \value{
 A data frame with numeric columns \code{estimate}, \code{std.error},
@@ -36,15 +45,21 @@ and \code{\link[=vcov_avail]{vcov_avail()}}.
 }
 \details{
 The asymptotic normality result is Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026).
-The domain restrictions of \code{\link[=vcov_avail]{vcov_avail()}} apply.
+The domain restrictions of \code{\link[=vcov_avail]{vcov_avail()}} apply when \code{vcov = NULL}.
 }
+\section{Custom covariance}{
+
+A function is called as \code{vcov(x, time, up)} with the full time vector.
+}
+
 \section{Normal approximation}{
 
 The interval uses the first-order normal approximation for a scalar
 plug-in estimator described in Remark 3 of Gavrilopoulos, Trevezas,
 and Votsi (2026).
 Supply a chain whose transition matrix is the plug-in maximum likelihood
-estimate from the observed trajectory. The chain must be irreducible.
+estimate from the observed trajectory. The package variance requires an
+irreducible chain.
 The initial distribution is treated as fixed, so its estimation uncertainty
 is not included. The variance function returns the variance in the
 \eqn{\sqrt{n}} limit, giving the interval

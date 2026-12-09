@@ -343,7 +343,9 @@ validate_mttf_up <- function(up, state_names) {
 #' @inheritSection ci_rel Normal approximation
 #' @details
 #' The asymptotic normality result is Proposition 11 of Gavrilopoulos, Trevezas, and Votsi (2026).
-#' The domain restrictions of [var_mttf()] apply.
+#' The domain restrictions of [var_mttf()] apply when `vcov = NULL`.
+#' @section Custom covariance:
+#' A function is called as `vcov(x, up)`.
 #' @return A data frame with numeric columns `estimate`, `std.error`,
 #'   `lower`, and `upper`, giving the point estimate, estimated standard
 #'   error, and confidence limits.
@@ -355,9 +357,11 @@ validate_mttf_up <- function(up, state_names) {
 #' x <- MarkovChain(c(0.4, 0.6), P)
 #' ci_mttf(x, up = 1L, n = 1000)
 #' @export
-ci_mttf <- function(x, up, n, level = 0.95) {
+ci_mttf <- function(x, up, n, level = 0.95, vcov = NULL) {
   validate_ci_parameters(n, level)
   x <- validate_MarkovChain(x)
-  up <- validate_mttf_up(up, get_histories(x$P))
-  norm_ci(mttf_validated(x, up), var_mttf_validated(x, up), n, level)
+  operational <- validate_mttf_up(up, get_histories(x$P))
+  estimate <- mttf_validated(x, operational)
+  variance <- ci_variances(vcov, 1L, var_mttf_validated(x, operational), x, up)
+  norm_ci(estimate, variance, n, level)
 }

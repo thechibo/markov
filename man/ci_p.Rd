@@ -4,18 +4,27 @@
 \alias{ci_p}
 \title{Confidence Intervals for Transition Probabilities}
 \usage{
-ci_p(x, n, level = 0.95)
+ci_p(x, n, level = 0.95, vcov = NULL)
 }
 \arguments{
 \item{x}{A \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}} containing the transition
-matrix estimated from a single observed trajectory. The estimated
-chain must be irreducible.}
+matrix estimated from a single observed trajectory. The package
+covariance requires an irreducible chain.}
 
 \item{n}{A single finite positive integer giving the number of observed
 one-step transitions used to estimate the transition matrix.}
 
 \item{level}{A single finite numeric confidence level strictly between
 zero and one. Defaults to \code{0.95}; missing values are not allowed.}
+
+\item{vcov}{Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+\code{n} before supplying it. The default \code{NULL} uses the package variance.}
 }
 \value{
 A data frame with one row per transition, ordered by origin state
@@ -29,12 +38,18 @@ Compute a two-sided, pointwise normal-approximation confidence interval
 for each entry of the one-step transition matrix.
 }
 \details{
-The intervals use the diagonal of the row-wise asymptotic covariance
+The default intervals use the diagonal of the row-wise asymptotic covariance
 matrix from \code{\link[=vcov_p]{vcov_p()}}, as in Theorem 1, Equation (2), of Gavrilopoulos,
 Trevezas, and Votsi (2026). The standard errors divide the square roots
 of these variances by \eqn{\sqrt{n}} before applying the normal quantile
 in Remark 3.
 }
+\section{Custom covariance}{
+
+A function is called as \code{vcov(x)}. Supply variances or covariance entries
+in origin order, then destination order within each origin.
+}
+
 \section{Pointwise coverage}{
 
 The confidence level applies to each entry separately. Bounds may extend
@@ -45,6 +60,7 @@ Nominal asymptotic coverage requires a positive limiting variance.
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
 ci_p(P, n = 1000)
+ci_p(P, n = 1000, vcov = vcov_p(P))
 }
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).

@@ -37,6 +37,10 @@ test_that("all reliability CIs use the corresponding point estimate and variance
     scalar_args <- args
     if (timed) scalar_args$time <- 3L
     expect_equal(nrow(do.call(ci, c(scalar_args, list(n = 400)))), 1L)
+    supplied <- seq_along(estimate) ^ 2
+    overridden <- do.call(ci, c(args, list(n = 400, vcov = supplied)))
+    expect_identical(overridden$estimate, result$estimate)
+    expect_equal(overridden$std.error, sqrt(supplied / 400))
   }
 })
 

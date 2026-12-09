@@ -4,18 +4,27 @@
 \alias{ci_stat}
 \title{Confidence Intervals for Stationary Probabilities}
 \usage{
-ci_stat(x, n, level = 0.95)
+ci_stat(x, n, level = 0.95, vcov = NULL)
 }
 \arguments{
 \item{x}{A \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}} containing the unrestricted
-transition matrix estimate from a long trajectory. The chain must be
-irreducible.}
+transition matrix estimate. The chain must have a unique stationary
+distribution. The package covariance also requires irreducibility.}
 
 \item{n}{A single finite positive integer giving the number of observed
 one-step transitions used to estimate the transition matrix.}
 
 \item{level}{A single finite numeric confidence level strictly between
 zero and one. Defaults to \code{0.95}; missing values are not allowed.}
+
+\item{vcov}{Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+\code{n} before supplying it. The default \code{NULL} uses the package variance.}
 }
 \value{
 A data frame with \code{state}, \code{estimate}, \code{std.error}, \code{lower}, and
@@ -26,11 +35,16 @@ Compute two-sided, pointwise normal-approximation confidence intervals
 for the stationary probabilities of a fitted finite-state Markov chain.
 }
 \details{
-The estimates come from \code{\link[=stat]{stat()}}. Standard errors use
+The estimates come from \code{\link[=stat]{stat()}}. Default standard errors use
 the diagonal of \code{\link[=vcov_stat]{vcov_stat()}} divided by the number of observed
 transitions. For a higher-order chain, the probabilities and intervals
 refer to its histories.
 }
+\section{Custom covariance}{
+
+A function is called as \code{vcov(x)}. Use the state or history order of \code{\link[=stat]{stat()}}.
+}
+
 \section{Pointwise coverage}{
 
 The confidence level applies to each entry separately. Bounds may extend

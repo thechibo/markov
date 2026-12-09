@@ -129,7 +129,9 @@ vcov_main_sl <- function(x, time, down) {
 #' @inheritSection ci_rel Normal approximation
 #' @details
 #' The asymptotic normality result is Proposition 10 of Gavrilopoulos, Trevezas, and Votsi (2026).
-#' The domain restrictions of [vcov_main()] apply.
+#' The domain restrictions of [vcov_main()] apply when `vcov = NULL`.
+#' @section Custom covariance:
+#' A function is called as `vcov(x, time, down)` with the full time vector.
 #' @return A data frame with numeric columns `estimate`, `std.error`,
 #'   `lower`, and `upper`, giving the point estimate, estimated standard
 #'   error, and confidence limits.
@@ -141,11 +143,14 @@ vcov_main_sl <- function(x, time, down) {
 #' x <- MarkovChain(c(0.4, 0.6), P)
 #' ci_main(x, time = 1:3, down = 1L, n = 1000)
 #' @export
-ci_main <- function(x, time, down, n, level = 0.95) {
+ci_main <- function(x, time, down, n, level = 0.95, vcov = NULL) {
   validate_ci_parameters(n, level)
   estimate <- main(x, time, down)
-  times <- unique(time)
-  variance <- vapply(times, function(t) vcov_main(x, t, down),
-                     numeric(1), USE.NAMES = FALSE)
-  norm_ci(estimate, variance[match(time, times)], n, level)
+  variance <- ci_variances(vcov, length(estimate), {
+    times <- unique(time)
+    by_time <- vapply(times, function(t) vcov_main(x, t, down),
+                      numeric(1), USE.NAMES = FALSE)
+    by_time[match(time, times)]
+  }, x, time, down)
+  norm_ci(estimate, variance, n, level)
 }

@@ -171,6 +171,21 @@ ci_stat(model, n = n)
 predict(model, newdata = "a", time = c(1L, 3L), n = n)
 ```
 
+To use a different variance estimator, supply it as `vcov`. For example,
+the Sadek-Limnios calculation can supply the variance for each reliability
+horizon. The callback receives the full time vector. Its results are on the
+asymptotic scale, so the interval divides by the transition count when
+forming the estimated sampling variance. You can also pass a covariance
+matrix in output-row order, as shown for `ci_p()`.
+
+```{r custom-covariance}
+sadek_limnios <- function(x, time, up) {
+  vapply(time, function(t) vcov_rel_sl(x, t, up), numeric(1))
+}
+ci_rel(model, time = 1:3, up = "a", n = n, vcov = sadek_limnios)
+ci_p(model, n = n, vcov = vcov_p(model))
+```
+
 For a constrained model, pass the same constraint matrix to `boot_mc()`.
 The original estimate and each bootstrap refit then satisfy the constraints.
 Here, the statistic extracts two forecast probabilities from each refit.

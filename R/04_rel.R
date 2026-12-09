@@ -228,12 +228,21 @@ validate_rel_time <- function(time, scalar = FALSE) {
 #'   Missing values are not allowed.
 #' @param level A single finite numeric confidence level strictly between
 #'   zero and one. Defaults to `0.95`; missing values are not allowed.
+#' @param vcov Optional variance override. Supply one finite nonnegative
+#'   variance per output row, a finite symmetric covariance matrix in the
+#'   same row and column order, or a function that returns either form.
+#'   A single variance is accepted for a single result. Pointwise intervals
+#'   use only the diagonal of a matrix. Entries are matched by position,
+#'   including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
+#'   asymptotic scale. For a finite-sample covariance estimate, multiply by
+#'   `n` before supplying it. The default `NULL` uses the package variance.
 #' @section Normal approximation:
 #' The interval uses the first-order normal approximation for a scalar
 #' plug-in estimator described in Remark 3 of Gavrilopoulos, Trevezas,
 #' and Votsi (2026).
 #' Supply a chain whose transition matrix is the plug-in maximum likelihood
-#' estimate from the observed trajectory. The chain must be irreducible.
+#' estimate from the observed trajectory. The package variance requires an
+#' irreducible chain.
 #' The initial distribution is treated as fixed, so its estimation uncertainty
 #' is not included. The variance function returns the variance in the
 #' \eqn{\sqrt{n}} limit, giving the interval
@@ -248,7 +257,10 @@ validate_rel_time <- function(time, scalar = FALSE) {
 #' variances produce an error.
 #' @details
 #' The asymptotic normality result is Proposition 10 of Gavrilopoulos, Trevezas, and Votsi (2026).
-#' The domain restrictions of [vcov_rel()] apply.
+#' The domain restrictions of [vcov_rel()] apply when `vcov = NULL`.
+#' @section Custom covariance:
+#' A function is called as `vcov(x, time, up)` with the full time vector.
+#' The example supplies the alternative Sadek-Limnios variance at each time.
 #' @return A data frame with numeric columns `estimate`, `std.error`,
 #'   `lower`, and `upper`, giving the point estimate, estimated standard
 #'   error, and confidence limits.
@@ -262,16 +274,23 @@ validate_rel_time <- function(time, scalar = FALSE) {
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
 #' x <- MarkovChain(c(0.4, 0.6), P)
 #' ci_rel(x, time = 1:3, up = 1L, n = 1000)
+#' sadek_limnios <- function(x, time, up) {
+#'   vapply(time, function(t) vcov_rel_sl(x, t, up), numeric(1))
+#' }
+#' ci_rel(x, time = 1:3, up = 1L, n = 1000, vcov = sadek_limnios)
 #' @export
-ci_rel <- function(x, time, up, n, level = 0.95) {
+ci_rel <- function(x, time, up, n, level = 0.95, vcov = NULL) {
   validate_ci_parameters(n, level)
   x <- validate_MarkovChain(x)
   validate_rel_time(time)
-  up <- validate_avail_up(up, get_histories(x$P))
-  estimate <- rel_validated(x, time, up)
-  stationary <- stationary_for_covariance(x$P)
-  times <- unique(time)
-  variance <- vapply(times, function(t) vcov_rel_validated(x, t, up, stationary),
-                     numeric(1), USE.NAMES = FALSE)
-  norm_ci(estimate, variance[match(time, times)], n, level)
+  operational <- validate_avail_up(up, get_histories(x$P))
+  estimate <- rel_validated(x, time, operational)
+  variance <- ci_variances(vcov, length(estimate), {
+    stationary <- stationary_for_covariance(x$P)
+    times <- unique(time)
+    by_time <- vapply(times, function(t) vcov_rel_validated(x, t, operational, stationary),
+                      numeric(1), USE.NAMES = FALSE)
+    by_time[match(time, times)]
+  }, x, time, up)
+  norm_ci(estimate, variance, n, level)
 }

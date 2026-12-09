@@ -4,12 +4,12 @@
 \alias{ci_pk}
 \title{Confidence Intervals for k-Step Transition Probabilities}
 \usage{
-ci_pk(x, k, n, level = 0.95)
+ci_pk(x, k, n, level = 0.95, vcov = NULL)
 }
 \arguments{
 \item{x}{A \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}} containing the transition
-matrix estimated from a single observed trajectory. The estimated
-chain must be irreducible.}
+matrix estimated from a single observed trajectory. The package
+covariance requires an irreducible chain.}
 
 \item{k}{A single positive integer giving the number of steps.}
 
@@ -18,6 +18,15 @@ one-step transitions used to estimate the transition matrix.}
 
 \item{level}{A single finite numeric confidence level strictly between
 zero and one. Defaults to \code{0.95}; missing values are not allowed.}
+
+\item{vcov}{Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+\code{n} before supplying it. The default \code{NULL} uses the package variance.}
 }
 \value{
 A data frame with one row per transition, ordered by origin state
@@ -32,12 +41,18 @@ for each entry of the k-step transition matrix \eqn{P^k}.
 }
 \details{
 The estimates are the entries of the fitted transition matrix raised to
-the kth power. The intervals use the marginal variances of \code{\link[=vcov_pk]{vcov_pk()}},
+the kth power. The default intervals use the marginal variances of \code{\link[=vcov_pk]{vcov_pk()}},
 based on Proposition 4, Equation (26), of Gavrilopoulos, Trevezas, and
 Votsi (2026). The calculation works one transition row at a time.
 The normal approximation follows Remark 3, as in \code{\link[=ci_p]{ci_p()}}. For \code{k = 1},
 the two functions give the same intervals.
 }
+\section{Custom covariance}{
+
+A function is called as \code{vcov(x, k)}. Supply variances or covariance
+entries in origin order, then destination order within each origin.
+}
+
 \section{Pointwise coverage}{
 
 The confidence level applies to each entry separately. Bounds may extend

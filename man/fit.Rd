@@ -112,8 +112,8 @@ searches from several starting matrices, returns the best converged
 solution, and warns if it finds distinct solutions with the same likelihood.
 If the gaps leave the one-step matrix weakly identified, the solution may
 be sensitive to the data. Use \code{\link[stats:logLik]{stats::logLik()}} to score incomplete paths
-with a fitted model. The complete-data asymptotic covariance and confidence
-intervals are unavailable for these fits.
+with a fitted model. Confidence intervals require a suitable covariance for
+the missing-data estimator, supplied through \code{vcov} (see \code{\link[=ci_p]{ci_p()}}).
 }
 
 \section{Constrained likelihood}{

@@ -175,12 +175,15 @@ vcov_pk.default <- function(x, k, ...) {
 #'
 #' @details
 #' The estimates are the entries of the fitted transition matrix raised to
-#' the kth power. The intervals use the marginal variances of [vcov_pk()],
+#' the kth power. The default intervals use the marginal variances of [vcov_pk()],
 #' based on Proposition 4, Equation (26), of Gavrilopoulos, Trevezas, and
 #' Votsi (2026). The calculation works one transition row at a time.
 #' The normal approximation follows Remark 3, as in [ci_p()]. For `k = 1`,
 #' the two functions give the same intervals.
 #'
+#' @section Custom covariance:
+#' A function is called as `vcov(x, k)`. Supply variances or covariance
+#' entries in origin order, then destination order within each origin.
 #' @inheritSection ci_p Pointwise coverage
 #' @inherit ci_p return references
 #' @seealso [ci_p()], [vcov_pk()], [Ppower()]
@@ -189,10 +192,15 @@ vcov_pk.default <- function(x, k, ...) {
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
 #' ci_pk(P, k = 3, n = 1000)
 #' @export
-ci_pk <- function(x, k, n, level = 0.95) {
+ci_pk <- function(x, k, n, level = 0.95, vcov = NULL) {
   validate_ci_parameters(n, level)
   P <- mc_matrix(x)
   steps <- validate_pk_steps(k)
+  if (!is.null(vcov)) {
+    Pk <- Ppower(P, steps)[[1L]]
+    return(transition_ci(Pk, ci_variances(vcov, length(Pk), NULL, x, k), n, level))
+  }
+
   standard <- identical(class(P), c("StochMat", "matrix")) &&
     (identical(class(x), class(P)) || identical(class(x), c("MarkovChain", "list")))
   if (standard) {

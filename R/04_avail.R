@@ -250,7 +250,9 @@ validate_avail_up <- function(up, state_names) {
 #' @inheritSection ci_rel Normal approximation
 #' @details
 #' The asymptotic normality result is Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026).
-#' The domain restrictions of [vcov_avail()] apply.
+#' The domain restrictions of [vcov_avail()] apply when `vcov = NULL`.
+#' @section Custom covariance:
+#' A function is called as `vcov(x, time, up)` with the full time vector.
 #' @return A data frame with numeric columns `estimate`, `std.error`,
 #'   `lower`, and `upper`, giving the point estimate, estimated standard
 #'   error, and confidence limits.
@@ -262,16 +264,20 @@ validate_avail_up <- function(up, state_names) {
 #' x <- MarkovChain(c(0.4, 0.6), P)
 #' ci_avail(x, time = 1:3, up = 1L, n = 1000)
 #' @export
-ci_avail <- function(x, time, up, n, level = 0.95) {
+ci_avail <- function(x, time, up, n, level = 0.95, vcov = NULL) {
   validate_ci_parameters(n, level)
   x <- validate_MarkovChain(x)
   validate_avail_time(time, scalar = FALSE)
   states <- get_histories(x$P)
-  up <- validate_avail_up(up, states)
-  estimate <- avail_validated(x, time, up, states)
-  data <- avail_variance_data(x)
-  times <- unique(time)
-  variance <- vapply(times, function(t) vcov_avail_validated(x, t, up, states, data),
-                     numeric(1), USE.NAMES = FALSE)
-  norm_ci(estimate, variance[match(time, times)], n, level)
+  operational <- validate_avail_up(up, states)
+  estimate <- avail_validated(x, time, operational, states)
+  variance <- ci_variances(vcov, length(estimate), {
+    data <- avail_variance_data(x)
+    times <- unique(time)
+    by_time <- vapply(times, function(t) {
+      vcov_avail_validated(x, t, operational, states, data)
+    }, numeric(1), USE.NAMES = FALSE)
+    by_time[match(time, times)]
+  }, x, time, up)
+  norm_ci(estimate, variance, n, level)
 }

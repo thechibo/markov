@@ -18,10 +18,11 @@
 #'   before calling base statistics.
 #' @srrstatsTODO {G3.0} Audit R and C comparisons, distinguishing exact
 #'   discrete state identity from floating-point calculations.
-#' @srrstatsTODO {G3.1} Asymptotic and bootstrap intervals are available, but
-#'   users cannot supply arbitrary covariance estimators.
-#' @srrstatsTODO {G3.1a} Document covariance customization once a public
-#'   estimator interface is available.
+#' @srrstats {G3.1} Confidence interval functions accept user-supplied
+#'   variances, covariance matrices or covariance functions through vcov.
+#' @srrstats {G3.1a} The interval help documents the covariance scale, argument
+#'   order and result layout. ci_rel() shows how to supply an alternative
+#'   covariance function, and ci_p() shows how to supply a matrix.
 #' @srrstatsTODO {G5.2} Finish the audit of warnings and errors across public
 #'   API boundaries.
 #' @srrstatsTODO {G5.2a} Audit repeated messages across validators and provide

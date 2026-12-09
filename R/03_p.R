@@ -216,18 +216,22 @@ transition_covariance_sparse <- function(x, stationary = stationary_for_covarian
 #' for each entry of the one-step transition matrix.
 #'
 #' @param x A [MarkovChain()] or [StochMat()] containing the transition
-#'   matrix estimated from a single observed trajectory. The estimated
-#'   chain must be irreducible.
+#'   matrix estimated from a single observed trajectory. The package
+#'   covariance requires an irreducible chain.
 #' @param n A single finite positive integer giving the number of observed
 #'   one-step transitions used to estimate the transition matrix.
 #' @inheritParams ci_rel
 #'
 #' @details
-#' The intervals use the diagonal of the row-wise asymptotic covariance
+#' The default intervals use the diagonal of the row-wise asymptotic covariance
 #' matrix from [vcov_p()], as in Theorem 1, Equation (2), of Gavrilopoulos,
 #' Trevezas, and Votsi (2026). The standard errors divide the square roots
 #' of these variances by \eqn{\sqrt{n}} before applying the normal quantile
 #' in Remark 3.
+#'
+#' @section Custom covariance:
+#' A function is called as `vcov(x)`. Supply variances or covariance entries
+#' in origin order, then destination order within each origin.
 #'
 #' @section Pointwise coverage:
 #' The confidence level applies to each entry separately. Bounds may extend
@@ -245,14 +249,18 @@ transition_covariance_sparse <- function(x, stationary = stationary_for_covarian
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
 #' ci_p(P, n = 1000)
+#' ci_p(P, n = 1000, vcov = vcov_p(P))
 #' @export
-ci_p <- function(x, n, level = 0.95) {
+ci_p <- function(x, n, level = 0.95, vcov = NULL) {
   validate_ci_parameters(n, level)
   P <- mc_matrix(x)
-  standard <- identical(class(P), c("StochMat", "matrix")) &&
-    (identical(class(x), class(P)) || identical(class(x), c("MarkovChain", "list")))
-  covariance <- if (standard) vcov_p_validated(P) else vcov_p(x)
-  transition_ci(P, diag(covariance), n, level)
+  variance <- ci_variances(vcov, length(P), {
+    standard <- identical(class(P), c("StochMat", "matrix")) &&
+      (identical(class(x), class(P)) || identical(class(x), c("MarkovChain", "list")))
+    covariance <- if (standard) vcov_p_validated(P) else vcov_p(x)
+    diag(covariance)
+  }, x)
+  transition_ci(P, variance, n, level)
 }
 
 #' Label normal intervals for row-wise transition probability estimates.

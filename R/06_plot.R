@@ -154,6 +154,12 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
 #'   a single positive integer to show pointwise confidence intervals.
 #'   The default `NULL` omits intervals.
 #' @param level Confidence level strictly between zero and one when `n` is supplied.
+#' @inheritParams ci_p
+#' @section Custom covariance:
+#' When `n` is supplied, use the same variance scale as [ci_state_prob()].
+#' A function is called as `vcov(x, paths, time)` with the original input
+#' paths and the plotted time steps. Supply variances or covariance entries
+#' in time order, then state order within each step.
 #' @details At each step, compare the observed proportions with fitted
 #'   probabilities averaged over paths still observed at that step.
 #'   Each fitted probability is conditional on the first \eqn{k}
@@ -168,7 +174,8 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
 #'   step, the empirical distribution of starting states or histories among
 #'   paths still observed is treated as fixed. The calculation propagates
 #'   uncertainty in the shared transition matrix, including covariance between
-#'   forecasts for different starts. For positive horizons, it requires an
+#'   forecasts for different starts. For positive horizons, the package
+#'   variance requires an
 #'   unrestricted fit to a long trajectory from an irreducible chain.
 #'   The intervals are pointwise and can extend outside the probability range.
 #' @return Invisibly returns a list with `time` (step numbers), `observed`
@@ -200,11 +207,18 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
 #' @export
 plot_fit <- function(x, paths, main = "Observed and fitted occupancy",
                      xlab = "Step", ylab = "State probability", ..., n = NULL,
-                     level = 0.95) {
+                     level = 0.95, vcov = NULL) {
   if (!is.null(n)) validate_ci_parameters(n, level)
+  if (is.null(n) && !is.null(vcov)) {
+    stop("Supply `n` to use `vcov` in occupancy plot intervals.", call. = FALSE)
+  }
+  if (is.function(vcov)) {
+    estimator <- vcov
+    vcov <- function(time) estimator(x, paths, time)
+  }
   P <- mc_matrix(x)
-  paths <- observed_paths(paths, get_state_names(P))
-  comparison <- occupancy_comparison(P, paths, n, level)
+  encoded <- observed_paths(paths, get_state_names(P))
+  comparison <- occupancy_comparison(P, encoded, n, level, vcov)
   states <- colnames(comparison$observed)
   nstates <- length(states)
   colors <- grDevices::hcl.colors(nstates, "Dark 3")
@@ -234,7 +248,7 @@ plot_fit <- function(x, paths, main = "Observed and fitted occupancy",
 
 #' Compute observed and model-averaged occupancy along independent paths.
 #' @noRd
-occupancy_comparison <- function(P, paths, n_transitions, level) {
+occupancy_comparison <- function(P, paths, n_transitions, level, vcov = NULL) {
   widths <- paths$widths
   ids <- paths$ids
   states <- paths$states
@@ -275,7 +289,8 @@ occupancy_comparison <- function(P, paths, n_transitions, level) {
   active <- colSums(ending)
   conditional <- outer(origins, seq_len(nrow(P)), "==") * 1
   fitted <- matrix(0, horizon, nstates, dimnames = dimnames(observed))
-  if (!is.null(n_transitions)) {
+  compute_variance <- !is.null(n_transitions) && is.null(vcov)
+  if (compute_variance) {
     variance <- fitted
     origin_index <- match(seq_len(nrow(P)), origins, nomatch = 0L)
     destination_group <- if (is.null(group)) seq_len(nrow(P)) else group
@@ -289,7 +304,7 @@ occupancy_comparison <- function(P, paths, n_transitions, level) {
     } else {
       fitted[step, columns] <- rowsum(probabilities, group)[, 1L]
     }
-    if (!is.null(n_transitions) && step > 1L) {
+    if (compute_variance && step > 1L) {
       initial <- c(0, weights)[origin_index + 1L]
       variance[step, ] <- variance_at(time[step], initial, fitted[step, ])
     }
@@ -301,9 +316,11 @@ occupancy_comparison <- function(P, paths, n_transitions, level) {
   }
   comparison <- list(time = time, observed = observed, fitted = fitted, n = n)
   if (!is.null(n_transitions)) {
-    intervals <- norm_ci(c(fitted), c(variance), n_transitions, level)
+    variance <- ci_variances(vcov, length(fitted), as.vector(t(variance)), time)
+    intervals <- norm_ci(as.vector(t(fitted)), variance, n_transitions, level)
     comparison$interval <- lapply(intervals[c("std.error", "lower", "upper")],
-                                 matrix, nrow = horizon, dimnames = dimnames(fitted))
+                                 matrix, nrow = horizon, byrow = TRUE,
+                                 dimnames = dimnames(fitted))
   }
   comparison
 }

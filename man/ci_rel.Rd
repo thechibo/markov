@@ -4,7 +4,7 @@
 \alias{ci_rel}
 \title{Asymptotic Confidence Intervals for Reliability}
 \usage{
-ci_rel(x, time, up, n, level = 0.95)
+ci_rel(x, time, up, n, level = 0.95, vcov = NULL)
 }
 \arguments{
 \item{x}{An object of class \code{MarkovChain}.}
@@ -25,6 +25,15 @@ Missing values are not allowed.}
 
 \item{level}{A single finite numeric confidence level strictly between
 zero and one. Defaults to \code{0.95}; missing values are not allowed.}
+
+\item{vcov}{Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+\code{n} before supplying it. The default \code{NULL} uses the package variance.}
 }
 \value{
 A data frame with numeric columns \code{estimate}, \code{std.error},
@@ -38,7 +47,7 @@ and \code{\link[=vcov_rel]{vcov_rel()}}.
 }
 \details{
 The asymptotic normality result is Proposition 10 of Gavrilopoulos, Trevezas, and Votsi (2026).
-The domain restrictions of \code{\link[=vcov_rel]{vcov_rel()}} apply.
+The domain restrictions of \code{\link[=vcov_rel]{vcov_rel()}} apply when \code{vcov = NULL}.
 }
 \section{Normal approximation}{
 
@@ -46,7 +55,8 @@ The interval uses the first-order normal approximation for a scalar
 plug-in estimator described in Remark 3 of Gavrilopoulos, Trevezas,
 and Votsi (2026).
 Supply a chain whose transition matrix is the plug-in maximum likelihood
-estimate from the observed trajectory. The chain must be irreducible.
+estimate from the observed trajectory. The package variance requires an
+irreducible chain.
 The initial distribution is treated as fixed, so its estimation uncertainty
 is not included. The variance function returns the variance in the
 \eqn{\sqrt{n}} limit, giving the interval
@@ -61,10 +71,20 @@ at a degenerate boundary. Nonfinite estimates or variances and negative
 variances produce an error.
 }
 
+\section{Custom covariance}{
+
+A function is called as \code{vcov(x, time, up)} with the full time vector.
+The example supplies the alternative Sadek-Limnios variance at each time.
+}
+
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
 ci_rel(x, time = 1:3, up = 1L, n = 1000)
+sadek_limnios <- function(x, time, up) {
+  vapply(time, function(t) vcov_rel_sl(x, t, up), numeric(1))
+}
+ci_rel(x, time = 1:3, up = 1L, n = 1000, vcov = sadek_limnios)
 }
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).

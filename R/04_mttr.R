@@ -213,7 +213,9 @@ var_mttr <- function(x, down) {
 #' @inheritSection ci_rel Normal approximation
 #' @details
 #' The asymptotic normality result is Proposition 11 of Gavrilopoulos, Trevezas, and Votsi (2026).
-#' The domain restrictions of [var_mttr()] apply.
+#' The domain restrictions of [var_mttr()] apply when `vcov = NULL`.
+#' @section Custom covariance:
+#' A function is called as `vcov(x, down)`.
 #' @return A data frame with numeric columns `estimate`, `std.error`,
 #'   `lower`, and `upper`, giving the point estimate, estimated standard
 #'   error, and confidence limits.
@@ -225,8 +227,9 @@ var_mttr <- function(x, down) {
 #' x <- MarkovChain(c(0.4, 0.6), P)
 #' ci_mttr(x, down = 1L, n = 1000)
 #' @export
-ci_mttr <- function(x, down, n, level = 0.95) {
+ci_mttr <- function(x, down, n, level = 0.95, vcov = NULL) {
   validate_ci_parameters(n, level)
   estimate <- mttr(x, down)
-  norm_ci(estimate, var_mttr(x, down), n, level)
+  variance <- ci_variances(vcov, 1L, var_mttr(x, down), x, down)
+  norm_ci(estimate, variance, n, level)
 }

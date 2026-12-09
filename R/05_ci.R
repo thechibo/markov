@@ -14,6 +14,33 @@ validate_ci_parameters <- function(n, level) {
   invisible(NULL)
 }
 
+#' Resolve a supplied covariance or lazily compute the package variances.
+#' @noRd
+ci_variances <- function(vcov, size, default, ...) {
+  if (is.null(vcov)) return(default)
+  if (is.function(vcov)) vcov <- vcov(...)
+  if (is.matrix(vcov) || inherits(vcov, "Matrix")) {
+    valid <- if (is.matrix(vcov)) {
+      is.numeric(vcov) && !is.complex(vcov) && all(is.finite(vcov)) &&
+        isSymmetric(vcov, check.attributes = FALSE)
+    } else {
+      inherits(vcov, "dMatrix") && all(is.finite(vcov@x)) &&
+        Matrix::isSymmetric(vcov, checkDN = FALSE)
+    }
+    if (!valid || any(dim(vcov) != size)) {
+      stop(sprintf("`vcov` must be a finite symmetric numeric %d by %d covariance matrix.",
+                   size, size), call. = FALSE)
+    }
+    vcov <- if (is.matrix(vcov)) diag(vcov) else Matrix::diag(vcov)
+  }
+  if (!is_plain_numeric(vcov) || length(vcov) != size ||
+      any(!is.finite(vcov)) || any(vcov < 0)) {
+    stop(sprintf("`vcov` must supply %d finite nonnegative variances, one per interval row.",
+                 size), call. = FALSE)
+  }
+  as.numeric(vcov)
+}
+
 #' Compute pointwise normal intervals from finite estimates and nonnegative variances.
 #' @noRd
 norm_ci <- function(estimate, variance, n, level) {

@@ -124,6 +124,13 @@ occupancy_initial <- function(P, initial) {
 #' @param n Optional number of observed transitions for a pointwise confidence
 #'   interval, as in [ci_state_prob()].
 #' @param level Confidence level used when `n` is supplied.
+#' @inheritParams ci_p
+#' @section Custom covariance:
+#' When `n` is supplied, use the same `vcov` convention as [ci_state_prob()].
+#' A function is called as `vcov(object, time, initial, "state")`, with a
+#' named starting probability vector. For multiple paths, a function is
+#' evaluated for each distinct starting history. A supplied vector or matrix
+#' is reused for every path.
 #' @details The last \eqn{k} observations of each path, where \eqn{k} is the
 #'   model order, determine the starting history for [state_prob()]. The
 #'   forecast uses this history as its initial condition. For higher orders,
@@ -148,10 +155,14 @@ occupancy_initial <- function(P, initial) {
 #' predict(model, newdata = list(first = c("a", "b"), second = c("b", "b")))
 #' @importFrom stats predict
 #' @export
-predict.MarkovChain <- function(object, newdata, time = 1L, ..., n = NULL, level = 0.95) {
+predict.MarkovChain <- function(object, newdata, time = 1L, ..., n = NULL,
+                                level = 0.95, vcov = NULL) {
   object <- validate_MarkovChain(object)
   validate_rel_time(time)
   if (!is.null(n)) validate_ci_parameters(n, level)
+  if (is.null(n) && !is.null(vcov)) {
+    stop("Supply `n` to use `vcov` in prediction intervals.", call. = FALSE)
+  }
   if (inherits(newdata, "markov_paths")) newdata <- as.list(newdata)
   single <- is_indexed_path(newdata) || !is.list(newdata)
   paths <- if (single) list(newdata) else newdata
@@ -206,7 +217,7 @@ predict.MarkovChain <- function(object, newdata, time = 1L, ..., n = NULL, level
   forecast <- if (is.null(n)) {
     occupancy_forecaster(object$P, time, type = "state")
   } else {
-    occupancy_interval_forecaster(object$P, time, "state", n, level)
+    occupancy_interval_forecaster(object$P, time, "state", n, level, vcov, object)
   }
   origins <- unique(starts)
   probabilities <- lapply(origins, function(origin) {
@@ -273,7 +284,8 @@ history_end_groups <- function(P, states, order) {
 #'
 #' @inheritParams state_prob
 #' @inheritParams ci_p
-#' @param x A [MarkovChain()] or [StochMat()]. For positive horizons, the
+#' @param x A [MarkovChain()] or [StochMat()]. For the package variance at
+#'   positive horizons, the
 #'   transition matrix must come from an unrestricted fit of an irreducible
 #'   finite-state chain to a long trajectory.
 #' @param initial A starting state or history name, or a probability vector,
@@ -291,7 +303,7 @@ history_end_groups <- function(P, states, order) {
 #'
 #'   The implementation differentiates the products used in repeated
 #'   squaring and contracts the resulting gradient with the row-wise
-#'   covariance blocks. At horizon zero the variance is zero.
+#'   covariance blocks. At horizon zero the package variance is zero.
 #'   The standard errors describe uncertainty in the estimated probabilities
 #'   from estimating the transition matrix. They depend on the starting
 #'   state or distribution, the transition matrix, and the number of
@@ -300,6 +312,11 @@ history_end_groups <- function(P, states, order) {
 #'   forecast probabilities and their standard errors approach the
 #'   corresponding stationary quantities.
 #' @inheritSection ci_p Pointwise coverage
+#' @section Custom covariance:
+#' A function is called as `vcov(x, time, initial, type)`, with a named
+#' starting probability vector and all requested horizons in their original
+#' order. Supply variances or covariance entries in horizon order, then
+#' in state or history order within each horizon.
 #' @return A data frame with `time`, `state`, `estimate`, `std.error`,
 #'   `lower`, and `upper`. Horizons follow the input order, including
 #'   duplicates, and keep the integer or double type of `time`. States or
@@ -334,7 +351,7 @@ history_end_groups <- function(P, states, order) {
 #' forecast[forecast$time %in% keep, ]
 #' @export
 ci_state_prob <- function(x, time, n, level = 0.95, initial = NULL,
-                          type = c("state", "history")) {
+                          type = c("state", "history"), vcov = NULL) {
   type <- match.arg(type)
   validate_ci_parameters(n, level)
   validate_rel_time(time)
@@ -343,31 +360,34 @@ ci_state_prob <- function(x, time, n, level = 0.95, initial = NULL,
   P <- if (has_initial) x$P else mc_matrix(x)
   if (is.null(initial) && has_initial) initial <- x$a
   current <- occupancy_initial(P, initial)
-  forecast <- occupancy_interval_forecaster(P, time, type, n, level)
+  forecast <- occupancy_interval_forecaster(P, time, type, n, level, vcov, x)
   forecast(current)
 }
 
 #' Prepare pointwise forecast intervals with shared horizons and covariance weights.
 #' @noRd
-occupancy_interval_forecaster <- function(P, time, type, n, level) {
+occupancy_interval_forecaster <- function(P, time, type, n, level, vcov, x) {
   steps <- sort(unique(time))
   powers <- matrix_squares(P, max(time), stochastic = TRUE)
   forecast <- occupancy_forecaster(P, steps, type, powers)
   layout <- occupancy_layout(P, type)
   group <- if (is.null(layout$group)) seq_len(nrow(P)) else layout$group
-  variance_at <- occupancy_variance_forecaster(P, max(time), group, powers)
+  if (is.null(vcov)) variance_at <- occupancy_variance_forecaster(P, max(time), group, powers)
 
   function(initial) {
     estimate <- forecast(initial)
-    variance <- matrix(0, nrow(estimate), ncol(estimate))
-    for (i in which(steps > 0L)) {
-      variance[i, ] <- variance_at(steps[i], initial, estimate[i, ])
-    }
     select <- match(time, steps)
+    point <- as.vector(t(estimate[select, , drop = FALSE]))
+    variance <- ci_variances(vcov, length(point), {
+      by_step <- matrix(0, nrow(estimate), ncol(estimate))
+      for (i in which(steps > 0L)) {
+        by_step[i, ] <- variance_at(steps[i], initial, estimate[i, ])
+      }
+      as.vector(t(by_step[select, , drop = FALSE]))
+    }, x, time, setNames(as.numeric(initial), get_histories(P)), type)
     data.frame(time = rep(time, each = ncol(estimate)),
                state = rep(layout$labels, times = length(time)),
-               norm_ci(as.vector(t(estimate[select, , drop = FALSE])),
-                       as.vector(t(variance[select, , drop = FALSE])), n, level))
+               norm_ci(point, variance, n, level))
   }
 }
 

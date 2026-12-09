@@ -24,6 +24,14 @@
 #' @param type One or more interval methods: `"percentile"` (default),
 #'   `"basic"`, or `"normal"`.
 #' @param level A single confidence level strictly between zero and one.
+#' @param vcov Optional variance override for `type = "normal"`. Supply a
+#'   vector of variances, a covariance matrix, or a function called as
+#'   `vcov(boot)`, where `boot` is the resampling result returned in the
+#'   `boot` component. Use
+#'   the order of `boot$t0` and the estimator's variance scale. Normal
+#'   bootstrap intervals use the square root without dividing by the
+#'   number of transitions or replicates. The default `NULL` uses the
+#'   empirical bootstrap standard error.
 #' @param order A single positive integer giving the fixed Markov order.
 #' @param states Optional common alphabet, as in [fit()].
 #' @param parallel,ncpus Parallel mode (`"no"`, `"multicore"`, or `"snow"`)
@@ -136,10 +144,13 @@ boot_mc <- function(x, statistic = NULL, R = 999L,
                     initial = "realized", type = "percentile", level = 0.95,
                     order = 1L, states = NULL,
                     parallel = c("no", "multicore", "snow"), ncpus = 1L,
-                    constraints = NULL) {
+                    constraints = NULL, vcov = NULL) {
   sim <- match.arg(sim)
   type <- unique(match.arg(type, c("percentile", "basic", "normal"), several.ok = TRUE))
   parallel <- match.arg(parallel)
+  if (!is.null(vcov) && !"normal" %in% type) {
+    stop('`vcov` requires `type = "normal"` for bootstrap intervals.', call. = FALSE)
+  }
   order <- validate_chain_order(order)
   if (length(R) != 1L || !is.null(dim(R)) || is.complex(R) ||
       !is_positive_integer(R) || R < 2L) {
@@ -238,7 +249,8 @@ boot_mc <- function(x, statistic = NULL, R = 999L,
     warning(sprintf("%d of %d bootstrap replicates had at least one unestimable component.",
                     incomplete, R), call. = FALSE)
   }
-  list(summary = boot_mc_intervals(result, labels, type, level), boot = result,
+  variance <- ci_variances(vcov, length(result$t0), NULL, result)
+  list(summary = boot_mc_intervals(result, labels, type, level, variance), boot = result,
        sim = sim, level = level)
 }
 
@@ -368,7 +380,7 @@ boot_mc_statistic <- function(statistic, data, model, refit) {
 
 #' Summarize finite bootstrap draws and compute the requested intervals.
 #' @noRd
-boot_mc_intervals <- function(result, labels, type, level) {
+boot_mc_intervals <- function(result, labels, type, level, variance) {
   alpha <- (1 - level) / 2
   critical <- stats::qnorm(alpha, lower.tail = FALSE)
   needs_quantiles <- any(type != "normal")
@@ -379,17 +391,19 @@ boot_mc_intervals <- function(result, labels, type, level) {
     n <- length(draws)
     average <- if (n) mean(draws) else NA_real_
     se <- if (n >= 2L) stats::sd(draws) else NA_real_
+    normal_se <- if (is.null(variance)) se else sqrt(variance[i])
     quantiles <- if (n >= 2L && needs_quantiles) {
       stats::quantile(draws, c(alpha, 1 - alpha), names = FALSE)
     }
     limits <- lapply(type, function(method) {
       if (n < 2L || !is.finite(estimate)) return(rep(NA_real_, 2L))
       switch(method, percentile = quantiles, basic = 2 * estimate - rev(quantiles),
-             normal = average + c(-1, 1) * critical * se)
+             normal = average + c(-1, 1) * critical * normal_se)
     })
     bounds <- do.call(rbind, limits)
     data.frame(labels[rep.int(i, length(type)), , drop = FALSE], type = type,
-               estimate = estimate, boot_mean = average, std.error = se,
+               estimate = estimate, boot_mean = average,
+               std.error = ifelse(type == "normal", normal_se, se),
                lower = bounds[, 1L], upper = bounds[, 2L],
                row.names = NULL)
   })

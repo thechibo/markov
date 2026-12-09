@@ -16,7 +16,8 @@ boot_mc(
   states = NULL,
   parallel = c("no", "multicore", "snow"),
   ncpus = 1L,
-  constraints = NULL
+  constraints = NULL,
+  vcov = NULL
 )
 }
 \arguments{
@@ -58,6 +59,15 @@ sequential execution. Use \code{\link[=set.seed]{set.seed()}} before calling for
 
 \item{constraints}{Optional named character matrix of transition constraints,
 as in \code{\link[=fit]{fit()}}. The original fit and every replicate use the same matrix.}
+
+\item{vcov}{Optional variance override for \code{type = "normal"}. Supply a
+vector of variances, a covariance matrix, or a function called as
+\code{vcov(boot)}, where \code{boot} is the resampling result returned in the
+\code{boot} component. Use
+the order of \code{boot$t0} and the estimator's variance scale. Normal
+bootstrap intervals use the square root without dividing by the
+number of transitions or replicates. The default \code{NULL} uses the
+empirical bootstrap standard error.}
 }
 \value{
 A list with \code{summary}, a data frame giving the statistic label

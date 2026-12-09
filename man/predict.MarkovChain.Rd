@@ -4,7 +4,7 @@
 \alias{predict.MarkovChain}
 \title{Predict Future States from Observed Paths}
 \usage{
-\method{predict}{MarkovChain}(object, newdata, time = 1L, ..., n = NULL, level = 0.95)
+\method{predict}{MarkovChain}(object, newdata, time = 1L, ..., n = NULL, level = 0.95, vcov = NULL)
 }
 \arguments{
 \item{object}{A valid \code{\link[=MarkovChain]{MarkovChain()}} object, for example from \code{\link[=fit]{fit()}}.}
@@ -28,6 +28,15 @@ observation. Step zero returns the last observed state with probability one.}
 interval, as in \code{\link[=ci_state_prob]{ci_state_prob()}}.}
 
 \item{level}{Confidence level used when \code{n} is supplied.}
+
+\item{vcov}{Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+\code{n} before supplying it. The default \code{NULL} uses the package variance.}
 }
 \value{
 For a vector or factor, a numeric matrix with one row per requested
@@ -46,6 +55,15 @@ model order, determine the starting history for \code{\link[=state_prob]{state_p
 forecast uses this history as its initial condition. For higher orders,
 it sums the probabilities of all histories that end in each state.
 }
+\section{Custom covariance}{
+
+When \code{n} is supplied, use the same \code{vcov} convention as \code{\link[=ci_state_prob]{ci_state_prob()}}.
+A function is called as \code{vcov(object, time, initial, "state")}, with a
+named starting probability vector. For multiple paths, a function is
+evaluated for each distinct starting history. A supplied vector or matrix
+is reused for every path.
+}
+
 \examples{
 path <- rep(c("a", "a", "b", "b"), 4)
 model <- fit(c(path, "a", "a"), order = 2L)

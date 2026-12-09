@@ -97,7 +97,9 @@ vcov_savail <- function(x, up) {
 #' @inheritSection ci_rel Normal approximation
 #' @details
 #' The asymptotic normality result is Proposition 12 of Gavrilopoulos, Trevezas, and Votsi (2026).
-#' The domain restrictions of [vcov_savail()] apply.
+#' The domain restrictions of [vcov_savail()] apply when `vcov = NULL`.
+#' @section Custom covariance:
+#' A function is called as `vcov(x, up)`.
 #' @return A data frame with numeric columns `estimate`, `std.error`,
 #'   `lower`, and `upper`, giving the point estimate, estimated standard
 #'   error, and confidence limits.
@@ -109,8 +111,9 @@ vcov_savail <- function(x, up) {
 #' x <- MarkovChain(c(0.4, 0.6), P)
 #' ci_savail(x, up = 1L, n = 1000)
 #' @export
-ci_savail <- function(x, up, n, level = 0.95) {
+ci_savail <- function(x, up, n, level = 0.95, vcov = NULL) {
   validate_ci_parameters(n, level)
   estimate <- savail(x, up)
-  norm_ci(estimate, vcov_savail(x, up), n, level)
+  variance <- ci_variances(vcov, 1L, vcov_savail(x, up), x, up)
+  norm_ci(estimate, variance, n, level)
 }

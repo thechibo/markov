@@ -256,12 +256,14 @@ vcov_stat.default <- function(x, ...) {
 #'
 #' @inheritParams ci_p
 #' @param x A [MarkovChain()] or [StochMat()] containing the unrestricted
-#'   transition matrix estimate from a long trajectory. The chain must be
-#'   irreducible.
-#' @details The estimates come from [stat()]. Standard errors use
+#'   transition matrix estimate. The chain must have a unique stationary
+#'   distribution. The package covariance also requires irreducibility.
+#' @details The estimates come from [stat()]. Default standard errors use
 #'   the diagonal of [vcov_stat()] divided by the number of observed
 #'   transitions. For a higher-order chain, the probabilities and intervals
 #'   refer to its histories.
+#' @section Custom covariance:
+#' A function is called as `vcov(x)`. Use the state or history order of [stat()].
 #' @inheritSection ci_p Pointwise coverage
 #' @return A data frame with `state`, `estimate`, `std.error`, `lower`, and
 #'   `upper`. Rows follow the state or history order of [stat()].
@@ -271,11 +273,17 @@ vcov_stat.default <- function(x, ...) {
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 #' ci_stat(P, n = 1000)
 #' @export
-ci_stat <- function(x, n, level = 0.95) {
+ci_stat <- function(x, n, level = 0.95, vcov = NULL) {
   validate_ci_parameters(n, level)
-  if (identical(class(x), c("StochMat", "matrix")) ||
-      (identical(class(x), c("MarkovChain", "list")) &&
-       identical(class(x$P), c("StochMat", "matrix")))) {
+  if (!is.null(vcov)) {
+    estimate <- stat(x)
+    if (is.list(estimate)) {
+      stop("Stationary intervals require a unique stationary distribution.", call. = FALSE)
+    }
+    variance <- ci_variances(vcov, length(estimate), NULL, x)
+  } else if (identical(class(x), c("StochMat", "matrix")) ||
+             (identical(class(x), c("MarkovChain", "list")) &&
+              identical(class(x$P), c("StochMat", "matrix")))) {
     P <- mc_matrix(x)
     estimate <- stationary_for_covariance(P)
     variance <- diag(stationary_covariance(P, estimate))

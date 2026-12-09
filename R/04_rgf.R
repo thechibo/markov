@@ -104,7 +104,9 @@ vcov_rgf <- function(x, time, up) {
 #' @inheritSection ci_rel Normal approximation
 #' @details
 #' The asymptotic normality result is Corollary 2 of Sadek and Limnios (2002).
-#' The domain restrictions of [vcov_rgf()] apply.
+#' The domain restrictions of [vcov_rgf()] apply when `vcov = NULL`.
+#' @section Custom covariance:
+#' A function is called as `vcov(x, time, up)` with the full time vector.
 #' @return A data frame with numeric columns `estimate`, `std.error`,
 #'   `lower`, and `upper`, giving the point estimate, estimated standard
 #'   error, and confidence limits.
@@ -124,11 +126,14 @@ vcov_rgf <- function(x, time, up) {
 #' x <- MarkovChain(c(0.4, 0.6), P)
 #' ci_rgf(x, time = 1:3, up = 1L, n = 1000)
 #' @export
-ci_rgf <- function(x, time, up, n, level = 0.95) {
+ci_rgf <- function(x, time, up, n, level = 0.95, vcov = NULL) {
   validate_ci_parameters(n, level)
   estimate <- rgf(x, time, up)
-  times <- unique(time)
-  variance <- vapply(times, function(t) vcov_rgf(x, t, up),
-                     numeric(1), USE.NAMES = FALSE)
-  norm_ci(estimate, variance[match(time, times)], n, level)
+  variance <- ci_variances(vcov, length(estimate), {
+    times <- unique(time)
+    by_time <- vapply(times, function(t) vcov_rgf(x, t, up),
+                      numeric(1), USE.NAMES = FALSE)
+    by_time[match(time, times)]
+  }, x, time, up)
+  norm_ci(estimate, variance, n, level)
 }

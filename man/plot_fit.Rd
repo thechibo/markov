@@ -12,7 +12,8 @@ plot_fit(
   ylab = "State probability",
   ...,
   n = NULL,
-  level = 0.95
+  level = 0.95,
+  vcov = NULL
 )
 }
 \arguments{
@@ -33,6 +34,15 @@ a single positive integer to show pointwise confidence intervals.
 The default \code{NULL} omits intervals.}
 
 \item{level}{Confidence level strictly between zero and one when \code{n} is supplied.}
+
+\item{vcov}{Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+\code{n} before supplying it. The default \code{NULL} uses the package variance.}
 }
 \value{
 Invisibly returns a list with \code{time} (step numbers), \code{observed}
@@ -59,10 +69,19 @@ Intervals use the normal approximation in \code{\link[=ci_state_prob]{ci_state_p
 step, the empirical distribution of starting states or histories among
 paths still observed is treated as fixed. The calculation propagates
 uncertainty in the shared transition matrix, including covariance between
-forecasts for different starts. For positive horizons, it requires an
+forecasts for different starts. For positive horizons, the package
+variance requires an
 unrestricted fit to a long trajectory from an irreducible chain.
 The intervals are pointwise and can extend outside the probability range.
 }
+\section{Custom covariance}{
+
+When \code{n} is supplied, use the same variance scale as \code{\link[=ci_state_prob]{ci_state_prob()}}.
+A function is called as \code{vcov(x, paths, time)} with the original input
+paths and the plotted time steps. Supply variances or covariance entries
+in time order, then state order within each step.
+}
+
 \examples{
 paths <- list(c("a", "b", "a"), c("b", "b"))
 plot_fit(fit(paths), paths)
