@@ -1,6 +1,6 @@
 Package: markov
 Title: Discrete Time Markov Chains
-Version: 0.7.1
+Version: 0.8.0
 Authors@R: c(
     person("Ioannis", "Oikonomidis", , "goikon@math.uoa.gr", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-8130-2104")),
