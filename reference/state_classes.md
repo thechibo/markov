@@ -48,6 +48,7 @@ forms a recurrent class by itself.
 
 ``` r
 P <- StochMat(matrix(c(0.5, 0.5, 0, 1), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 rec_classes(P)
 #> [[1]]
 #> [1] "2"

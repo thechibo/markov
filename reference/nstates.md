@@ -38,8 +38,10 @@ A positive integer giving the number of states.
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 
 a <- StochVec(c(0.4, 0.6))
+#> State names were missing from the vector. Assigned sequential names starting at 1.
 x <- MarkovChain(a = a, P = P)
 nstates(a)
 #> [1] 2

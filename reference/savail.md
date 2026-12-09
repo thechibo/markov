@@ -65,6 +65,8 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 ``` r
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
+#> State names were missing from the vector. Assigned sequential names starting at 1.
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 savail(x, up = 1L)
 #> [1] 0.6
 vcov_savail(x, up = 1L)

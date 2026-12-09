@@ -15,10 +15,12 @@ test_const(x, ij = NULL)
 - x:
 
   An atomic matrix with one independent trajectory per row and common
-  observation times in columns. At least two rows and three columns are
-  required. Missing values are not allowed. Validated by the internal
-  `validate_trajectories()` helper. A single vector is not sufficient
-  for this test.
+  observation times in columns, an aligned
+  [`paths()`](https://thechibo.github.io/markov/reference/paths.md)
+  collection, or a list of indexed
+  [`path()`](https://thechibo.github.io/markov/reference/path.md)
+  objects or univariate `ts` series on a shared grid. Supply at least
+  two paths with three observations each. Missing values are rejected.
 
 - ij:
 
@@ -34,12 +36,14 @@ An object of class `htest`, with components `statistic` (named
 `X-squared`), `parameter` (degrees of freedom), `p.value`, `method`, and
 `data.name`. When `ij = NULL`, `estimate` is the pooled transition
 matrix, and `observed` and `expected` are arrays indexed by source
-state, destination state, and transition time. With `ij`, these three
-components are named lists by source state. Each estimate is a vector of
-pooled category probabilities, and each count matrix has categories in
-rows and transition times in columns. The pooled category is labeled
-`other`, with a suffix if needed to keep names unique. State order is
-first appearance when reading paths row by row.
+state, destination state, and transition time. Indexed paths use
+destination steps or original observation times as the labels. With
+`ij`, these three components are named lists by source state. Each
+estimate is a vector of pooled category probabilities, and each count
+matrix has categories in rows and transition times in columns. The
+pooled category is labeled `other`, with a suffix if needed to keep
+names unique. State order is first appearance when reading paths row by
+row.
 
 ## Details
 

@@ -9,7 +9,7 @@ sequence of states or independent trajectories sharing a transition matrix."><me
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -49,17 +49,23 @@ sequence of states or independent trajectories sharing a transition matrix.</p>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>An atomic vector or factor of observed states in time order, or
-an atomic matrix with one independent trajectory per row and observation
-times in columns, or a nonempty list of vectors or factors representing
-independent paths of possibly different lengths. Vectors and matrix
-rows must have at least two observations. List elements can have one
-observation. Missing values and empty state labels are not allowed.</p></dd>
+<dd><p>An indexed <code><a href="path.html">path()</a></code>, an aligned <code><a href="paths.html">paths()</a></code> collection, a univariate
+<code><a href="https://rdrr.io/r/stats/ts.html" class="external-link">stats::ts()</a></code> series, a vector of states in time order (including dates,
+date-times, durations and factors), an atomic matrix with one independent path per row, or a nonempty
+list of independent paths of possibly different lengths. List elements
+can be indexed paths, univariate series or state vectors. Bare vectors and matrix rows
+must have at least two observations. Indexed paths and list elements
+can have one observation. Empty state labels are rejected.
+Numeric <code>NaN</code>, <code>Inf</code> and <code>-Inf</code> are rejected as observations and
+declared states. To use these strings as labels, supply character data.
+Other single-trajectory classes can supply an <code><a href="path.html">as.path()</a></code> method.
+Path indices must use a regular integer step grid. <code><a href="path.html">path()</a></code> describes
+the conversion of dates, date-times and durations to consistent state labels.</p></dd>
 
 
 <dt id="arg-init">init<a class="anchor" aria-label="anchor" href="#arg-init"></a></dt>
 <dd><p>Initial distribution to attach to the fitted Markov chain.
-Must be exactly one of:</p><dl><dt><code>"uniform"</code></dt>
+The choices are case-sensitive. Supply exactly one of:</p><dl><dt><code>"uniform"</code></dt>
 <dd><p>Uniform distribution over the state space.</p></dd>
 
 <dt><code>"realized"</code></dt>
@@ -107,9 +113,20 @@ matrix rows or list elements in order. Numeric and ordered observations
 give sorted states. List elements must share a type, with integer and
 double values accepted together and factors accepted with character
 paths. Ordered factors retain their order when all paths have the same
-ordered levels. Otherwise, states follow their first appearance.
+ordered levels. Otherwise, states follow their first appearance. A message
+reports when pooling drops factor levels or their ordering.
 Numeric state labels use additional precision when needed to distinguish
 values with identical default character representations.</p>
+<p>The same transition law is assumed at each observation step. The initial
+distribution can differ from the stationary distribution, including when
+fitting starts from the observed initial states. <code><a href="test_const.html">test_const()</a></code> checks
+whether transition probabilities are constant across observation steps
+in aligned replicate paths. <code><a href="stat.html">stat()</a></code> addresses the separate question
+of which distribution is invariant under the fitted transition matrix.
+At a stationary start, each state's indicator has a constant mean and
+variance, and its covariance with any other state's indicator depends
+only on the lag. From a nonstationary start, both the marginal probabilities
+and these moments can vary with the observation step.</p>
 <p>The conditional maximum likelihood estimate divides each transition
 count by its origin's total departures (Anderson and Goodman, 1957).
 For higher orders, the origins and destinations are overlapping
@@ -122,6 +139,50 @@ observed transition.</p>
 absorbing and triggers a warning. At higher orders, a history with
 no observed departures causes an error identifying that history.</p>
 <p>The row-normalized transition matrix is validated by <code><a href="StochMat.html">StochMat()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="unindexed-and-indexed-trajectories">Unindexed and indexed trajectories<a class="anchor" aria-label="anchor" href="#unindexed-and-indexed-trajectories"></a></h2>
+
+
+<p>Like <code><a href="https://rdrr.io/r/stats/arima.html" class="external-link">stats::arima()</a></code>, which uses <code><a href="https://rdrr.io/r/stats/ts.html" class="external-link">stats::as.ts()</a></code> to interpret an
+unindexed vector as a regular series, <code>fit()</code> assigns an index during
+preprocessing. A vector represents a single path at consecutive steps
+starting at one. For a matrix, each row is an independent path and the
+column positions give its steps. A list can hold independent paths of
+different lengths. Transition counts and likelihood contributions are
+computed separately within each path.</p>
+<p>An indexed <code><a href="path.html">path()</a></code> keeps its supplied steps, and a univariate
+<code><a href="https://rdrr.io/r/stats/ts.html" class="external-link">stats::ts()</a></code> keeps its observation times and frequency through <code><a href="path.html">as.path()</a></code>.
+Each sampling interval for a <code>ts</code> is one model step. Use an explicit index
+when observations are separated by gaps, or keep those steps as <code>NA</code>
+placeholders in an unindexed input.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="missing-observations">Missing observations<a class="anchor" aria-label="anchor" href="#missing-observations"></a></h2>
+
+
+<p>When observations are missing, <code>fit()</code> reports that it is using the
+observed-data likelihood. This requires an unrestricted first-order chain
+and assumes the missingness mechanism can be ignored in likelihood inference.
+Supply
+ordinary <code>NA</code> values in a vector, matrix, time series or list, or omit
+unavailable steps from an indexed path. Use <code><a href="path.html">as.path()</a></code> to preserve <code>NA</code>
+values when creating an indexed path.
+Given successive observed states \(i\) and \(j\) separated by
+\(d\) steps, their conditional likelihood contribution is
+\((P^d)_{ij}\). This sums over every possible intervening state.
+Each independent path is conditioned on its first observed state.
+Leading and trailing missing values and wholly unobserved paths supply no
+transition information. With <code>init = "realized"</code>, each path with an
+observation contributes its first observed state to the initial distribution.
+Supply <code>states</code> for known states that never appear among the observations.</p>
+<p>The likelihood can have local or multiple maxima. A constrained optimizer
+searches from several starting matrices, returns the best converged
+solution, and warns if it finds distinct solutions with the same likelihood.
+If the gaps leave the one-step matrix weakly identified, the solution may
+be sensitive to the data. Use <code><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">stats::logLik()</a></code> to score incomplete paths
+with a fitted model. Confidence intervals require a suitable covariance for
+the missing-data estimator, supplied through <code>vcov</code> (see <code><a href="ci_p.html">ci_p()</a></code>).</p>
     </div>
     <div class="section level2">
     <h2 id="constrained-likelihood">Constrained likelihood<a class="anchor" aria-label="anchor" href="#constrained-likelihood"></a></h2>
@@ -160,7 +221,38 @@ Markov chains. <em>The Annals of Mathematical Statistics</em>, 28(1), 89–110.
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">observed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"a"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">fit</span><span class="op">(</span><span class="va">observed</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Markov Chain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Order: 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of states: 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   State names: a, b </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Initial distribution (a):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     a b </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1 0 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Transition matrix (P):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         a   b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     a 0.5 0.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     b 0.5 0.5</span>
+<span class="r-in"><span><span class="va">indexed</span> <span class="op">&lt;-</span> <span class="fu"><a href="path.html">path</a></span><span class="op">(</span><span class="va">observed</span>, step <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">fit</span><span class="op">(</span><span class="va">indexed</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Markov Chain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Order: 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of states: 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   State names: a, b </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Initial distribution (a):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     a b </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1 0 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Transition matrix (P):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         a   b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     a 0.5 0.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     b 0.5 0.5</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">fit</span><span class="op">(</span><span class="va">paths</span>, order <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="trans_counts.html">trans_counts</a></span><span class="op">(</span><span class="va">paths</span>, order <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     a-b b-a</span>
@@ -169,6 +261,23 @@ Markov chains. <em>The Annals of Mathematical Statistics</em>, 28(1), 89–110.
 <span class="r-in"><span><span class="fu"><a href="sim.html">sim</a></span><span class="op">(</span><span class="fl">6</span>, <span class="va">x</span>, initial <span class="op">=</span> <span class="st">"a-b"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] a b a b a b</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Levels: a &lt; b</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Fit consecutive state codes from a regular time series.</span></span></span>
+<span class="r-in"><span><span class="va">recorded</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/ts.html" class="external-link">ts</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">1L</span>, <span class="fl">2L</span>, <span class="fl">2L</span>, <span class="fl">1L</span><span class="op">)</span>, start <span class="op">=</span> <span class="fl">2020</span>, frequency <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">fit</span><span class="op">(</span><span class="va">recorded</span>, states <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">2L</span><span class="op">)</span>, init <span class="op">=</span> <span class="st">"uniform"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Markov Chain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Order: 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of states: 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   State names: 1, 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Initial distribution (a):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       1   2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     0.5 0.5 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Transition matrix (P):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         1   2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1 0.5 0.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     2 0.5 0.5</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">constraints</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="cn">NA</span>, b <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"p"</span>, b <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">fit</span><span class="op">(</span><span class="va">paths</span>, constraints <span class="op">=</span> <span class="va">constraints</span><span class="op">)</span></span></span>
@@ -187,6 +296,21 @@ Markov chains. <em>The Annals of Mathematical Statistics</em>, 28(1), 89–110.
 <span class="r-out co"><span class="r-pr">#&gt;</span>     b 1.000000e+00 5.551115e-17</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     attr(,"constraint_df")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     [1] 1</span>
+<span class="r-in"><span><span class="fu">fit</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="cn">NA</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Missing observations detected. Using the observed-data likelihood.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Markov Chain</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Order: 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of states: 2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   State names: a, b </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Initial distribution (a):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     a b </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1 0 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Transition matrix (P):</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               a         b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     a 0.4119458 0.5880542</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     b 0.3847704 0.6152296</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

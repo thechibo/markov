@@ -1,7 +1,8 @@
 # Stochastic Vector Class
 
 Construct and validate a stochastic vector of finite, nonnegative
-probabilities. The returned object has S3 class `"StochVec"`.
+probabilities supplied as ordinary numeric values or existing `StochVec`
+objects. The returned object has S3 class `"StochVec"`.
 
 ## Usage
 
@@ -71,11 +72,13 @@ A valid `StochVec` must satisfy all of:
 
 ``` r
 StochVec(0.2, 0.3, 0.5)
+#> State names were missing from the vector. Assigned sequential names starting at 1.
 #> Stochastic Vector
 #>   length: 3 
 #>     1   2   3 
 #>   0.2 0.3 0.5 
 x <- StochVec(c(0.1, 0.9))
+#> State names were missing from the vector. Assigned sequential names starting at 1.
 
 # check validity / class
 is.StochVec(x)

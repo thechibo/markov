@@ -36,6 +36,7 @@ P <- StochMat(matrix(c(0.5, 0.5, 0,
                        0.5, 0.5, 0,
                          0,   0, 1),
                      nrow = 3, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 mc_classes(P)
 #> [[1]]
 #> [1] "1" "2"

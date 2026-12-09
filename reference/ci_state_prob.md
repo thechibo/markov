@@ -12,7 +12,8 @@ ci_state_prob(
   n,
   level = 0.95,
   initial = NULL,
-  type = c("state", "history")
+  type = c("state", "history"),
+  vcov = NULL
 )
 ```
 
@@ -24,9 +25,9 @@ ci_state_prob(
   [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
   or
   [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md).
-  For positive horizons, the transition matrix must come from an
-  unrestricted fit of an irreducible finite-state chain to a long
-  trajectory.
+  For the package variance at positive horizons, the transition matrix
+  must come from an unrestricted fit of an irreducible finite-state
+  chain to a long trajectory.
 
 - time:
 
@@ -60,11 +61,23 @@ ci_state_prob(
   `"history"` for transition matrix histories. The two outputs coincide
   for first-order chains.
 
+- vcov:
+
+  Optional variance override. Supply one finite nonnegative variance per
+  output row, a finite symmetric covariance matrix in the same row and
+  column order, or a function that returns either form. A single
+  variance is accepted for a single result. Pointwise intervals use only
+  the diagonal of a matrix. Entries are matched by position, including
+  repeated horizons. Supply variances on the \\\sqrt{n}\\ asymptotic
+  scale. For a finite-sample covariance estimate, multiply by `n` before
+  supplying it. The default `NULL` uses the package variance.
+
 ## Value
 
 A data frame with `time`, `state`, `estimate`, `std.error`, `lower`, and
-`upper`. Horizons follow the input order, including duplicates. States
-or histories follow the column order of
+`upper`. Horizons follow the input order, including duplicates, and keep
+the integer or double type of `time`. States or histories follow the
+column order of
 [`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md).
 
 ## Details
@@ -81,7 +94,21 @@ the calculation incorporates covariance between their probabilities.
 
 The implementation differentiates the products used in repeated squaring
 and contracts the resulting gradient with the row-wise covariance
-blocks. At horizon zero the variance is zero.
+blocks. At horizon zero the package variance is zero. The standard
+errors describe uncertainty in the estimated probabilities from
+estimating the transition matrix. They depend on the starting state or
+distribution, the transition matrix, and the number of observed
+transitions. They can widen over the first few steps and need not
+increase monotonically. If the chain is also aperiodic, forecast
+probabilities and their standard errors approach the corresponding
+stationary quantities.
+
+## Custom covariance
+
+A function is called as `vcov(x, time, initial, type)`, with a named
+starting probability vector and all requested horizons in their original
+order. Supply variances or covariance entries in horizon order, then in
+state or history order within each horizon.
 
 ## Pointwise coverage
 
@@ -108,14 +135,38 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
-ci_state_prob(P, time = 0:3, n = 1000, initial = "1")
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
+ci_state_prob(P, time = 0:3, n = 1000, level = 0.9, initial = "1")
 #>   time state estimate  std.error     lower     upper
 #> 1    0     1     1.00 0.00000000 1.0000000 1.0000000
 #> 2    0     2     0.00 0.00000000 0.0000000 0.0000000
-#> 3    1     1     0.80 0.01632993 0.7679939 0.8320061
-#> 4    1     2     0.20 0.01632993 0.1679939 0.2320061
-#> 5    2     1     0.70 0.02171789 0.6574337 0.7425663
-#> 6    2     2     0.30 0.02171789 0.2574337 0.3425663
-#> 7    3     1     0.65 0.02387467 0.6032065 0.6967935
-#> 8    3     2     0.35 0.02387467 0.3032065 0.3967935
+#> 3    1     1     0.80 0.01632993 0.7731397 0.8268603
+#> 4    1     2     0.20 0.01632993 0.1731397 0.2268603
+#> 5    2     1     0.70 0.02171789 0.6642773 0.7357227
+#> 6    2     2     0.30 0.02171789 0.2642773 0.3357227
+#> 7    3     1     0.65 0.02387467 0.6107297 0.6892703
+#> 8    3     2     0.35 0.02387467 0.3107297 0.3892703
+
+path <- rep(c("a", "a", "b", "b", "a", "b"), 4L)
+higher_order <- fit(path, order = 2L)
+ci_state_prob(higher_order, time = 1:2, n = length(path) - 2L,
+              type = "history")
+#>   time state  estimate std.error      lower     upper
+#> 1    1   a-a 0.0000000 0.0000000 0.00000000 0.0000000
+#> 2    1   a-b 1.0000000 0.0000000 1.00000000 1.0000000
+#> 3    1   b-b 0.0000000 0.0000000 0.00000000 0.0000000
+#> 4    1   b-a 0.0000000 0.0000000 0.00000000 0.0000000
+#> 5    2   a-a 0.0000000 0.0000000 0.00000000 0.0000000
+#> 6    2   a-b 0.0000000 0.0000000 0.00000000 0.0000000
+#> 7    2   b-b 0.5714286 0.1827435 0.21325795 0.9295992
+#> 8    2   b-a 0.4285714 0.1827435 0.07040081 0.7867421
+
+# Retain horizons where every state's standard error is at most 0.025.
+forecast <- ci_state_prob(P, time = 1:5, n = 500, initial = "1")
+max_se <- tapply(forecast$std.error, forecast$time, max)
+keep <- names(max_se)[max_se <= 0.025]
+forecast[forecast$time %in% keep, ]
+#>   time state estimate  std.error     lower     upper
+#> 1    1     1      0.8 0.02309401 0.7547366 0.8452634
+#> 2    1     2      0.2 0.02309401 0.1547366 0.2452634
 ```

@@ -44,12 +44,14 @@ floating-point rounding can fail the check.
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 is_reversible(P)
 #> [1] TRUE
 
 # The one-way cycle has a stationary flow of p / 3 along each edge.
 p <- 1e-18
 cycle <- StochMat(rbind(c(1 - p, p, 0), c(0, 1 - p, p), c(p, 0, 1 - p)))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 is_reversible(cycle)
 #> [1] TRUE
 is_reversible(cycle, tol = p / 10)

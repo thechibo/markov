@@ -5,6 +5,25 @@ discussion on contributing to this and other tidyverse packages, please
 see the [development contributing guide](https://rstd.io/tidy-contrib)
 and our [code review principles](https://code-review.tidyverse.org/).
 
+## Package life cycle
+
+The package has a working API for fitting and simulating discrete-time
+Markov chains and estimating their reliability. Development is active.
+Current priorities include independent numerical validation,
+reproducible comparisons with related packages, and clearer
+documentation of model assumptions.
+
+## Statistical software review
+
+The source contains [srr](https://docs.ropensci.org/srr/) annotations
+for the General and Time Series standards. When changing a method or
+test, update the evidence next to it. Standards with open work are
+listed in
+[`R/srr-stats-standards.R`](https://thechibo.github.io/R/srr-stats-standards.R).
+
+Run `srr::srr_stats_pre_submit(".")` from the package root to check the
+annotations against the current standards.
+
 ## Fixing typos
 
 You can fix typos, spelling mistakes, or grammatical errors in the

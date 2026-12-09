@@ -40,6 +40,7 @@ some number of steps. Zero steps allow each state to reach itself.
 
 ``` r
 P <- StochMat(matrix(c(0.5, 0.5, 0, 1), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 is_accessible(P, "1", "2")
 #> [1] TRUE
 ```

@@ -19,7 +19,8 @@ boot_mc(
   states = NULL,
   parallel = c("no", "multicore", "snow"),
   ncpus = 1L,
-  constraints = NULL
+  constraints = NULL,
+  vcov = NULL
 )
 ```
 
@@ -93,6 +94,16 @@ boot_mc(
   Optional named character matrix of transition constraints, as in
   [`fit()`](https://thechibo.github.io/markov/reference/fit.md). The
   original fit and every replicate use the same matrix.
+
+- vcov:
+
+  Optional variance override for `type = "normal"`. Supply a vector of
+  variances, a covariance matrix, or a function called as `vcov(boot)`,
+  where `boot` is the resampling result returned in the `boot`
+  component. Use the order of `boot$t0` and the estimator's variance
+  scale. Normal bootstrap intervals use the square root without dividing
+  by the number of transitions or replicates. The default `NULL` uses
+  the empirical bootstrap standard error.
 
 ## Value
 

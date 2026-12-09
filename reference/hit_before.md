@@ -60,6 +60,7 @@ Probability*, 2nd revised edition. American Mathematical Society.
 ``` r
 P <- StochMat(matrix(c(0, 0.4, 0.6, 0, 1, 0, 0, 0, 1), 3,
                      byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 hit_before(P, to = "2", before = "3")
 #>   1   2   3 
 #> 0.4 1.0 0.0 

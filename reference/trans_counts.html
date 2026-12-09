@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,12 +46,18 @@
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>An atomic vector or factor of observed states in time order, or
-an atomic matrix with one independent trajectory per row and observation
-times in columns, or a nonempty list of vectors or factors representing
-independent paths of possibly different lengths. Vectors and matrix
-rows must have at least two observations. List elements can have one
-observation. Missing values and empty state labels are not allowed.</p></dd>
+<dd><p>An indexed <code><a href="path.html">path()</a></code>, an aligned <code><a href="paths.html">paths()</a></code> collection, a univariate
+<code><a href="https://rdrr.io/r/stats/ts.html" class="external-link">stats::ts()</a></code> series, a vector of states in time order (including dates,
+date-times, durations and factors), an atomic matrix with one independent path per row, or a nonempty
+list of independent paths of possibly different lengths. List elements
+can be indexed paths, univariate series or state vectors. Bare vectors and matrix rows
+must have at least two observations. Indexed paths and list elements
+can have one observation. Empty state labels are rejected.
+Numeric <code>NaN</code>, <code>Inf</code> and <code>-Inf</code> are rejected as observations and
+declared states. To use these strings as labels, supply character data.
+Other single-trajectory classes can supply an <code><a href="path.html">as.path()</a></code> method.
+Path indices must use a regular integer step grid. <code><a href="path.html">path()</a></code> describes
+the conversion of dates, date-times and durations to consistent state labels.</p></dd>
 
 
 <dt id="arg-states">states<a class="anchor" aria-label="anchor" href="#arg-states"></a></dt>
@@ -76,7 +82,8 @@ states or histories with no observed departures.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Counts adjacent states or overlapping histories within each
-path. A path of length <code>order</code> contributes zero transitions.</p>
+path. A path of length <code>order</code> contributes zero transitions. Observations
+must be complete and consecutive.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

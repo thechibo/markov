@@ -9,7 +9,7 @@ for each entry of the k-step transition matrix \(P^k\)."><meta property="og:imag
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@ for each entry of the k-step transition matrix \(P^k\).</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ci_pk</span><span class="op">(</span><span class="va">x</span>, <span class="va">k</span>, <span class="va">n</span>, level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ci_pk</span><span class="op">(</span><span class="va">x</span>, <span class="va">k</span>, <span class="va">n</span>, level <span class="op">=</span> <span class="fl">0.95</span>, vcov <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -50,8 +50,8 @@ for each entry of the k-step transition matrix \(P^k\).</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>A <code><a href="MarkovChain.html">MarkovChain()</a></code> or <code><a href="StochMat.html">StochMat()</a></code> containing the transition
-matrix estimated from a single observed trajectory. The estimated
-chain must be irreducible.</p></dd>
+matrix estimated from a single observed trajectory. The package
+covariance requires an irreducible chain.</p></dd>
 
 
 <dt id="arg-k">k<a class="anchor" aria-label="anchor" href="#arg-k"></a></dt>
@@ -67,6 +67,17 @@ one-step transitions used to estimate the transition matrix.</p></dd>
 <dd><p>A single finite numeric confidence level strictly between
 zero and one. Defaults to <code>0.95</code>; missing values are not allowed.</p></dd>
 
+
+<dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
+<dd><p>Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \(\sqrt{n}\)
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+<code>n</code> before supplying it. The default <code>NULL</code> uses the package variance.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -79,11 +90,18 @@ its estimated standard error, and its confidence limits.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The estimates are the entries of the fitted transition matrix raised to
-the kth power. The intervals use the marginal variances of <code><a href="vcov_pk.html">vcov_pk()</a></code>,
+the kth power. The default intervals use the marginal variances of <code><a href="vcov_pk.html">vcov_pk()</a></code>,
 based on Proposition 4, Equation (26), of Gavrilopoulos, Trevezas, and
 Votsi (2026). The calculation works one transition row at a time.
 The normal approximation follows Remark 3, as in <code><a href="ci_p.html">ci_p()</a></code>. For <code>k = 1</code>,
 the two functions give the same intervals.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="custom-covariance">Custom covariance<a class="anchor" aria-label="anchor" href="#custom-covariance"></a></h2>
+
+
+<p>A function is called as <code>vcov(x, k)</code>. Supply variances or covariance
+entries in origin order, then destination order within each origin.</p>
     </div>
     <div class="section level2">
     <h2 id="pointwise-coverage">Pointwise coverage<a class="anchor" aria-label="anchor" href="#pointwise-coverage"></a></h2>
@@ -107,6 +125,7 @@ arXiv preprint arXiv:2607.17161v2. <a href="https://arxiv.org/abs/2607.17161v2" 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="StochMat.html">StochMat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.7</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.</span>
 <span class="r-in"><span><span class="fu">ci_pk</span><span class="op">(</span><span class="va">P</span>, k <span class="op">=</span> <span class="fl">3</span>, n <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   from to estimate  std.error     lower     upper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1    1  1    0.650 0.02387467 0.6032065 0.6967935</span>

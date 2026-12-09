@@ -4,7 +4,7 @@ Utilities for assigning and retrieving the state names associated with
 stochastic vectors, stochastic matrices, and Markov chains.
 
 `set_state_names()` assigns default sequential state names when names
-are missing. Existing names are preserved.
+are missing and reports the assignment. Existing names are preserved.
 
 `get_state_names()` returns the original state labels. `get_histories()`
 returns the labels used to index the vector or matrix.
@@ -92,12 +92,14 @@ treated as order one.
 
 ``` r
 a <- StochVec(c(0.4, 0.6))
+#> State names were missing from the vector. Assigned sequential names starting at 1.
 get_state_names(a)
 #> [1] "1" "2"
 
 P <- StochMat(matrix(c(0.8, 0.2,
                        0.3, 0.7),
                      nrow = 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 get_state_names(P)
 #> [1] "1" "2"
 

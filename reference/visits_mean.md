@@ -56,6 +56,7 @@ Probability*, 2nd revised edition. American Mathematical Society.
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 visits_mean(P, time = 5)
 #>         1       2
 #> 1 3.38750 1.61250

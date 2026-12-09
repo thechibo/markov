@@ -58,6 +58,7 @@ Probability*, 2nd revised edition. American Mathematical Society.
 
 ``` r
 P <- StochMat(matrix(c(0.5, 0.5, 0, 1), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 abs_prob(P)
 #>   2
 #> 1 1

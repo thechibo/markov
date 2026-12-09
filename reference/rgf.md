@@ -73,6 +73,8 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 ``` r
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
+#> State names were missing from the vector. Assigned sequential names starting at 1.
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 rgf(x, time = 0:3, up = 1L)
 #> [1] 0.9162907 0.2231436 0.2231436 0.2231436
 vcov_rgf(x, time = 3L, up = 1L)

@@ -30,6 +30,7 @@ P <- StochMat(matrix(c(0.5, 0.5, 0,
                        0.5, 0.5, 0,
                          0,   0, 1),
                      nrow = 3, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 
 is_com_class(P, c(1L, 3L))
 #> [1] FALSE

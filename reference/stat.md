@@ -93,6 +93,8 @@ P <- matrix(c(0.3, 0.7, 0,
 
 # Create a Markov Chain
 x <- MarkovChain(a = a, P = P)
+#> State names were missing from the vector. Assigned sequential names starting at 1.
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 
 # Find Stationary distribution
 pi_vec <- stat(x)

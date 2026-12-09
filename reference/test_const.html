@@ -11,7 +11,7 @@ Section 3.2 of Anderson and Goodman (1957), Equation (3.8)."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,10 +53,10 @@ Section 3.2 of Anderson and Goodman (1957), Equation (3.8).</p>
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>An atomic matrix with one independent trajectory per row and
-common observation times in columns. At least two rows and three columns
-are required. Missing values are not allowed. Validated by the internal
-<code>validate_trajectories()</code> helper. A single vector is not sufficient for
-this test.</p></dd>
+common observation times in columns, an aligned <code><a href="paths.html">paths()</a></code> collection,
+or a list of indexed <code><a href="path.html">path()</a></code> objects or univariate <code>ts</code> series on
+a shared grid. Supply at least two
+paths with three observations each. Missing values are rejected.</p></dd>
 
 
 <dt id="arg-ij">ij<a class="anchor" aria-label="anchor" href="#arg-ij"></a></dt>
@@ -73,7 +73,8 @@ the entire transition matrix.</p></dd>
 <code>X-squared</code>), <code>parameter</code> (degrees of freedom), <code>p.value</code>, <code>method</code>, and
 <code>data.name</code>. When <code>ij = NULL</code>, <code>estimate</code> is the pooled transition
 matrix, and <code>observed</code> and <code>expected</code> are arrays indexed by source state,
-destination state, and transition time. With <code>ij</code>,
+destination state, and transition time. Indexed paths use destination
+steps or original observation times as the labels. With <code>ij</code>,
 these three components are named lists by source state. Each estimate
 is a vector of pooled category probabilities, and each count matrix
 has categories in rows and transition times in columns. The pooled

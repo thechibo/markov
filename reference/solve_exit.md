@@ -76,6 +76,7 @@ Computation*, 71(237), 217–236.
 
 ``` r
 P <- StochMat(matrix(c(0.5, 0.5, 0, 1), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 solve_exit(P, "1")
 #>   1
 #> 1 2

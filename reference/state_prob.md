@@ -28,10 +28,11 @@ state_prob(x, time, initial = NULL, type = c("state", "history"))
 
   A single state name for a first-order chain, a single history name for
   a higher-order chain, or a numeric probability vector over all states
-  or histories, respectively. Named probabilities are matched to labels,
-  and unnamed probabilities follow transition matrix order. The default
-  uses the initial distribution of a `MarkovChain` or uniform
-  probabilities over the rows of a `StochMat`.
+  or histories, respectively. State and history names are
+  case-sensitive. Named probabilities are matched to labels, and unnamed
+  probabilities follow transition matrix order. The default uses the
+  initial distribution of a `MarkovChain` or uniform probabilities over
+  the rows of a `StochMat`.
 
 - type:
 
@@ -85,6 +86,7 @@ Probability*, 2nd revised edition. American Mathematical Society.
 
 ``` r
 P <- StochMat(matrix(c(0.75, 0.25, 0.5, 0.5), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 state_prob(P, time = 0:5, initial = "1")
 #>           1         2
 #> 0 1.0000000 0.0000000

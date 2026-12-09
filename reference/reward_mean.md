@@ -46,6 +46,7 @@ returns the reward of the starting state.
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 reward_mean(P, time = 5, rewards = c(0, 1))
 #>       1       2 
 #> 1.61250 3.58125 

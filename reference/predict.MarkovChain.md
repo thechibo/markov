@@ -7,7 +7,7 @@ paths.
 
 ``` r
 # S3 method for class 'MarkovChain'
-predict(object, newdata, time = 1L, ..., n = NULL, level = 0.95)
+predict(object, newdata, time = 1L, ..., n = NULL, level = 0.95, vcov = NULL)
 ```
 
 ## Arguments
@@ -21,11 +21,20 @@ predict(object, newdata, time = 1L, ..., n = NULL, level = 0.95)
 
 - newdata:
 
-  A vector or factor of observed states in time order, or a nonempty
-  list of such paths. Each path must have at least as many observations
-  as the model's order. Only the final observations forming the starting
-  history are used. They must be nonmissing states in the model and
-  together must form a history present in the model.
+  An indexed
+  [`path()`](https://thechibo.github.io/markov/reference/path.md), a
+  univariate [`stats::ts()`](https://rdrr.io/r/stats/ts.html) series, an
+  aligned
+  [`paths()`](https://thechibo.github.io/markov/reference/paths.md)
+  collection, a vector or factor of observed states in time order, or a
+  nonempty list of such paths. Indexed steps must be consecutive. Each
+  path must have at least as many observations as the model's order.
+  Only the final observations forming the starting history are used.
+  They must be nonmissing, finite states in the model and together must
+  form a history present in the model. Other single-trajectory classes
+  can supply an
+  [`as.path()`](https://thechibo.github.io/markov/reference/path.md)
+  method.
 
 - time:
 
@@ -48,6 +57,17 @@ predict(object, newdata, time = 1L, ..., n = NULL, level = 0.95)
 
   Confidence level used when `n` is supplied.
 
+- vcov:
+
+  Optional variance override. Supply one finite nonnegative variance per
+  output row, a finite symmetric covariance matrix in the same row and
+  column order, or a function that returns either form. A single
+  variance is accepted for a single result. Pointwise intervals use only
+  the diagonal of a matrix. Entries are matched by position, including
+  repeated horizons. Supply variances on the \\\sqrt{n}\\ asymptotic
+  scale. For a finite-sample covariance estimate, multiply by `n` before
+  supplying it. The default `NULL` uses the package variance.
+
 ## Value
 
 For a vector or factor, a numeric matrix with one row per requested
@@ -66,6 +86,15 @@ order, determine the starting history for
 The forecast uses this history as its initial condition. For higher
 orders, it sums the probabilities of all histories that end in each
 state.
+
+## Custom covariance
+
+When `n` is supplied, use the same `vcov` convention as
+[`ci_state_prob()`](https://thechibo.github.io/markov/reference/ci_state_prob.md).
+A function is called as `vcov(object, time, initial, "state")`, with a
+named starting probability vector. For multiple paths, a function is
+evaluated for each distinct starting history. A supplied vector or
+matrix is reused for every path.
 
 ## See also
 

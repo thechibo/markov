@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,11 @@
 <span>  main <span class="op">=</span> <span class="st">"Observed and fitted occupancy"</span>,</span>
 <span>  xlab <span class="op">=</span> <span class="st">"Step"</span>,</span>
 <span>  ylab <span class="op">=</span> <span class="st">"State probability"</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  n <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  predictive <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -73,12 +77,43 @@ starting state or history must be present in the model.</p></dd>
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments to <code><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">graphics::matplot()</a></code>, such as <code>ylim</code>.</p></dd>
 
+
+<dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
+<dd><p>Number of transitions used to fit the transition matrix. Supply
+a single positive integer to show pointwise confidence intervals.
+The default <code>NULL</code> omits intervals.</p></dd>
+
+
+<dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
+<dd><p>Coverage level strictly between zero and one for the
+predictive limits and any confidence intervals. Defaults to <code>0.95</code>.</p></dd>
+
+
+<dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
+<dd><p>Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \(\sqrt{n}\)
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+<code>n</code> before supplying it. The default <code>NULL</code> uses the package variance.</p></dd>
+
+
+<dt id="arg-predictive">predictive<a class="anchor" aria-label="anchor" href="#arg-predictive"></a></dt>
+<dd><p>A single logical value. The default <code>TRUE</code> draws
+pointwise predictive limits for the observed proportions.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Invisibly returns a list with <code>time</code> (step numbers), <code>observed</code>
 and <code>fitted</code> (time-by-original-state matrices with columns in
-<code><a href="state_names.html">get_state_names()</a></code> order), and <code>n</code> (path counts per step).</p>
+<code><a href="state_names.html">get_state_names()</a></code> order), and <code>n</code> (path counts per step).
+With <code>predictive = TRUE</code>, <code>predictive</code> contains <code>lower</code> and <code>upper</code>
+matrices in the same layout as <code>fitted</code>.
+When requested, <code>interval</code> contains <code>std.error</code>, <code>lower</code>, and <code>upper</code>
+matrices in the same layout as <code>fitted</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -91,10 +126,43 @@ observation. For a higher-order chain, fitted probabilities for an
 original state sum the probabilities of histories ending in that
 state, as in <code><a href="state_prob.html">state_prob()</a></code>. The comparison uses a common transition
 matrix. A <code>StochMat</code> with higher-order metadata uses the same rules.</p>
+<p>The default predictive limits hold the fitted transition matrix, the
+starting histories and the observed follow-up lengths fixed. For each
+step and state, the predicted number of paths occupying that state is
+a sum of independent Bernoulli variables with path-specific probabilities.
+The limits are the lower and upper quantiles of that count divided by
+the number of paths observed at that step. They are pointwise across
+states and steps, and they stay in the interval \([0,1]\).
+A small number of paths can give wide or discrete limits.</p>
+<p>When <code>n</code> is supplied, additional confidence intervals for fitted
+probabilities use the normal approximation in <code><a href="ci_state_prob.html">ci_state_prob()</a></code>. At each
+step, the empirical distribution of starting states or histories among
+paths still observed is treated as fixed. The calculation propagates
+uncertainty in the shared transition matrix, including covariance between
+forecasts for different starts. For positive horizons, the package
+variance requires an
+unrestricted fit to a long trajectory from an irreducible chain.
+The intervals are pointwise and can extend outside the probability range.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="custom-covariance">Custom covariance<a class="anchor" aria-label="anchor" href="#custom-covariance"></a></h2>
+
+
+<p>When <code>n</code> is supplied, use the same variance scale as <code><a href="ci_state_prob.html">ci_state_prob()</a></code>.
+A function is called as <code>vcov(x, paths, time)</code> with the original input
+paths and the plotted time steps. Supply variances or covariance entries
+in time order, then state order within each step.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Hong, Y. (2013). On computing the distribution function for the Poisson
+binomial distribution. <em>Computational Statistics &amp; Data Analysis</em>,
+59, 41–51. <a href="https://doi.org/10.1016/j.csda.2012.10.006" class="external-link">doi:10.1016/j.csda.2012.10.006</a>
+.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="fit.html">fit()</a></code>, <code><a href="state_prob.html">state_prob()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="fit.html">fit()</a></code>, <code><a href="state_prob.html">state_prob()</a></code>, <code><a href="ci_state_prob.html">ci_state_prob()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -103,10 +171,14 @@ matrix. A <code>StochMat</code> with higher-order metadata uses the same rules.<
 <span class="r-in"><span><span class="fu">plot_fit</span><span class="op">(</span><span class="fu"><a href="fit.html">fit</a></span><span class="op">(</span><span class="va">paths</span><span class="op">)</span>, <span class="va">paths</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_fit-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">training</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fl">50</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_fit</span><span class="op">(</span><span class="fu"><a href="fit.html">fit</a></span><span class="op">(</span><span class="va">training</span><span class="op">)</span>, <span class="va">paths</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">training</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="plot_fit-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>              <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"a"</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">plot_fit</span><span class="op">(</span><span class="fu"><a href="fit.html">fit</a></span><span class="op">(</span><span class="va">paths</span>, order <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, <span class="va">paths</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="plot_fit-2.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="plot_fit-3.png" alt="" width="700" height="433"></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -37,6 +37,7 @@ the transition graph and takes the greatest common divisor of
 
 ``` r
 P <- StochMat(matrix(c(0, 1, 1, 0), 2))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 period(P)
 #> [1] 2
 ```

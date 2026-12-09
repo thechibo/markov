@@ -12,13 +12,26 @@ trans_counts(x, states = NULL, order = 1L)
 
 - x:
 
-  An atomic vector or factor of observed states in time order, or an
-  atomic matrix with one independent trajectory per row and observation
-  times in columns, or a nonempty list of vectors or factors
-  representing independent paths of possibly different lengths. Vectors
-  and matrix rows must have at least two observations. List elements can
-  have one observation. Missing values and empty state labels are not
-  allowed.
+  An indexed
+  [`path()`](https://thechibo.github.io/markov/reference/path.md), an
+  aligned
+  [`paths()`](https://thechibo.github.io/markov/reference/paths.md)
+  collection, a univariate
+  [`stats::ts()`](https://rdrr.io/r/stats/ts.html) series, a vector of
+  states in time order (including dates, date-times, durations and
+  factors), an atomic matrix with one independent path per row, or a
+  nonempty list of independent paths of possibly different lengths. List
+  elements can be indexed paths, univariate series or state vectors.
+  Bare vectors and matrix rows must have at least two observations.
+  Indexed paths and list elements can have one observation. Empty state
+  labels are rejected. Numeric `NaN`, `Inf` and `-Inf` are rejected as
+  observations and declared states. To use these strings as labels,
+  supply character data. Other single-trajectory classes can supply an
+  [`as.path()`](https://thechibo.github.io/markov/reference/path.md)
+  method. Path indices must use a regular integer step grid.
+  [`path()`](https://thechibo.github.io/markov/reference/path.md)
+  describes the conversion of dates, date-times and durations to
+  consistent state labels.
 
 - states:
 
@@ -42,7 +55,8 @@ states or histories with no observed departures.
 ## Details
 
 Counts adjacent states or overlapping histories within each path. A path
-of length `order` contributes zero transitions.
+of length `order` contributes zero transitions. Observations must be
+complete and consecutive.
 
 ## See also
 

@@ -64,6 +64,8 @@ product at consecutive times.
 ``` r
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
+#> State names were missing from the vector. Assigned sequential names starting at 1.
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 avail(x, time = 1:3, up = 1L)
 #> [1] 0.500 0.550 0.575
 vcov_avail(x, time = 3L, up = 1L)

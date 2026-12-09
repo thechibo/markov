@@ -31,3 +31,14 @@ is_irreducible(x, ...)
 
 A single logical value: `TRUE` if the chain is irreducible and `FALSE`
 otherwise.
+
+## Examples
+
+``` r
+is_irreducible(StochMat(rbind(c(0.8, 0.2), c(0.3, 0.7))))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
+#> [1] TRUE
+is_irreducible(StochMat(rbind(c(0.8, 0.2), c(0, 1))))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
+#> [1] FALSE
+```

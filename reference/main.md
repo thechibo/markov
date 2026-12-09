@@ -70,6 +70,8 @@ Markov chains*. arXiv preprint arXiv:2607.17161.
 ``` r
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0, 1), P)
+#> State names were missing from the vector. Assigned sequential names starting at 1.
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 main(x, time = 0:3, down = 2L)
 #> [1] 0.000 0.300 0.510 0.657
 vcov_main(x, time = 3L, down = 2L)

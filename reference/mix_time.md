@@ -52,6 +52,7 @@ Levin, D. A., and Peres, Y. (2017). *Markov Chains and Mixing Times*,
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 mix_time(P)
 #> [1] 2
 ```

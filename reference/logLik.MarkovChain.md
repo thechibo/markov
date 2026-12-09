@@ -75,6 +75,12 @@ the context for the first scored transition of a path. Entering a
 missing history during scoring is a zero-probability transition. All
 observed state labels must belong to the model.
 
+Models fitted with incomplete trajectories score successive observed
+endpoints using the transition probability over their full step gap. For
+these models, `start` counts supplied positions (including explicit `NA`
+values), and `nobs` counts scored observed endpoint pairs. Paths with
+fewer than two observations contribute zero.
+
 The information criteria use \\-2\ell + kd\\ for AIC and \\-2\ell +
 d\log(N)\\ for BIC, with log-likelihood \\\ell\\ and \\N\\ scored
 transitions. For an order-\\r\\ model on \\s\\ original states, the
@@ -136,6 +142,8 @@ BIC(mc1, mc2, paths = path)
 
 p <- 1e-18
 rare <- MarkovChain(c(1, 0), matrix(c(1 - p, p, 0.5, 0.5), 2, byrow = TRUE))
+#> State names were missing from the vector. Assigned sequential names starting at 1.
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 logLik(rare, paths = rep("1", 4))
 #> 'log Lik.' -3e-18 (df=2)
 3 * log1p(-p) # Reference for the three self-transitions

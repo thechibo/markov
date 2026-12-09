@@ -36,6 +36,7 @@ A data frame with character columns `from` and `to` and a numeric column
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0, 1), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 trans_edges(P)
 #>   from to prob
 #> 1    1  1  0.8

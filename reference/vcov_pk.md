@@ -90,6 +90,7 @@ the one-step asymptotic covariance matrix.
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 dim(vcov_pk(P, k = 2L))
 #> [1] 4 4
 identical(vcov_pk(P, k = 1L), vcov_p(P))

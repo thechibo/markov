@@ -9,7 +9,7 @@ finite, time-homogeneous Markov chain using boot::boot()."><meta property="og:im
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,8 @@ finite, time-homogeneous Markov chain using <code><a href="https://rdrr.io/pkg/b
 <span>  states <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  parallel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"no"</span>, <span class="st">"multicore"</span>, <span class="st">"snow"</span><span class="op">)</span>,</span>
 <span>  ncpus <span class="op">=</span> <span class="fl">1L</span>,</span>
-<span>  constraints <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  constraints <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -120,6 +121,17 @@ sequential execution. Use <code><a href="https://rdrr.io/r/base/Random.html" cla
 <dt id="arg-constraints">constraints<a class="anchor" aria-label="anchor" href="#arg-constraints"></a></dt>
 <dd><p>Optional named character matrix of transition constraints,
 as in <code><a href="fit.html">fit()</a></code>. The original fit and every replicate use the same matrix.</p></dd>
+
+
+<dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
+<dd><p>Optional variance override for <code>type = "normal"</code>. Supply a
+vector of variances, a covariance matrix, or a function called as
+<code>vcov(boot)</code>, where <code>boot</code> is the resampling result returned in the
+<code>boot</code> component. Use
+the order of <code>boot$t0</code> and the estimator's variance scale. Normal
+bootstrap intervals use the square root without dividing by the
+number of transitions or replicates. The default <code>NULL</code> uses the
+empirical bootstrap standard error.</p></dd>
 
 </dl></div>
     <div class="section level2">

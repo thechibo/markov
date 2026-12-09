@@ -33,6 +33,10 @@ Detailed documentation, along with reproducible examples, can be found
 in the package vignette
 [`vignette(topic = "markov", package = "markov")`](https://thechibo.github.io/markov/articles/markov.md).
 
+The `benchmarks/` directory in the [source
+repository](https://github.com/thechibo/markov) contains reproduction
+instructions and timing results for comparisons with other R packages.
+
 ## Team
 
 The `markov` package is developed and maintained by:

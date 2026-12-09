@@ -9,7 +9,7 @@ Markov chain."><meta property="og:image" content="https://thechibo.github.io/mar
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,6 +119,8 @@ Regenerative Analysis and Steady State Distributions for Markov Chains.
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Create a Markov Chain</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="MarkovChain.html">MarkovChain</a></span><span class="op">(</span>a <span class="op">=</span> <span class="va">a</span>, P <span class="op">=</span> <span class="va">P</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> State names were missing from the vector. Assigned sequential names starting at 1.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Find Stationary distribution</span></span></span>
 <span class="r-in"><span><span class="va">pi_vec</span> <span class="op">&lt;-</span> <span class="fu">stat</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>

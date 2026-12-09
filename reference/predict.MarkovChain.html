@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,7 +39,7 @@
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'MarkovChain'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">newdata</span>, time <span class="op">=</span> <span class="fl">1L</span>, <span class="va">...</span>, n <span class="op">=</span> <span class="cn">NULL</span>, level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">newdata</span>, time <span class="op">=</span> <span class="fl">1L</span>, <span class="va">...</span>, n <span class="op">=</span> <span class="cn">NULL</span>, level <span class="op">=</span> <span class="fl">0.95</span>, vcov <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -51,11 +51,14 @@
 
 
 <dt id="arg-newdata">newdata<a class="anchor" aria-label="anchor" href="#arg-newdata"></a></dt>
-<dd><p>A vector or factor of observed states in time order, or a
-nonempty list of such paths. Each path must have at least as many
+<dd><p>An indexed <code><a href="path.html">path()</a></code>, a univariate <code><a href="https://rdrr.io/r/stats/ts.html" class="external-link">stats::ts()</a></code> series,
+an aligned <code><a href="paths.html">paths()</a></code> collection, a vector or factor of observed states
+in time order, or a nonempty list of such paths. Indexed steps must be
+consecutive. Each path must have at least as many
 observations as the model's order. Only the final observations forming
-the starting history are used. They must be nonmissing states in the
-model and together must form a history present in the model.</p></dd>
+the starting history are used. They must be nonmissing, finite states in the
+model and together must form a history present in the model.
+Other single-trajectory classes can supply an <code><a href="path.html">as.path()</a></code> method.</p></dd>
 
 
 <dt id="arg-time">time<a class="anchor" aria-label="anchor" href="#arg-time"></a></dt>
@@ -76,6 +79,17 @@ interval, as in <code><a href="ci_state_prob.html">ci_state_prob()</a></code>.</
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
 <dd><p>Confidence level used when <code>n</code> is supplied.</p></dd>
 
+
+<dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
+<dd><p>Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \(\sqrt{n}\)
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+<code>n</code> before supplying it. The default <code>NULL</code> uses the package variance.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -92,6 +106,16 @@ When <code>n</code> is supplied, each forecast is a data frame as returned by
 model order, determine the starting history for <code><a href="state_prob.html">state_prob()</a></code>. The
 forecast uses this history as its initial condition. For higher orders,
 it sums the probabilities of all histories that end in each state.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="custom-covariance">Custom covariance<a class="anchor" aria-label="anchor" href="#custom-covariance"></a></h2>
+
+
+<p>When <code>n</code> is supplied, use the same <code>vcov</code> convention as <code><a href="ci_state_prob.html">ci_state_prob()</a></code>.
+A function is called as <code>vcov(object, time, initial, "state")</code>, with a
+named starting probability vector. For multiple paths, a function is
+evaluated for each distinct starting history. A supplied vector or matrix
+is reused for every path.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

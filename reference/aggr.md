@@ -73,6 +73,7 @@ Nostrand, Princeton, NJ. Section 6.3.
 P <- StochMat(matrix(c(0.2, 0.3, 0.5,
                        0.4, 0.1, 0.5,
                        0.1, 0.2, 0.7), 3, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 aggr(P, list(A = c("1", "2"), B = "3"))
 #> Stochastic Matrix
 #>   dim: 2 x 2 
@@ -83,6 +84,7 @@ aggr(P, list(A = c("1", "2"), B = "3"))
 # The probabilities of moving to group B are 0 from state 1 and p from state 2.
 p <- 1e-18
 rare <- StochMat(rbind(c(1 - p, p, 0), c(0, 1 - p, p), c(p, 0, 1 - p)))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 groups <- list(A = c("1", "2"), B = "3")
 aggr(rare, groups)
 #> Stochastic Matrix

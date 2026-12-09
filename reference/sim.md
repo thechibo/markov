@@ -70,6 +70,8 @@ with that seed.
 ``` r
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(a = c(0.5, 0.5), P = P)
+#> State names were missing from the vector. Assigned sequential names starting at 1.
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 set.seed(1)
 sim(m = 5, x = x)
 #> [1] 2 2 2 1 1

@@ -62,5 +62,6 @@ probability labels are offset from the arrows.
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 plot(P)
 ```

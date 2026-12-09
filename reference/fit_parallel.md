@@ -69,6 +69,8 @@ package installed.
 ``` r
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(1, 0), P)
+#> State names were missing from the vector. Assigned sequential names starting at 1.
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 set.seed(1)
 fit_parallel(x, mttf, k = 4, m = 200, up = 1, n_workers = 1)
 #> [1] 5.000000 5.619048 4.346154 4.360000

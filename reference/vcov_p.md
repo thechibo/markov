@@ -87,6 +87,7 @@ transition probabilities.
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 Sigma <- vcov_p(P)
 dim(Sigma) # Four transition probabilities in row-wise order
 #> [1] 4 4

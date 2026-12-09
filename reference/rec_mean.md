@@ -39,6 +39,7 @@ Probability*, 2nd revised edition. American Mathematical Society.
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 rec_mean(P)
 #>        1        2 
 #> 1.666667 2.500000 

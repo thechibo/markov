@@ -24,6 +24,117 @@ rel(P, time = 1:3, up = 1L, initial = c(1, 0))
 #> [1] 0.800 0.640 0.512
 ```
 
+## Fit independent paths
+
+Use [`path()`](https://thechibo.github.io/markov/reference/path.md) to
+store state labels with their observation steps. Leave `step` out to
+number the observations from one. A list can hold independent paths of
+unequal lengths. Transition counts never join separate paths.
+
+``` r
+
+paths <- list(first = path("a", "b", "a", step = 0:2),
+              second = path(c("b", "a")))
+#> No observation steps supplied. Numbered the path from step 1.
+trans_counts(paths)
+#>   a b
+#> a 0 1
+#> b 2 0
+fit(paths)
+#> Markov Chain
+#>   Order: 1 
+#>   Number of states: 2 
+#>   State names: a, b 
+#> 
+#>   Initial distribution (a):
+#>       a   b 
+#>     0.5 0.5 
+#> 
+#>   Transition matrix (P):
+#>       a b
+#>     a 0 1
+#>     b 1 0
+```
+
+When paths share all their observation steps,
+[`paths()`](https://thechibo.github.io/markov/reference/paths.md) checks
+alignment and lets you select rows or time columns. A univariate `ts`
+can be used directly or converted to a path to inspect its retained
+index.
+
+``` r
+
+panel <- paths(first = path("a", "b", "a"), second = path("b", "a", "b"))
+#> No observation steps supplied. Numbered the path from step 1.
+#> No observation steps supplied. Numbered the path from step 1.
+fit(panel)
+#> Markov Chain
+#>   Order: 1 
+#>   Number of states: 2 
+#>   State names: a, b 
+#> 
+#>   Initial distribution (a):
+#>       a   b 
+#>     0.5 0.5 
+#> 
+#>   Transition matrix (P):
+#>       a b
+#>     a 0 1
+#>     b 1 0
+panel[, 2:3]
+#>        2   3  
+#> first  "b" "a"
+#> second "a" "b"
+recorded <- stats::ts(c(1L, 2L, 1L), start = 2020, frequency = 4)
+as.path(recorded)$time
+#> [1] 2020.00 2020.25 2020.50
+fit(recorded)
+#> Markov Chain
+#>   Order: 1 
+#>   Number of states: 2 
+#>   State names: 1, 2 
+#> 
+#>   Initial distribution (a):
+#>     1 2 
+#>     1 0 
+#> 
+#>   Transition matrix (P):
+#>       1 2
+#>     1 0 1
+#>     2 1 0
+```
+
+## Fit paths with missing observations
+
+For an unrestricted first-order chain,
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md) detects
+missing observations and reports that it is using the observed-data
+likelihood. This assumes the observation mechanism can be ignored in
+likelihood inference. An explicit `NA` occupies its step on the original
+grid. An indexed path can also omit that step. In either form,
+observations two steps apart contribute an entry of the squared
+transition matrix to the likelihood. Each independent path is
+conditioned on its first observed state.
+
+``` r
+
+incomplete <- c("a", "a", NA, "b", "b", "a", "b")
+missing_fit <- fit(incomplete)
+#> Missing observations detected. Using the observed-data likelihood.
+missing_fit$P
+#> Stochastic Matrix
+#>   dim: 2 x 2 
+#>             a         b
+#>   a 0.4119458 0.5880542
+#>   b 0.3847704 0.6152296
+logLik(missing_fit, paths = incomplete)
+#> 'log Lik.' -3.362791 (df=2)
+
+skipped <- path(incomplete[-3L], step = c(1:2, 4:7))
+logLik(missing_fit, paths = skipped)
+#> 'log Lik.' -3.362791 (df=2)
+```
+
 ## Forecast future states
 
 Fit the chain on the initial segment of the sequence, then pass the
@@ -168,6 +279,32 @@ predict(model, newdata = "a", time = c(1L, 3L), n = n)
 #> 2    1     b 0.6666667 0.06124368 0.5466313 0.7867021
 #> 3    3     a 0.4802047 0.03650080 0.4086644 0.5517450
 #> 4    3     b 0.5197953 0.03650080 0.4482550 0.5913356
+```
+
+To use a different variance estimator, supply it as `vcov`. For example,
+the Sadek-Limnios calculation can supply the variance for each
+reliability horizon. The callback receives the full time vector. Its
+results are on the asymptotic scale, so the interval divides by the
+transition count when forming the estimated sampling variance. You can
+also pass a covariance matrix in output-row order, as shown for
+[`ci_p()`](https://thechibo.github.io/markov/reference/ci_p.md).
+
+``` r
+
+sadek_limnios <- function(x, time, up) {
+  vapply(time, function(t) vcov_rel_sl(x, t, up), numeric(1))
+}
+ci_rel(model, time = 1:3, up = "a", n = n, vcov = sadek_limnios)
+#>     estimate  std.error        lower      upper
+#> 1 0.33333333 0.06124368  0.213297931 0.45336874
+#> 2 0.11111111 0.04082912  0.031087509 0.19113471
+#> 3 0.03703704 0.02041456 -0.002974764 0.07704884
+ci_p(model, n = n, vcov = vcov_p(model))
+#>   from to  estimate  std.error     lower     upper
+#> 1    a  a 0.3333333 0.06124368 0.2132979 0.4533687
+#> 2    a  b 0.6666667 0.06124368 0.5466313 0.7867021
+#> 3    b  a 0.6610169 0.06123712 0.5409944 0.7810395
+#> 4    b  b 0.3389831 0.06123712 0.2189605 0.4590056
 ```
 
 For a constrained model, pass the same constraint matrix to

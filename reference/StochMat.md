@@ -84,6 +84,7 @@ checks validity.
 
 ``` r
 StochMat(diag(3))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 #> Stochastic Matrix
 #>   dim: 3 x 3 
 #>     1 2 3
@@ -91,6 +92,7 @@ StochMat(diag(3))
 #>   2 0 1 0
 #>   3 0 0 1
 StochMat(matrix(c(0.2,0.8, 0.7,0.3), ncol = 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 #> Stochastic Matrix
 #>   dim: 2 x 2 
 #>       1   2
@@ -98,6 +100,7 @@ StochMat(matrix(c(0.2,0.8, 0.7,0.3), ncol = 2, byrow = TRUE))
 #>   2 0.7 0.3
 
 m <- StochMat(diag(2))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 is.StochMat(m)
 #> [1] TRUE
 ```

@@ -78,6 +78,7 @@ differential and covariance.
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 Sigma <- vcov_stat(P)
 dim(Sigma) # One stationary probability per state
 #> [1] 2 2

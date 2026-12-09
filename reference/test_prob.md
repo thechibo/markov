@@ -13,11 +13,17 @@ test_prob(x, ij = NULL, p0)
 
 - x:
 
-  An atomic vector or factor of states in time order, or an atomic
-  matrix with one independent trajectory per row and common observation
-  times in columns. Vectors and matrix rows require at least two
-  observations. With a matrix null, `x` can also be a list of
-  independent paths of different lengths, as in
+  An indexed
+  [`path()`](https://thechibo.github.io/markov/reference/path.md), an
+  aligned
+  [`paths()`](https://thechibo.github.io/markov/reference/paths.md)
+  collection, a univariate
+  [`stats::ts()`](https://rdrr.io/r/stats/ts.html) series, an atomic
+  vector or factor of states in time order, or an atomic matrix with one
+  independent trajectory per row and common observation times in
+  columns. Vectors and matrix rows require at least two observations.
+  With a matrix null, `x` can also be a list of independent paths of
+  different lengths, as in
   [`fit()`](https://thechibo.github.io/markov/reference/fit.md). Missing
   state observations are excluded from the accepted input formats.
 

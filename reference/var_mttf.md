@@ -73,3 +73,16 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 ## See also
 
 [`mttf()`](https://thechibo.github.io/markov/reference/mttf.md)
+
+## Examples
+
+``` r
+P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
+x <- MarkovChain(c(1, 0), P)
+#> State names were missing from the vector. Assigned sequential names starting at 1.
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
+mttf(x, up = 1)
+#> [1] 5
+var_mttf(x, up = 1)
+#> [1] 166.6667
+```

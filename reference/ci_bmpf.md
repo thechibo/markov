@@ -8,7 +8,7 @@ and
 ## Usage
 
 ``` r
-ci_bmpf(x, time, up, n, level = 0.95)
+ci_bmpf(x, time, up, n, level = 0.95, vcov = NULL)
 ```
 
 ## Arguments
@@ -42,6 +42,17 @@ ci_bmpf(x, time, up, n, level = 0.95)
   A single finite numeric confidence level strictly between zero and
   one. Defaults to `0.95`; missing values are not allowed.
 
+- vcov:
+
+  Optional variance override. Supply one finite nonnegative variance per
+  output row, a finite symmetric covariance matrix in the same row and
+  column order, or a function that returns either form. A single
+  variance is accepted for a single result. Pointwise intervals use only
+  the diagonal of a matrix. Entries are matched by position, including
+  repeated horizons. Supply variances on the \\\sqrt{n}\\ asymptotic
+  scale. For a finite-sample covariance estimate, multiply by `n` before
+  supplying it. The default `NULL` uses the package variance.
+
 ## Value
 
 A data frame with numeric columns `estimate`, `std.error`, `lower`, and
@@ -54,18 +65,22 @@ and duplicates.
 The asymptotic normality result is Theorem 7 of Sadek and Limnios
 (2002). The domain restrictions of
 [`vcov_bmpf()`](https://thechibo.github.io/markov/reference/vcov_bmpf.md)
-apply.
+apply when `vcov = NULL`.
+
+## Custom covariance
+
+A function is called as `vcov(x, time, up)` with the full time vector.
 
 ## Normal approximation
 
 The interval uses the first-order normal approximation for a scalar
 plug-in estimator described in Remark 3 of Gavrilopoulos, Trevezas, and
 Votsi (2026). Supply a chain whose transition matrix is the plug-in
-maximum likelihood estimate from the observed trajectory. The chain must
-be irreducible. The initial distribution is treated as fixed, so its
-estimation uncertainty is not included. The variance function returns
-the variance in the \\\sqrt{n}\\ limit, giving the interval
-\$\$\widehat{\theta} \mathbin{\pm}
+maximum likelihood estimate from the observed trajectory. The package
+variance requires an irreducible chain. The initial distribution is
+treated as fixed, so its estimation uncertainty is not included. The
+variance function returns the variance in the \\\sqrt{n}\\ limit, giving
+the interval \$\$\widehat{\theta} \mathbin{\pm}
 z\_{(1+\mathrm{level})/2}\sqrt{\widehat{\sigma}^2/n}.\$\$ Bounds are not
 clipped to the parameter space. Intervals at multiple times are
 pointwise, not a simultaneous confidence band. Nominal asymptotic
@@ -99,6 +114,8 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 ``` r
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
+#> State names were missing from the vector. Assigned sequential names starting at 1.
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 ci_bmpf(x, time = 1:3, up = 1L, n = 1000)
 #>   estimate  std.error     lower     upper
 #> 1      0.2 0.01632993 0.1679939 0.2320061

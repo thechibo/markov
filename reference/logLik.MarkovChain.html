@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -104,6 +104,11 @@ minus infinity. A history missing from the model is an error if it
 supplies the context for the first scored transition of a path.
 Entering a missing history during scoring is a zero-probability
 transition. All observed state labels must belong to the model.</p>
+<p>Models fitted with incomplete trajectories score successive observed
+endpoints using the transition probability over their
+full step gap. For these models, <code>start</code> counts supplied positions (including
+explicit <code>NA</code> values), and <code>nobs</code> counts scored observed endpoint pairs.
+Paths with fewer than two observations contribute zero.</p>
 <p>The information criteria use \(-2\ell + kd\) for AIC and
 \(-2\ell + d\log(N)\) for BIC, with log-likelihood \(\ell\) and
 \(N\) scored transitions. For an order-\(r\) model on \(s\)
@@ -164,6 +169,8 @@ chain. <em>Technometrics</em>, 23(3), 243–249.
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fl">1e-18</span></span></span>
 <span class="r-in"><span><span class="va">rare</span> <span class="op">&lt;-</span> <span class="fu"><a href="MarkovChain.html">MarkovChain</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p</span>, <span class="va">p</span>, <span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> State names were missing from the vector. Assigned sequential names starting at 1.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">rare</span>, paths <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"1"</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 'log Lik.' -3e-18 (df=2)</span>
 <span class="r-in"><span><span class="fl">3</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log1p</a></span><span class="op">(</span><span class="op">-</span><span class="va">p</span><span class="op">)</span> <span class="co"># Reference for the three self-transitions</span></span></span>

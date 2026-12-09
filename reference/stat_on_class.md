@@ -47,6 +47,7 @@ P <- StochMat(matrix(c(0.8, 0.2, 0,
                        0.3, 0.7, 0,
                          0,   0, 1),
                      nrow = 3, byrow = TRUE))
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 
 stat_on_class(P, c(1L, 2L))
 #> Stochastic Vector

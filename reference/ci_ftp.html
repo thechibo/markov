@@ -9,7 +9,7 @@ and vcov_ftp()."><meta property="og:image" content="https://thechibo.github.io/m
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@ and <code><a href="vcov_ftp.html">vcov_ftp()</a></code>.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ci_ftp</span><span class="op">(</span><span class="va">x</span>, <span class="va">time</span>, <span class="va">up</span>, <span class="va">n</span>, level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ci_ftp</span><span class="op">(</span><span class="va">x</span>, <span class="va">time</span>, <span class="va">up</span>, <span class="va">n</span>, level <span class="op">=</span> <span class="fl">0.95</span>, vcov <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -76,6 +76,17 @@ Missing values are not allowed.</p></dd>
 <dd><p>A single finite numeric confidence level strictly between
 zero and one. Defaults to <code>0.95</code>; missing values are not allowed.</p></dd>
 
+
+<dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
+<dd><p>Optional variance override. Supply one finite nonnegative
+variance per output row, a finite symmetric covariance matrix in the
+same row and column order, or a function that returns either form.
+A single variance is accepted for a single result. Pointwise intervals
+use only the diagonal of a matrix. Entries are matched by position,
+including repeated horizons. Supply variances on the \(\sqrt{n}\)
+asymptotic scale. For a finite-sample covariance estimate, multiply by
+<code>n</code> before supplying it. The default <code>NULL</code> uses the package variance.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -87,7 +98,13 @@ There is one row per requested time, preserving order and duplicates.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The asymptotic normality result is Proposition 10 of Gavrilopoulos, Trevezas, and Votsi (2026).
-The domain restrictions of <code><a href="vcov_ftp.html">vcov_ftp()</a></code> apply.</p>
+The domain restrictions of <code><a href="vcov_ftp.html">vcov_ftp()</a></code> apply when <code>vcov = NULL</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="custom-covariance">Custom covariance<a class="anchor" aria-label="anchor" href="#custom-covariance"></a></h2>
+
+
+<p>A function is called as <code>vcov(x, time, up)</code> with the full time vector.</p>
     </div>
     <div class="section level2">
     <h2 id="normal-approximation">Normal approximation<a class="anchor" aria-label="anchor" href="#normal-approximation"></a></h2>
@@ -97,7 +114,8 @@ The domain restrictions of <code><a href="vcov_ftp.html">vcov_ftp()</a></code> a
 plug-in estimator described in Remark 3 of Gavrilopoulos, Trevezas,
 and Votsi (2026).
 Supply a chain whose transition matrix is the plug-in maximum likelihood
-estimate from the observed trajectory. The chain must be irreducible.
+estimate from the observed trajectory. The package variance requires an
+irreducible chain.
 The initial distribution is treated as fixed, so its estimation uncertainty
 is not included. The variance function returns the variance in the
 \(\sqrt{n}\) limit, giving the interval
@@ -126,6 +144,8 @@ arXiv preprint arXiv:2607.17161v2. <a href="https://arxiv.org/abs/2607.17161v2" 
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">P</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>, <span class="fl">0.7</span><span class="op">)</span>, <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="MarkovChain.html">MarkovChain</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.6</span><span class="op">)</span>, <span class="va">P</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> State names were missing from the vector. Assigned sequential names starting at 1.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.</span>
 <span class="r-in"><span><span class="fu">ci_ftp</span><span class="op">(</span><span class="va">x</span>, time <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, up <span class="op">=</span> <span class="fl">1L</span>, n <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   estimate   std.error      lower      upper</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1   0.0800 0.006531973 0.06719757 0.09280243</span>
