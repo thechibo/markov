@@ -168,11 +168,14 @@ validate_StochMat <- function(x, tol = 1e-12) {
     stop("Input must be a numeric matrix.", call. = FALSE)
   }
   plain <- is.double(x) && identical(class(x), c("StochMat", "matrix"))
-  if (plain) {
-    limits <- range(x)
-    invalid <- !all(is.finite(limits))
-  } else {
-    invalid <- anyNA(x) || any(!is.finite(x))
+  invalid <- anyNA(x)
+  if (!invalid) {
+    if (plain) {
+      limits <- range(x)
+      invalid <- !all(is.finite(limits))
+    } else {
+      invalid <- any(!is.finite(x))
+    }
   }
   if (invalid) {
     stop("All stochastic matrix entries must be finite and non-missing.", call. = FALSE)

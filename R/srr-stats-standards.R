@@ -14,8 +14,9 @@
 #'   incompatible classes. Tests cover equivalent representations and errors.
 #' @srrstatsTODO {G2.9} Audit discarded attributes and added labels. Some
 #'   labels are assigned automatically without a diagnostic.
-#' @srrstatsTODO {G2.15} Check all numerical summaries for missing values
-#'   before calling base statistics.
+#' @srrstats {G2.15} Stochastic matrix validation checks for missing values
+#'   before computing the range. Aggregation summarizes validated row
+#'   probabilities, and bootstrap summaries filter nonfinite replicates.
 #' @srrstatsTODO {G3.0} Audit R and C comparisons, distinguishing exact
 #'   discrete state identity from floating-point calculations.
 #' @srrstats {G3.1} Confidence interval functions accept user-supplied
@@ -30,8 +31,9 @@
 #' @srrstats {G5.2b} Tests trigger R diagnostic sites and compare conditions
 #'   with expected messages. test-06_diagnostics.R also checks returned fits
 #'   after warnings and exercises defensive native input checks.
-#' @srrstatsTODO {G5.3} Reliability, forecast and stationary interval tests
-#'   check finiteness. Extend that audit to remaining applicable return values.
+#' @srrstats {G5.3} Tests check finite results for fitted chains, numerical
+#'   and graph operations, reliability, forecasts, inference and bootstrap
+#'   summaries on inputs for which the results are expected to be finite.
 #' @srrstatsTODO {TS1.0} The indexed path and paths interfaces use as.path()
 #'   for single-trajectory coercion, including from univariate ts. Default
 #'   coercion interprets unindexed observations as consecutive. Seek

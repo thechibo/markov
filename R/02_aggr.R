@@ -53,6 +53,7 @@ aggr <- function(x, groups, force = FALSE, tol = sqrt(.Machine$double.eps)) {
   }
   validate_aggr_groups(groups, rownames(P))
   validate_mc_tolerance(tol)
+  # Each block total is a sum of nonnegative entries of a validated stochastic row.
   totals <- block_totals(P, groups)
   lumpable <- equal_group_rows(totals, groups, tol)
   if (!lumpable && !force) {
