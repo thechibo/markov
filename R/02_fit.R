@@ -80,6 +80,21 @@
 #'
 #' The row-normalized transition matrix is validated by [StochMat()].
 #'
+#' @section Unindexed and indexed trajectories:
+#' Like [stats::arima()], which uses [stats::as.ts()] to interpret an
+#' unindexed vector as a regular series, `fit()` assigns an index during
+#' preprocessing. A vector represents a single path at consecutive steps
+#' starting at one. For a matrix, each row is an independent path and the
+#' column positions give its steps. A list can hold independent paths of
+#' different lengths. Transition counts and likelihood contributions are
+#' computed separately within each path.
+#'
+#' An indexed [path()] keeps its supplied steps, and a univariate
+#' [stats::ts()] keeps its observation times and frequency through [as.path()].
+#' Each sampling interval for a `ts` is one model step. Use an explicit index
+#' when observations are separated by gaps, or keep those steps as `NA`
+#' placeholders in an unindexed input.
+#'
 #' @section Missing observations:
 #' When observations are missing, `fit()` reports that it is using the
 #' observed-data likelihood. This requires an unrestricted first-order chain
@@ -143,6 +158,9 @@
 #'   sensitive.
 #' @srrstats {G2.5} The fit help explains how ordered and unordered factors
 #'   affect state ordering.
+#' @srrstats {TS1.0} The indexed trajectory interface retains supplied time
+#'   information. The help documents internal coercion of vectors and matrix
+#'   rows to consecutive steps, following the interface precedent of arima().
 #' @srrstats {TS1.1} The fit help documents supported trajectory
 #'   representations and gives examples with path lists and state codes from
 #'   a regular ts series. The indexed path example preserves integer steps.
@@ -161,7 +179,9 @@
 #'
 #' @inherit MarkovChain examples
 #' @examples
-#' indexed <- path("a", "a", "b", "b", "a", step = 0:4)
+#' observed <- c("a", "a", "b", "b", "a")
+#' fit(observed)
+#' indexed <- path(observed, step = 0:4)
 #' fit(indexed)
 #'
 #' paths <- list(c("a", "b", "a", "b"), c("b", "a", "b"))

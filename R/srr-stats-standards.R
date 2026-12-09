@@ -38,13 +38,6 @@
 #' @srrstats {G5.3} Tests check finite results for fitted chains, numerical
 #'   and graph operations, reliability, forecasts, inference and bootstrap
 #'   summaries on inputs for which the results are expected to be finite.
-#' @srrstatsTODO {TS1.0} The indexed path and paths interfaces use as.path()
-#'   for single-trajectory coercion, including from univariate ts. Default
-#'   coercion interprets unindexed observations as consecutive. Seek
-#'   editorial agreement on retaining this compatibility interface.
-#' @srrstatsTODO {TS5.6} plot_fit() draws pointwise confidence limits for
-#'   fitted probabilities when the training transition count is supplied.
-#'   Default forecast distribution limits remain open.
 #' @noRd
 NULL
 

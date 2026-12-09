@@ -13,7 +13,8 @@ plot_fit(
   ...,
   n = NULL,
   level = 0.95,
-  vcov = NULL
+  vcov = NULL,
+  predictive = TRUE
 )
 }
 \arguments{
@@ -33,7 +34,8 @@ starting state or history must be present in the model.}
 a single positive integer to show pointwise confidence intervals.
 The default \code{NULL} omits intervals.}
 
-\item{level}{Confidence level strictly between zero and one when \code{n} is supplied.}
+\item{level}{Coverage level strictly between zero and one for the
+predictive limits and any confidence intervals. Defaults to \code{0.95}.}
 
 \item{vcov}{Optional variance override. Supply one finite nonnegative
 variance per output row, a finite symmetric covariance matrix in the
@@ -43,11 +45,16 @@ use only the diagonal of a matrix. Entries are matched by position,
 including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
 asymptotic scale. For a finite-sample covariance estimate, multiply by
 \code{n} before supplying it. The default \code{NULL} uses the package variance.}
+
+\item{predictive}{A single logical value. The default \code{TRUE} draws
+pointwise predictive limits for the observed proportions.}
 }
 \value{
 Invisibly returns a list with \code{time} (step numbers), \code{observed}
 and \code{fitted} (time-by-original-state matrices with columns in
 \code{\link[=get_state_names]{get_state_names()}} order), and \code{n} (path counts per step).
+With \code{predictive = TRUE}, \code{predictive} contains \code{lower} and \code{upper}
+matrices in the same layout as \code{fitted}.
 When requested, \code{interval} contains \code{std.error}, \code{lower}, and \code{upper}
 matrices in the same layout as \code{fitted}.
 }
@@ -65,7 +72,17 @@ original state sum the probabilities of histories ending in that
 state, as in \code{\link[=state_prob]{state_prob()}}. The comparison uses a common transition
 matrix. A \code{StochMat} with higher-order metadata uses the same rules.
 
-Intervals use the normal approximation in \code{\link[=ci_state_prob]{ci_state_prob()}}. At each
+The default predictive limits hold the fitted transition matrix, the
+starting histories and the observed follow-up lengths fixed. For each
+step and state, the predicted number of paths occupying that state is
+a sum of independent Bernoulli variables with path-specific probabilities.
+The limits are the lower and upper quantiles of that count divided by
+the number of paths observed at that step. They are pointwise across
+states and steps, and they stay in the interval \eqn{[0,1]}.
+A small number of paths can give wide or discrete limits.
+
+When \code{n} is supplied, additional confidence intervals for fitted
+probabilities use the normal approximation in \code{\link[=ci_state_prob]{ci_state_prob()}}. At each
 step, the empirical distribution of starting states or histories among
 paths still observed is treated as fixed. The calculation propagates
 uncertainty in the shared transition matrix, including covariance between
@@ -92,6 +109,11 @@ plot_fit(fit(training), paths, n = length(training) - 1L)
 paths <- list(rep(c("a", "a", "b", "b"), 3),
               rep(c("b", "b", "a", "a"), 2))
 plot_fit(fit(paths, order = 2), paths)
+}
+\references{
+Hong, Y. (2013). On computing the distribution function for the Poisson
+binomial distribution. \emph{Computational Statistics & Data Analysis},
+59, 41--51. \doi{10.1016/j.csda.2012.10.006}.
 }
 \seealso{
 \code{\link[=fit]{fit()}}, \code{\link[=state_prob]{state_prob()}}, \code{\link[=ci_state_prob]{ci_state_prob()}}

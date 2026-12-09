@@ -95,6 +95,8 @@ test_that("higher-order fit plots validate starts and allow later unseen histori
   expect_equal(comparison$observed[, "c"], c("0" = 0, "1" = 1))
   expect_equal(comparison$fitted[, "c"], c("0" = 0, "1" = 0))
   expect_equal(comparison$fitted[, "b"], c("0" = 0, "1" = 1))
+  expect_identical(comparison$predictive$lower, comparison$fitted)
+  expect_identical(comparison$predictive$upper, comparison$fitted)
   expect_equal(plot_fit(chain, c("c", "a", "a"))$time, 0L)
   expect_error(plot_fit(chain, list(c("c", "a", "a"), "b")), "Too short: 2")
   expect_error(plot_fit(chain, c("a", "a", "c")), "Starting histories absent.*a-a-c")
@@ -121,4 +123,68 @@ test_that("plot interval diagnostics identify invalid inference inputs", {
 })
 test_that("transition graph requires a scalar label flag", {
   expect_error(plot(StochMat(diag(2)), labels = NA), "labels.*TRUE or FALSE")
+})
+
+test_that("default predictive limits use the active independent paths", {
+  output <- tempfile(fileext = ".pdf")
+  grDevices::pdf(output)
+  on.exit({
+    grDevices::dev.off()
+    unlink(output)
+  })
+
+  labels <- c("a", "b")
+  P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE,
+                       dimnames = list(labels, labels)))
+  paths <- list(c("a", "b", "a"), c("a", "a"), c("b", "b", "b"))
+  level <- 0.7
+  fit <- plot_fit(P, paths, level = level)
+  expect_null(fit$interval)
+  expect_identical(dimnames(fit$predictive$lower), dimnames(fit$fitted))
+  expect_equal(fit$predictive$lower[1L, ], fit$observed[1L, ])
+  expect_equal(fit$predictive$upper[1L, ], fit$observed[1L, ])
+  expect_identical(fit$n, c(3L, 3L, 2L))
+
+  # Enumerate every state assignment independently at steps one and two.
+  alpha <- (1 - level) / 2
+  for (t in 1:2) {
+    starting <- if (t == 1L) c("a", "a", "b") else c("a", "b")
+    powers <- if (t == 1L) P else P %*% P
+    for (state in labels) {
+      p <- powers[starting, state]
+      outcomes <- as.matrix(expand.grid(rep(list(0:1), length(p))))
+      weight <- apply(outcomes, 1L, function(z) prod(ifelse(z == 1L, p, 1 - p)))
+      counts <- rowSums(outcomes)
+      possible <- 0:length(p)
+      cdf <- vapply(possible, function(k) sum(weight[counts <= k]), numeric(1))
+      expected <- vapply(c(alpha, 1 - alpha), function(q) possible[which(cdf >= q)[1L]],
+                         numeric(1)) / length(p)
+      expect_equal(fit$predictive$lower[t + 1L, state], expected[1L])
+      expect_equal(fit$predictive$upper[t + 1L, state], expected[2L])
+    }
+  }
+
+  both <- plot_fit(P, paths, n = 100L, level = level)
+  expect_identical(both$predictive, fit$predictive)
+  expect_identical(dim(both$interval$upper), dim(fit$fitted))
+  disabled <- plot_fit(P, paths, predictive = FALSE)
+  expect_null(disabled$predictive)
+  expect_identical(disabled$fitted, fit$fitted)
+  expect_error(plot_fit(P, paths, predictive = NA), "predictive.*TRUE or FALSE")
+  expect_error(plot_fit(P, paths, level = 1), "level")
+})
+
+test_that("predictive quantiles cover deterministic, binomial and large pooled cases", {
+  alpha <- 0.025
+  expect_identical(occupancy_predictive_limits(c(1, 0), c(3L, 1L), alpha), rep(0.75, 2))
+  expect_equal(occupancy_predictive_limits(c(1, 0.25), c(3L, 10L), alpha),
+               (3 + qbinom(c(alpha, 1 - alpha), 10L, 0.25)) / 13)
+
+  # Two independent groups with equal success probabilities pool to a binomial.
+  expected <- qbinom(c(alpha, 1 - alpha), 180L, 0.25) / 180
+  expect_equal(occupancy_predictive_limits(c(0.25, 0.25), c(100L, 80L), alpha),
+               expected)
+  alpha <- 1e-10
+  expect_equal(occupancy_predictive_limits(c(0.25, 0.25), c(100L, 80L), alpha),
+               qbinom(c(alpha, 1 - alpha), 180L, 0.25) / 180)
 })

@@ -90,6 +90,23 @@ no observed departures causes an error identifying that history.
 
 The row-normalized transition matrix is validated by \code{\link[=StochMat]{StochMat()}}.
 }
+\section{Unindexed and indexed trajectories}{
+
+Like \code{\link[stats:arima]{stats::arima()}}, which uses \code{\link[stats:as.ts]{stats::as.ts()}} to interpret an
+unindexed vector as a regular series, \code{fit()} assigns an index during
+preprocessing. A vector represents a single path at consecutive steps
+starting at one. For a matrix, each row is an independent path and the
+column positions give its steps. A list can hold independent paths of
+different lengths. Transition counts and likelihood contributions are
+computed separately within each path.
+
+An indexed \code{\link[=path]{path()}} keeps its supplied steps, and a univariate
+\code{\link[stats:ts]{stats::ts()}} keeps its observation times and frequency through \code{\link[=as.path]{as.path()}}.
+Each sampling interval for a \code{ts} is one model step. Use an explicit index
+when observations are separated by gaps, or keep those steps as \code{NA}
+placeholders in an unindexed input.
+}
+
 \section{Missing observations}{
 
 When observations are missing, \code{fit()} reports that it is using the
@@ -142,7 +159,9 @@ methods are for unrestricted fits.
 }
 
 \examples{
-indexed <- path("a", "a", "b", "b", "a", step = 0:4)
+observed <- c("a", "a", "b", "b", "a")
+fit(observed)
+indexed <- path(observed, step = 0:4)
 fit(indexed)
 
 paths <- list(c("a", "b", "a", "b"), c("b", "a", "b"))

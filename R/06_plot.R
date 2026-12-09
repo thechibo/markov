@@ -153,7 +153,10 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
 #' @param n Number of transitions used to fit the transition matrix. Supply
 #'   a single positive integer to show pointwise confidence intervals.
 #'   The default `NULL` omits intervals.
-#' @param level Confidence level strictly between zero and one when `n` is supplied.
+#' @param level Coverage level strictly between zero and one for the
+#'   predictive limits and any confidence intervals. Defaults to `0.95`.
+#' @param predictive A single logical value. The default `TRUE` draws
+#'   pointwise predictive limits for the observed proportions.
 #' @inheritParams ci_p
 #' @section Custom covariance:
 #' When `n` is supplied, use the same variance scale as [ci_state_prob()].
@@ -170,7 +173,17 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
 #'   state, as in [state_prob()]. The comparison uses a common transition
 #'   matrix. A `StochMat` with higher-order metadata uses the same rules.
 #'
-#'   Intervals use the normal approximation in [ci_state_prob()]. At each
+#'   The default predictive limits hold the fitted transition matrix, the
+#'   starting histories and the observed follow-up lengths fixed. For each
+#'   step and state, the predicted number of paths occupying that state is
+#'   a sum of independent Bernoulli variables with path-specific probabilities.
+#'   The limits are the lower and upper quantiles of that count divided by
+#'   the number of paths observed at that step. They are pointwise across
+#'   states and steps, and they stay in the interval \eqn{[0,1]}.
+#'   A small number of paths can give wide or discrete limits.
+#'
+#'   When `n` is supplied, additional confidence intervals for fitted
+#'   probabilities use the normal approximation in [ci_state_prob()]. At each
 #'   step, the empirical distribution of starting states or histories among
 #'   paths still observed is treated as fixed. The calculation propagates
 #'   uncertainty in the shared transition matrix, including covariance between
@@ -181,6 +194,8 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
 #' @return Invisibly returns a list with `time` (step numbers), `observed`
 #'   and `fitted` (time-by-original-state matrices with columns in
 #'   [get_state_names()] order), and `n` (path counts per step).
+#'   With `predictive = TRUE`, `predictive` contains `lower` and `upper`
+#'   matrices in the same layout as `fitted`.
 #'   When requested, `interval` contains `std.error`, `lower`, and `upper`
 #'   matrices in the same layout as `fitted`.
 #' @examples
@@ -193,12 +208,19 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
 #' paths <- list(rep(c("a", "a", "b", "b"), 3),
 #'               rep(c("b", "b", "a", "a"), 2))
 #' plot_fit(fit(paths, order = 2), paths)
+#' @references
+#' Hong, Y. (2013). On computing the distribution function for the Poisson
+#' binomial distribution. \emph{Computational Statistics & Data Analysis},
+#' 59, 41--51. \doi{10.1016/j.csda.2012.10.006}.
 #' @srrstats {TS5.1} plot_fit() labels its horizontal axis Step and documents
 #'   the position of time zero.
 #' @srrstats {TS5.2} Observed and fitted occupancy are plotted against step on
 #'   the horizontal axis.
 #' @srrstats {TS5.3} The step-number axis uses one observation interval as its
 #'   unit.
+#' @srrstats {TS5.6} The default plot shows pointwise predictive limits for
+#'   observed state proportions conditional on the fitted transition matrix,
+#'   initial histories and follow-up lengths.
 #' @srrstats {TS5.7} The occupancy diagnostic displays observed proportions and
 #'   fitted probabilities together by default.
 #' @srrstats {TS5.8} The default occupancy diagnostic distinguishes both series
@@ -207,8 +229,12 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
 #' @export
 plot_fit <- function(x, paths, main = "Observed and fitted occupancy",
                      xlab = "Step", ylab = "State probability", ..., n = NULL,
-                     level = 0.95, vcov = NULL) {
-  if (!is.null(n)) validate_ci_parameters(n, level)
+                     level = 0.95, vcov = NULL, predictive = TRUE) {
+  if (!is.logical(predictive) || length(predictive) != 1L ||
+      !is.null(dim(predictive)) || is.na(predictive)) {
+    stop("`predictive` must be TRUE or FALSE for an occupancy plot.", call. = FALSE)
+  }
+  if (!is.null(n) || predictive) validate_ci_parameters(if (is.null(n)) 1L else n, level)
   if (is.null(n) && !is.null(vcov)) {
     stop("Supply `n` to use `vcov` in occupancy plot intervals.", call. = FALSE)
   }
@@ -218,7 +244,7 @@ plot_fit <- function(x, paths, main = "Observed and fitted occupancy",
   }
   P <- mc_matrix(x)
   encoded <- observed_paths(paths, get_state_names(P))
-  comparison <- occupancy_comparison(P, encoded, n, level, vcov)
+  comparison <- occupancy_comparison(P, encoded, n, level, vcov, predictive)
   states <- colnames(comparison$observed)
   nstates <- length(states)
   colors <- grDevices::hcl.colors(nstates, "Dark 3")
@@ -227,16 +253,26 @@ plot_fit <- function(x, paths, main = "Observed and fitted occupancy",
   legend <- c("Observed", "Fitted")
   legend_lines <- c(1L, 2L)
   legend_symbols <- c(16L, 1L)
+  series_lines <- legend_lines
+  if (predictive) {
+    series <- cbind(series, comparison$predictive$lower, comparison$predictive$upper)
+    types <- c(types, "l", "l")
+    legend <- c(legend, "Predictive limits")
+    legend_lines <- c(legend_lines, 3L)
+    legend_symbols <- c(legend_symbols, NA_integer_)
+    series_lines <- c(series_lines, 3L, 3L)
+  }
   if (!is.null(comparison$interval)) {
     series <- cbind(series, comparison$interval$lower, comparison$interval$upper)
     types <- c(types, "l", "l")
     legend <- c(legend, "Pointwise CI")
-    legend_lines <- c(legend_lines, 3L)
+    legend_lines <- c(legend_lines, 4L)
     legend_symbols <- c(legend_symbols, NA_integer_)
+    series_lines <- c(series_lines, 4L, 4L)
   }
   graphics::matplot(comparison$time, series,
                     type = rep(types, each = nstates), col = colors,
-                    lty = rep(c(1L, 2L, 3L, 3L)[seq_along(types)], each = nstates),
+                    lty = rep(series_lines, each = nstates),
                     pch = rep(c(16L, 1L), each = nstates),
                     main = main, xlab = xlab, ylab = ylab, ...)
   graphics::legend("topright", legend = states, col = colors, lty = 1,
@@ -248,7 +284,7 @@ plot_fit <- function(x, paths, main = "Observed and fitted occupancy",
 
 #' Compute observed and model-averaged occupancy along independent paths.
 #' @noRd
-occupancy_comparison <- function(P, paths, n_transitions, level, vcov = NULL) {
+occupancy_comparison <- function(P, paths, n_transitions, level, vcov, predictive) {
   widths <- paths$widths
   ids <- paths$ids
   states <- paths$states
@@ -285,6 +321,10 @@ occupancy_comparison <- function(P, paths, n_transitions, level, vcov = NULL) {
   active <- colSums(ending)
   conditional <- outer(origins, seq_len(nrow(P)), "==") * 1
   fitted <- matrix(0, horizon, nstates, dimnames = dimnames(observed))
+  if (predictive) {
+    lower <- upper <- fitted
+    alpha <- (1 - level) / 2
+  }
   compute_variance <- !is.null(n_transitions) && is.null(vcov)
   if (compute_variance) {
     variance <- fitted
@@ -300,6 +340,22 @@ occupancy_comparison <- function(P, paths, n_transitions, level, vcov = NULL) {
     } else {
       fitted[step, columns] <- rowsum(probabilities, group)[, 1L]
     }
+    if (predictive) {
+      if (step == 1L) {
+        lower[step, ] <- upper[step, ] <- fitted[step, ]
+      } else {
+        by_origin <- conditional
+        if (!is.null(group)) {
+          by_origin <- matrix(0, length(origins), nstates)
+          by_origin[, columns] <- t(rowsum(t(conditional), group))
+        }
+        limits <- vapply(seq_len(nstates), function(state) {
+          occupancy_predictive_limits(by_origin[, state], active, alpha)
+        }, numeric(2))
+        lower[step, ] <- limits[1L, ]
+        upper[step, ] <- limits[2L, ]
+      }
+    }
     if (compute_variance && step > 1L) {
       initial <- c(0, weights)[origin_index + 1L]
       variance[step, ] <- variance_at(time[step], initial, fitted[step, ])
@@ -311,6 +367,7 @@ occupancy_comparison <- function(P, paths, n_transitions, level, vcov = NULL) {
     }
   }
   comparison <- list(time = time, observed = observed, fitted = fitted, n = n)
+  if (predictive) comparison$predictive <- list(lower = lower, upper = upper)
   if (!is.null(n_transitions)) {
     variance <- ci_variances(vcov, length(fitted), as.vector(t(variance)), time)
     intervals <- norm_ci(as.vector(t(fitted)), variance, n_transitions, level)
@@ -319,4 +376,48 @@ occupancy_comparison <- function(P, paths, n_transitions, level, vcov = NULL) {
                                  dimnames = dimnames(fitted))
   }
   comparison
+}
+
+#' Quantiles for the occupancy proportion across independent paths.
+#' @noRd
+occupancy_predictive_limits <- function(probability, count, alpha) {
+  total <- sum(count)
+  fixed <- sum(count[probability >= 1])
+  random <- which(count > 0 & probability > 0 & probability < 1)
+  if (!length(random)) return(rep(fixed / total, 2L))
+  if (length(random) == 1L) {
+    p <- probability[random]
+    n <- count[random]
+    bounds <- c(stats::qbinom(alpha, n, p),
+                stats::qbinom(alpha, n, p, lower.tail = FALSE))
+  } else {
+    mass <- 1
+    for (i in random) {
+      block <- stats::dbinom(seq.int(0L, count[i]), count[i], probability[i])
+      mass <- occupancy_convolution(mass, block, alpha)
+    }
+    # Summing from each tail avoids rounding 1 - alpha to one.
+    lower <- which(cumsum(mass) >= alpha)[1L] - 1L
+    upper <- length(mass) - which(cumsum(rev(mass)) > alpha)[1L]
+    bounds <- c(lower, upper)
+  }
+  (fixed + bounds) / total
+}
+
+#' Convolve two count distributions without cancellation in small tails.
+#' @noRd
+occupancy_convolution <- function(mass, block, alpha) {
+  if (length(mass) == 1L) return(block)
+  # FFT roundoff can overwhelm very small tails. Add nonnegative terms
+  # directly for extreme coverage levels and for short distributions.
+  if (length(mass) * as.double(length(block)) <= 4096 || alpha < 1e-8) {
+    result <- numeric(length(mass) + length(block) - 1L)
+    for (i in seq_along(block)) {
+      at <- seq_along(mass) + i - 1L
+      result[at] <- result[at] + block[i] * mass
+    }
+  } else {
+    result <- pmax(0, stats::convolve(mass, rev(block), type = "open"))
+  }
+  result / sum(result)
 }
