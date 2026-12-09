@@ -10,7 +10,9 @@ plot_fit(
   main = "Observed and fitted occupancy",
   xlab = "Step",
   ylab = "State probability",
-  ...
+  ...,
+  n = NULL,
+  level = 0.95
 )
 }
 \arguments{
@@ -25,11 +27,19 @@ starting state or history must be present in the model.}
 \item{xlab, ylab}{Axis labels.}
 
 \item{...}{Additional arguments to \code{\link[graphics:matplot]{graphics::matplot()}}, such as \code{ylim}.}
+
+\item{n}{Number of transitions used to fit the transition matrix. Supply
+a single positive integer to show pointwise confidence intervals.
+The default \code{NULL} omits intervals.}
+
+\item{level}{Confidence level strictly between zero and one when \code{n} is supplied.}
 }
 \value{
 Invisibly returns a list with \code{time} (step numbers), \code{observed}
 and \code{fitted} (time-by-original-state matrices with columns in
 \code{\link[=get_state_names]{get_state_names()}} order), and \code{n} (path counts per step).
+When requested, \code{interval} contains \code{std.error}, \code{lower}, and \code{upper}
+matrices in the same layout as \code{fitted}.
 }
 \description{
 Plot Observed and Fitted State Occupancy
@@ -44,15 +54,26 @@ observation. For a higher-order chain, fitted probabilities for an
 original state sum the probabilities of histories ending in that
 state, as in \code{\link[=state_prob]{state_prob()}}. The comparison uses a common transition
 matrix. A \code{StochMat} with higher-order metadata uses the same rules.
+
+Intervals use the normal approximation in \code{\link[=ci_state_prob]{ci_state_prob()}}. At each
+step, the empirical distribution of starting states or histories among
+paths still observed is treated as fixed. The calculation propagates
+uncertainty in the shared transition matrix, including covariance between
+forecasts for different starts. For positive horizons, it requires an
+unrestricted fit to a long trajectory from an irreducible chain.
+The intervals are pointwise and can extend outside the probability range.
 }
 \examples{
 paths <- list(c("a", "b", "a"), c("b", "b"))
 plot_fit(fit(paths), paths)
+
+training <- rep(c("a", "a", "b", "b", "a", "b"), 50)
+plot_fit(fit(training), paths, n = length(training) - 1L)
 
 paths <- list(rep(c("a", "a", "b", "b"), 3),
               rep(c("b", "b", "a", "a"), 2))
 plot_fit(fit(paths, order = 2), paths)
 }
 \seealso{
-\code{\link[=fit]{fit()}}, \code{\link[=state_prob]{state_prob()}}
+\code{\link[=fit]{fit()}}, \code{\link[=state_prob]{state_prob()}}, \code{\link[=ci_state_prob]{ci_state_prob()}}
 }

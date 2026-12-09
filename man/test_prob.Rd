@@ -7,9 +7,10 @@
 test_prob(x, ij = NULL, p0)
 }
 \arguments{
-\item{x}{An atomic vector or factor of states in time order, or an atomic
-matrix with one independent trajectory per row and common observation
-times in columns. Vectors and matrix rows require at least two
+\item{x}{An indexed \code{\link[=path]{path()}}, an aligned \code{\link[=paths]{paths()}} collection, a univariate
+\code{\link[stats:ts]{stats::ts()}} series, an atomic vector or factor of states in time
+order, or an atomic matrix with one independent trajectory per row and
+common observation times in columns. Vectors and matrix rows require at least two
 observations. With a matrix null, \code{x} can also be a list of independent
 paths of different lengths, as in \code{\link[=fit]{fit()}}. Missing state
 observations are excluded from the accepted input formats.}

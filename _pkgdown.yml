@@ -2,3 +2,74 @@ url: https://thechibo.github.io/markov/
 template:
   bootstrap: 5
 
+reference:
+  - title: Models, fitting and simulation
+    contents:
+      - matches("^(MarkovChain|StochMat|StochVec)$", internal = TRUE)
+      - fit
+      - path
+      - paths
+      - fit_parallel
+      - trans_counts
+      - sim
+      - aggr
+      - summary.MarkovChain
+      - logLik.MarkovChain
+      - select_order
+      - nstates
+      - state_names
+      - opaque2
+  - title: Forecasting and chain properties
+    contents:
+      - predict.MarkovChain
+      - state_prob
+      - visits_mean
+      - reward_mean
+      - plot_fit
+      - plot.MarkovChain
+      - trans_edges
+      - stat
+      - stat_on_class
+      - kp
+      - Pdecomp
+      - Ppower
+      - absorption
+      - hit_before
+      - hitting
+      - rec_mean
+      - solve_exit
+      - mc_classes
+      - state_classes
+      - is_accessible
+      - is_com_class
+      - is_irreducible
+      - is_rec_class
+      - is_reversible
+      - period
+      - mix_time
+  - title: Reliability and availability
+    contents:
+      - rel
+      - avail
+      - savail
+      - mttf
+      - mttr
+      - main
+      - dti
+      - dssc
+      - ftp
+      - bmpf
+      - rgf
+  - title: Tests and uncertainty
+    contents:
+      - starts_with("test_")
+      - sojourn_summary
+      - boot_mc
+      - starts_with("ci_")
+      - starts_with("vcov_")
+      - var_mttf
+      - var_mttr
+  - title: Utilities
+    contents:
+      - cron
+      - is_positive_integer

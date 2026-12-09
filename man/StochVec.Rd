@@ -38,7 +38,8 @@ invisibly returns the validated vector.
 }
 \description{
 Construct and validate a stochastic vector of finite, nonnegative
-probabilities. The returned object has S3 class \code{"StochVec"}.
+probabilities supplied as ordinary numeric values or existing
+\code{StochVec} objects. The returned object has S3 class \code{"StochVec"}.
 }
 \details{
 If the sum differs from one by at most \code{1e-12}, \code{StochVec()} divides

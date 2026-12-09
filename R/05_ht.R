@@ -8,9 +8,10 @@
 #' Test one or more specified transition probabilities jointly using
 #' Anderson and Goodman's (1957) Pearson chi-squared test.
 #'
-#' @param x An atomic vector or factor of states in time order, or an atomic
-#'   matrix with one independent trajectory per row and common observation
-#'   times in columns. Vectors and matrix rows require at least two
+#' @param x An indexed [path()], an aligned [paths()] collection, a univariate
+#'   [stats::ts()] series, an atomic vector or factor of states in time
+#'   order, or an atomic matrix with one independent trajectory per row and
+#'   common observation times in columns. Vectors and matrix rows require at least two
 #'   observations. With a matrix null, `x` can also be a list of independent
 #'   paths of different lengths, as in [fit()]. Missing state
 #'   observations are excluded from the accepted input formats.
@@ -89,8 +90,15 @@ test_prob <- function(x, ij = NULL, p0) {
   data_name <- deparse1(substitute(x))
   if (is.null(ij) && is.matrix(p0)) return(test_prob_matrix(x, p0, data_name))
 
-  x <- validate_trajectories(x)
-  paths <- trajectory_data(x)
+  paths <- if (inherits(x, "markov_paths")) {
+    list_trajectory_data(as.list(x))
+  } else if (is_indexed_path(x)) {
+    list_trajectory_data(list(x))
+  } else {
+    trajectory_data(validate_trajectories(x))
+  }
+  ij <- normalize_state_values(ij, "ij")
+  validate_finite_states(ij, "ij")
   if (!is.atomic(ij) || !is.null(dim(ij)) || length(ij) != 2L || anyNA(ij)) {
     stop("`ij` must contain exactly two non-missing state values.", call. = FALSE)
   }
@@ -99,7 +107,7 @@ test_prob <- function(x, ij = NULL, p0) {
   if (anyNA(pair)) {
     stop("Both values in `ij` must be states observed in `x`.", call. = FALSE)
   }
-  if (!is.numeric(p0) || is.complex(p0) || !is.null(dim(p0)) || length(p0) != 1L ||
+  if (!is_plain_numeric(p0) || !is.null(dim(p0)) || length(p0) != 1L ||
       !is.finite(p0) || p0 < 0 || p0 > 1) {
     stop("`p0` must be a single finite numeric probability in [0, 1].",
          call. = FALSE)
@@ -220,10 +228,10 @@ prob_test_pvalue <- function(statistic, df, small) {
 #' Section 3.2 of Anderson and Goodman (1957), Equation (3.8).
 #'
 #' @param x An atomic matrix with one independent trajectory per row and
-#'   common observation times in columns. At least two rows and three columns
-#'   are required. Missing values are not allowed. Validated by the internal
-#'   `validate_trajectories()` helper. A single vector is not sufficient for
-#'   this test.
+#'   common observation times in columns, an aligned [paths()] collection,
+#'   or a list of indexed [path()] objects or univariate `ts` series on
+#'   a shared grid. Supply at least two
+#'   paths with three observations each. Missing values are rejected.
 #' @param ij State values identifying the transitions to test. Supply a
 #'   length-two vector or factor for a single transition, or a two-column
 #'   matrix with one distinct transition per row. The first value is the
@@ -264,7 +272,8 @@ prob_test_pvalue <- function(statistic, df, small) {
 #'   `X-squared`), `parameter` (degrees of freedom), `p.value`, `method`, and
 #'   `data.name`. When `ij = NULL`, `estimate` is the pooled transition
 #'   matrix, and `observed` and `expected` are arrays indexed by source state,
-#'   destination state, and transition time. With `ij`,
+#'   destination state, and transition time. Indexed paths use destination
+#'   steps or original observation times as the labels. With `ij`,
 #'   these three components are named lists by source state. Each estimate
 #'   is a vector of pooled category probabilities, and each count matrix
 #'   has categories in rows and transition times in columns. The pooled
@@ -289,6 +298,23 @@ prob_test_pvalue <- function(statistic, df, small) {
 #' @export
 test_const <- function(x, ij = NULL) {
   data_name <- deparse1(substitute(x))
+  index <- NULL
+  if (inherits(x, "markov_paths") ||
+      (is.list(x) && !is_indexed_path(x) && length(x) &&
+       all(vapply(x, is_indexed_path, logical(1))))) {
+    rows <- lapply(as.list(x), as.path)
+    reference <- rows[[1L]]
+    if (!all(vapply(rows, same_path_grid, logical(1), y = reference))) {
+      stop("Indexed paths in `x` must share the same observation steps and time grid.",
+           call. = FALSE)
+    }
+    data <- list_trajectory_data(rows)
+    index <- if (is.null(reference$time)) reference$step else reference$time
+    x <- matrix(as.vector(data$values), nrow = length(data$widths), byrow = TRUE)
+  } else if (is_indexed_path(x)) {
+    as.path(x)
+    stop("`x` must have at least two paths and three observation times.", call. = FALSE)
+  }
   x <- validate_trajectories(x)
   if (!is.matrix(x) || nrow(x) < 2L || ncol(x) < 3L) {
     stop("`x` must be a matrix with at least two paths and three observation times.",
@@ -302,7 +328,7 @@ test_const <- function(x, ij = NULL) {
   times <- ncol(x) - 1L
   sequence <- matrix(match(x, states), nrow = nrow(x))
   labels <- trajectory_labels(states)
-  time_names <- as.character(seq_len(times))
+  time_names <- if (is.null(index)) as.character(seq_len(times)) else trajectory_labels(index[-1L])
   selected <- transition_test_pairs(ij, states)
   sources <- as.integer(names(selected))
   origins <- as.vector(sequence[, seq_len(times), drop = FALSE])
@@ -364,8 +390,10 @@ transition_test_pairs <- function(ij, sources, destinations = sources) {
     indices <- seq_along(sources)
     return(setNames(rep(list(seq_along(destinations)), length(indices)), indices))
   }
+  ij <- normalize_state_values(ij, "ij")
   pair <- is.null(dim(ij)) && length(ij) == 2L
   pairs <- is.matrix(ij) && ncol(ij) == 2L && nrow(ij) > 0L
+  validate_finite_states(ij, "ij")
   if (!is.atomic(ij) || !(pair || pairs) || anyNA(ij)) {
     stop("`ij` must be a state pair or a two-column matrix of non-missing pairs.",
          call. = FALSE)
@@ -448,13 +476,15 @@ transition_test_pairs <- function(ij, sources, destinations = sources) {
 test_homog <- function(x, order = 1L, ij = NULL, states = NULL,
                        method = c("pearson", "lr")) {
   data_name <- deparse1(substitute(x))
-  if (!is.list(x) || !is.null(dim(x)) || length(x) < 2L) {
+  if (!is.list(x) || is_indexed_path(x) || !is.null(dim(x)) || length(x) < 2L) {
     stop("`x` must be a list of at least two groups.", call. = FALSE)
   }
   order <- validate_chain_order(order)
   method <- match.arg(method)
   group_names <- if (is.null(names(x))) as.character(seq_along(x)) else names(x)
   groups <- lapply(x, function(group) {
+    if (inherits(group, "markov_paths")) return(as.list(group))
+    if (is_indexed_path(group)) return(list(group))
     if (is.list(group) && is.null(dim(group))) {
       if (!length(group)) stop("Every group must contain at least one path.", call. = FALSE)
       return(group)
@@ -858,6 +888,8 @@ sojourn_summary <- function(x, state) {
 #' Resolve a selected state to its index in the observed paths.
 #' @noRd
 sojourn_state_index <- function(state, paths) {
+  state <- normalize_state_values(state, "state")
+  validate_finite_states(state, "state")
   if (length(state) != 1L || !is.atomic(state) || !is.null(dim(state)) ||
       is.na(state)) {
     stop("`state` must be a single observed state label.", call. = FALSE)

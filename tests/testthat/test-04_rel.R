@@ -34,6 +34,14 @@ test_that("matrix operational curves agree with the MarkovChain entry points", {
   expect_error(avail(P, 1L, 1:2, initial = c(1, 0)), "one probability per state")
 })
 
+#' @srrstats {G5.4} Reliability and its variance are checked against known
+#'   answers and direct perturbations.
+#' @srrstats {G5.4a} Variance tests compare the analytic contraction with
+#'   independent stochastic perturbations.
+#' @srrstats {G5.4b} The matrix reliability variance is compared with the
+#'   earlier componentwise expansion implemented by vcov_rel_sl().
+#' @srrstats {G5.5} Reliability reference tests are deterministic; simulation
+#'   and bootstrap correctness tests use explicit seeds.
 test_that("reliability variance matches independent stochastic perturbations", {
   P <- rbind(c(0.6, 0.3, 0.1), c(0.2, 0.5, 0.3), c(0.4, 0.1, 0.5))
   labels <- c("third", "first", "second")

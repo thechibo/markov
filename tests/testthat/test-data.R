@@ -1,3 +1,5 @@
+#' @srrstats {G5.0} The bundled RefSeq sequence opaque2 provides a real
+#'   trajectory with known nucleotide counts.
 test_that("opaque2 is a complete nucleotide sequence usable by fit", {
   expect_type(opaque2, "character")
   expect_length(opaque2, 3158L)

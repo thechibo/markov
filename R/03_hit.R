@@ -182,6 +182,7 @@ hit_mean_set <- function(P, to) {
 #' @noRd
 select_mc_states <- function(states, available, arg, allow_null = TRUE) {
   if (is.null(states) && allow_null) return(available)
+  states <- normalize_state_values(states, arg)
   if (!is.character(states) || !is.null(dim(states)) || !length(states) ||
       anyNA(states) || anyDuplicated(states) || !all(states %in% available)) {
     stop(sprintf("'%s' must contain distinct, valid state names.", arg),
@@ -300,7 +301,7 @@ reward_mean <- function(x, time, rewards, from = NULL) {
   validate_rel_time(time, scalar = TRUE)
   states <- rownames(P)
   from <- select_mc_states(from, states, "from")
-  if (!is.numeric(rewards) || !is.null(dim(rewards)) ||
+  if (!is_plain_numeric(rewards) || !is.null(dim(rewards)) ||
       length(rewards) != nrow(P) || any(!is.finite(rewards))) {
     stop("'rewards' must contain one finite number per state.", call. = FALSE)
   }

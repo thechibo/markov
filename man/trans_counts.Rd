@@ -7,12 +7,18 @@
 trans_counts(x, states = NULL, order = 1L)
 }
 \arguments{
-\item{x}{An atomic vector or factor of observed states in time order, or
-an atomic matrix with one independent trajectory per row and observation
-times in columns, or a nonempty list of vectors or factors representing
-independent paths of possibly different lengths. Vectors and matrix
-rows must have at least two observations. List elements can have one
-observation. Missing values and empty state labels are not allowed.}
+\item{x}{An indexed \code{\link[=path]{path()}}, an aligned \code{\link[=paths]{paths()}} collection, a univariate
+\code{\link[stats:ts]{stats::ts()}} series, a vector of states in time order (including dates,
+date-times, durations and factors), an atomic matrix with one independent path per row, or a nonempty
+list of independent paths of possibly different lengths. List elements
+can be indexed paths, univariate series or state vectors. Bare vectors and matrix rows
+must have at least two observations. Indexed paths and list elements
+can have one observation. Empty state labels are rejected.
+Numeric \code{NaN}, \code{Inf} and \code{-Inf} are rejected as observations and
+declared states. To use these strings as labels, supply character data.
+Other single-trajectory classes can supply an \code{\link[=as.path]{as.path()}} method.
+Path indices must use a regular integer step grid. \code{\link[=path]{path()}} describes
+the conversion of dates, date-times and durations to consistent state labels.}
 
 \item{states}{Optional nonempty vector of distinct state values defining
 the alphabet and its order. It must include every observed state.
@@ -33,7 +39,8 @@ Count Observed Transitions
 }
 \details{
 Counts adjacent states or overlapping histories within each
-path. A path of length \code{order} contributes zero transitions.
+path. A path of length \code{order} contributes zero transitions. Observations
+must be complete and consecutive.
 }
 \examples{
 paths <- list(c("a", "b", "a"), c("b", "b"))

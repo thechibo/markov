@@ -37,6 +37,18 @@
 #' of unequal lengths, a list of character vectors in request order. Both
 #' formats contain the original state labels and can be passed to [fit()].
 #'
+#' @srrstats {G2.0} Simulation checks scalar versus per-path lengths against
+#'   the requested number of trajectories.
+#' @srrstats {G2.1} Simulation checks integer-valued lengths and validates the
+#'   MarkovChain and initial distribution before drawing.
+#' @srrstats {G2.2} Simulation rejects matrix inputs for path lengths and path
+#'   count.
+#' @srrstats {G2.4a} Validated whole-number path counts and lengths are
+#'   converted to integer before native simulation.
+#' @srrstats {TS4.0} sim() returns an ordered factor, matrix or list of paths,
+#'   depending on the request.
+#' @srrstats {TS4.0b} A single simulated series is an ordered factor whose
+#'   levels give the chain's original state labels.
 #' @seealso [MarkovChain()], [fit()], [stat()], [logLik.MarkovChain]
 #'
 #' @export
@@ -64,6 +76,7 @@ sim <- function(m, x, n = 1, initial = NULL) {
       !is_positive_integer(m)) {
     stop("`m` must contain positive integers.", call. = FALSE)
   }
+  if (has_temporal_state_class(initial)) initial <- normalize_state_values(initial, "initial")
   if (missing(n)) {
     n <- if (is.character(initial)) max(length(m), length(initial)) else length(m)
   }
@@ -158,7 +171,8 @@ sim <- function(m, x, n = 1, initial = NULL) {
 #' Validate and align initial probabilities to the simulation histories.
 #' @noRd
 sim_start_prob <- function(initial, labels) {
-  if (is.complex(initial) || !is.null(dim(initial)) || length(initial) != length(labels)) {
+  if (!is_probability_numeric(initial) || !is.null(dim(initial)) ||
+      length(initial) != length(labels)) {
     stop("`initial` must be a numeric vector with one probability per state or history.",
          call. = FALSE)
   }

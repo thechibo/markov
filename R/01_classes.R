@@ -16,7 +16,7 @@ new_StochVec <- function(...) {
 #' @rdname StochVec
 #' @keywords internal
 validate_StochVec <- function(x, tol = 1e-12) {
-  if (!is.numeric(x)) {
+  if (!is_probability_numeric(x)) {
     stop("Input must be numeric.", call. = FALSE)
   }
 
@@ -49,7 +49,8 @@ validate_StochVec <- function(x, tol = 1e-12) {
 #'
 #' @description
 #' Construct and validate a stochastic vector of finite, nonnegative
-#' probabilities. The returned object has S3 class `"StochVec"`.
+#' probabilities supplied as ordinary numeric values or existing
+#' `StochVec` objects. The returned object has S3 class `"StochVec"`.
 #'
 #' @details
 #' If the sum differs from one by at most `1e-12`, `StochVec()` divides
@@ -88,6 +89,11 @@ validate_StochVec <- function(x, tol = 1e-12) {
 #' @seealso [new_StochVec()], [validate_StochVec()], [is.StochVec()]
 #' @export
 StochVec <- function(...) {
+  unsupported_class <- function(value) is.object(value) && !is_probability_numeric(value)
+  if (any(vapply(list(...), unsupported_class, logical(1)))) {
+    stop("Input must be numeric. Supply ordinary numeric probabilities or a StochVec.",
+         call. = FALSE)
+  }
   validate_StochVec(new_StochVec(...))
 }
 
@@ -288,6 +294,7 @@ print.StochMat <- function(x, digits = getOption("digits"), ...) {
   y <- unclass(x)
   attr(y, "order") <- NULL
   attr(y, "constraint_df") <- NULL
+  attr(y, "missing_fit") <- NULL
   y[] <- signif(y, digits = digits)
   dimnames(y) <- dimnames(x)
 
@@ -554,6 +561,7 @@ print.MarkovChain <- function(x, digits = getOption("digits"), ...) {
   cat("  Transition matrix (P):\n")
   P_mat <- unclass(P)
   attr(P_mat, "order") <- NULL
+  attr(P_mat, "missing_fit") <- NULL
   P_mat[] <- signif(P_mat, digits = digits)
   dimnames(P_mat) <- dimnames(P)
 
@@ -572,10 +580,22 @@ setMethod("show", "MarkovChain", function(object) {
 #' @param object A [MarkovChain()] object.
 #' @param x A summary returned by `summary()` for a Markov chain.
 #' @param ... Additional arguments. Currently unused.
+#' @details The initial distribution \eqn{a} is treated as stationary if
+#'   every entry of \eqn{aP - a} is within `1e-12` of zero. For models
+#'   of order greater than one, the calculation uses the distribution on
+#'   histories. This checks stationarity under the supplied transition
+#'   law. To assess time homogeneity in aligned observations, use
+#'   [test_const()].
 #' @return `summary()` returns a list of class `summary.MarkovChain` with
 #'   `order`, original `states`, `histories`, and lists of
 #'   `recurrent_classes` and `transient_classes`. Classes contain history
-#'   labels. The print method displays this information and returns `x` invisibly.
+#'   labels. The logical `stationary_start` indicates whether the initial
+#'   distribution is stationary under the transition law. The print method
+#'   displays this information and returns `x` invisibly.
+#' @srrstats {TS2.4} The chain summary checks whether the supplied initial
+#'   distribution is invariant, including on histories for higher-order chains.
+#' @srrstats {TS2.4a} The printed summary indicates whether the start is
+#'   stationary under the fitted transition law.
 #' @seealso [mc_classes()], [get_histories()]
 #' @examples
 #' x <- MarkovChain(c(1, 0), rbind(c(0.7, 0.3), c(0, 1)))
@@ -586,12 +606,16 @@ summary.MarkovChain <- function(object, ...) {
   ids <- mc_class_ids(object$P)
   classes <- mc_class_members(object$P, ids)
   recurrent <- unique(ids) > 0L
+  initial <- as.numeric(object$a)
+  next_step <- as.numeric(initial %*% object$P)
+  stationary_start <- all(abs(next_step - initial) <= 1e-12)
   structure(
     list(order = attr(object, "order", exact = TRUE),
          states = get_state_names(object),
          histories = get_histories(object),
          recurrent_classes = classes[recurrent],
-         transient_classes = classes[!recurrent]),
+         transient_classes = classes[!recurrent],
+         stationary_start = stationary_start),
     class = "summary.MarkovChain"
   )
 }
@@ -605,6 +629,9 @@ print.summary.MarkovChain <- function(x, ...) {
   if (x$order > 1L) cat("  Histories:", length(x$histories), "\n")
   cat("  Recurrent classes:", length(x$recurrent_classes), "\n")
   cat("  Transient classes:", length(x$transient_classes), "\n")
+  if (!is.null(x$stationary_start)) {
+    cat("  Stationary initial distribution:", if (x$stationary_start) "yes" else "no", "\n")
+  }
   invisible(x)
 }
 

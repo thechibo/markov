@@ -6,8 +6,9 @@
 #'   observation of the starting history. Step one is the next observation.
 #' @param initial A single state name for a first-order chain, a single
 #'   history name for a higher-order chain, or a numeric probability vector
-#'   over all states or histories, respectively. Named probabilities are
-#'   matched to labels, and unnamed probabilities follow transition matrix
+#'   over all states or histories, respectively. State and history names are
+#'   case-sensitive. Named probabilities are matched to labels, and unnamed
+#'   probabilities follow transition matrix
 #'   order. The default uses the initial distribution of a `MarkovChain`
 #'   or uniform probabilities over the rows of a `StochMat`.
 #' @param type Output columns. Use `"state"` (default) for original states
@@ -33,6 +34,14 @@
 #'   order including duplicates. Columns follow [get_state_names()] for
 #'   original states and [get_histories()] for histories.
 #' @inherit hitting references
+#' @srrstats {G2.3} state_prob() validates the choice of original-state or
+#'   history columns before forecasting.
+#' @srrstats {G2.3a} state_prob() uses match.arg() for the supported output
+#'   types.
+#' @srrstats {G2.4} Forecast preprocessing converts matched state indicators
+#'   and normalized starting probabilities to numeric vectors.
+#' @srrstats {G2.4b} occupancy_initial() converts validated starting
+#'   probabilities with as.numeric().
 #' @seealso [ci_state_prob()], [visits_mean()], [stat()], [sim()], [plot_fit()]
 #' @examples
 #' P <- StochMat(matrix(c(0.75, 0.25, 0.5, 0.5), 2, byrow = TRUE))
@@ -71,6 +80,7 @@ occupancy_initial <- function(P, initial) {
   if (is.null(initial)) {
     initial <- rep(1 / length(histories), length(histories))
   }
+  if (has_temporal_state_class(initial)) initial <- normalize_state_values(initial, "initial")
   if (is.character(initial) && length(initial) == 1L && is.null(dim(initial))) {
     if (higher_order && !initial %in% histories) {
       stop("`initial` must be a valid history name for a higher-order chain.",
@@ -79,7 +89,7 @@ occupancy_initial <- function(P, initial) {
     origin <- select_mc_states(initial, histories, "initial")
     initial <- as.numeric(histories == origin)
   }
-  if (!is.numeric(initial) || is.complex(initial) || !is.null(dim(initial)) ||
+  if (!is_probability_numeric(initial) || !is.null(dim(initial)) ||
       length(initial) != length(histories)) {
     if (higher_order) {
       stop("`initial` must be a history name or one probability per history.",
@@ -99,11 +109,14 @@ occupancy_initial <- function(P, initial) {
 #' Forecast state probabilities conditional on the end of one or more paths.
 #'
 #' @param object A valid [MarkovChain()] object, for example from [fit()].
-#' @param newdata A vector or factor of observed states in time order, or a
-#'   nonempty list of such paths. Each path must have at least as many
+#' @param newdata An indexed [path()], a univariate [stats::ts()] series,
+#'   an aligned [paths()] collection, a vector or factor of observed states
+#'   in time order, or a nonempty list of such paths. Indexed steps must be
+#'   consecutive. Each path must have at least as many
 #'   observations as the model's order. Only the final observations forming
-#'   the starting history are used. They must be nonmissing states in the
+#'   the starting history are used. They must be nonmissing, finite states in the
 #'   model and together must form a history present in the model.
+#'   Other single-trajectory classes can supply an [as.path()] method.
 #' @param time A nonempty vector of nonnegative integer horizons less than
 #'   `.Machine$integer.max`. The default, step one, forecasts the next
 #'   observation. Step zero returns the last observed state with probability one.
@@ -121,6 +134,12 @@ occupancy_initial <- function(P, initial) {
 #'   in path order, with the input list's names if present.
 #'   When `n` is supplied, each forecast is a data frame as returned by
 #'   [ci_state_prob()].
+#' @srrstats {TS4.2} Prediction help gives the return class, shape and ordering
+#'   for probabilities and confidence intervals.
+#' @srrstats {TS4.7} predict() separates forecast values from the observations
+#'   used to initialize the chain.
+#' @srrstats {TS4.7a} Forecasts return state probabilities and optional
+#'   intervals, including horizon zero only when requested.
 #' @seealso [fit()], [state_prob()], [ci_state_prob()], [logLik.MarkovChain()]
 #' @examples
 #' path <- rep(c("a", "a", "b", "b"), 4)
@@ -133,9 +152,10 @@ predict.MarkovChain <- function(object, newdata, time = 1L, ..., n = NULL, level
   object <- validate_MarkovChain(object)
   validate_rel_time(time)
   if (!is.null(n)) validate_ci_parameters(n, level)
-  single <- !is.list(newdata)
+  if (inherits(newdata, "markov_paths")) newdata <- as.list(newdata)
+  single <- is_indexed_path(newdata) || !is.list(newdata)
   paths <- if (single) list(newdata) else newdata
-  if (!length(paths) || !is.null(dim(newdata))) {
+  if (!length(paths) || (!is_indexed_path(newdata) && !is.null(dim(newdata)))) {
     stop("`newdata` must be a path vector or a nonempty list of path vectors.",
          call. = FALSE)
   }
@@ -144,16 +164,24 @@ predict.MarkovChain <- function(object, newdata, time = 1L, ..., n = NULL, level
   states <- get_state_names(object)
   histories <- get_histories(object)
   starts <- vapply(seq_along(paths), function(index) {
-    path <- paths[[index]]
-    if (!is.atomic(path) || !is.null(dim(path))) {
+    trajectory <- paths[[index]]
+    indexed <- is_indexed_path(trajectory)
+    if (!indexed && (!is.atomic(trajectory) || !is.null(dim(trajectory)))) {
       stop(sprintf("Path %d in `newdata` must be an atomic vector.", index),
            call. = FALSE)
     }
-    if (length(path) < order) {
+    if (indexed || length(trajectory)) {
+      trajectory <- as.path(trajectory)
+      consecutive_path_steps(trajectory)
+      trajectory <- trajectory$states
+    }
+    if (length(trajectory) < order) {
       stop(sprintf("Path %d in `newdata` must have at least %d observations.",
                    index, order), call. = FALSE)
     }
-    recent <- path[seq.int(length(path) - order + 1L, length(path))]
+    recent <- trajectory[seq.int(length(trajectory) - order + 1L, length(trajectory))]
+    recent <- normalize_state_values(recent, "newdata")
+    validate_finite_states(recent, "newdata")
     labels <- as.character(recent)
     if (anyNA(recent) || anyNA(labels) || any(!nzchar(labels))) {
       stop(sprintf("Path %d must end with %d nonmissing, nonempty observations.",
@@ -264,15 +292,46 @@ history_end_groups <- function(P, states, order) {
 #'   The implementation differentiates the products used in repeated
 #'   squaring and contracts the resulting gradient with the row-wise
 #'   covariance blocks. At horizon zero the variance is zero.
+#'   The standard errors describe uncertainty in the estimated probabilities
+#'   from estimating the transition matrix. They depend on the starting
+#'   state or distribution, the transition matrix, and the number of
+#'   observed transitions. They can widen over the first few steps and
+#'   need not increase monotonically. If the chain is also aperiodic,
+#'   forecast probabilities and their standard errors approach the
+#'   corresponding stationary quantities.
 #' @inheritSection ci_p Pointwise coverage
 #' @return A data frame with `time`, `state`, `estimate`, `std.error`,
 #'   `lower`, and `upper`. Horizons follow the input order, including
-#'   duplicates. States or histories follow the column order of [state_prob()].
+#'   duplicates, and keep the integer or double type of `time`. States or
+#'   histories follow the column order of [state_prob()].
 #' @inherit vcov_avail references
+#' @srrstats {TS3.2} The interval help explains the drivers of forecast
+#'   standard errors and how they can change with horizon.
+#' @srrstats {TS3.3} The forecast interval example filters horizons using a
+#'   standard-error threshold.
+#' @srrstats {TS3.3a} The example retains horizons where every state's standard
+#'   error is within the chosen threshold.
+#' @srrstats {TS4.3} Interval rows label the horizon in observation steps and
+#'   the state or history.
+#' @srrstats {TS4.6} Forecasts can return point estimates, standard errors and
+#'   pointwise intervals.
+#' @srrstats {TS4.6b} For each state and horizon the interval output includes
+#'   an estimated probability and its standard error.
 #' @seealso [state_prob()], [predict.MarkovChain()], [ci_stat()], [ci_pk()]
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
-#' ci_state_prob(P, time = 0:3, n = 1000, initial = "1")
+#' ci_state_prob(P, time = 0:3, n = 1000, level = 0.9, initial = "1")
+#'
+#' path <- rep(c("a", "a", "b", "b", "a", "b"), 4L)
+#' higher_order <- fit(path, order = 2L)
+#' ci_state_prob(higher_order, time = 1:2, n = length(path) - 2L,
+#'               type = "history")
+#'
+#' # Retain horizons where every state's standard error is at most 0.025.
+#' forecast <- ci_state_prob(P, time = 1:5, n = 500, initial = "1")
+#' max_se <- tapply(forecast$std.error, forecast$time, max)
+#' keep <- names(max_se)[max_se <= 0.025]
+#' forecast[forecast$time %in% keep, ]
 #' @export
 ci_state_prob <- function(x, time, n, level = 0.95, initial = NULL,
                           type = c("state", "history")) {
@@ -292,28 +351,37 @@ ci_state_prob <- function(x, time, n, level = 0.95, initial = NULL,
 #' @noRd
 occupancy_interval_forecaster <- function(P, time, type, n, level) {
   steps <- sort(unique(time))
-  positive <- which(steps > 0L)
   powers <- matrix_squares(P, max(time), stochastic = TRUE)
   forecast <- occupancy_forecaster(P, steps, type, powers)
   layout <- occupancy_layout(P, type)
   group <- if (is.null(layout$group)) seq_len(nrow(P)) else layout$group
-  if (length(positive)) {
-    weight <- sqrt(P) / sqrt(stationary_for_covariance(P))
-    anchor <- cbind(seq_len(nrow(P)), max.col(P, ties.method = "first"))
-  }
+  variance_at <- occupancy_variance_forecaster(P, max(time), group, powers)
 
   function(initial) {
     estimate <- forecast(initial)
     variance <- matrix(0, nrow(estimate), ncol(estimate))
-    for (i in positive) {
-      variance[i, ] <- occupancy_variances(P, steps[i], initial, powers, group,
-                                            weight, anchor, estimate[i, ])
+    for (i in which(steps > 0L)) {
+      variance[i, ] <- variance_at(steps[i], initial, estimate[i, ])
     }
     select <- match(time, steps)
     data.frame(time = rep(time, each = ncol(estimate)),
                state = rep(layout$labels, times = length(time)),
                norm_ci(as.vector(t(estimate[select, , drop = FALSE])),
                        as.vector(t(variance[select, , drop = FALSE])), n, level))
+  }
+}
+
+#' Prepare the shared transition covariance calculation for positive horizons.
+#' @noRd
+occupancy_variance_forecaster <- function(P, horizon, group,
+                                         powers = matrix_squares(P, horizon, stochastic = TRUE)) {
+  if (horizon == 0L) return(NULL)
+  weight <- sqrt(P) / sqrt(stationary_for_covariance(P))
+  anchor <- cbind(seq_len(nrow(P)), max.col(P, ties.method = "first"))
+  force(group)
+  force(powers)
+  function(time, initial, estimate) {
+    occupancy_variances(P, time, initial, powers, group, weight, anchor, estimate)
   }
 }
 

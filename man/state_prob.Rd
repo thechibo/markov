@@ -15,8 +15,9 @@ observation of the starting history. Step one is the next observation.}
 
 \item{initial}{A single state name for a first-order chain, a single
 history name for a higher-order chain, or a numeric probability vector
-over all states or histories, respectively. Named probabilities are
-matched to labels, and unnamed probabilities follow transition matrix
+over all states or histories, respectively. State and history names are
+case-sensitive. Named probabilities are matched to labels, and unnamed
+probabilities follow transition matrix
 order. The default uses the initial distribution of a \code{MarkovChain}
 or uniform probabilities over the rows of a \code{StochMat}.}
 

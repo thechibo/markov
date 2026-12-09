@@ -23,6 +23,12 @@
 #'   Entering a missing history during scoring is a zero-probability
 #'   transition. All observed state labels must belong to the model.
 #'
+#' Models fitted with incomplete trajectories score successive observed
+#' endpoints using the transition probability over their
+#' full step gap. For these models, `start` counts supplied positions (including
+#' explicit `NA` values), and `nobs` counts scored observed endpoint pairs.
+#' Paths with fewer than two observations contribute zero.
+#'
 #' The information criteria use \eqn{-2\ell + kd} for AIC and
 #' \eqn{-2\ell + d\log(N)} for BIC, with log-likelihood \eqn{\ell} and
 #' \eqn{N} scored transitions. For an order-\eqn{r} model on \eqn{s}
@@ -109,7 +115,7 @@ chain_df <- function(size, order) {
 #' @export
 AIC.MarkovChain <- function(object, ..., k = 2, paths, start = NULL) {
   if (missing(paths)) stop("Supply observed trajectories in `paths`.", call. = FALSE)
-  if (!is.numeric(k) || is.complex(k) || length(k) != 1L ||
+  if (!is_plain_numeric(k) || length(k) != 1L ||
       !is.null(dim(k)) || !is.finite(k)) {
     stop("`k` must be a single finite number.", call. = FALSE)
   }
@@ -215,8 +221,8 @@ select_order <- function(x, max_order = 3L, criterion = c("BIC", "AIC"),
 #' Check whether an order is a scalar integer including zero.
 #' @noRd
 is_nonnegative_order <- function(order) {
-  length(order) == 1L && is.null(dim(order)) && is.numeric(order) &&
-    !is.complex(order) && (isTRUE(order == 0) || is_positive_integer(order))
+  length(order) == 1L && is.null(dim(order)) && is_plain_numeric(order) &&
+    (isTRUE(order == 0) || is_positive_integer(order))
 }
 
 #' Compute maximized conditional log likelihoods on a common set of outcomes.
@@ -256,7 +262,24 @@ conditional_loglik <- function(object, paths, start, by_path = FALSE) {
   order <- attr(object, "order", exact = TRUE)
   start <- likelihood_start(start, order)
   histories <- get_histories(object)
-  path_names <- if (is.matrix(paths)) rownames(paths) else if (is.list(paths)) names(paths)
+  path_names <- if (is.matrix(paths) || inherits(paths, "markov_paths")) {
+    rownames(paths)
+  } else if (is.list(paths) && !is_indexed_path(paths)) {
+    names(paths)
+  }
+  if (isTRUE(attr(object$P, "missing_fit", exact = TRUE))) {
+    encoded <- observed_paths(paths, get_state_names(object), allow_missing = TRUE)
+    if (has_missing_observations(encoded)) {
+      pairs <- observed_endpoint_pairs(encoded, start)
+      scores <- endpoint_log_probabilities(object$P, pairs)
+      value <- sum(scores)
+      if (by_path) {
+        value <- setNames(numeric(length(encoded$widths)), path_names)
+        value[unique(pairs$path)] <- rowsum(scores, pairs$path, reorder = FALSE)[, 1L]
+      }
+      return(list(value = value, nobs = length(scores)))
+    }
+  }
   paths <- transition_paths(paths, get_state_names(object), order)
   # With history width L - order + 1, the first transition predicts
   # original observation order + 1.

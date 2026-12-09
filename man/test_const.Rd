@@ -8,10 +8,10 @@ test_const(x, ij = NULL)
 }
 \arguments{
 \item{x}{An atomic matrix with one independent trajectory per row and
-common observation times in columns. At least two rows and three columns
-are required. Missing values are not allowed. Validated by the internal
-\code{validate_trajectories()} helper. A single vector is not sufficient for
-this test.}
+common observation times in columns, an aligned \code{\link[=paths]{paths()}} collection,
+or a list of indexed \code{\link[=path]{path()}} objects or univariate \code{ts} series on
+a shared grid. Supply at least two
+paths with three observations each. Missing values are rejected.}
 
 \item{ij}{State values identifying the transitions to test. Supply a
 length-two vector or factor for a single transition, or a two-column
@@ -24,7 +24,8 @@ An object of class \code{htest}, with components \code{statistic} (named
 \code{X-squared}), \code{parameter} (degrees of freedom), \code{p.value}, \code{method}, and
 \code{data.name}. When \code{ij = NULL}, \code{estimate} is the pooled transition
 matrix, and \code{observed} and \code{expected} are arrays indexed by source state,
-destination state, and transition time. With \code{ij},
+destination state, and transition time. Indexed paths use destination
+steps or original observation times as the labels. With \code{ij},
 these three components are named lists by source state. Each estimate
 is a vector of pooled category probabilities, and each count matrix
 has categories in rows and transition times in columns. The pooled

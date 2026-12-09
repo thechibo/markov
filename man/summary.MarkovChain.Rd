@@ -20,10 +20,20 @@
 \code{summary()} returns a list of class \code{summary.MarkovChain} with
 \code{order}, original \code{states}, \code{histories}, and lists of
 \code{recurrent_classes} and \code{transient_classes}. Classes contain history
-labels. The print method displays this information and returns \code{x} invisibly.
+labels. The logical \code{stationary_start} indicates whether the initial
+distribution is stationary under the transition law. The print method
+displays this information and returns \code{x} invisibly.
 }
 \description{
 Summarize a Markov Chain
+}
+\details{
+The initial distribution \eqn{a} is treated as stationary if
+every entry of \eqn{aP - a} is within \code{1e-12} of zero. For models
+of order greater than one, the calculation uses the distribution on
+histories. This checks stationarity under the supplied transition
+law. To assess time homogeneity in aligned observations, use
+\code{\link[=test_const]{test_const()}}.
 }
 \examples{
 x <- MarkovChain(c(1, 0), rbind(c(0.7, 0.3), c(0, 1)))

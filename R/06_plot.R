@@ -18,7 +18,7 @@ trans_edges <- function(x, min_prob = 0) {
 #' Extract labeled transitions that meet the displayed probability threshold.
 #' @noRd
 transition_edges <- function(P, min_prob) {
-  if (!is.numeric(min_prob) || length(min_prob) != 1L ||
+  if (!is_plain_numeric(min_prob) || length(min_prob) != 1L ||
       !is.null(dim(min_prob)) || !is.finite(min_prob) ||
       min_prob < 0 || min_prob > 1) {
     stop("`min_prob` must be a number in [0, 1].", call. = FALSE)
@@ -48,6 +48,8 @@ transition_edges <- function(P, min_prob) {
 #' plot(P)
 #' @importFrom graphics plot
 #' @export
+#' @srrstats {TS5.0} plot.MarkovChain() and plot.StochMat() supply default
+#'   transition graph methods.
 plot.MarkovChain <- function(x, min_prob = 0, labels = TRUE, main = NULL, ...) {
   plot_mc_graph(x, min_prob, labels, main, ...)
 }
@@ -148,6 +150,10 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
 #' @param main Plot title.
 #' @param xlab,ylab Axis labels.
 #' @param ... Additional arguments to [graphics::matplot()], such as `ylim`.
+#' @param n Number of transitions used to fit the transition matrix. Supply
+#'   a single positive integer to show pointwise confidence intervals.
+#'   The default `NULL` omits intervals.
+#' @param level Confidence level strictly between zero and one when `n` is supplied.
 #' @details At each step, compare the observed proportions with fitted
 #'   probabilities averaged over paths still observed at that step.
 #'   Each fitted probability is conditional on the first \eqn{k}
@@ -157,41 +163,78 @@ plot_mc_graph <- function(x, min_prob, labels, main, ...,
 #'   original state sum the probabilities of histories ending in that
 #'   state, as in [state_prob()]. The comparison uses a common transition
 #'   matrix. A `StochMat` with higher-order metadata uses the same rules.
+#'
+#'   Intervals use the normal approximation in [ci_state_prob()]. At each
+#'   step, the empirical distribution of starting states or histories among
+#'   paths still observed is treated as fixed. The calculation propagates
+#'   uncertainty in the shared transition matrix, including covariance between
+#'   forecasts for different starts. For positive horizons, it requires an
+#'   unrestricted fit to a long trajectory from an irreducible chain.
+#'   The intervals are pointwise and can extend outside the probability range.
 #' @return Invisibly returns a list with `time` (step numbers), `observed`
 #'   and `fitted` (time-by-original-state matrices with columns in
 #'   [get_state_names()] order), and `n` (path counts per step).
+#'   When requested, `interval` contains `std.error`, `lower`, and `upper`
+#'   matrices in the same layout as `fitted`.
 #' @examples
 #' paths <- list(c("a", "b", "a"), c("b", "b"))
 #' plot_fit(fit(paths), paths)
 #'
+#' training <- rep(c("a", "a", "b", "b", "a", "b"), 50)
+#' plot_fit(fit(training), paths, n = length(training) - 1L)
+#'
 #' paths <- list(rep(c("a", "a", "b", "b"), 3),
 #'               rep(c("b", "b", "a", "a"), 2))
 #' plot_fit(fit(paths, order = 2), paths)
-#' @seealso [fit()], [state_prob()]
+#' @srrstats {TS5.1} plot_fit() labels its horizontal axis Step and documents
+#'   the position of time zero.
+#' @srrstats {TS5.2} Observed and fitted occupancy are plotted against step on
+#'   the horizontal axis.
+#' @srrstats {TS5.3} The step-number axis uses one observation interval as its
+#'   unit.
+#' @srrstats {TS5.7} The occupancy diagnostic displays observed proportions and
+#'   fitted probabilities together by default.
+#' @srrstats {TS5.8} The default occupancy diagnostic distinguishes both series
+#'   with symbols, line types and a legend.
+#' @seealso [fit()], [state_prob()], [ci_state_prob()]
 #' @export
 plot_fit <- function(x, paths, main = "Observed and fitted occupancy",
-                     xlab = "Step", ylab = "State probability", ...) {
+                     xlab = "Step", ylab = "State probability", ..., n = NULL,
+                     level = 0.95) {
+  if (!is.null(n)) validate_ci_parameters(n, level)
   P <- mc_matrix(x)
   paths <- observed_paths(paths, get_state_names(P))
-  comparison <- occupancy_comparison(P, paths)
+  comparison <- occupancy_comparison(P, paths, n, level)
   states <- colnames(comparison$observed)
   nstates <- length(states)
   colors <- grDevices::hcl.colors(nstates, "Dark 3")
-  graphics::matplot(comparison$time, cbind(comparison$observed, comparison$fitted),
-                    type = "o", col = rep(colors, 2L),
-                    lty = rep(c(1L, 2L), each = nstates),
+  series <- cbind(comparison$observed, comparison$fitted)
+  types <- c("o", "o")
+  legend <- c("Observed", "Fitted")
+  legend_lines <- c(1L, 2L)
+  legend_symbols <- c(16L, 1L)
+  if (!is.null(comparison$interval)) {
+    series <- cbind(series, comparison$interval$lower, comparison$interval$upper)
+    types <- c(types, "l", "l")
+    legend <- c(legend, "Pointwise CI")
+    legend_lines <- c(legend_lines, 3L)
+    legend_symbols <- c(legend_symbols, NA_integer_)
+  }
+  graphics::matplot(comparison$time, series,
+                    type = rep(types, each = nstates), col = colors,
+                    lty = rep(c(1L, 2L, 3L, 3L)[seq_along(types)], each = nstates),
                     pch = rep(c(16L, 1L), each = nstates),
                     main = main, xlab = xlab, ylab = ylab, ...)
   graphics::legend("topright", legend = states, col = colors, lty = 1,
                    bty = "n", title = "State")
-  graphics::legend("bottomright", legend = c("Observed", "Fitted"),
-                   lty = c(1L, 2L), pch = c(16L, 1L), bty = "n")
+  graphics::legend("bottomright", legend = legend,
+                   lty = legend_lines, pch = legend_symbols, bty = "n")
   invisible(comparison)
 }
 
 #' Compute observed and model-averaged occupancy along independent paths.
 #' @noRd
-occupancy_comparison <- function(P, paths) {
+occupancy_comparison <- function(P, paths, n_transitions, level) {
   widths <- paths$widths
   ids <- paths$ids
   states <- paths$states
@@ -232,12 +275,23 @@ occupancy_comparison <- function(P, paths) {
   active <- colSums(ending)
   conditional <- outer(origins, seq_len(nrow(P)), "==") * 1
   fitted <- matrix(0, horizon, nstates, dimnames = dimnames(observed))
+  if (!is.null(n_transitions)) {
+    variance <- fitted
+    origin_index <- match(seq_len(nrow(P)), origins, nomatch = 0L)
+    destination_group <- if (is.null(group)) seq_len(nrow(P)) else group
+    variance_at <- occupancy_variance_forecaster(P, horizon - 1L, destination_group)
+  }
   for (step in seq_len(horizon)) {
-    probabilities <- as.numeric((active / n[step]) %*% conditional)
+    weights <- active / n[step]
+    probabilities <- as.numeric(weights %*% conditional)
     if (is.null(group)) {
       fitted[step, ] <- probabilities
     } else {
       fitted[step, columns] <- rowsum(probabilities, group)[, 1L]
+    }
+    if (!is.null(n_transitions) && step > 1L) {
+      initial <- c(0, weights)[origin_index + 1L]
+      variance[step, ] <- variance_at(time[step], initial, fitted[step, ])
     }
     if (step < horizon) {
       active <- active - ending[step, ]
@@ -245,5 +299,11 @@ occupancy_comparison <- function(P, paths) {
       conditional <- conditional / rowSums(conditional)
     }
   }
-  list(time = time, observed = observed, fitted = fitted, n = n)
+  comparison <- list(time = time, observed = observed, fitted = fitted, n = n)
+  if (!is.null(n_transitions)) {
+    intervals <- norm_ci(c(fitted), c(variance), n_transitions, level)
+    comparison$interval <- lapply(intervals[c("std.error", "lower", "upper")],
+                                 matrix, nrow = horizon, dimnames = dimnames(fitted))
+  }
+  comparison
 }

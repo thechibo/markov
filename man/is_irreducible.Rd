@@ -27,3 +27,7 @@ A single logical value: \code{TRUE} if the chain is irreducible and
 \description{
 Determines whether all states of a finite Markov chain communicate.
 }
+\examples{
+is_irreducible(StochMat(rbind(c(0.8, 0.2), c(0.3, 0.7))))
+is_irreducible(StochMat(rbind(c(0.8, 0.2), c(0, 1))))
+}

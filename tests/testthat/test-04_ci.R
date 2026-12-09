@@ -24,6 +24,7 @@ test_that("all reliability CIs use the corresponding point estimate and variance
     }, numeric(1)) else do.call(get(variances[[statistic]]), args)
     expect_s3_class(result, "data.frame")
     expect_named(result, c("estimate", "std.error", "lower", "upper"))
+    expect_true(all(is.finite(as.matrix(result))))
     expect_equal(result$estimate, estimate)
     expect_equal(result$std.error, sqrt(variance / 400))
     expect_equal(result$lower, estimate - qnorm(0.95) * sqrt(variance / 400))
@@ -69,9 +70,14 @@ test_that("CI controls reject invalid values before computing statistics", {
   for (name in c("rel", "avail", "dssc", "main", "ftp", "dti", "bmpf",
                  "rgf", "savail", "mttf", "mttr")) {
     ci <- get(paste0("ci_", name))
-    for (n in invalid_n) expect_error(ci(n = n), "`n`", fixed = TRUE)
+    for (n in invalid_n) {
+      expect_error(ci(n = n), "`n` must be a single finite positive integer.",
+                   fixed = TRUE)
+    }
     for (level in invalid_level) {
-      expect_error(ci(n = 100, level = level), "`level`", fixed = TRUE)
+      expect_error(ci(n = 100, level = level),
+                   "`level` must be a single finite number strictly between 0 and 1.",
+                   fixed = TRUE)
     }
   }
 })

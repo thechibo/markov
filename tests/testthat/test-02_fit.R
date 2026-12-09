@@ -1,11 +1,37 @@
+#' @srrstats {G5.6} Simulated paths from a known chain recover its transition
+#'   matrix and stationary distribution.
+#' @srrstats {G5.6a} Recovery uses an explicit absolute error margin of 0.02.
+#' @srrstats {G5.6b} The recovery test uses three fixed random seeds.
+#' @srrstats {G5.9} The recovery test checks sensitivity to simulation seeds.
+#' @srrstats {G5.9b} The fitted probabilities stay within the same margin
+#'   around the generating probabilities for all three seeds.
+test_that("fitting recovers a known two-state chain across seeds", {
+  P <- rbind(a = c(a = 0.8, b = 0.2), b = c(a = 0.3, b = 0.7))
+  model <- MarkovChain(c(a = 0.6, b = 0.4), P)
+  for (seed in c(104L, 205L, 306L)) {
+    set.seed(seed)
+    estimated <- fit(sim(20001L, model), states = c("a", "b"))
+    expect_lt(max(abs(estimated$P - P)), 0.02)
+    expect_lt(max(abs(stat(estimated) - c(0.6, 0.4))), 0.02)
+  }
+})
+
+#' @srrstats {G5.8} Fit tests exercise invalid lengths, unsupported data
+#'   shapes, missing observations and degenerate state sequences.
+#' @srrstats {G5.8a} Fit tests reject paths with no observations.
+#' @srrstats {G5.8b} Fit tests reject unsupported trajectory containers.
+#' @srrstats {G5.8c} Fit tests include missing observations and one-state
+#'   chains with identical observations.
+#' @srrstats {G5.8d} Higher-order fit tests reject paths too short for the
+#'   requested order.
 test_that("fit() rejects invalid observation sequences", {
   expect_error(
     fit(1),
     "length >= 2"
   )
   expect_error(
-    fit(c("a", NA_character_)),
-    "contains NA values"
+    suppressMessages(fit(c("a", NA_character_))),
+    "two observed states in the same path"
   )
   for (x in list(array(1:4, 4), matrix(list("a", "b"), 1))) {
     expect_error(fit(x), "must be an atomic vector")
@@ -121,7 +147,7 @@ test_that("trajectory matrices are validated without coercion", {
   for (bad in list(matrix(numeric(), 0, 3), matrix(1, 3, 1), matrix(1, 2, 0))) {
     expect_error(fit(bad), "at least one row and two columns")
   }
-  expect_error(fit(matrix(c(1, NA, 2, 1), 2)), "NA values")
+  expect_error(trans_counts(matrix(c(1, NA, 2, 1), 2)), "NA values")
   expect_error(fit(matrix(list(1, 2, 1, 2), 2)), "atomic vector")
   expect_error(fit(array(1, c(2, 2, 2))), "atomic vector")
 })
@@ -254,8 +280,36 @@ test_that("all initialization choices agree for a one-state chain", {
   expect_equal(fit(x, init = "uniform"), expected)
   expect_equal(fit(x, init = "stationary"), expected)
 })
-test_that("fitting rejects incomplete path observations and invalid alphabets", {
-  expect_error(fit(list(c("a", NA_character_), "b")), "contains NA")
+test_that("fitting rejects invalid alphabets", {
   expect_error(fit(c("a", "b"), states = c("a", "a", "b")), "distinct, non-missing")
   expect_error(fit(c("a", "b"), states = c("", "a", "b")), "distinct, nonempty labels")
+})
+
+test_that("trajectory entry points distinguish undefined numeric states from labels", {
+  for (bad in c(NaN, Inf, -Inf)) {
+    x <- c(1, bad, 2)
+    message <- "`x` cannot contain NaN, Inf, or -Inf as state values."
+    expect_error(fit(x), message, fixed = TRUE)
+    expect_error(trans_counts(matrix(x, nrow = 1L)), message, fixed = TRUE)
+    expect_error(fit(list(c(1, 2), x)), message, fixed = TRUE)
+    expect_error(fit(c(1, 2, 1), states = c(1, 2, bad)),
+                 "`states` cannot contain NaN, Inf, or -Inf as state values.",
+                 fixed = TRUE)
+    expect_error(test_prob(x, ij = c(1, 2), p0 = 0.5), message, fixed = TRUE)
+  }
+  x <- c("Inf", "NaN", "-Inf", "Inf")
+  expect_identical(get_state_names(fit(x)), unique(x))
+  expect_error(trans_counts(c(1, NA_real_, 2)), "`x` contains NA values.", fixed = TRUE)
+  observed <- c(1, 1, 2, 2, 1)
+  expect_error(predict(fit(observed), c(1, Inf)),
+               "`newdata` cannot contain NaN, Inf, or -Inf as state values.",
+               fixed = TRUE)
+  expect_error(test_prob(observed, ij = c(1, -Inf), p0 = 0.5),
+               "`ij` cannot contain NaN, Inf, or -Inf as state values.",
+               fixed = TRUE)
+  expect_error(sojourn_summary(observed, state = NaN),
+               "`state` cannot contain NaN, Inf, or -Inf as state values.",
+               fixed = TRUE)
+  expect_warning(fit(c(1, 2)),
+                 "treating them as absorbing states: 2", fixed = TRUE)
 })

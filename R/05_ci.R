@@ -2,11 +2,11 @@
 #' Check the transition count and confidence level for a normal interval.
 #' @noRd
 validate_ci_parameters <- function(n, level) {
-  if (!is.numeric(n) || !is.null(dim(n)) || length(n) != 1L ||
+  if (!is_plain_numeric(n) || !is.null(dim(n)) || length(n) != 1L ||
       is.na(n) || !is.finite(n) || n <= 0 || n != floor(n)) {
     stop("`n` must be a single finite positive integer.", call. = FALSE)
   }
-  if (!is.numeric(level) || !is.null(dim(level)) || length(level) != 1L ||
+  if (!is_plain_numeric(level) || !is.null(dim(level)) || length(level) != 1L ||
       is.na(level) || !is.finite(level) || level <= 0 || level >= 1) {
     stop("`level` must be a single finite number strictly between 0 and 1.",
          call. = FALSE)

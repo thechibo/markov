@@ -8,8 +8,17 @@
 
 # Validate an observed trajectory without coercing its values or attributes.
 #' Check vector or matrix inputs representing ordered observations.
+#' @srrstats {G2.13} Trajectory validation checks missing observations before
+#'   counting; list_trajectory_data() applies the same checks to lists.
+#' @srrstats {G2.14} One-step counting requires complete data. fit() can
+#'   alternatively marginalize missing states using the observed-data likelihood.
+#' @srrstats {G2.14a} An explicit NA in a path raises a preprocessing error.
+#' @srrstats {TS1.2} validate_trajectories() and list_trajectory_data() check
+#'   supported path shapes.
+#' @srrstats {TS2.1a} An NA in a path is rejected before any transition is
+#'   counted.
 #' @noRd
-validate_trajectories <- function(x) {
+validate_trajectories <- function(x, allow_missing = FALSE) {
   if (!is.matrix(x) && length(x) < 2) {
     stop("`x` must have length >= 2 to estimate transitions.")
   }
@@ -20,28 +29,49 @@ validate_trajectories <- function(x) {
   if (is.matrix(x) && (nrow(x) < 1L || ncol(x) < 2L)) {
     stop("`x` must have at least one row and two columns.", call. = FALSE)
   }
-  if (anyNA(x)) {
+  x <- normalize_state_values(x, "x")
+  validate_finite_states(x, "x")
+  if (!allow_missing && anyNA(x)) {
     stop("`x` contains NA values.", call. = FALSE)
   }
   x
 }
 
+#' Reject numeric undefined or infinite values used as state labels.
+#' @srrstats {G2.16} Observation and state-label validation rejects numeric
+#'   NaN and infinities before matching or counting transitions. An ordinary
+#'   NA follows the missing-observation policy. Character labels remain literal.
+#' @noRd
+validate_finite_states <- function(x, argument) {
+  if ((is.double(x) || is.complex(x)) && (any(is.nan(x)) || any(is.infinite(x)))) {
+    stop(sprintf("`%s` cannot contain NaN, Inf, or -Inf as state values.", argument),
+         call. = FALSE)
+  }
+}
+
 # Common indexing for one path or matrix rows, without between-path transitions.
 #' Flatten fixed-width paths and retain their boundaries.
 #' @noRd
-trajectory_data <- function(x) {
-  values <- if (is.matrix(x)) as.vector(t(x)) else x
-  widths <- if (is.matrix(x)) rep.int(ncol(x), nrow(x)) else length(x)
-  index_trajectories(values, widths)
+trajectory_data <- function(x, check_gaps = TRUE) {
+  if (is.matrix(x)) {
+    return(index_trajectories(as.vector(t(x)), rep.int(ncol(x), nrow(x))))
+  }
+  row <- as.path(x)
+  step <- if (check_gaps) consecutive_path_steps(row) else {
+    validate_path_index(row)
+    row$step
+  }
+  index_trajectories(row$states, length(row$states), list(step))
 }
 
 #' Index the first observation and within-path pairs for each trajectory.
 #' @noRd
-index_trajectories <- function(values, widths) {
+index_trajectories <- function(values, widths, steps = NULL, times = NULL) {
   last <- cumsum(widths)
   first <- last - widths + 1L
   list(values = values, first = first, widths = widths,
-       from = seq_along(values)[-last], to = seq_along(values)[-first])
+       from = seq_along(values)[-last], to = seq_along(values)[-first],
+       steps = steps, times = times)
 }
 
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -504,7 +534,7 @@ Ppower.matrix <- function(x, k, ...) {
 #' Check a numeric vector of finite matrix exponents.
 #' @noRd
 validate_power_exponents <- function(k) {
-  if (!is.numeric(k) || is.complex(k) || !is.null(dim(k)) || any(!is.finite(k))) {
+  if (!is_plain_numeric(k) || !is.null(dim(k)) || any(!is.finite(k))) {
     stop("`k` must be a numeric vector of finite exponents.", call. = FALSE)
   }
 }
@@ -712,7 +742,7 @@ cron <- function(i, n) {
 #' @rdname positive_integer
 #' @export
 is_positive_integer <- function(m) {
-  is.numeric(m) && is.null(dim(m)) && length(m) > 0L &&
+  is_plain_numeric(m) && is.null(dim(m)) && length(m) > 0L &&
     all(is.finite(m)) &&
     all(m >= 1 & m <= .Machine$integer.max & m == floor(m))
 }

@@ -55,6 +55,12 @@ supplies the context for the first scored transition of a path.
 Entering a missing history during scoring is a zero-probability
 transition. All observed state labels must belong to the model.
 
+Models fitted with incomplete trajectories score successive observed
+endpoints using the transition probability over their
+full step gap. For these models, \code{start} counts supplied positions (including
+explicit \code{NA} values), and \code{nobs} counts scored observed endpoint pairs.
+Paths with fewer than two observations contribute zero.
+
 The information criteria use \eqn{-2\ell + kd} for AIC and
 \eqn{-2\ell + d\log(N)} for BIC, with log-likelihood \eqn{\ell} and
 \eqn{N} scored transitions. For an order-\eqn{r} model on \eqn{s}

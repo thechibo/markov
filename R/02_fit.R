@@ -8,12 +8,18 @@
 #' Estimates a time-homogeneous, discrete-time Markov chain from an observed
 #' sequence of states or independent trajectories sharing a transition matrix.
 #'
-#' @param x An atomic vector or factor of observed states in time order, or
-#'   an atomic matrix with one independent trajectory per row and observation
-#'   times in columns, or a nonempty list of vectors or factors representing
-#'   independent paths of possibly different lengths. Vectors and matrix
-#'   rows must have at least two observations. List elements can have one
-#'   observation. Missing values and empty state labels are not allowed.
+#' @param x An indexed [path()], an aligned [paths()] collection, a univariate
+#'   [stats::ts()] series, a vector of states in time order (including dates,
+#'   date-times, durations and factors), an atomic matrix with one independent path per row, or a nonempty
+#'   list of independent paths of possibly different lengths. List elements
+#'   can be indexed paths, univariate series or state vectors. Bare vectors and matrix rows
+#'   must have at least two observations. Indexed paths and list elements
+#'   can have one observation. Empty state labels are rejected.
+#'   Numeric `NaN`, `Inf` and `-Inf` are rejected as observations and
+#'   declared states. To use these strings as labels, supply character data.
+#'   Other single-trajectory classes can supply an [as.path()] method.
+#'   Path indices must use a regular integer step grid. [path()] describes
+#'   the conversion of dates, date-times and durations to consistent state labels.
 #' @param states Optional nonempty vector of distinct state values defining
 #'   the alphabet and its order. It must include every observed state.
 #'   For higher-order chains the matrix includes the histories observed
@@ -29,7 +35,7 @@
 #'   Columns name the next states. Rows name origin states at order one and
 #'   overlapping histories such as `"a-b"` at higher orders.
 #' @param init Initial distribution to attach to the fitted Markov chain.
-#'   Must be exactly one of:
+#'   The choices are case-sensitive. Supply exactly one of:
 #'   \describe{
 #'     \item{`"uniform"`}{Uniform distribution over the state space.}
 #'     \item{`"realized"`}{Empirical distribution of the initial states or
@@ -47,6 +53,17 @@
 #' Numeric state labels use additional precision when needed to distinguish
 #' values with identical default character representations.
 #'
+#' The same transition law is assumed at each observation step. The initial
+#' distribution can differ from the stationary distribution, including when
+#' fitting starts from the observed initial states. [test_const()] checks
+#' whether transition probabilities are constant across observation steps
+#' in aligned replicate paths. [stat()] addresses the separate question
+#' of which distribution is invariant under the fitted transition matrix.
+#' At a stationary start, each state's indicator has a constant mean and
+#' variance, and its covariance with any other state's indicator depends
+#' only on the lag. From a nonstationary start, both the marginal probabilities
+#' and these moments can vary with the observation step.
+#'
 #' The conditional maximum likelihood estimate divides each transition
 #' count by its origin's total departures (Anderson and Goodman, 1957).
 #' For higher orders, the origins and destinations are overlapping
@@ -61,6 +78,31 @@
 #' no observed departures causes an error identifying that history.
 #'
 #' The row-normalized transition matrix is validated by [StochMat()].
+#'
+#' @section Missing observations:
+#' When observations are missing, `fit()` reports that it is using the
+#' observed-data likelihood. This requires an unrestricted first-order chain
+#' and assumes the missingness mechanism can be ignored in likelihood inference.
+#' Supply
+#' ordinary `NA` values in a vector, matrix, time series or list, or omit
+#' unavailable steps from an indexed path. Use `as.path()` to preserve `NA`
+#' values when creating an indexed path.
+#' Given successive observed states \eqn{i} and \eqn{j} separated by
+#' \eqn{d} steps, their conditional likelihood contribution is
+#' \eqn{(P^d)_{ij}}. This sums over every possible intervening state.
+#' Each independent path is conditioned on its first observed state.
+#' Leading and trailing missing values and wholly unobserved paths supply no
+#' transition information. With `init = "realized"`, each path with an
+#' observation contributes its first observed state to the initial distribution.
+#' Supply `states` for known states that never appear among the observations.
+#'
+#' The likelihood can have local or multiple maxima. A constrained optimizer
+#' searches from several starting matrices, returns the best converged
+#' solution, and warns if it finds distinct solutions with the same likelihood.
+#' If the gaps leave the one-step matrix weakly identified, the solution may
+#' be sensitive to the data. Use [stats::logLik()] to score incomplete paths
+#' with a fitted model. The complete-data asymptotic covariance and confidence
+#' intervals are unavailable for these fits.
 #'
 #' @section Constrained likelihood:
 #' The column names of `constraints` define the state alphabet when `states`
@@ -90,17 +132,49 @@
 #' Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1), 89--110.
 #' \doi{10.1214/aoms/1177707039}.
 #'
+#' @srrstats {G1.0} The fit help cites Anderson and Goodman (1957) for the
+#'   conditional maximum likelihood estimator.
+#' @srrstats {G2.0a} The fit help gives the minimum path lengths, scalar order
+#'   and single initialization choice.
+#' @srrstats {G2.1a} The fit help documents vector, factor, matrix and list
+#'   inputs and the state alphabet.
+#' @srrstats {G2.3b} The fit initialization choices are documented as case-
+#'   sensitive.
+#' @srrstats {G2.5} The fit help explains how ordered and unordered factors
+#'   affect state ordering.
+#' @srrstats {TS1.1} The fit help documents supported trajectory
+#'   representations and gives examples with path lists and state codes from
+#'   a regular ts series. The indexed path example preserves integer steps.
+#' @srrstats {TS2.0} The observed-data fit diagnoses gaps and uses the
+#'   integer step distance between endpoints. One-step counting requires
+#'   consecutive observations.
+#' @srrstats {TS2.1} The fit help explains automatic missing-data handling and the
+#'   assumptions of the observed-data likelihood.
+#' @srrstats {TS2.1b} Explicit NA and equivalent skipped steps give the
+#'   same observed-data estimate. Each gap contributes a matrix power.
+#' @srrstats {TS2.2} The fit details explain how stationary and nonstationary
+#'   starts affect the means, variances and lagged covariances of state indicators.
+#' @srrstats {TS2.3} The fit help distinguishes time homogeneity from a
+#'   stationary initial distribution.
 #' @seealso [trans_counts()], [MarkovChain()], [sim()], [stat()]
 #'
 #' @inherit MarkovChain examples
 #' @examples
+#' indexed <- path("a", "a", "b", "b", "a", step = 0:4)
+#' fit(indexed)
+#'
 #' paths <- list(c("a", "b", "a", "b"), c("b", "a", "b"))
 #' x <- fit(paths, order = 2L)
 #' trans_counts(paths, order = 2L)
 #' sim(6, x, initial = "a-b")
 #'
+#' # Fit consecutive state codes from a regular time series.
+#' recorded <- stats::ts(c(1L, 1L, 2L, 2L, 1L), start = 2020, frequency = 4)
+#' fit(recorded, states = c(1L, 2L), init = "uniform")
+#'
 #' constraints <- rbind(a = c(a = NA, b = "p"), b = c(a = "p", b = NA))
 #' fit(paths, constraints = constraints)
+#' fit(c("a", "a", NA, "b", "b", "a", "b"))
 #' @export
 fit <- function(x, init = "realized", states = NULL, order = 1L,
                 constraints = NULL) {
@@ -118,17 +192,29 @@ fit <- function(x, init = "realized", states = NULL, order = 1L,
     validate_constraint_matrix(constraints)
     if (is.null(states)) states <- colnames(constraints)
   }
-  paths <- transition_paths(x, states, order)
-  if (is.null(constraints)) {
-    if (!length(paths$from)) {
-      stop("At least one within-path transition is required to fit a chain.",
+  paths <- observed_paths(x, states, allow_missing = TRUE)
+  incomplete <- has_missing_observations(paths)
+  if (incomplete) {
+    if (order != 1L || !is.null(constraints)) {
+      stop("Missing-data estimation requires order = 1 and no constraints.",
            call. = FALSE)
     }
-    P <- fit_unconstrained_transitions(count_transitions(paths), order)
+    pairs <- observed_endpoint_pairs(paths)
+    message("Missing observations detected. Using the observed-data likelihood.")
+    P <- fit_missing_transitions(pairs, paths$states)
   } else {
-    data <- transition_constraint_spec(paths, states, order, constraints)
-    estimated <- fit_constrained_transitions(count_transitions(paths), data)
-    P <- estimated$P
+    paths <- encode_transition_histories(paths, order)
+    if (is.null(constraints)) {
+      if (!length(paths$from)) {
+        stop("At least one within-path transition is required to fit a chain.",
+             call. = FALSE)
+      }
+      P <- fit_unconstrained_transitions(count_transitions(paths), order)
+    } else {
+      data <- transition_constraint_spec(paths, states, order, constraints)
+      estimated <- fit_constrained_transitions(count_transitions(paths), data)
+      P <- estimated$P
+    }
   }
   labels <- rownames(P)
   s <- length(labels)
@@ -136,7 +222,7 @@ fit <- function(x, init = "realized", states = NULL, order = 1L,
   if (init == "uniform") {
     a <- setNames(rep(1 / s, s), labels)
   } else if (init == "realized") {
-    starts <- paths$ids[paths$first]
+    starts <- if (incomplete) pairs$initial else paths$ids[paths$first]
     if (!is.null(constraints) && order > 1L) {
       starts <- match(paths$states, labels)[starts]
     }
@@ -152,6 +238,7 @@ fit <- function(x, init = "realized", states = NULL, order = 1L,
 
   model <- MarkovChain(a = a, P = P, order = order)
   if (!is.null(constraints)) model <- set_constraint_df(model, estimated$df)
+  if (incomplete) attr(model$P, "missing_fit") <- TRUE
   model
 }
 
@@ -186,7 +273,8 @@ fit_unconstrained_transitions <- function(P, order) {
 #'
 #' @inheritParams fit
 #' @details Counts adjacent states or overlapping histories within each
-#'   path. A path of length `order` contributes zero transitions.
+#'   path. A path of length `order` contributes zero transitions. Observations
+#'   must be complete and consecutive.
 #' @return A square integer matrix with origins in rows and destinations in
 #'   columns. Row sums are observed departure counts, with zero rows for
 #'   states or histories with no observed departures.
@@ -202,9 +290,17 @@ trans_counts <- function(x, states = NULL, order = 1L) {
 }
 
 #' Encode observed paths as states or overlapping histories for transition counting.
+#' @srrstats {TS1.3} transition_paths() starts from observed_paths(), the
+#'   common path validator and encoder used by fitting, counting and occupancy
+#'   comparisons.
 #' @noRd
 transition_paths <- function(x, states, order) {
-  paths <- observed_paths(x, states)
+  encode_transition_histories(observed_paths(x, states), order)
+}
+
+#' Encode validated paths as overlapping histories at the requested order.
+#' @noRd
+encode_transition_histories <- function(paths, order) {
   if (order == 1L) return(paths)
 
   short <- which(paths$widths < order)
@@ -217,7 +313,16 @@ transition_paths <- function(x, states, order) {
   widths <- paths$widths - order + 1L
   first_positions <- rep.int(paths$first - 1L, widths) + sequence(widths)
   histories <- history_labels_at(paths$states[paths$ids], first_positions, order)
-  encoded <- index_trajectories(histories, widths)
+  steps <- if (!is.null(paths$steps)) {
+    lapply(paths$steps, function(step) step[seq_along(step) >= order])
+  }
+  times <- if (!is.null(paths$times)) {
+    lapply(paths$times, function(index) {
+      if (!is.null(index)) index$time <- index$time[seq_along(index$time) >= order]
+      index
+    })
+  }
+  encoded <- index_trajectories(histories, widths, steps, times)
   encoded$states <- unique(histories)
   encoded$ids <- match(histories, encoded$states)
   encoded
@@ -244,6 +349,8 @@ validate_history_labels <- function(states) {
 }
 
 #' Tabulate origin and destination indices within encoded paths.
+#' @srrstats {G2.4d} Transition counting uses factor() with explicit levels so
+#'   zero-count states retain rows and columns.
 #' @noRd
 count_transitions <- function(paths) {
   ids <- factor(paths$ids, levels = seq_along(paths$states),
@@ -253,13 +360,17 @@ count_transitions <- function(paths) {
 
 #' Validate trajectories and encode states in the requested alphabet order.
 #' @noRd
-observed_paths <- function(x, states = NULL) {
-  paths <- if (is.list(x) && is.null(dim(x))) {
-    list_trajectory_data(x)
+observed_paths <- function(x, states = NULL, allow_missing = FALSE) {
+  if (inherits(x, "markov_paths")) x <- as.list(x)
+  paths <- if (is_indexed_path(x)) {
+    list_trajectory_data(list(x), !allow_missing, allow_missing)
+  } else if (is.list(x) && is.null(dim(x))) {
+    list_trajectory_data(x, !allow_missing, allow_missing)
   } else {
-    trajectory_data(validate_trajectories(x))
+    trajectory_data(validate_trajectories(x, allow_missing), !allow_missing)
   }
   observed <- unique(paths$values)
+  observed <- observed[!is.na(observed)]
   if (is.numeric(observed) || is.ordered(observed)) {
     observed <- sort(observed)
   }
@@ -276,6 +387,8 @@ observed_paths <- function(x, states = NULL) {
     paths$ids <- indices
     return(paths)
   }
+  states <- normalize_state_values(states, "states")
+  validate_finite_states(states, "states")
   if (!is.atomic(states) || !is.null(dim(states)) || !length(states) ||
       anyNA(states) || anyDuplicated(states)) {
     stop("`states` must contain distinct, non-missing state values.",
@@ -308,6 +421,10 @@ match_trajectory_states <- function(values, states, labels, value_labels) {
 }
 
 #' Create distinct character labels for distinct numeric states when extra precision is needed.
+#' @srrstats {G2.4c} trajectory_labels() uses as.character() and raises
+#'   formatting precision if numeric labels collide.
+#' @srrstats {G2.4e} Conversion uses factor labels through as.character();
+#'   list_trajectory_data() restores shared ordered levels where appropriate.
 #' @noRd
 trajectory_labels <- function(values) {
   labels <- as.character(values)
@@ -318,23 +435,40 @@ trajectory_labels <- function(values) {
 }
 
 #' Flatten compatible trajectories while retaining their boundaries.
+#' @srrstats {TS1.4} Integer steps, original ts observation times and frequency
+#'   are retained. Encoded histories keep the index of their endpoints.
 #' @noRd
-list_trajectory_data <- function(x) {
-  valid <- vapply(x, function(path) {
-    is.atomic(path) && is.null(dim(path)) && length(path) > 0L
+list_trajectory_data <- function(x, check_gaps = TRUE, allow_missing = FALSE) {
+  valid <- vapply(x, function(row) {
+    (is.atomic(row) && is.null(dim(row)) && length(row) > 0L) || is_indexed_path(row)
   }, logical(1))
   if (!length(x) || !all(valid)) {
     stop("`x` must be a nonempty list of nonempty atomic vectors.",
          call. = FALSE)
   }
-  if (any(vapply(x, anyNA, logical(1)))) {
+  rows <- lapply(x, as.path)
+  steps <- if (check_gaps) lapply(rows, consecutive_path_steps)
+  else lapply(rows, function(row) {
+    validate_path_index(row)
+    row$step
+  })
+  times <- lapply(rows, function(row) {
+    if (is.null(row$time)) NULL else list(time = row$time, frequency = row$frequency)
+  })
+  if (all(vapply(times, is.null, logical(1)))) times <- NULL
+  x <- lapply(rows, `[[`, "states")
+  x <- lapply(x, normalize_state_values, argument = "x")
+  for (path in x) validate_finite_states(path, "x")
+  if (!allow_missing && any(vapply(x, anyNA, logical(1)))) {
     stop("`x` contains NA values.", call. = FALSE)
   }
-  modes <- vapply(x, function(path) {
-    if (is.factor(path)) return("character")
-    if (is.numeric(path) && !is.complex(path)) return("numeric")
-    typeof(path)
-  }, character(1))
+  modes <- vapply(x, trajectory_state_type, character(1))
+  if (allow_missing) {
+    # A bare NA or all-NA logical vector has no observed state type.
+    unspecified <- modes == "logical" & vapply(x, function(row) all(is.na(row)), logical(1))
+    specified <- which(!unspecified)
+    if (length(specified)) modes[unspecified] <- modes[specified[1L]]
+  }
   if (length(unique(modes)) != 1L) {
     stop("All paths in `x` must use the same state type.", call. = FALSE)
   }
@@ -347,5 +481,13 @@ list_trajectory_data <- function(x) {
     is.ordered(path) && identical(levels(path), levels(x[[1L]]))
   }, logical(1)))
   if (ordered_paths) values <- ordered(values, levels(x[[1L]]))
-  index_trajectories(values, lengths(x))
+  index_trajectories(values, lengths(x), unname(steps), unname(times))
+}
+
+#' Identify compatible storage types for pooling state labels.
+#' @noRd
+trajectory_state_type <- function(states) {
+  if (is.factor(states)) return("character")
+  if (is.numeric(states) && !is.complex(states)) return("numeric")
+  typeof(states)
 }

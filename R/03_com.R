@@ -256,6 +256,9 @@ gth_stationary <- function(P) {
 #' @return A single logical value: `TRUE` if the chain is irreducible and
 #'   `FALSE` otherwise.
 #'
+#' @examples
+#' is_irreducible(StochMat(rbind(c(0.8, 0.2), c(0.3, 0.7))))
+#' is_irreducible(StochMat(rbind(c(0.8, 0.2), c(0, 1))))
 #' @export
 is_irreducible <- function(x, ...) {
   UseMethod("is_irreducible", x)
@@ -472,7 +475,7 @@ solve_exit <- function(x, states, rhs = NULL) {
     rhs <- diag(n)
     colnames(rhs) <- states
   }
-  if (!is.numeric(rhs) || is.complex(rhs) ||
+  if (!is_plain_numeric(rhs) ||
       !(is.null(dim(rhs)) || is.matrix(rhs)) || NROW(rhs) != n ||
       !length(rhs) || any(!is.finite(rhs)) || any(rhs < 0)) {
     stop("`rhs` must be a finite nonnegative numeric vector or matrix with one row per selected state.",
@@ -751,7 +754,7 @@ is_reversible <- function(x, tol = sqrt(.Machine$double.eps)) {
 #' @export
 mix_time <- function(x, eps = 0.25, max_time = 10000L) {
   P <- mc_matrix(x)
-  if (!is.numeric(eps) || length(eps) != 1L || !is.null(dim(eps)) ||
+  if (!is_plain_numeric(eps) || length(eps) != 1L || !is.null(dim(eps)) ||
       !is.finite(eps) || eps <= 0 || eps >= 1) {
     stop("'eps' must be a number strictly between zero and one.", call. = FALSE)
   }
@@ -803,7 +806,7 @@ mix_time <- function(x, eps = 0.25, max_time = 10000L) {
 #' Check a finite nonnegative scalar tolerance.
 #' @noRd
 validate_mc_tolerance <- function(tol) {
-  if (!is.numeric(tol) || length(tol) != 1L || !is.null(dim(tol)) ||
+  if (!is_plain_numeric(tol) || length(tol) != 1L || !is.null(dim(tol)) ||
       !is.finite(tol) || tol < 0) {
     stop("'tol' must be a finite nonnegative number.", call. = FALSE)
   }

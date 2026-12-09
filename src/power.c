@@ -113,7 +113,8 @@ static SEXP matrix_power(SEXP x, SEXP k, int batch)
 {
     if (batch && !use_native_power(x, k)) return R_NilValue;
     if (!batch && ((TYPEOF(k) != REALSXP && TYPEOF(k) != INTSXP) ||
-                   Rf_getAttrib(k, R_DimSymbol) != R_NilValue || XLENGTH(k) != 1))
+                   Rf_isObject(k) || Rf_getAttrib(k, R_DimSymbol) != R_NilValue ||
+                   XLENGTH(k) != 1))
         Rf_error("`k` must be a single nonnegative integer exponent.");
     const R_xlen_t length = XLENGTH(k);
 

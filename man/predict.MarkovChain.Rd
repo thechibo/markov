@@ -9,11 +9,14 @@
 \arguments{
 \item{object}{A valid \code{\link[=MarkovChain]{MarkovChain()}} object, for example from \code{\link[=fit]{fit()}}.}
 
-\item{newdata}{A vector or factor of observed states in time order, or a
-nonempty list of such paths. Each path must have at least as many
+\item{newdata}{An indexed \code{\link[=path]{path()}}, a univariate \code{\link[stats:ts]{stats::ts()}} series,
+an aligned \code{\link[=paths]{paths()}} collection, a vector or factor of observed states
+in time order, or a nonempty list of such paths. Indexed steps must be
+consecutive. Each path must have at least as many
 observations as the model's order. Only the final observations forming
-the starting history are used. They must be nonmissing states in the
-model and together must form a history present in the model.}
+the starting history are used. They must be nonmissing, finite states in the
+model and together must form a history present in the model.
+Other single-trajectory classes can supply an \code{\link[=as.path]{as.path()}} method.}
 
 \item{time}{A nonempty vector of nonnegative integer horizons less than
 \code{.Machine$integer.max}. The default, step one, forecasts the next

@@ -205,7 +205,7 @@ rel_transition_covariance <- function(x, up) {
 #' Check nonnegative discrete horizons below the integer limit.
 #' @noRd
 validate_rel_time <- function(time, scalar = FALSE) {
-  if (!is.numeric(time) || !is.null(dim(time)) || length(time) == 0L ||
+  if (!is_plain_numeric(time) || !is.null(dim(time)) || length(time) == 0L ||
       (scalar && length(time) != 1L) || anyNA(time) ||
       any(!is.finite(time)) || any(time < 0 | time != floor(time)) ||
       any(time >= .Machine$integer.max)) {

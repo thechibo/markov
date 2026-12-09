@@ -149,7 +149,7 @@ boot_mc <- function(x, statistic = NULL, R = 999L,
       !is_positive_integer(ncpus)) {
     stop("`ncpus` must be a single positive integer.", call. = FALSE)
   }
-  if (!is.numeric(level) || is.complex(level) || length(level) != 1L ||
+  if (!is_plain_numeric(level) || length(level) != 1L ||
       !is.null(dim(level)) || !is.finite(level) || level <= 0 || level >= 1) {
     stop("`level` must be a single number strictly between zero and one.", call. = FALSE)
   }

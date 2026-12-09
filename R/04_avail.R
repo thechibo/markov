@@ -222,6 +222,7 @@ validate_avail_time <- function(time, scalar = TRUE) {
 #' Resolve operational state positions or names in transition matrix order.
 #' @noRd
 validate_avail_up <- function(up, state_names) {
+  up <- normalize_state_values(up, "up")
   if (!is.null(dim(up)) || !(is.numeric(up) || is.character(up)) || anyNA(up)) {
     stop("`up` must be a vector of state names or integer indices.",
          call. = FALSE)

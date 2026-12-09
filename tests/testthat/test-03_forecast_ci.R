@@ -7,6 +7,7 @@ test_that("stationary intervals match the two-state delta formula", {
                p^2 * q * (1 - q) / stationary[2L]) / (p + q)^4
   n <- 500L
   result <- ci_stat(P, n, level = 0.9)
+  expect_true(all(is.finite(as.matrix(result[c("estimate", "std.error", "lower", "upper")]))))
   expect_identical(result$state, c("a", "b"))
   expect_equal(result$estimate, stationary)
   expect_equal(result$std.error, rep(sqrt(variance / n), 2))
@@ -25,6 +26,7 @@ test_that("forecast intervals use the full transition covariance", {
   time <- c(5, 0, 1, 5, 3)
   n <- 200
   result <- ci_state_prob(P, time, n, initial = rev(initial), level = 0.9)
+  expect_true(all(is.finite(as.matrix(result[c("estimate", "std.error", "lower", "upper")]))))
   reference <- kronecker(matrix(initial, nrow = 1L), diag(3))
   expected <- unlist(lapply(time, function(k) {
     if (k == 0) return(numeric(3))
@@ -91,6 +93,42 @@ test_that("forecast intervals handle long horizons, rare transitions and determi
   expect_error(ci_stat(model, n = 10), "unrestricted fit")
   expect_error(predict(model, "a", n = 10), "unrestricted fit")
 })
+#' @srrstats {TS3.0} A persistent two-state chain has widening forecast
+#'   intervals over its first three horizons.
+#' @srrstats {TS3.1} A faster-mixing two-state chain provides a contrasting
+#'   example with narrowing intervals over the same horizons.
+#' @srrstats {G5.7} At a fixed transition matrix and starting state, four
+#'   times as many transitions halve forecast interval widths.
+test_that("forecast interval widths depend on the chain and sample size", {
+  forecast_width <- function(p, q, n) {
+    P <- StochMat(rbind(a = c(a = 1 - p, b = p), b = c(a = q, b = 1 - q)))
+    result <- ci_state_prob(P, time = 1:3, n = n, initial = "a")
+    with(result, (upper - lower)[state == "a"])
+  }
+
+  increasing <- forecast_width(0.1, 0.1, 1000L)
+  decreasing <- forecast_width(0.5, 0.2, 1000L)
+  expect_true(all(diff(increasing) > 0))
+  expect_true(all(diff(decreasing) < 0))
+  expect_equal(forecast_width(0.1, 0.1, 4000L), increasing / 2)
+})
+
+#' @srrstats {G5.9a} A near-machine-precision perturbation of a two-state
+#'   transition matrix leaves forecast estimates and standard errors stable.
+test_that("forecast intervals are stable under tiny stochastic perturbations", {
+  P <- rbind(a = c(a = 0.8, b = 0.2), b = c(a = 0.3, b = 0.7))
+  perturbation <- 4 * .Machine$double.eps
+  perturbed <- P
+  perturbed["a", ] <- P["a", ] + c(-perturbation, perturbation)
+
+  baseline <- ci_state_prob(StochMat(P), time = c(1L, 3L, 80L),
+                            n = 1000L, initial = "a")
+  result <- ci_state_prob(StochMat(perturbed), time = c(1L, 3L, 80L),
+                          n = 1000L, initial = "a")
+  columns <- c("estimate", "std.error", "lower", "upper")
+  expect_lt(max(abs(as.matrix(result[columns] - baseline[columns]))), 1e-13)
+})
+
 test_that("forecast intervals validate higher-order starting observations", {
   states <- c("a-b", "b-a")
   P <- matrix(c(0, 1, 1, 0), 2L, dimnames = list(states, states))

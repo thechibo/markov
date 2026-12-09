@@ -28,6 +28,18 @@ test_that("plots dispatch and condition fitted occupancy on follow-up", {
     c(0.5, 0.5), c(0, 1)))
   expect_equal(unname(comparison$fitted), rbind(c(0.5, 0.5),
     c(0.625, 0.375), c(0.6875, 0.3125)))
+
+  intervals <- plot_fit(x, paths, n = 400L, level = 0.9)$interval
+  # At step one the two rows of P receive equal weight. Stationary
+  # probabilities are 2/3 and 1/3, and the two row blocks are independent.
+  variance <- (0.75 * 0.25 / (2 / 3) + 0.5^2 / (1 / 3)) / 4
+  expect_equal(unname(intervals$std.error[2L, ]), rep(sqrt(variance / 400), 2L))
+  expect_equal(intervals$std.error[1L, ], c("1" = 0, "2" = 0))
+  expect_equal(intervals$upper, comparison$fitted + qnorm(0.95) * intervals$std.error)
+  expect_equal(intervals$lower, comparison$fitted - qnorm(0.95) * intervals$std.error)
+  expect_true(all(is.finite(unlist(intervals))))
+  longer <- ci_state_prob(P, time = 2L, n = 400L, initial = "1", level = 0.9)
+  expect_equal(unname(intervals$std.error[3L, ]), longer$std.error)
 })
 
 test_that("higher-order fit plots average over the starting histories still observed", {
@@ -58,6 +70,12 @@ test_that("higher-order fit plots average over the starting histories still obse
   expect_equal(unname(comparison$fitted),
                rbind(c(1 / 3, 2 / 3), c(0.6, 0.4), c(0.76, 0.24)))
   expect_equal(plot_fit(chain$P, paths), comparison)
+
+  result <- plot_fit(chain, paths, n = 200L)
+  starts <- setNames(c(0.5, 0.5, 0, 0), histories)
+  expected <- ci_state_prob(chain, time = 1L, n = 200L, initial = starts)
+  expect_equal(unname(result$interval$std.error[2L, ]), expected$std.error)
+  expect_identical(dimnames(result$interval$lower), dimnames(result$fitted))
 })
 
 test_that("higher-order fit plots validate starts and allow later unseen histories", {
@@ -80,6 +98,26 @@ test_that("higher-order fit plots validate starts and allow later unseen histori
   expect_equal(plot_fit(chain, c("c", "a", "a"))$time, 0L)
   expect_error(plot_fit(chain, list(c("c", "a", "a"), "b")), "Too short: 2")
   expect_error(plot_fit(chain, c("a", "a", "c")), "Starting histories absent.*a-a-c")
+  expect_error(plot_fit(chain, c("c", "a", "a", "c"), n = 100L),
+               "The Markov Chain must be irreducible.", fixed = TRUE)
+  result <- plot_fit(chain, c("c", "a", "a"), n = 100L)
+  expect_identical(result$interval$upper, result$fitted)
+  expect_identical(result$interval$lower, result$fitted)
+})
+
+test_that("plot interval diagnostics identify invalid inference inputs", {
+  path <- c("a", "a", "b", "b", "a")
+  x <- fit(path)
+  expect_error(plot_fit(x, path, n = Inf),
+               "`n` must be a single finite positive integer.", fixed = TRUE)
+  expect_error(plot_fit(x, path, n = 100, level = 1),
+               "`level` must be a single finite number strictly between 0 and 1.",
+               fixed = TRUE)
+  constraints <- rbind(a = c(a = NA, b = "p"), b = c(a = "p", b = NA))
+  restricted <- fit(path, constraints = constraints)
+  expect_error(plot_fit(restricted, path, n = 100),
+               "The existing asymptotic covariance methods require an unrestricted fit.",
+               fixed = TRUE)
 })
 test_that("transition graph requires a scalar label flag", {
   expect_error(plot(StochMat(diag(2)), labels = NA), "labels.*TRUE or FALSE")

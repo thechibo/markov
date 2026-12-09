@@ -7,15 +7,21 @@
 fit(x, init = "realized", states = NULL, order = 1L, constraints = NULL)
 }
 \arguments{
-\item{x}{An atomic vector or factor of observed states in time order, or
-an atomic matrix with one independent trajectory per row and observation
-times in columns, or a nonempty list of vectors or factors representing
-independent paths of possibly different lengths. Vectors and matrix
-rows must have at least two observations. List elements can have one
-observation. Missing values and empty state labels are not allowed.}
+\item{x}{An indexed \code{\link[=path]{path()}}, an aligned \code{\link[=paths]{paths()}} collection, a univariate
+\code{\link[stats:ts]{stats::ts()}} series, a vector of states in time order (including dates,
+date-times, durations and factors), an atomic matrix with one independent path per row, or a nonempty
+list of independent paths of possibly different lengths. List elements
+can be indexed paths, univariate series or state vectors. Bare vectors and matrix rows
+must have at least two observations. Indexed paths and list elements
+can have one observation. Empty state labels are rejected.
+Numeric \code{NaN}, \code{Inf} and \code{-Inf} are rejected as observations and
+declared states. To use these strings as labels, supply character data.
+Other single-trajectory classes can supply an \code{\link[=as.path]{as.path()}} method.
+Path indices must use a regular integer step grid. \code{\link[=path]{path()}} describes
+the conversion of dates, date-times and durations to consistent state labels.}
 
 \item{init}{Initial distribution to attach to the fitted Markov chain.
-Must be exactly one of:
+The choices are case-sensitive. Supply exactly one of:
 \describe{
 \item{\code{"uniform"}}{Uniform distribution over the state space.}
 \item{\code{"realized"}}{Empirical distribution of the initial states or
@@ -57,6 +63,17 @@ ordered levels. Otherwise, states follow their first appearance.
 Numeric state labels use additional precision when needed to distinguish
 values with identical default character representations.
 
+The same transition law is assumed at each observation step. The initial
+distribution can differ from the stationary distribution, including when
+fitting starts from the observed initial states. \code{\link[=test_const]{test_const()}} checks
+whether transition probabilities are constant across observation steps
+in aligned replicate paths. \code{\link[=stat]{stat()}} addresses the separate question
+of which distribution is invariant under the fitted transition matrix.
+At a stationary start, each state's indicator has a constant mean and
+variance, and its covariance with any other state's indicator depends
+only on the lag. From a nonstationary start, both the marginal probabilities
+and these moments can vary with the observation step.
+
 The conditional maximum likelihood estimate divides each transition
 count by its origin's total departures (Anderson and Goodman, 1957).
 For higher orders, the origins and destinations are overlapping
@@ -72,6 +89,33 @@ no observed departures causes an error identifying that history.
 
 The row-normalized transition matrix is validated by \code{\link[=StochMat]{StochMat()}}.
 }
+\section{Missing observations}{
+
+When observations are missing, \code{fit()} reports that it is using the
+observed-data likelihood. This requires an unrestricted first-order chain
+and assumes the missingness mechanism can be ignored in likelihood inference.
+Supply
+ordinary \code{NA} values in a vector, matrix, time series or list, or omit
+unavailable steps from an indexed path. Use \code{as.path()} to preserve \code{NA}
+values when creating an indexed path.
+Given successive observed states \eqn{i} and \eqn{j} separated by
+\eqn{d} steps, their conditional likelihood contribution is
+\eqn{(P^d)_{ij}}. This sums over every possible intervening state.
+Each independent path is conditioned on its first observed state.
+Leading and trailing missing values and wholly unobserved paths supply no
+transition information. With \code{init = "realized"}, each path with an
+observation contributes its first observed state to the initial distribution.
+Supply \code{states} for known states that never appear among the observations.
+
+The likelihood can have local or multiple maxima. A constrained optimizer
+searches from several starting matrices, returns the best converged
+solution, and warns if it finds distinct solutions with the same likelihood.
+If the gaps leave the one-step matrix weakly identified, the solution may
+be sensitive to the data. Use \code{\link[stats:logLik]{stats::logLik()}} to score incomplete paths
+with a fitted model. The complete-data asymptotic covariance and confidence
+intervals are unavailable for these fits.
+}
+
 \section{Constrained likelihood}{
 
 The column names of \code{constraints} define the state alphabet when \code{states}
@@ -97,13 +141,21 @@ methods are for unrestricted fits.
 }
 
 \examples{
+indexed <- path("a", "a", "b", "b", "a", step = 0:4)
+fit(indexed)
+
 paths <- list(c("a", "b", "a", "b"), c("b", "a", "b"))
 x <- fit(paths, order = 2L)
 trans_counts(paths, order = 2L)
 sim(6, x, initial = "a-b")
 
+# Fit consecutive state codes from a regular time series.
+recorded <- stats::ts(c(1L, 1L, 2L, 2L, 1L), start = 2020, frequency = 4)
+fit(recorded, states = c(1L, 2L), init = "uniform")
+
 constraints <- rbind(a = c(a = NA, b = "p"), b = c(a = "p", b = NA))
 fit(paths, constraints = constraints)
+fit(c("a", "a", NA, "b", "b", "a", "b"))
 }
 \references{
 Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about

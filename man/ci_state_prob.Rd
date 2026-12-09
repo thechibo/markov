@@ -40,7 +40,8 @@ for first-order chains.}
 \value{
 A data frame with \code{time}, \code{state}, \code{estimate}, \code{std.error},
 \code{lower}, and \code{upper}. Horizons follow the input order, including
-duplicates. States or histories follow the column order of \code{\link[=state_prob]{state_prob()}}.
+duplicates, and keep the integer or double type of \code{time}. States or
+histories follow the column order of \code{\link[=state_prob]{state_prob()}}.
 }
 \description{
 Compute pointwise normal-approximation confidence intervals for forecast
@@ -59,6 +60,13 @@ calculation incorporates covariance between their probabilities.
 The implementation differentiates the products used in repeated
 squaring and contracts the resulting gradient with the row-wise
 covariance blocks. At horizon zero the variance is zero.
+The standard errors describe uncertainty in the estimated probabilities
+from estimating the transition matrix. They depend on the starting
+state or distribution, the transition matrix, and the number of
+observed transitions. They can widen over the first few steps and
+need not increase monotonically. If the chain is also aperiodic,
+forecast probabilities and their standard errors approach the
+corresponding stationary quantities.
 }
 \section{Pointwise coverage}{
 
@@ -69,7 +77,18 @@ Nominal asymptotic coverage requires a positive limiting variance.
 
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
-ci_state_prob(P, time = 0:3, n = 1000, initial = "1")
+ci_state_prob(P, time = 0:3, n = 1000, level = 0.9, initial = "1")
+
+path <- rep(c("a", "a", "b", "b", "a", "b"), 4L)
+higher_order <- fit(path, order = 2L)
+ci_state_prob(higher_order, time = 1:2, n = length(path) - 2L,
+              type = "history")
+
+# Retain horizons where every state's standard error is at most 0.025.
+forecast <- ci_state_prob(P, time = 1:5, n = 500, initial = "1")
+max_se <- tapply(forecast$std.error, forecast$time, max)
+keep <- names(max_se)[max_se <= 0.025]
+forecast[forecast$time \%in\% keep, ]
 }
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).

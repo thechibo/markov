@@ -187,6 +187,10 @@ vcov_p.default <- function(x, ...) {
 #' Obtain stationary weights and enforce the inference domain when requested.
 #' @noRd
 stationary_for_covariance <- function(x, inference = TRUE) {
+  if (inference && isTRUE(attr(x, "missing_fit", exact = TRUE))) {
+    stop("The complete-data covariance methods require a fit without missing observations.",
+         call. = FALSE)
+  }
   if (inference && !is.null(attr(x, "constraint_df", exact = TRUE))) {
     stop("The existing asymptotic covariance methods require an unrestricted fit.",
          call. = FALSE)

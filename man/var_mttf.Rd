@@ -81,6 +81,12 @@ and
 The MTTF \eqn{\psi} is returned by \code{\link[=mttf]{mttf()}}.
 The asymptotic variance \eqn{\sigma_\psi^2} is returned by this function.
 }
+\examples{
+P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
+x <- MarkovChain(c(1, 0), P)
+mttf(x, up = 1)
+var_mttf(x, up = 1)
+}
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.

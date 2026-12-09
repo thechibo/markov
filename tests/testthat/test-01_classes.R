@@ -521,5 +521,14 @@ test_that("summary separates original states and communicating history classes",
   expect_identical(result$histories, histories)
   expect_identical(result$recurrent_classes, list("b-b"))
   expect_identical(result$transient_classes, list("a-a", "a-b"))
+  expect_false(result$stationary_start)
   expect_output(print(result), "Recurrent classes: 1")
+  expect_output(print(result), "Stationary initial distribution: no")
+})
+
+test_that("summary identifies a stationary start even for a reducible chain", {
+  P <- rbind(c(0.7, 0.3), c(0, 1))
+  result <- summary(MarkovChain(c(0, 1), P))
+  expect_true(result$stationary_start)
+  expect_output(print(result), "Stationary initial distribution: yes")
 })

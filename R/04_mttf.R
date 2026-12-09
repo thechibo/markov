@@ -202,6 +202,7 @@ mttf_validated <- function(x, up) {
 #' \doi{10.1081/STA-120014916}.
 #'
 #' @seealso [mttf()]
+#' @inherit mttf examples
 #'
 #' @export
 var_mttf <- function(x, up) {
@@ -308,6 +309,7 @@ deriv_psi <- function(x, up) {
 #' Validate a proper operational subset and arrange it in transition matrix order.
 #' @noRd
 validate_mttf_up <- function(up, state_names) {
+  up <- normalize_state_values(up, "up")
   if (!is.null(dim(up)) || !(is.numeric(up) || is.character(up)) ||
       length(up) == 0L || anyNA(up)) {
     stop("`up` must be a nonempty vector of state names or integer indices.",
