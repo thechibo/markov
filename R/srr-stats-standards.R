@@ -12,8 +12,10 @@
 #'   date-times and durations before pooling trajectories or matching the
 #'   alphabet. Counts and probabilities use numeric validators that reject
 #'   incompatible classes. Tests cover equivalent representations and errors.
-#' @srrstatsTODO {G2.9} Audit discarded attributes and added labels. Some
-#'   labels are assigned automatically without a diagnostic.
+#' @srrstats {G2.9} State-name assignment and path indexing report generated
+#'   labels or steps. Temporal state conversion, factor pooling and matrix
+#'   coercion report discarded class, ordering or index metadata. Tests also
+#'   check that explicit labels and retained time indices need no diagnostic.
 #' @srrstats {G2.15} Stochastic matrix validation checks for missing values
 #'   before computing the range. Aggregation summarizes validated row
 #'   probabilities, and bootstrap summaries filter nonfinite replicates.

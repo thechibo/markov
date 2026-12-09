@@ -176,7 +176,7 @@ sim_start_prob <- function(initial, labels) {
     stop("`initial` must be a numeric vector with one probability per state or history.",
          call. = FALSE)
   }
-  if (is.null(names(initial))) return(StochVec(initial))
+  if (is.null(names(initial))) return(StochVec(setNames(initial, labels)))
   if (!setequal(names(initial), labels)) {
     stop("Names of `initial` must match the state or history names in `x`.", call. = FALSE)
   }

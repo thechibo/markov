@@ -61,7 +61,7 @@ Utilities for assigning and retrieving the state names associated with
 stochastic vectors, stochastic matrices, and Markov chains.
 
 \code{set_state_names()} assigns default sequential state names when names are
-missing. Existing names are preserved.
+missing and reports the assignment. Existing names are preserved.
 
 \code{get_state_names()} returns the original state labels.
 \code{get_histories()} returns the labels used to index the vector or matrix.

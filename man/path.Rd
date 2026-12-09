@@ -67,7 +67,8 @@ With a univariate \code{ts}, each sample is one model step. The original
 observation times and frequency are retained, including after
 subsetting. Date states use ISO dates, date-times use UTC, and durations
 (\code{difftime}) use seconds with an \code{" s"} suffix. Equivalent instants or
-durations share a label across paths. Fractional dates or date-times
+durations share a label across paths. A message reports the conversion
+to character labels. Fractional dates or date-times
 include their precise numeric value to distinguish states. ISO date
 labels contain hyphens, so higher-order fits require alternative labels.
 Factor levels and character labels are preserved. Other classed inputs
@@ -77,7 +78,8 @@ Use ordinary integers or whole-number doubles for \code{step}.
 a regular time series. Use explicitly chosen columns to convert a
 multivariate series into separate paths.
 \code{as.path()} is an S3 generic. Its default method numbers unindexed
-observations from one. Coercion can retain missing observations.
+observations from one and reports the added index. Coercion can retain
+missing observations.
 Functions such as \code{\link[=fit]{fit()}} validate the observations they use.
 }
 \examples{

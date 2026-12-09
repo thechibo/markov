@@ -182,7 +182,7 @@ predict.MarkovChain <- function(object, newdata, time = 1L, ..., n = NULL,
            call. = FALSE)
     }
     if (indexed || length(trajectory)) {
-      trajectory <- as.path(trajectory)
+      trajectory <- coerce_trajectory(trajectory)
       consecutive_path_steps(trajectory)
       trajectory <- trajectory$states
     }

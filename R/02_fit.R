@@ -49,7 +49,8 @@
 #' give sorted states. List elements must share a type, with integer and
 #' double values accepted together and factors accepted with character
 #' paths. Ordered factors retain their order when all paths have the same
-#' ordered levels. Otherwise, states follow their first appearance.
+#' ordered levels. Otherwise, states follow their first appearance. A message
+#' reports when pooling drops factor levels or their ordering.
 #' Numeric state labels use additional precision when needed to distinguish
 #' values with identical default character representations.
 #'
@@ -443,7 +444,8 @@ trajectory_labels <- function(values) {
 #' @srrstats {TS1.4} Integer steps, original ts observation times and frequency
 #'   are retained. Encoded histories keep the index of their endpoints.
 #' @noRd
-list_trajectory_data <- function(x, check_gaps = TRUE, allow_missing = FALSE) {
+list_trajectory_data <- function(x, check_gaps = TRUE, allow_missing = FALSE,
+                                 report = TRUE) {
   valid <- vapply(x, function(row) {
     (is.atomic(row) && is.null(dim(row)) && length(row) > 0L) || is_indexed_path(row)
   }, logical(1))
@@ -451,7 +453,7 @@ list_trajectory_data <- function(x, check_gaps = TRUE, allow_missing = FALSE) {
     stop("`x` must be a nonempty list of nonempty atomic vectors.",
          call. = FALSE)
   }
-  rows <- lapply(x, as.path)
+  rows <- lapply(x, coerce_trajectory)
   steps <- if (check_gaps) lapply(rows, consecutive_path_steps)
   else lapply(rows, function(row) {
     validate_path_index(row)
@@ -483,7 +485,12 @@ list_trajectory_data <- function(x, check_gaps = TRUE, allow_missing = FALSE) {
   ordered_paths <- all(vapply(x, function(path) {
     is.ordered(path) && identical(levels(path), levels(x[[1L]]))
   }, logical(1)))
-  if (ordered_paths) values <- ordered(values, levels(x[[1L]]))
+  if (ordered_paths) {
+    values <- ordered(values, levels(x[[1L]]))
+  } else if (report && any(vapply(x, is.factor, logical(1)))) {
+    message("Pooled factor states as character labels. Factor levels and ordering were dropped. ",
+            "An inferred state alphabet follows first appearance.")
+  }
   index_trajectories(values, lengths(x), unname(steps), unname(times))
 }
 

@@ -147,7 +147,7 @@ test_that("StochMat() rejects negatives below the new tolerance", {
 })
 
 test_that("StochMat() does not warn for nonnegative inputs", {
-  expect_silent(StochMat(diag(2)))
+  expect_no_warning(suppressMessages(StochMat(diag(2))))
   expect_silent(StochMat(make_test_matrix()))
 })
 

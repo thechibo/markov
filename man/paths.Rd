@@ -58,7 +58,10 @@ or name to extract a path.}
 series, the first row's step numbers. Time-indexed collections also expose
 \code{time} and \code{frequency}. \code{[[} returns a single path. \code{as.list()} retains
 each path object. \code{as.matrix()} returns state values, using character
-labels for factors, with ordinary row and column names. \code{dim()} and
+labels for factors, with ordinary row and column names. A message reports
+the loss of the observation index and any factor levels. A matrix passed
+to \code{paths()} without \code{step} receives sequential steps with a message.
+\code{dim()} and
 \code{length()} follow matrix conventions. The print method displays index
 values above the columns and invisibly returns \code{x}.
 }

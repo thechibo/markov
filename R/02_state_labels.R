@@ -8,7 +8,10 @@ has_temporal_state_class <- function(x) {
 #' @noRd
 normalize_state_values <- function(x, argument) {
   if (!is.object(x) || is.factor(x)) return(x)
-  if (identical(class(x), "AsIs")) return(unclass(x))
+  if (identical(class(x), "AsIs")) {
+    message("Removed the AsIs wrapper from state values in `", argument, "`.")
+    return(unclass(x))
+  }
   if (!has_temporal_state_class(x) || !is.null(dim(x))) {
     stop(sprintf("Unsupported state class in `%s`: %s. Supply state labels or an as.path() method.",
                  argument, paste(class(x), collapse = ", ")), call. = FALSE)
@@ -42,6 +45,8 @@ normalize_state_values <- function(x, argument) {
     labels[fractional] <- paste0(labels[fractional], " [",
                                  sprintf("%.17g", values[fractional]), "]")
   }
+  message("Converted temporal state values in `", argument,
+          "` to character labels. The original temporal class was dropped.")
   setNames(labels, names(x))
 }
 

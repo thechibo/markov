@@ -26,7 +26,8 @@
 #'   observation times and frequency are retained, including after
 #'   subsetting. Date states use ISO dates, date-times use UTC, and durations
 #'   (`difftime`) use seconds with an `" s"` suffix. Equivalent instants or
-#'   durations share a label across paths. Fractional dates or date-times
+#'   durations share a label across paths. A message reports the conversion
+#'   to character labels. Fractional dates or date-times
 #'   include their precise numeric value to distinguish states. ISO date
 #'   labels contain hyphens, so higher-order fits require alternative labels.
 #'   Factor levels and character labels are preserved. Other classed inputs
@@ -36,7 +37,8 @@
 #'   a regular time series. Use explicitly chosen columns to convert a
 #'   multivariate series into separate paths.
 #'   `as.path()` is an S3 generic. Its default method numbers unindexed
-#'   observations from one. Coercion can retain missing observations.
+#'   observations from one and reports the added index. Coercion can retain
+#'   missing observations.
 #'   Functions such as [fit()] validate the observations they use.
 #'
 #' @return `path()`, `as.path()` and `[` return a list of class `markov_path` with
@@ -102,6 +104,20 @@ as.path <- function(x, ...) UseMethod("as.path")
 #' @rdname path
 #' @export
 as.path.default <- function(x, ..., step = NULL) {
+  result <- new_indexed_path(x, step)
+  if (is.null(step)) message("No observation steps supplied. Numbered the path from step 1.")
+  result
+}
+
+#' Coerce unindexed input for an analysis that assumes consecutive observations.
+#' @noRd
+coerce_trajectory <- function(x) {
+  if (is_indexed_path(x)) as.path(x) else new_indexed_path(x)
+}
+
+#' Build a path with explicit or consecutive observation steps.
+#' @noRd
+new_indexed_path <- function(x, step = NULL) {
   x <- normalize_state_values(x, "x")
   if (!is.atomic(x) || !is.null(dim(x)) || !length(x)) {
     stop("Supply a nonempty vector of states and optional integer steps.", call. = FALSE)
@@ -133,7 +149,12 @@ as.path.ts <- function(x, ..., step = NULL) {
     stop("Supply a univariate ts series or select one column at a time.", call. = FALSE)
   }
   if (!is.null(step)) stop("A ts series already supplies its index.", call. = FALSE)
-  result <- as.path.default(as.vector(x))
+  states <- as.vector(x)
+  names(states) <- if (is.matrix(x)) rownames(x) else names(x)
+  result <- new_indexed_path(states)
+  if (is.matrix(x) && !is.null(colnames(x))) {
+    message("Converted a one-column time series to a path. The series column name was dropped.")
+  }
   result$time <- as.vector(stats::time(x))
   result$frequency <- stats::frequency(x)
   validate_path_index(result)

@@ -102,7 +102,7 @@ StochVec <- function(...) {
 is.StochVec <- function(x) {
   tryCatch(
     {
-      validate_StochVec(x)
+      suppressMessages(validate_StochVec(x))
       inherits(x, "StochVec")
     },
     error = function(e) { FALSE }
@@ -275,7 +275,7 @@ StochMat <- function(...) {
 is.StochMat <- function(x) {
   tryCatch(
     {
-      validate_StochMat(x)
+      suppressMessages(validate_StochMat(x))
       inherits(x, "StochMat")
     },
     error = function(e) { FALSE }
@@ -522,7 +522,7 @@ MarkovChain <- function(a, P, order = 1L) {
 is.MarkovChain <- function(x) {
   tryCatch(
     {
-      validate_MarkovChain(x)
+      suppressMessages(validate_MarkovChain(x))
       inherits(x, "MarkovChain")
     },
     error = function(e) { FALSE }

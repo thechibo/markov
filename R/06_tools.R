@@ -60,7 +60,7 @@ trajectory_data <- function(x, check_gaps = TRUE) {
   if (is.matrix(x)) {
     return(index_trajectories(as.vector(t(x)), rep.int(ncol(x), nrow(x))))
   }
-  row <- as.path(x)
+  row <- coerce_trajectory(x)
   step <- if (check_gaps) consecutive_path_steps(row) else {
     validate_path_index(row)
     row$step
@@ -89,7 +89,7 @@ index_trajectories <- function(values, widths, steps = NULL, times = NULL) {
 #' stochastic vectors, stochastic matrices, and Markov chains.
 #'
 #' `set_state_names()` assigns default sequential state names when names are
-#' missing. Existing names are preserved.
+#' missing and reports the assignment. Existing names are preserved.
 #'
 #' `get_state_names()` returns the original state labels.
 #' `get_histories()` returns the labels used to index the vector or matrix.
@@ -166,8 +166,9 @@ set_state_names <- function(x, ...) {
 set_state_names.StochVec <- function(x, ...) {
   states <- names(x)
   if (is.null(states)) {
-    names(x) <- as.character(seq_along(x))
-    states <- names(x)
+    states <- as.character(seq_along(x))
+    names(x) <- states
+    message("State names were missing from the vector. Assigned sequential names starting at 1.")
   }
   validate_state_names(states)
   x
@@ -177,7 +178,9 @@ set_state_names.StochVec <- function(x, ...) {
 #' @export
 set_state_names.StochMat <- function(x, ...) {
   rows <- rownames(x)
-  if (is.null(rows)) {
+  missing_rows <- is.null(rows)
+  missing_cols <- is.null(colnames(x))
+  if (missing_rows) {
     rownames(x) <- as.character(seq_len(nrow(x)))
     rows <- rownames(x)
   }
@@ -191,6 +194,12 @@ set_state_names.StochMat <- function(x, ...) {
     stop("Row and column names must be identical.", call. = FALSE)
   }
   validate_state_names(rows)
+  if (missing_rows || missing_cols) {
+    axes <- if (missing_rows && missing_cols) "rows and columns" else
+      if (missing_rows) "rows" else "columns"
+    message("State labels were missing from the matrix ", axes,
+            ". Assigned sequential labels starting at 1.")
+  }
   x
 }
 

@@ -59,7 +59,8 @@ matrix rows or list elements in order. Numeric and ordered observations
 give sorted states. List elements must share a type, with integer and
 double values accepted together and factors accepted with character
 paths. Ordered factors retain their order when all paths have the same
-ordered levels. Otherwise, states follow their first appearance.
+ordered levels. Otherwise, states follow their first appearance. A message
+reports when pooling drops factor levels or their ordering.
 Numeric state labels use additional precision when needed to distinguish
 values with identical default character representations.
 

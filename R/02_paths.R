@@ -23,7 +23,10 @@
 #'   series, the first row's step numbers. Time-indexed collections also expose
 #'   `time` and `frequency`. `[[` returns a single path. `as.list()` retains
 #'   each path object. `as.matrix()` returns state values, using character
-#'   labels for factors, with ordinary row and column names. `dim()` and
+#'   labels for factors, with ordinary row and column names. A message reports
+#'   the loss of the observation index and any factor levels. A matrix passed
+#'   to `paths()` without `step` receives sequential steps with a message.
+#'   `dim()` and
 #'   `length()` follow matrix conventions. The print method displays index
 #'   values above the columns and invisibly returns `x`.
 #' @seealso [path()], [fit()], [test_const()]
@@ -44,8 +47,11 @@ paths <- function(..., step = NULL) {
       if (!is.atomic(x) || !nrow(x) || !ncol(x)) {
         stop("Supply a nonempty atomic matrix of state values.", call. = FALSE)
       }
-      rows <- lapply(seq_len(nrow(x)), function(i) path(x[i, ], step = step))
-      return(paths(setNames(rows, rownames(x))))
+      shared_steps <- if (is.null(step)) seq_len(ncol(x)) else step
+      rows <- lapply(seq_len(nrow(x)), function(i) path(x[i, ], step = shared_steps))
+      result <- paths(setNames(rows, rownames(x)))
+      if (is.null(step)) message("No shared steps supplied. Numbered the matrix columns from step 1.")
+      return(result)
     }
     if (is.list(x) && !is_indexed_path(x) && !inherits(x, "markov_paths")) {
       inputs <- x
@@ -95,8 +101,18 @@ as.list.markov_paths <- function(x, ...) x$rows
 #' @rdname paths
 #' @export
 as.matrix.markov_paths <- function(x, ...) {
+  result <- path_state_matrix(x)
+  factors <- any(vapply(as.list(x), function(row) is.factor(row$states), logical(1)))
+  detail <- if (factors) " Factor levels and ordering were also dropped." else ""
+  message("Converted aligned paths to a state matrix. The observation index was dropped.", detail)
+  result
+}
+
+#' Extract a state matrix in the display order of the aligned paths.
+#' @noRd
+path_state_matrix <- function(x) {
   rows <- as.list(x)
-  data <- list_trajectory_data(rows, check_gaps = FALSE)
+  data <- list_trajectory_data(rows, check_gaps = FALSE, report = FALSE)
   matrix(as.vector(data$values), nrow = length(rows), byrow = TRUE,
          dimnames = dimnames(x))
 }
@@ -120,7 +136,7 @@ length.markov_paths <- function(x) prod(dim(x))
 #' @rdname paths
 #' @export
 print.markov_paths <- function(x, ...) {
-  display <- as.matrix(x)
+  display <- path_state_matrix(x)
   index <- if (is.null(x$time)) x$step else x$time
   colnames(display) <- trajectory_labels(index)
   print(display, ...)
