@@ -1,0 +1,1174 @@
+---
+title: "Execution-time benchmarks for markov"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+params:
+  profile: "full"
+  refresh: false
+---
+
+This report compares execution time for discrete-time Markov chains with
+a finite set of states. In a first-order chain, the probabilities of the
+next state depend only on the current state. The comparators are
+[`markovchain`](https://cran.r-project.org/package=markovchain),
+[`DTMCPack`](https://cran.r-project.org/package=DTMCPack),
+[`expm`](https://cran.r-project.org/package=expm), and
+[`igraph`](https://r.igraph.org/reference/components.html).
+
+## Benchmark inputs and terminology
+
+A transition matrix $P$ gives the probability of moving from the state
+in each row to the state in each column in one step. A **dense** matrix
+has few or no zero entries, so most moves are possible in one step.
+The synthetic dense matrices here have all entries positive. The
+**sparse ring** has states arranged in a circle. From each state the
+chain can stay put or move to either neighbor, giving three nonzero
+entries per row. All transition matrices are passed as ordinary R
+matrices, which store every entry. The sparse ring measures the effect
+of zero entries with this storage format.
+
+A **trajectory** is one sequence of observed states. The **horizon** is
+the number of steps ahead at which a quantity is evaluated. A
+**scenario** specifies a chain and a workload, such as simulating 200
+trajectories or evaluating 33 consecutive matrix powers. Each method
+is timed repeatedly within that scenario.
+
+## Reproduce the benchmark
+
+Run these commands from the root of the `markov` repository. The default
+render uses the saved full run. Its package versions, hardware and timing
+settings appear in the session details below. Use `refresh = TRUE` to
+remeasure with the installed package and the current machine. A missing
+cache or a change to the benchmark design version also triggers a fresh
+run. The quick profile saves its results separately.
+
+```{r install-and-render, eval=FALSE}
+# Render the archived full run.
+rmarkdown::render("benchmarks/benchmark.Rmd")
+
+# Install the benchmark dependencies and this checkout before remeasuring.
+install.packages(c("boot", "fastmatrix", "Matrix", "nloptr", "markovchain",
+                   "DTMCPack", "expm", "igraph", "microbenchmark",
+                   "knitr", "rmarkdown"))
+install.packages(".", repos = NULL, type = "source")
+rmarkdown::render("benchmarks/benchmark.Rmd", params = list(refresh = TRUE))
+
+# Exercise the same scenarios with fewer timing repetitions.
+rmarkdown::render("benchmarks/benchmark.Rmd",
+                  params = list(profile = "quick", refresh = TRUE),
+                  output_file = "benchmark-quick.html")
+```
+
+Every method is checked and warmed up before timing. Within each scenario,
+calls are interleaved in randomized order and timed individually with
+`microbenchmark`. The full profile uses 20 repetitions per method and the
+quick profile uses 3. The full profile uses 200 repetitions for the
+three-state single power and stationary distribution, where differences
+can be a few microseconds. The tables give the median time (the middle of the
+repeated timings) and the 25th and 75th percentiles (the bounds of the
+middle half), in elapsed milliseconds per call. The last column divides
+each median by the `markov` median in that scenario. A value above one means
+the method took longer than `markov` on the same workload.
+
+All methods run serially at the package level. Each timed call starts from
+the same transition matrix and, where needed, initial distribution and
+state selections, or from the same observed trajectories for fitting.
+The timing includes package-specific chain construction, validation,
+transformed matrices, and conversion to the shared return format. Common
+test data and independent reference answers are prepared outside each timed call.
+The two profiles use the same chain matrices and fitting data.
+The measurement covers elapsed time and includes garbage collection that
+occurs during a timed call. The session details record BLAS, the library
+that carries out operations such as matrix multiplication.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(error = FALSE, collapse = TRUE)
+profile <- match.arg(params$profile, c("full", "quick"))
+report_dir <- dirname(knitr::current_input(dir = TRUE))
+cache_file <- file.path(report_dir, paste0("benchmark-results-", profile, ".rds"))
+design_version <- 16L
+cached <- if (!isTRUE(params$refresh) && file.exists(cache_file)) readRDS(cache_file)
+run_benchmark <- !identical(cached$design_version, design_version)
+benchmark <- if (run_benchmark) list(design_version = design_version) else cached
+
+show_timings <- function(results, reference = "markov") {
+  results[3:6] <- lapply(results[3:6], signif, digits = 4)
+  knitr::kable(results, row.names = FALSE, digits = 6,
+               col.names = c("Scenario", "Method", "Median (ms)", "P25 (ms)",
+                             "P75 (ms)", paste("Times", reference, "median")))
+}
+```
+
+```{r benchmark-inputs, include=FALSE, eval=run_benchmark}
+packages <- c("markov", "markovchain", "DTMCPack", "expm", "igraph", "microbenchmark",
+              "knitr", "rmarkdown")
+available <- vapply(packages, requireNamespace, logical(1), quietly = TRUE)
+if (!all(available)) {
+  stop("Install the benchmark packages: ", paste(packages[!available], collapse = ", "))
+}
+repetitions <- if (profile == "full") 20L else 3L
+small_repetitions <- if (profile == "full") 200L else repetitions
+started <- Sys.time()
+RNGkind("Mersenne-Twister", "Inversion", "Rejection")
+set.seed(18273)
+
+power_expm <- expm::`%^%`
+
+new_mc <- function(P) {
+  methods::new("markovchain", states = rownames(P), byrow = TRUE,
+               transitionMatrix = P)
+}
+
+make_model <- function(P, a) {
+  list(P = P, a = setNames(a, rownames(P)))
+}
+
+new_markov <- function(model) markov::MarkovChain(model$a, model$P)
+
+synthetic_model <- function(d, sparse = FALSE) {
+  states <- sprintf("s%03d", seq_len(d))
+  weights <- matrix(0, d, d, dimnames = list(states, states))
+  if (sparse) {
+    i <- seq_len(d)
+    jump_weight <- sample(1:4, d, replace = TRUE)
+    weights[cbind(i, i %% d + 1L)] <- 3 * jump_weight
+    weights[cbind(i, (i - 2L) %% d + 1L)] <- jump_weight
+    denominator <- 32
+  } else {
+    weights[] <- sample(1:7, d^2, replace = TRUE)
+    diag(weights) <- 0
+    denominator <- 2^ceiling(log2(16 * d))
+  }
+  # Dyadic entries give exact row sums for DTMCPack's strict sum check.
+  P <- weights / denominator
+  diag(P) <- 1 - rowSums(P)
+  make_model(P, rev(seq_len(d)) / sum(seq_len(d)))
+}
+
+check_close <- function(actual, expected, label, atol = 1e-12, rtol = 1e-9) {
+  if (!identical(dim(actual), dim(expected)) ||
+      length(actual) != length(expected) ||
+      !all(is.finite(actual)) || !all(is.finite(expected)) ||
+      any(abs(actual - expected) > atol + rtol * abs(expected))) {
+    stop("Numerical check failed for ", label, call. = FALSE)
+  }
+}
+
+time_methods <- function(methods, scenario, repeats = repetitions) {
+  # Use one expression per closure so microbenchmark interleaves the methods.
+  calls <- setNames(lapply(seq_along(methods), function(i) {
+    substitute(methods[[index]](), list(index = i))
+  }), names(methods))
+  elapsed <- microbenchmark::microbenchmark(list = calls, times = repeats)
+  times <- split(elapsed$time / 1e6, elapsed$expr)
+  stopifnot(all(lengths(times) == repeats), all(is.finite(elapsed$time)),
+            all(elapsed$time > 0))
+  quartiles <- t(vapply(times, quantile, numeric(3), probs = c(.25, .5, .75)))
+  data.frame(
+    scenario = scenario, method = names(times),
+    median_ms = quartiles[, 2L], p25_ms = quartiles[, 1L],
+    p75_ms = quartiles[, 3L],
+    relative = quartiles[, 2L] / quartiles["markov", 2L],
+    row.names = NULL
+  )
+}
+
+# Sequential multiplication gives an independent reference for the timed powers.
+reference_powers <- function(P, steps) {
+  current <- diag(nrow(P))
+  wanted <- sort(unique(steps))
+  values <- vector("list", length(wanted))
+  previous <- 0L
+  for (i in seq_along(wanted)) {
+    for (j in seq_len(wanted[i] - previous)) current <- current %*% P
+    values[[i]] <- current
+    previous <- wanted[i]
+  }
+  values[match(steps, wanted)]
+}
+
+stationary_reference <- function(P) {
+  d <- nrow(P)
+  balance <- t(P) - diag(d)
+  balance[d, ] <- 1
+  unname(solve(balance, c(rep(0, d - 1L), 1)))
+}
+
+states <- c("working", "degraded", "failed")
+machine <- make_model(
+  matrix(c(.35, .45, .20, .40, .25, .35, .35, .20, .45),
+         3L, byrow = TRUE, dimnames = list(states, states)),
+  c(.5, .3, .2)
+)
+models <- list(
+  machine = machine, dense16 = synthetic_model(16L),
+  dense64 = synthetic_model(64L), ring64 = synthetic_model(64L, sparse = TRUE)
+)
+```
+
+## Simulation
+
+Each trajectory starts at the first state and includes time zero. The
+methods return a character matrix with one path per row. The
+`markovchain` batch uses a `markovchainList` containing the same transition
+matrix at every step. `DTMCPack` produces one indicator per state and time,
+so the timed call includes decoding those indicators to state labels.
+Its simulator also draws one transition beyond the last returned state.
+The deterministic cycle checks path length, orientation, and time-zero
+alignment. A two-observation Monte Carlo check compares each simulator's
+next-state frequencies with the first row of the transition matrix. A
+separate check runs `markov::sim()` with unequal path lengths and a
+weighted initial distribution. It compares both the paths and the final
+R RNG state with direct calls to `sample.int()`.
+
+```{r simulation, eval=run_benchmark}
+simulation_methods <- function(model, n, m) {
+  states <- rownames(model$P)
+  start <- states[1L]
+  decode <- function(path) states[max.col(t(path), ties.method = "first")]
+  if (n == 1L) {
+    return(list(
+      markov = function() {
+        matrix(as.character(markov::sim(m, new_markov(model), initial = start)), 1L)
+      },
+      markovchain = function() matrix(markovchain::rmarkovchain(
+        m - 1L, new_mc(model$P), t0 = start, include.t0 = TRUE
+      ), 1L),
+      DTMCPack = function() {
+        initial <- as.numeric(states == start)
+        matrix(decode(DTMCPack::DTMC(model$P, initial, m, trace = FALSE)), 1L)
+      }
+    ))
+  }
+  list(
+    markov = function() markov::sim(m, new_markov(model), n, initial = start),
+    markovchain = function() {
+      chain_list <- methods::new("markovchainList",
+                                markovchains = rep(list(new_mc(model$P)), m - 1L))
+      markovchain::rmarkovchain(
+        n, chain_list, what = "matrix", t0 = start, include.t0 = TRUE, parallel = FALSE
+      )
+    },
+    DTMCPack = function() {
+      initial <- as.numeric(states == start)
+      indicators <- DTMCPack::MultDTMC(n, model$P, initial, m)
+      t(vapply(indicators, decode, character(m)))
+    }
+  )
+}
+
+cycle <- make_model(matrix(c(0, 1, 1, 0), 2L,
+                           dimnames = list(c("a", "b"), c("a", "b"))), c(1, 0))
+for (n in c(1L, 3L)) {
+  expected <- matrix(rep(c("a", "b", "a", "b", "a"), each = n), n)
+  for (simulate in simulation_methods(cycle, n, 5L)) {
+    stopifnot(identical(unname(simulate()), expected))
+  }
+}
+frequency_n <- 4000L
+P <- models$dense16$P
+frequency_bound <- sqrt(log(2 * 3 * ncol(P) / 1e-6) / (2 * frequency_n))
+for (simulate in simulation_methods(models$dense16, frequency_n, 2L)) {
+  sample_paths <- simulate()
+  counts <- tabulate(match(sample_paths[, 2L], colnames(P)), ncol(P))
+  check_close(counts / frequency_n, unname(P[1L, ]), "one-step simulation",
+              atol = frequency_bound, rtol = 0)
+}
+
+seed_states <- c("a", "b", "c")
+seed_P <- rbind(c(.5, .25, .25), c(.875, 0, .125), c(.5, .5, 0))
+dimnames(seed_P) <- list(seed_states, seed_states)
+seed_a <- setNames(c(.25, .25, .5), seed_states)
+seed_chain <- markov::MarkovChain(seed_a, seed_P)
+seed_lengths <- c(41L, 19L, 1L)
+set.seed(193)
+seed_reference <- lapply(seed_lengths, function(m) {
+  path <- integer(m)
+  path[1L] <- sample.int(length(seed_states), 1L, prob = seed_a)
+  for (i in seq_len(m - 1L)) {
+    path[i + 1L] <- sample.int(length(seed_states), 1L, prob = seed_P[path[i], ])
+  }
+  seed_states[path]
+})
+expected_seed <- .Random.seed
+set.seed(193)
+stopifnot(
+  identical(markov::sim(seed_lengths, seed_chain, initial = rev(seed_a)), seed_reference),
+  identical(.Random.seed, expected_seed)
+)
+
+simulation_cases <- data.frame(
+  model = c("dense16", "dense16", "ring64"),
+  paths = c(1L, 200L, 200L),
+  observations = c(10001L, 51L, 51L)
+)
+simulation_results <- lapply(seq_len(nrow(simulation_cases)), function(i) {
+  case <- simulation_cases[i, ]
+  model <- models[[case$model]]
+  states <- rownames(model$P)
+  n <- case$paths
+  m <- case$observations
+  methods <- simulation_methods(model, n, m)
+  for (simulate in methods) {
+    paths <- simulate()
+    stopifnot(identical(dim(paths), c(n, m)), all(paths[, 1L] == states[1L]),
+              all(paths %in% states))
+    from <- match(paths[, -m], states)
+    to <- match(paths[, -1L], states)
+    stopifnot(all(model$P[cbind(from, to)] > 0))
+  }
+  time_methods(methods, sprintf("%s / %d x %d observations", case$model, n, m))
+})
+benchmark$simulation <- do.call(rbind, simulation_results)
+```
+
+```{r simulation-results, echo=FALSE}
+show_timings(benchmark$simulation)
+```
+
+## Transition-matrix powers
+
+The entry in row $i$, column $j$ of $P^k$ is the probability of being
+in state $j$ after $k$ steps when starting in state $i$. For example,
+$P^2 = PP$ gives the two-step probabilities. At step zero, $P^0$ is
+the identity matrix because the starting state is still occupied.
+We time a single power ($k = 512$) and the consecutive powers
+$k = 0,\ldots,32$ on a three-state and a 64-state chain. Every method
+returns the full matrices as a list. `markov::Ppower()` receives all
+requested exponents at once. For a plain matrix with a single
+nonnegative integer exponent, it calls the compiled routine directly
+and returns a one-element list. The single-exponent APIs in
+`markovchain` and `expm` are called once per exponent. The
+`markovchain` timing includes its object handling and extraction of the
+powered matrix. Single-power performance can vary with the exponent.
+The numerical checks also cover the neighboring exponents 511 and 513
+and large exponents on a chain that alternates between two states.
+
+```{r powers, eval=run_benchmark}
+grids <- list(single = 512L, consecutive = 0:32)
+flip <- matrix(c(0, 1, 1, 0), 2L)
+stopifnot(
+  identical(markov::Ppower(flip, 2^60), list(diag(2L))),
+  identical(markov::Ppower(flip, 2^40 + 1), list(flip))
+)
+power_results <- lapply(models[c("machine", "dense64")], function(model) {
+  neighbors <- c(511L, 513L)
+  reference_steps <- sort(unique(c(unlist(grids, use.names = FALSE), neighbors)))
+  expected <- reference_powers(model$P, reference_steps)
+  for (k in neighbors) {
+    check_close(markov::Ppower(model$P, k)[[1L]], expected[[match(k, reference_steps)]],
+                paste("single matrix power", k))
+  }
+  do.call(rbind, lapply(names(grids), function(grid) {
+    steps <- grids[[grid]]
+    expected_indices <- match(steps, reference_steps)
+    methods <- list(
+      markov = function() markov::Ppower(model$P, steps),
+      markovchain = function() {
+        chain <- new_mc(model$P)
+        lapply(steps, function(k) (chain ^ k)@transitionMatrix)
+      },
+      expm = function() lapply(steps, function(k) power_expm(model$P, k))
+    )
+    for (name in names(methods)) {
+      values <- methods[[name]]()
+      stopifnot(length(values) == length(steps))
+      for (i in seq_along(steps)) {
+        check_close(values[[i]], expected[[expected_indices[i]]], name)
+        check_close(rowSums(values[[i]]), rep(1, nrow(model$P)), name)
+      }
+    }
+    repeats <- if (nrow(model$P) == 3L && grid == "single") small_repetitions else repetitions
+    time_methods(methods, sprintf("%d states / %s", nrow(model$P), grid), repeats)
+  }))
+})
+benchmark$powers <- do.call(rbind, power_results)
+```
+
+```{r power-results, echo=FALSE}
+power_focus <- subset(benchmark$powers, scenario == "3 states / single")
+power_us <- setNames(1000 * power_focus$median_ms, power_focus$method)
+power_winner <- paste(power_focus$method[power_focus$median_ms == min(power_focus$median_ms)],
+                      collapse = ", ")
+```
+
+For the three-state chain at $k=512$, `Ppower()` took
+`r signif(power_us[["markov"]], 3)` microseconds and `expm` took
+`r signif(power_us[["expm"]], 3)` microseconds per call, with the same
+list output. The fastest median was from **`r power_winner`**.
+
+```{r power-timings, echo=FALSE}
+show_timings(benchmark$powers)
+```
+
+## Maximum-likelihood fitting
+
+Maximum-likelihood fitting estimates each transition probability by dividing
+the observed count of a move by the total departures from its starting
+state. Both packages use the same observed counts and return point estimates.
+`markov::fit()` also constructs the initial distribution. One long path
+and many shorter independent paths cover different input and pooling
+costs. A direct count of within-path transitions checks each estimate.
+
+```{r fitting, eval=run_benchmark}
+fit_model <- models$dense16
+fit_sizes <- list(c(1L, 100001L), c(100L, 1001L))
+set.seed(18274)
+fit_paths <- lapply(fit_sizes, function(size) {
+  simulation_methods(fit_model, size[1L], size[2L])$markovchain()
+})
+states <- rownames(fit_model$P)
+d <- length(states)
+fit_results <- lapply(fit_paths, function(paths) {
+  size <- dim(paths)
+  from <- match(paths[, -ncol(paths)], states)
+  to <- match(paths[, -1L], states)
+  counts <- matrix(tabulate(from + (to - 1L) * d, d^2), d, d)
+  stopifnot(all(rowSums(counts) > 0))
+  expected <- counts / rowSums(counts)
+  input <- if (size[1L] == 1L) as.character(paths) else paths
+  methods <- list(
+    markov = function() markov::fit(input, states = states)$P[states, states],
+    markovchain = function() {
+      estimate <- markovchain::markovchainFit(
+        input, method = "mle", confint = FALSE, possibleStates = states,
+        parallel = FALSE
+      )$estimate
+      estimate@transitionMatrix[states, states]
+    }
+  )
+  for (name in names(methods)) check_close(methods[[name]](), expected, name)
+  time_methods(methods, sprintf("%d states / %d x %d observations",
+                                 d, size[1L], size[2L]))
+})
+benchmark$fitting <- do.call(rbind, fit_results)
+```
+
+```{r fitting-results, echo=FALSE}
+show_timings(benchmark$fitting)
+```
+
+## Stationary distribution
+
+A stationary distribution gives the long-run share of time spent in each
+state. Applying the transition matrix to it leaves it unchanged. Each chain
+is irreducible, meaning it can reach every state from every other state,
+so the stationary distribution is unique. We compare the three-state
+machine and both 64-state matrices, then check that the estimates sum to
+one, are nonnegative, and satisfy the stationary balance equations. The
+timings start from the transition matrix and include any chain construction,
+checks, and result conversion needed by each method. A separate check uses
+interleaved classes and a positive exit of
+$10^{-300}$ to verify the class labels and the stationary distributions
+on the closed classes. Another check compares two stationary probabilities
+against exact values near $10^{-200}$, where an intermediate product in
+ordinary double arithmetic would round to zero.
+
+```{r stationary, eval=run_benchmark}
+class_states <- c("cycle-a", "transient", "cycle-b", "absorbing")
+class_P <- matrix(c(0, 0, 1, 0, 0, 1, 0, 1e-300,
+                    1, 0, 0, 0, 0, 0, 0, 1),
+                  4L, byrow = TRUE, dimnames = list(class_states, class_states))
+class_model <- markov::StochMat(class_P)
+stopifnot(
+  identical(markov::mc_classes(class_model),
+            list(class_states[c(1L, 3L)], class_states[2L], class_states[4L])),
+  identical(markov::rec_classes(class_model),
+            list(class_states[c(1L, 3L)], class_states[4L])),
+  identical(markov::trans_classes(class_model), list(class_states[2L])),
+  identical(lapply(markov::stat(class_model), as.numeric),
+            list(c(.5, 0, .5, 0), c(0, 0, 0, 1)))
+)
+
+p <- 1e-200
+rare_P <- markov::StochMat(rbind(c(1 - p, p, 0), c(1 - p, 0, p), c(0, p, 1 - p)))
+rare_pi <- as.numeric(markov::stat(rare_P))
+check_close(rare_pi[2:3] / (p / (1 + p)), c(1, 1),
+            "relative error of rare stationary probabilities", atol = 0, rtol = 1e-12)
+
+stationary_results <- lapply(c("machine", "dense64", "ring64"), function(id) {
+  model <- models[[id]]
+  expected <- stationary_reference(model$P)
+  states <- rownames(model$P)
+  methods <- list(
+    markov = function() as.numeric(markov::stat(model$P)),
+    markovchain = function() as.numeric(markovchain::steadyStates(
+      new_mc(model$P)
+    )[, states]),
+    DTMCPack = function() as.numeric(DTMCPack::statdistr(model$P))
+  )
+  for (name in names(methods)) {
+    values <- methods[[name]]()
+    stopifnot(all(values >= -1e-12))
+    check_close(values, expected, name)
+    check_close(sum(values), 1, name)
+    check_close(drop(values %*% model$P), values, name)
+  }
+  repeats <- if (id == "machine") small_repetitions else repetitions
+  time_methods(methods, id, repeats)
+})
+benchmark$stationary <- do.call(rbind, stationary_results)
+```
+
+```{r stationary-results, echo=FALSE}
+show_timings(benchmark$stationary)
+```
+
+## Reliability, availability, and mean time to failure
+
+For an operational subset $U$, transition matrix $P$, and initial
+distribution $a$, reliability is $R(t) = a_U P_{UU}^t \mathbf{1}$.
+The `expm` calculation powers the operational block $P_{UU}$, the rows
+and columns of $P$ for operational states. The
+`markovchain` calculation first makes failed states absorbing, then
+sums up-state mass at the requested horizons. On the consecutive grid
+we also benchmark `markovchain::firstPassageMultiple()` on that absorbing
+chain. The function returns the first-passage distribution for one
+starting state at a time. We sum those probabilities, subtract from one,
+and average over up-state starts with their original probabilities. The
+subtraction can lose relative precision when survival is close to zero.
+Direct calls on the original repairable chains with multiple failed
+states gave incorrect survival curves in `markovchain` 1.2.1. The
+absorbing construction passed the independent numerical check.
+
+These calculations preserve the initial mass in failed states, so
+$R(0) = \sum_{i \in U} a_i$. Availability uses
+the original transition matrix, so paths that return from failed states
+can contribute. Mean time to failure averages the time to hit the failed
+set, with zero time assigned to chains that start there. The
+`markovchain` baseline uses `meanAbsorptionTime()` on the modified chain.
+An **absorbing** state is one that the chain cannot leave once it enters.
+The operational block and absorbing model are built inside the timed calls
+that use them.
+We time the three-state machine and the dense 64-state model at step
+128 and over consecutive steps through 64.
+
+```{r reliability-points, eval=run_benchmark}
+absorbing_model <- function(P, up) {
+  down <- setdiff(seq_len(nrow(P)), up)
+  absorbing <- P
+  absorbing[down, ] <- 0
+  absorbing[cbind(down, down)] <- 1
+  new_mc(absorbing)
+}
+
+project_at <- function(time, a, up, power) {
+  vapply(time, function(k) {
+    P <- power(k)
+    sum(a %*% P[, up, drop = FALSE])
+  }, numeric(1))
+}
+
+reference_curve <- function(P, time, a, up) {
+  current <- a
+  previous <- 0L
+  result <- numeric(length(time))
+  for (i in seq_along(time)) {
+    for (j in seq_len(time[i] - previous)) current <- drop(current %*% P)
+    previous <- time[i]
+    result[i] <- sum(current[up])
+  }
+  result
+}
+
+survival_from_first_passage <- function(absorbing, time, a, up) {
+  states <- absorbing@states
+  horizon <- max(time)
+  conditional <- vapply(states[up], function(start) {
+    first_passage <- markovchain::firstPassageMultiple(
+      absorbing, start, states[-up], horizon
+    )
+    c(1, 1 - cumsum(first_passage[, 1L]))[time + 1L]
+  }, numeric(length(time)))
+  drop(conditional %*% a[up])
+}
+
+survival_sum <- function(Q, a) {
+  # Double the number of terms until a geometric bound on the tail is small.
+  power <- Q
+  total <- rep(1, nrow(Q))
+  repeat {
+    block_survival <- max(rowSums(power))
+    if (block_survival < 1 &&
+        max(total) * block_survival / (1 - block_survival) < 1e-12) {
+      return(sum(a * total))
+    }
+    total <- total + drop(power %*% total)
+    power <- power %*% power
+  }
+}
+
+system_results <- lapply(c("machine", "dense64"), function(id) {
+  model <- models[[id]]
+  up <- seq_len(max(2L, nrow(model$P) %/% 2L))
+  reference_Q <- model$P[up, up, drop = FALSE]
+  grids <- list(single = 128L, consecutive = 0:64)
+  curve_results <- lapply(names(grids), function(grid) {
+    time <- grids[[grid]]
+    rel_expected <- reference_curve(reference_Q, time, model$a[up], seq_along(up))
+    rel_methods <- list(
+      markov = function() markov::rel(model$P, time, up, initial = model$a),
+      markovchain = function() {
+        chain <- absorbing_model(model$P, up)
+        project_at(time, model$a, up, function(k) (chain ^ k)@transitionMatrix)
+      },
+      expm = function() {
+        Q <- model$P[up, up, drop = FALSE]
+        project_at(time, model$a[up], seq_along(up), function(k) power_expm(Q, k))
+      }
+    )
+    if (grid == "consecutive") {
+      rel_methods[["markovchain (first passage)"]] <- function() {
+        survival_from_first_passage(absorbing_model(model$P, up), time, model$a, up)
+      }
+    }
+    for (name in names(rel_methods)) {
+      check_close(rel_methods[[name]](), rel_expected, paste("reliability", name))
+    }
+    stopifnot(all(diff(rel_expected) <= 1e-12))
+    rel_times <- time_methods(rel_methods, paste(id, "reliability", grid, sep = " / "))
+
+    avail_time <- time[time > 0L]
+    avail_expected <- reference_curve(model$P, avail_time, model$a, up)
+    avail_methods <- list(
+      markov = function() markov::avail(model$P, avail_time, up, initial = model$a),
+      markovchain = function() {
+        chain <- new_mc(model$P)
+        project_at(avail_time, model$a, up, function(k) (chain ^ k)@transitionMatrix)
+      },
+      expm = function() project_at(avail_time, model$a, up, function(k) {
+        power_expm(model$P, k)
+      })
+    )
+    for (name in names(avail_methods)) {
+      check_close(avail_methods[[name]](), avail_expected, paste("availability", name))
+    }
+    stopifnot(all(avail_expected + 1e-12 >= rel_expected[time > 0L]))
+    rbind(rel_times,
+          time_methods(avail_methods, paste(id, "availability", grid, sep = " / ")))
+  })
+  mttf_methods <- list(
+    markov = function() markov::mttf(new_markov(model), up),
+    markovchain = function() {
+      exit <- markovchain::meanAbsorptionTime(absorbing_model(model$P, up))
+      sum(model$a[up] * exit[rownames(model$P)[up]])
+    }
+  )
+  expected_mttf <- survival_sum(reference_Q, model$a[up])
+  for (name in names(mttf_methods)) {
+    check_close(mttf_methods[[name]](), expected_mttf, paste("MTTF", name))
+  }
+  rbind(do.call(rbind, curve_results), time_methods(mttf_methods, paste(id, "MTTF")))
+})
+benchmark$system <- do.call(rbind, system_results)
+```
+
+```{r system-results, echo=FALSE}
+system_results <- benchmark$system
+reliability_results <- system_results[grepl("reliability", system_results$scenario), ]
+availability_results <- system_results[grepl("availability", system_results$scenario), ]
+mttf_results <- system_results[grepl("MTTF", system_results$scenario), ]
+show_timings(reliability_results)
+show_timings(availability_results)
+show_timings(mttf_results)
+```
+
+## Mean first-passage time
+
+The first-passage time is the number of steps until the chain first enters
+a target set. Here the output gives a separate mean for each starting
+state outside the target set. The test uses two target states in the
+16-state chain. A direct linear-system solution supplies the reference.
+This per-state output is also used to form a mean time to failure when
+the target set represents failed states and the starting state is random.
+
+```{r first-passage, eval=run_benchmark}
+model <- models$dense16
+states <- rownames(model$P)
+target <- tail(states, 2L)
+from <- setdiff(states, target)
+Q <- model$P[from, from, drop = FALSE]
+expected <- solve(diag(length(from)) - Q, rep(1, length(from)))
+methods <- list(
+  markov = function() markov::hit_mean(new_markov(model), from = from, to = target),
+  markovchain = function() {
+    markovchain::meanFirstPassageTime(new_mc(model$P), destination = target)[from]
+  }
+)
+for (name in names(methods)) check_close(methods[[name]](), expected, name)
+benchmark$first_passage <- time_methods(methods, "16 states / 2 targets")
+```
+
+```{r first-passage-results, echo=FALSE}
+show_timings(benchmark$first_passage)
+```
+
+## Communicating classes and absorption probabilities
+
+States are in the same **communicating class** if each can be reached from
+the other along transitions with positive probability. An **absorption
+probability** is the chance of eventually reaching a particular absorbing
+state. The 64-state test chain has 62 mutually reachable transient states
+and two absorbing states. Every transient state exits to the two absorbing
+states with one-step probabilities $1/8$ and $1/4$. The eventual absorption
+probabilities are therefore $1/3$ and $2/3$, regardless of the starting
+transient state.
+
+The class comparison includes graph construction and conversion to a list
+of state labels for `igraph`. Its graph algorithm uses the positive entries
+of the transition matrix as directed edges. The absorption comparison
+returns a matrix with one row per transient state and one column per
+absorbing state. The original matrix is the input to each timed method.
+
+```{r chain-structure, eval=run_benchmark}
+P <- models$dense64$P
+states <- rownames(P)
+transient <- head(states, -2L)
+absorbing <- tail(states, 2L)
+Q <- P[transient, transient]
+P[transient, transient] <- (5 / 8) * (Q + diag(rowSums(P[transient, absorbing])))
+P[transient, absorbing] <- rep(c(1 / 8, 1 / 4), each = length(transient))
+P[absorbing, ] <- 0
+P[absorbing, absorbing] <- diag(2L)
+
+class_methods <- list(
+  markov = function() markov::mc_classes(markov::StochMat(P)),
+  markovchain = function() markovchain::communicatingClasses(new_mc(P)),
+  igraph = function() {
+    graph <- igraph::graph_from_adjacency_matrix(P > 0, mode = "directed")
+    membership <- igraph::components(graph, mode = "strong")$membership
+    unname(split(rownames(P), membership))
+  }
+)
+ordered_classes <- function(groups) {
+  sort(vapply(groups, function(group) paste(sort(group), collapse = ","), character(1)))
+}
+expected_classes <- ordered_classes(c(list(transient), as.list(absorbing)))
+for (compute in class_methods) {
+  stopifnot(identical(ordered_classes(compute()), expected_classes))
+}
+benchmark$classes <- time_methods(class_methods, "64 states / 3 classes")
+
+absorption_methods <- list(
+  markov = function() markov::abs_prob(markov::StochMat(P)),
+  markovchain = function() markovchain::absorptionProbabilities(new_mc(P))
+)
+expected_absorption <- matrix(rep(c(1 / 3, 2 / 3), each = length(transient)),
+                              ncol = 2L, dimnames = list(transient, absorbing))
+for (name in names(absorption_methods)) {
+  values <- absorption_methods[[name]]()
+  stopifnot(identical(sort(rownames(values)), sort(transient)),
+            identical(sort(colnames(values)), sort(absorbing)))
+  check_close(values[transient, absorbing], expected_absorption, name)
+}
+benchmark$absorption <- time_methods(absorption_methods, "64 states / 2 absorbing")
+```
+
+```{r chain-structure-results, echo=FALSE}
+show_timings(benchmark$classes)
+show_timings(benchmark$absorption)
+```
+
+## Transition and stationary covariance
+
+A **variance** measures how much an estimate varies from sample to
+sample. A **covariance** measures how two estimates vary together.
+The **asymptotic covariance** describes that variation for errors
+multiplied by $\sqrt{N}$ as the number of observed transitions $N$
+increases. Its diagonal gives the asymptotic variances. Dividing by
+$N$ approximates the covariance of the unscaled estimates.
+
+We time the complete covariance matrices for the one-step probabilities
+($P$), the four-step probabilities ($P^4$), and the stationary probabilities
+of the same 16-state chain. Direct implementations of the published formulas
+provide untimed numerical references. One-step covariance is calculated separately
+for departures from each state. For $P^4$ and the stationary probabilities,
+the **delta method** uses derivatives to translate that uncertainty into
+uncertainty for the derived estimate. A **Kronecker product** builds a block
+matrix by multiplying its second matrix by each entry of the first, which
+keeps track of how the individual probabilities affect each output.
+We check numerical agreement, symmetry, and the zero-sum constraint on
+probability errors. We also check that the covariance matrix gives
+nonnegative variance for any weighted sum up to rounding error. The test
+chain has no extremely small transition probabilities.
+[Gavrilopoulos, Trevezas, and Votsi (2026)](https://arxiv.org/abs/2607.17161).
+
+```{r covariance, eval=run_benchmark}
+covariance_blocks <- function(P, stationary) {
+  lapply(seq_len(nrow(P)), function(i) {
+    p <- P[i, ]
+    (diag(p, nrow = length(p)) - tcrossprod(p)) / stationary[i]
+  })
+}
+
+covariance_p <- function(P) {
+  d <- nrow(P)
+  blocks <- covariance_blocks(P, stationary_reference(P))
+  result <- matrix(0, d^2, d^2)
+  for (i in seq_len(d)) {
+    cols <- (i - 1L) * d + seq_len(d)
+    result[cols, cols] <- blocks[[i]]
+  }
+  result
+}
+
+propagate_covariance <- function(derivative, blocks) {
+  d <- length(blocks)
+  size <- nrow(derivative)
+  result <- matrix(0, size, size)
+  for (i in seq_len(d)) {
+    cols <- (i - 1L) * d + seq_len(d)
+    part <- derivative[, cols, drop = FALSE]
+    result <- result + tcrossprod(part %*% blocks[[i]], part)
+  }
+  result
+}
+
+covariance_pk <- function(P, k) {
+  powers <- reference_powers(P, 0:(k - 1L))
+  derivative <- Reduce(`+`, lapply(seq_len(k), function(i) {
+    kronecker(powers[[i]], t(powers[[k - i + 1L]]))
+  }))
+  propagate_covariance(derivative, covariance_blocks(P, stationary_reference(P)))
+}
+
+covariance_stat <- function(P) {
+  stationary <- stationary_reference(P)
+  normalizer <- outer(stationary, rep(1, nrow(P)))
+  balance <- solve(diag(nrow(P)) - t(P) + normalizer)
+  derivative <- kronecker(matrix(stationary, nrow = 1L), balance)
+  propagate_covariance(derivative, covariance_blocks(P, stationary))
+}
+
+model <- models$dense16
+P <- model$P
+d <- nrow(P)
+covariance_cases <- list(
+  transition = function() markov::vcov_p(new_markov(model)),
+  transition_power = function() markov::vcov_pk(new_markov(model), 4L),
+  stationary = function() markov::vcov_stat(new_markov(model))
+)
+covariance_references <- list(
+  transition = covariance_p(P),
+  transition_power = covariance_pk(P, 4L),
+  stationary = covariance_stat(P)
+)
+covariance_labels <- c(transition = "16 states / one-step probabilities",
+                       transition_power = "16 states / four-step probabilities",
+                       stationary = "16 states / stationary probabilities")
+benchmark$covariance <- lapply(names(covariance_cases), function(id) {
+  compute <- covariance_cases[[id]]
+  values <- compute()
+  check_close(values, covariance_references[[id]], covariance_labels[[id]], atol = 1e-10)
+  check_close(values, t(values), "covariance symmetry", atol = 1e-10)
+  eigenvalues <- eigen(values, symmetric = TRUE, only.values = TRUE)$values
+  stopifnot(min(eigenvalues) >= -1e-10 * max(1, max(diag(values))))
+  constraints <- kronecker(diag(nrow(values) %/% d), matrix(1, 1L, d))
+  check_close(constraints %*% values, matrix(0, nrow(constraints), ncol(values)),
+              "covariance zero-sum constraint", atol = 1e-10)
+  time_methods(list(markov = compute), covariance_labels[[id]])
+})
+names(benchmark$covariance) <- names(covariance_cases)
+```
+
+```{r covariance-results, echo=FALSE}
+show_timings(do.call(rbind, benchmark$covariance))
+```
+
+## Gavrilopoulos–Trevezas–Votsi versus Sadek–Limnios
+
+Both methods estimate the pointwise limiting variance of
+$\sqrt{N}(\widehat R(t)-R(t))$ for an irreducible full chain and a fixed
+initial distribution, where $N$ is the number of observed transitions.
+Dividing by $N$ gives the corresponding approximate sampling variance.
+
+- `markov::vcov_rel()` applies the matrix delta method of Gavrilopoulos,
+  Trevezas, and Votsi. It contracts the power derivative with the initial
+  distribution and the vector of ones before forming the variance.
+- `markov::vcov_rel_sl()` implements the component-wise expansion of
+  Sadek and Limnios (Theorem 6, p. 1850). It includes every unordered
+  covariance pair in the weighted sum, including crossed pairs, and
+  forms a dense covariance matrix for the entries of the powered
+  operational block. With $r$ operational states, that matrix has $r^4$
+  entries.
+
+The three-state machine and the seven-state model
+$P = 0.90 I + (0.10/7)\mathbf{1}\mathbf{1}^\mathsf{T}$ reproduce the
+inputs in the package manuscript's benchmark. A 16-state model with 12
+operational states adds a larger test. Each model is evaluated at steps
+3 and 12. An independent check
+differentiates the survival probability by complex-step perturbations of
+the operational block and evaluates the row-wise multinomial quadratic
+form using a separate stationary balance solve. An analytical check also
+covers a one-state operational block for a nearly reducible chain.
+
+```{r reliability-variance, eval=run_benchmark}
+variance_reference <- function(P, a, up, time) {
+  Q <- P[up, up, drop = FALSE]
+  pi <- stationary_reference(P)
+  h <- 1e-20
+  sum(vapply(seq_along(up), function(i) {
+    gradient <- numeric(nrow(P))
+    for (j in seq_along(up)) {
+      perturbed <- Q
+      perturbed[i, j] <- Q[i, j] + h * 1i
+      value <- sum(a[up] %*% reference_powers(perturbed, time)[[1L]])
+      gradient[up[j]] <- Im(value) / h
+    }
+    p <- P[up[i], ]
+    sum(p * (gradient - sum(p * gradient))^2) / pi[up[i]]
+  }, numeric(1)))
+}
+
+nearly_reducible <- markov::MarkovChain(
+  c(.4, .6), matrix(c(1 - 1e-9, 1e-9, 2e-9, 1 - 2e-9), 2L, byrow = TRUE)
+)
+stress_time <- 32L
+stress_expected <- (.4 * stress_time * (1 - 1e-9)^(stress_time - 1L))^2 *
+  (1 - 1e-9) * 1e-9 / (2 / 3)
+for (variance in list(markov::vcov_rel, markov::vcov_rel_sl)) {
+  check_close(variance(nearly_reducible, 0L, 1L), 0, "time-zero variance")
+  check_close(variance(nearly_reducible, stress_time, 1L), stress_expected,
+              "nearly reducible chain", atol = 0, rtol = 1e-6)
+}
+
+s7 <- sprintf("s%03d", seq_len(7))
+P7 <- .90 * diag(7L) + .10 / 7
+dimnames(P7) <- list(s7, s7)
+set.seed(18275)
+variance_models <- list(machine, make_model(P7, rep(1 / 7, 7L)), models$dense16)
+variance_cases <- expand.grid(model = seq_along(variance_models), time = c(3L, 12L))
+variance_cases$up <- c(2L, 5L, 12L)[variance_cases$model]
+variance_results <- lapply(seq_len(nrow(variance_cases)), function(i) {
+  case <- variance_cases[i, ]
+  model <- variance_models[[case$model]]
+  up <- seq_len(case$up)
+  time <- case$time
+  methods <- list(
+    markov = function() markov::vcov_rel(new_markov(model), time, up),
+    "Sadek-Limnios" = function() markov::vcov_rel_sl(new_markov(model), time, up)
+  )
+  expected <- variance_reference(model$P, model$a, up, time)
+  values <- vapply(methods, function(compute) compute(), numeric(1))
+  check_close(values, rep(expected, length(values)), "reliability variance",
+              atol = 1e-14, rtol = 1e-8)
+  stopifnot(all(values >= 0))
+  data <- time_methods(methods, sprintf("%d states / %d up / t = %d",
+                                        nrow(model$P), length(up), time))
+  data$variance <- unname(values[data$method])
+  data$abs_error <- abs(data$variance - expected)
+  data
+})
+benchmark$variance <- do.call(rbind, variance_results)
+benchmark$variance_cases <- variance_cases
+```
+
+```{r reliability-variance-results, echo=FALSE}
+variance_results <- benchmark$variance
+variance_timings <- variance_results
+variance_timings$method[variance_timings$method == "markov"] <- "Gavrilopoulos-Trevezas-Votsi"
+show_timings(variance_timings[1:6], reference = "matrix method")
+knitr::kable(
+  data.frame(
+    Scenario = variance_results$scenario[variance_results$method == "markov"],
+    Variance = formatC(variance_results$variance[variance_results$method == "markov"],
+                       digits = 6, format = "e"),
+    GTV = formatC(variance_results$abs_error[variance_results$method == "markov"],
+                  digits = 2, format = "e"),
+    SL = formatC(variance_results$abs_error[variance_results$method == "Sadek-Limnios"],
+                 digits = 2, format = "e")
+  ),
+  col.names = c("Scenario", "Matrix variance", "Matrix absolute error",
+                "Component-wise absolute error")
+)
+```
+
+```{r reliability-variance-plot, echo=FALSE, fig.width=7, fig.height=4.5, fig.alt="Runtime ratio by number of operational states with a separate line for each horizon."}
+ratio <- variance_results$relative[variance_results$method == "Sadek-Limnios"]
+curves <- split(ratio, benchmark$variance_cases$time)
+up_counts <- sort(unique(benchmark$variance_cases$up))
+curve_colors <- c("#245D9B", "#9B3B36")
+matplot(up_counts, do.call(cbind, curves),
+        type = "b", log = "y", lty = 1, pch = seq_along(curves),
+        col = curve_colors, xaxt = "n",
+        xlab = "Operational states", ylab = "Sadek-Limnios / matrix median time")
+axis(1, at = up_counts)
+abline(h = 1, lty = 2, col = "grey50")
+legend("topleft", legend = paste("t =", names(curves)), lty = 1,
+       pch = seq_along(curves), col = curve_colors,
+       bty = "n")
+```
+
+## Session details
+
+These details describe the session that produced the saved measurements.
+
+```{r capture-session-details, include=FALSE, eval=run_benchmark}
+info <- Sys.info()
+markov_dll <- getLoadedDLLs()[["markov"]]
+native_calls <- if (!is.null(markov_dll)) names(getDLLRegisteredRoutines(markov_dll)$.Call)
+thread_vars <- c("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                 "VECLIB_MAXIMUM_THREADS", "BLIS_NUM_THREADS", "RCPP_PARALLEL_NUM_THREADS")
+environment <- c(
+  Profile = profile,
+  `Default repetitions` = repetitions,
+  `Three-state single-power and stationary repetitions` = small_repetitions,
+  `Timed inputs` = "Raw transition matrix and initial distribution, or observed trajectories",
+  `Run started (UTC)` = format(started, "%Y-%m-%d %H:%M:%S", tz = "UTC"),
+  `markov native simulation registered` = if ("C_sim_paths" %in% native_calls) "yes" else "no",
+  `markov native class finder registered` = if ("C_class_ids" %in% native_calls) "yes" else "no",
+  `markov native GTH registered` = if ("C_gth" %in% native_calls) "yes" else "no",
+  `markov native power registered` = if ("C_matrix_power" %in% native_calls) "yes" else "no",
+  `markov native scalar power registered` = if ("C_scalar_matrix_power" %in% native_calls) "yes" else "no",
+  `markov native operational curves` = if ("C_operational_curve" %in% native_calls) "yes" else "no",
+  `markov native covariance and exit assembly` = if (all(c("C_transition_covariance",
+    "C_stationary_factor", "C_power_covariance", "C_exit_system") %in% native_calls)) "yes" else "no",
+  OS = paste(info[["sysname"]], info[["release"]], info[["version"]]),
+  Processor = Sys.getenv("PROCESSOR_IDENTIFIER", unset = info[["machine"]]),
+  `Logical CPUs` = parallel::detectCores(logical = TRUE),
+  Sys.getenv(thread_vars, unset = "(unset)")
+)
+benchmark$environment <- data.frame(Setting = names(environment), Value = unname(environment))
+version_packages <- c(packages, "Matrix", "fastmatrix", "RcppParallel")
+benchmark$versions <- data.frame(
+  Package = version_packages,
+  Version = vapply(version_packages, function(p) {
+    as.character(getNamespaceVersion(loadNamespace(p)))
+  }, character(1))
+)
+benchmark$session <- sessionInfo()
+
+save_results <- function(results, path) {
+  staged <- tempfile(".benchmark-results-", tmpdir = dirname(path))
+  on.exit(unlink(staged), add = TRUE)
+  saveRDS(results, staged)
+  if (!file.rename(staged, path)) {
+    stop("Could not save benchmark results to ", path, call. = FALSE)
+  }
+}
+
+save_results(benchmark, cache_file)
+```
+
+```{r session-details, echo=FALSE}
+knitr::kable(benchmark$environment)
+knitr::kable(benchmark$versions)
+print(benchmark$session)
+```
+
+## Coverage and remaining checks
+
+The timed categories cover path simulation, maximum-likelihood fitting,
+matrix powers, stationary probabilities, communicating classes, absorption
+probabilities, first-passage means, reliability, availability, mean time
+to failure, and asymptotic covariance for selected
+estimators. The reliability variance is a separate calculation from
+the reliability probability itself. Each timed method supplies the
+requested number of finite, positive timing measurements, and the report
+checks the numerical outputs or the simulated paths before timing.
+
+The following package features remain outside this benchmark:
+
+- Higher-order simulation and fitting, timing of unequal-length trajectories, and
+  parallel fitting.
+- Recurrence and mixing times, aggregation, and occupation and reward
+  calculations.
+- Maintainability, stationary availability, repair times, failure rates,
+  and their uncertainty calculations.
+- Confidence intervals, bootstrap resampling, hypothesis tests, model
+  order selection, and plotting.
+
+Additional comparisons worth testing include occupation and reward
+calculations against `dtms`, as well as matrix powers and solves on large
+chains stored with sparse `Matrix` classes. The sparse ring in this report
+uses ordinary matrix storage. Higher-order models, forecasts and inference
+would need equivalent model definitions and output checks across packages.
+Continuous-time and hidden-state models have different inputs and likelihoods.
+[dtms documentation](https://cran.r-project.org/package=dtms).
+[Matrix documentation](https://cran.r-project.org/package=Matrix).
+[msm documentation](https://cran.r-project.org/package=msm).
+
+## Fastest implementations
+
+Each scenario goes to the implementation with the lowest median elapsed
+time. The counts in parentheses show how many scenarios each implementation
+won within its category. Equal medians count for both methods. Where the
+winner changes with the workload, the detailed tables show the individual
+results. The timing ranges above help put small differences in context.
+The three covariance scenarios have standalone `markov` timings. Both
+reliability variance methods are supplied by `markov`.
+
+```{r fastest-summary, echo=FALSE}
+variance_winners <- benchmark$variance
+variance_winners$method[variance_winners$method == "markov"] <-
+  "markov (Gavrilopoulos-Trevezas-Votsi)"
+variance_winners$method[variance_winners$method == "Sadek-Limnios"] <-
+  "markov (Sadek-Limnios)"
+
+categories <- list(
+  Simulation = benchmark$simulation,
+  `Transition-matrix powers` = benchmark$powers,
+  `Maximum-likelihood fitting` = benchmark$fitting,
+  `Stationary distribution` = benchmark$stationary,
+  Reliability = reliability_results,
+  Availability = availability_results,
+  `Mean time to failure` = mttf_results,
+  `Mean first-passage time` = benchmark$first_passage,
+  `Communicating classes` = benchmark$classes,
+  `Absorption probabilities` = benchmark$absorption,
+  `One-step transition covariance` = benchmark$covariance$transition,
+  `Four-step transition covariance` = benchmark$covariance$transition_power,
+  `Stationary covariance` = benchmark$covariance$stationary,
+  `Reliability variance` = variance_winners
+)
+
+count_wins <- function(results) {
+  if (length(unique(results$method)) == 1L) {
+    return("Standalone timing")
+  }
+  best <- ave(results$median_ms, results$scenario, FUN = min)
+  wins <- sort(table(results$method[results$median_ms == best]), decreasing = TRUE)
+  paste(sprintf("%s (%d)", names(wins), as.integer(wins)), collapse = ", ")
+}
+
+summary_table <- data.frame(
+  Category = names(categories),
+  Scenarios = vapply(categories, function(results) {
+    length(unique(results$scenario))
+  }, integer(1)),
+  `Fastest implementations` = vapply(categories, count_wins, character(1)),
+  check.names = FALSE,
+  row.names = NULL
+)
+knitr::kable(summary_table, row.names = FALSE)
+
+comparison_rows <- lapply(names(categories), function(category) {
+  results <- categories[[category]]
+  do.call(rbind, lapply(unique(results$scenario), function(scenario) {
+    rows <- results[results$scenario == scenario, ]
+    rows <- rows[order(rows$median_ms), ]
+    fastest <- if (nrow(rows) == 1L) "Standalone timing" else
+      paste(rows$method[rows$median_ms == min(rows$median_ms)], collapse = ", ")
+    medians <- formatC(rows$median_ms, digits = 4, format = "fg")
+    data.frame(Category = category, Scenario = scenario,
+               `Method medians (ms)` = paste(sprintf("%s (%s)", rows$method, trimws(medians)),
+                                              collapse = ", "),
+               Fastest = fastest, check.names = FALSE)
+  }))
+})
+comparison_table <- do.call(rbind, comparison_rows)
+knitr::kable(comparison_table, row.names = FALSE)
+```
+
+## References
+
+- Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026). *Matrix asymptotic
+  calculus for plug-in maximum likelihood estimators in finite Markov
+  chains*. arXiv preprint 2607.17161. [Preprint](https://arxiv.org/abs/2607.17161).
+- Sadek, A., and Limnios, N. (2002). *Asymptotic properties for maximum
+  likelihood estimators for reliability and failure rates of Markov
+  chains*. Communications in Statistics – Theory and Methods, 31(10),
+  1837–1861. [Article](https://doi.org/10.1081/STA-120014916).

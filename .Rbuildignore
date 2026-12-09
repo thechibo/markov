@@ -9,6 +9,7 @@
 ^pkgdown$
 ^codecov\.yml$
 ^data-raw$
+^benchmarks$
 ^output$
 ^vignettes/file[[:xdigit:]]+\.html$
 ^vignettes/markov-jss\.tex$

@@ -1201,18 +1201,17 @@ rbind(
 )
 @
 
-\paragraph{Planned comparison.}
-We will compare shared operations in \pkg{markov} and \pkg{markovchain}
-\citep{Spedicato2017}, with direct matrix calculations as a reference
-where available. All implementations will use the same data, matrices,
-state ordering, and target quantities. We will check numerical
-agreement before measuring elapsed time and memory across state-space
-sizes and forecast horizons. Parallel timings will include worker
-startup. The comparison will document software versions, hardware,
-worker counts, and repetitions.
-
-% TODO: Add feature tables and timing/error figures after the study.
-% TODO: Cite the exact R, markov, boot, and comparator versions used.
+\paragraph{Comparison with other R packages.}
+The reproducible benchmark compares elapsed times for shared operations
+in \pkg{markov} and \pkg{markovchain} \citep{Spedicato2017} and, where
+applicable, includes \pkg{DTMCPack}, \pkg{expm}, and \pkg{igraph}.
+Within each scenario, the implementations use the same inputs and return
+the same quantity. The benchmark checks numerical agreement or simulation
+properties before timing. The accompanying report gives the timings by
+scenario along with the software versions, hardware, and number of
+repetitions. The code, reproduction instructions, and saved results are
+available in the \code{benchmarks/} directory of the source repository
+at \url{https://github.com/thechibo/markov}.
 
 \section{Discussion and concluding remarks}
 \label{sec:discussion}

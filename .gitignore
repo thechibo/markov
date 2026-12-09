@@ -6,3 +6,6 @@ inst/doc
 docs
 /doc/
 /Meta/
+/benchmarks/*.html
+/benchmarks/benchmark-results-quick.rds
+/benchmarks/*_files/
