@@ -39,9 +39,8 @@ validate_StochVec <- function(x, tol = 1e-12) {
   # Set and check the state names
   x <- set_state_names(x)
 
-  if (total == 1 && is.double(x) && identical(class(x), c("StochVec", "numeric"))) {
-    return(x)
-  }
+  # Normalize even at one ulp from unity. A later matrix power can amplify
+  # an otherwise insignificant row-sum error.
   x / total
 }
 
@@ -191,7 +190,8 @@ validate_StochMat <- function(x, tol = 1e-12) {
 
   # Check the row sums after clipping.
   rs <- rowSums(x)
-  bad_row <- match(TRUE, abs(rs - 1) > tol, nomatch = 0L)
+  row_error <- abs(rs - 1)
+  bad_row <- match(TRUE, row_error > tol, nomatch = 0L)
   if (bad_row != 0L) {
     stop(
       sprintf(
@@ -205,9 +205,9 @@ validate_StochMat <- function(x, tol = 1e-12) {
   # Set and check the state names
   x <- set_state_names(x)
 
-  if (plain && all(rs == 1)) {
-    return(x)
-  }
+  # Skip the copy below the smallest representable gap from one. A
+  # one-ulp deficit must still be corrected before repeated powers.
+  if (plain && all(row_error < .Machine$double.eps / 2)) return(x)
   x / rs
 }
 

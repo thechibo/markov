@@ -69,7 +69,7 @@ aggr <- function(x, groups, force = FALSE, tol = sqrt(.Machine$double.eps)) {
   reduced <- t(vapply(groups, function(states) {
     block <- totals[states, , drop = FALSE]
     weight <- weights[states]
-    if (sum(weight) == 0) return(colMeans(block))
+    if (!any(weight > 0)) return(colMeans(block))
     as.numeric((weight / sum(weight)) %*% block)
   }, numeric(length(groups))))
   # vapply simplifies to a vector for a partition with just one group.

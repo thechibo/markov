@@ -124,7 +124,7 @@ vcov_pk_validated <- function(x, k, ...) {
   }
   right_powers <- lapply(rev(powers), t)
 
-  if (any(stationary == 0)) {
+  if (any(stationary <= 0)) {
     # Preserve the nonfinite covariance from the explicit formula if a
     # stationary probability is too small to represent in double precision.
     Gamma <- transition_covariance_sparse(x, stationary)
@@ -214,7 +214,7 @@ ci_pk <- function(x, k, n, level = 0.95, vcov = NULL) {
 
   # Structural zeros and rows with one reachable state have zero variance.
   # Enforce this before taking square roots to remove covariance roundoff.
-  deterministic <- Pk == 0
+  deterministic <- Pk <= 0
   deterministic[rowSums(Pk > 0) == 1L, ] <- TRUE
   variance[as.vector(t(deterministic))] <- 0
   transition_ci(Pk, variance, n, level)

@@ -19,8 +19,10 @@
 #' @srrstats {G2.15} Stochastic matrix validation checks for missing values
 #'   before computing the range. Aggregation summarizes validated row
 #'   probabilities, and bootstrap summaries filter nonfinite replicates.
-#' @srrstatsTODO {G3.0} Audit R and C comparisons, distinguishing exact
-#'   discrete state identity from floating-point calculations.
+#' @srrstats {G3.0} Probability normalization and sampling-grid comparisons
+#'   use explicit roundoff policies in R and C. Counts, integer indices,
+#'   state-label identity and the sign of a probability retain exact semantics.
+#'   Numerical comparison tests exercise roundoff and rare transitions.
 #' @srrstats {G3.1} Confidence interval functions accept user-supplied
 #'   variances, covariance matrices or covariance functions through vcov.
 #' @srrstats {G3.1a} The interval help documents the covariance scale, argument

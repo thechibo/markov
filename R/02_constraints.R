@@ -107,7 +107,7 @@ constraint_coefficients <- function(expr, invalid) {
     invalid("Multiply only by constants and divide only by nonzero constants.")
   }
   if (any(!is.finite(result))) invalid("All coefficients must be finite.")
-  result[seq_along(result) == 1L | result != 0]
+  result[seq_along(result) == 1L | abs(result) > 0]
 }
 
 #' Align constraints with observed states and map higher-order successors to histories.
@@ -173,7 +173,7 @@ fit_constrained_transitions <- function(counts, data) {
     rectangular[data$available] <- counts[data$index]
     counts <- rectangular
   }
-  forbidden <- which(!is.na(fixed) & fixed == 0 & counts > 0)
+  forbidden <- which(!is.na(fixed) & fixed <= 0 & counts > 0)
   if (length(forbidden)) {
     cell <- arrayInd(forbidden[1L], dim(counts))
     stop(sprintf("Observed %d transitions from %s to %s, which is fixed at zero.",
@@ -219,7 +219,8 @@ fit_fixed_probabilities <- function(counts, fixed) {
   free_counts <- counts
   free_counts[!free] <- 0
   totals <- rowSums(free_counts)
-  if (any(remaining == 0 & totals > 0 & size > 0L)) {
+  # A small positive free mass is feasible and must not be rounded to zero.
+  if (any(remaining <= 0 & totals > 0 & size > 0L)) {
     observed_transition_excluded()
   }
   unidentified <- remaining > 0 & size > 1L & totals == 0
@@ -249,7 +250,7 @@ constraint_equations <- function(fixed, relations) {
   # Express dependent cells in terms of a basis of independent cells.
   scales <- apply(abs(coefficients), 2L, max)
   scaled <- sweep(coefficients, 2L, scales, "/")
-  if (any(scaled == 0 & coefficients != 0)) {
+  if (any(abs(scaled) <= 0 & abs(coefficients) > 0)) {
     stop("The relation coefficients exceed the supported numerical range.", call. = FALSE)
   }
   decomposition <- qr(t(scaled), tol = 1e-12)
@@ -288,7 +289,7 @@ observed_transition_excluded <- function() {
 #' @noRd
 independent_constraint_rows <- function(A, b) {
   largest <- apply(abs(A), 1L, function(x) max(0, x))
-  zero <- largest == 0
+  zero <- largest <= 0
   if (any(abs(b[zero]) > 1e-12)) {
     infeasible_transition_constraints()
   }
@@ -365,7 +366,7 @@ constraint_program_on_face <- function(system, objective, infeasible) {
     error = function(e) NULL
   )
   if (is.null(reduced) || any(!is.finite(reduced))) return(NULL)
-  fixed <- rowSums(abs(reduced[, -1L, drop = FALSE])) == 0
+  fixed <- rowSums(abs(reduced[, -1L, drop = FALSE]) > 0) == 0L
   if (!any(fixed)) return(NULL)
 
   values <- reduced[fixed, 1L]
@@ -389,7 +390,7 @@ constraint_face <- function(system, start) {
   total <- start
   points <- 1L
   repeat {
-    missing <- total == 0
+    missing <- total <= 0
     if (!any(missing)) break
     candidate <- constraint_linear_program(system, as.numeric(missing))
     if (!any(candidate[missing] > 0)) break

@@ -203,7 +203,9 @@ is_indexed_path <- function(x) {
 same_path_grid <- function(x, y) {
   if (length(x) != length(y)) return(FALSE)
   if (is.null(x$time) && is.null(y$time)) return(all(x$step == y$step))
-  !is.null(x$time) && !is.null(y$time) && x$frequency == y$frequency &&
+  !is.null(x$time) && !is.null(y$time) &&
+    abs(x$frequency - y$frequency) <=
+      4 * .Machine$double.eps * max(x$frequency, y$frequency) &&
     all(abs(x$time - y$time) * x$frequency <= time_grid_tolerance(x$time, x$frequency))
 }
 

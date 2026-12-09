@@ -3,6 +3,7 @@
 #include <R.h>
 #include <R_ext/BLAS.h>
 #include <R_ext/Utils.h>
+#include <float.h>
 #include <limits.h>
 #include <math.h>
 #include <string.h>
@@ -187,7 +188,7 @@ SEXP markov_scalar_matrix_power(SEXP x, SEXP k)
     return matrix_power(x, k, 1);
 }
 
-static int probabilities_sum_to_one(const double *x, int n, int stride)
+static int probabilities_sum_to_one(const double *x, int n, int stride, double tolerance)
 {
     long double total = 0;
     for (int i = 0; i < n; ++i) {
@@ -195,7 +196,7 @@ static int probabilities_sum_to_one(const double *x, int n, int stride)
         if (!R_FINITE(p) || p < 0) return 0;
         total += p;
     }
-    return (double) total == 1;
+    return fabs((double) total - 1.0) <= tolerance;
 }
 
 static int ordinary_labels(SEXP transition, SEXP initial)
@@ -260,11 +261,6 @@ SEXP markov_operational_curve(SEXP x, SEXP initial, SEXP up, SEXP time, SEXP sur
     if (n < 1 || n != Rf_ncols(x) || XLENGTH(initial) != n ||
         selected > n || length == 0 || !ordinary_labels(x, initial)) return R_NilValue;
     const double *P = REAL(x), *a = REAL(initial);
-    if (!probabilities_sum_to_one(a, n, 1)) return R_NilValue;
-    for (int i = 0; i < n; ++i) {
-        if (!probabilities_sum_to_one(P + i, n, n)) return R_NilValue;
-    }
-
     int count = (int) selected, last = 0;
     int *states = (int *) R_alloc(count, sizeof(int));
     for (int i = 0; i < count; ++i) {
@@ -284,6 +280,14 @@ SEXP markov_operational_curve(SEXP x, SEXP initial, SEXP up, SEXP time, SEXP sur
         int gap = (int) step - last;
         if (gap > max_gap) max_gap = gap;
         last = (int) step;
+    }
+
+    /* Budget row-sum roundoff across the requested steps. Larger errors
+       use the R path, which normalizes the probabilities before powering. */
+    double row_tolerance = DBL_EPSILON / (2.0 * (last > 0 ? last : 1));
+    if (!probabilities_sum_to_one(a, n, 1, DBL_EPSILON / 2.0)) return R_NilValue;
+    for (int i = 0; i < n; ++i) {
+        if (!probabilities_sum_to_one(P + i, n, n, row_tolerance)) return R_NilValue;
     }
 
     SEXP result = PROTECT(Rf_allocVector(REALSXP, length));

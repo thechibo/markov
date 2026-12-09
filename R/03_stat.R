@@ -92,7 +92,7 @@ stat.matrix <- function(x, ...) {
       !is.null(attr(x, "order", exact = TRUE)) || is.null(states) ||
       !identical(states, labels[[2L]]) || anyNA(states) || any(states == "") ||
       anyDuplicated(states) || any(!is.finite(x)) || any(x < 0) ||
-      any(rowSums(x) != 1)) {
+      any(abs(rowSums(x) - 1) > .Machine$double.eps / 2)) {
     return(stat_validated(StochMat(x), ...))
   }
 
@@ -103,8 +103,7 @@ stat.matrix <- function(x, ...) {
   }
 
   pi <- stationary_gth_checked(x)
-  total <- sum(pi)
-  if (total != 1) pi <- pi / total
+  pi <- pi / sum(pi)
   structure(pi, names = states, class = c("StochVec", "numeric"))
 }
 

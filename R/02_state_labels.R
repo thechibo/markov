@@ -20,7 +20,7 @@ normalize_state_values <- function(x, argument) {
   if (inherits(x, "difftime")) {
     seconds <- as.numeric(x, units = "secs")
     validate_finite_states(seconds, argument)
-    seconds[which(seconds == 0)] <- 0
+    seconds <- seconds + 0  # Canonicalize signed zero without merging positive labels.
     labels <- paste0(sprintf("%.17g", seconds), " s")
     labels[is.na(seconds)] <- NA_character_
   } else {

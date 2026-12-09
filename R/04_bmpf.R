@@ -142,7 +142,7 @@ bmp_survival <- function(x, time, up, derivative = FALSE) {
       }
       step <- step + 1L
     }
-    if (mass == 0) {
+    if (mass <= 0) {
       if (derivative) {
         stop("BMP variance requires positive survival probability at `time - 1`.",
              call. = FALSE)

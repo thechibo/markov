@@ -15,8 +15,8 @@ struct gth_workspace {
 
 static double log_add(double a, double b)
 {
-    if (a == R_NegInf) return b;
-    if (b == R_NegInf) return a;
+    if (a < -DBL_MAX) return b;
+    if (b < -DBL_MAX) return a;
     if (a < b) {
         double temp = a;
         a = b;
@@ -83,7 +83,7 @@ static double prepare_pivot(struct gth_workspace *work, int last)
    range before rounding it, with the exact products by zero or one skipped. */
 static int small_product(double a, double b)
 {
-    return a > 0.0 && b > 0.0 && a != 1.0 && b != 1.0 && a < DBL_MIN / b;
+    return a > 0.0 && a < 1.0 && b > 0.0 && b < 1.0 && a < DBL_MIN / b;
 }
 
 static int gth_double(struct gth_workspace *work)
@@ -98,11 +98,11 @@ static int gth_double(struct gth_workspace *work)
         for (int i = 0; i < m; ++i) {
             double entry = incoming[i];
             incoming[i] /= rate;
-            if (entry > 0.0 && incoming[i] == 0.0) return 0;
+            if (entry > 0.0 && incoming[i] <= 0.0) return 0;
             work->outgoing[i] = work->matrix[(size_t) n * i + m];
-            if (incoming[i] > 0.0 && incoming[i] != 1.0 && incoming[i] < min_incoming)
+            if (incoming[i] > 0.0 && incoming[i] < 1.0 && incoming[i] < min_incoming)
                 min_incoming = incoming[i];
-            if (work->outgoing[i] > 0.0 && work->outgoing[i] != 1.0 &&
+            if (work->outgoing[i] > 0.0 && work->outgoing[i] < 1.0 &&
                 work->outgoing[i] < min_outgoing)
                 min_outgoing = work->outgoing[i];
             work->rates[i] = 0.0;
@@ -114,7 +114,7 @@ static int gth_double(struct gth_workspace *work)
         for (int j = 0; j < m; ++j) {
             double *column = work->matrix + (size_t) n * j;
             double outgoing = work->outgoing[j];
-            if (outgoing == 0.0) {
+            if (outgoing <= 0.0) {
                 for (int i = 0; i < m; ++i) work->rates[i] += column[i];
                 continue;
             }
@@ -143,10 +143,10 @@ static int gth_double(struct gth_workspace *work)
         double scale = 1.0 + weight;
         for (int i = 0; i < m; ++i) {
             work->weights[i] /= scale;
-            if (scale != 1.0 && work->weights[i] < DBL_MIN) return 0;
+            if (scale > 1.0 && work->weights[i] < DBL_MIN) return 0;
         }
         work->weights[m] = weight / scale;
-        if (work->weights[m] == 0.0) return 0;
+        if (work->weights[m] <= 0.0) return 0;
     }
     return 1;
 }

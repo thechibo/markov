@@ -50,7 +50,7 @@ lambda_block <- function(p, stationary = 1) {
   block <- -tcrossprod(p)
   diag(block) <- 0
   diag(block) <- -rowSums(block)
-  if (stationary == 0) block / stationary else block
+  if (stationary <= 0) block / stationary else block
 }
 
 #' @title Asymptotic Variance-Covariance of the Transition Probability Vector

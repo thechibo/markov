@@ -217,7 +217,7 @@ stat_on_closed_class <- function(P, class_names, state_names = get_histories(P))
     pi_full[class_names] <- pic
   }
   # GTH yields finite nonnegative weights. Validated state names are reused.
-  result <- if (standard && sum(pi_full) == 1) new_StochVec(pi_full) else StochVec(pi_full)
+  result <- if (standard) new_StochVec(pi_full / sum(pi_full)) else StochVec(pi_full)
   attr(result, "order") <- attr(P, "order", exact = TRUE)
   result
 }
@@ -504,7 +504,7 @@ solve_exit_validated <- function(P, states, rhs) {
     system <- -rates
     diag(system) <- scale
   }
-  indirect <- any(exit == 0)
+  indirect <- any(exit <= 0)
   if (indirect && !all(graph_reach(t(system) < 0, which(exit > 0)))) {
     stop("Every selected state must be able to exit the selected set.",
          call. = FALSE)
@@ -550,7 +550,7 @@ exit_elimination <- function(rates, exit, rhs) {
     pivot <- remaining[position]
     pivots[step] <- pivot
     totals[pivot] <- outgoing[position]
-    if (totals[pivot] == 0) {
+    if (totals[pivot] <= 0) {
       stop("Exit probabilities are below numerical precision.", call. = FALSE)
     }
     remaining <- remaining[-position]
