@@ -1,4 +1,4 @@
-# Availability of a Markov Chain
+# Instantaneous Availability of a Markov Chain
 
 Compute the discrete-time availability function of a system whose
 degradation/repair dynamics are modeled by a finite-state Markov chain.
@@ -20,8 +20,9 @@ avail(x, time, up, initial = NULL)
 
 - time:
 
-  A nonempty positive integer vector giving the discrete time points
-  \\t\\ at which availability \\A(t)\\ is evaluated.
+  A nonempty vector of integer-valued times between zero and
+  `.Machine$integer.max`, inclusive. The order and duplicates are
+  preserved.
 
 - up:
 
@@ -49,9 +50,16 @@ For each time \\t\\, the function computes \$\$ A(t) = a P^t
 \\P\\ is the transition matrix, and \\\mathbf{1}\_{\mathcal{U}}\\ is the
 indicator vector of the operational states.
 
-Duplicate values in `up` are ignored. The state probability vector
-advances by matrix squaring across gaps and by a single matrix-vector
-product at consecutive times.
+At time zero the result is the initial probability of the operational
+set. The state probability vector advances by matrix squaring across
+gaps and by a single matrix-vector product at consecutive times.
+
+## References
+
+Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026). *Matrix
+asymptotic calculus for plug-in maximum likelihood estimators in finite
+Markov chains*. arXiv preprint arXiv:2607.17161v2.
+<https://arxiv.org/abs/2607.17161v2>.
 
 ## See also
 
@@ -66,8 +74,6 @@ P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
 #> State names were missing from the vector. Assigned sequential names starting at 1.
 #> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
-avail(x, time = 1:3, up = 1L)
-#> [1] 0.500 0.550 0.575
-vcov_avail(x, time = 3L, up = 1L)
-#> [1] 0.5953125
+avail(x, time = 0:3, up = 1L)
+#> [1] 0.400 0.500 0.550 0.575
 ```

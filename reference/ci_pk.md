@@ -81,7 +81,16 @@ variance.
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026). *Matrix
 asymptotic calculus for plug-in maximum likelihood estimators in finite
 Markov chains*. arXiv preprint arXiv:2607.17161v2.
-<https://arxiv.org/abs/2607.17161v2>.
+<https://arxiv.org/abs/2607.17161v2>. See Proposition 4 for the matrix
+differential and its Kronecker representation.
+
+Sadek, A., and Limnios, N. (2002). *Asymptotic properties for maximum
+likelihood estimators for reliability and failure rates of Markov
+chains*. Communications in Statistics - Theory and Methods, 31(10),
+1837–1861.
+[doi:10.1081/STA-120014916](https://doi.org/10.1081/STA-120014916) . See
+Theorem 4 (p. 1847) for the asymptotic covariance matrix of the k-step
+transition probabilities.
 
 ## See also
 

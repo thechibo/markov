@@ -31,9 +31,10 @@ self-transition is a return at step one.
 
 ## References
 
-Grinstead, C. M., and Snell, J. L. (1997). *Introduction to
-Probability*, 2nd revised edition. American Mathematical Society.
-<https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html>
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Theorem 1.7.7.
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
 
 ## Examples
 

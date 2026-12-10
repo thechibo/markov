@@ -28,6 +28,13 @@ trans_edges(x, min_prob = 0)
 A data frame with character columns `from` and `to` and a numeric column
 `prob`. Transitions follow origin and destination order in the matrix.
 
+## References
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.2 (directed graph of positive transitions).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## See also
 
 [`plot.MarkovChain()`](https://thechibo.github.io/markov/reference/plot.MarkovChain.md)

@@ -29,6 +29,17 @@ nonzero probability. The implementation uses distances from a root in
 the transition graph and takes the greatest common divisor of
 \\d(i)+1-d(j)\\ over directed edges.
 
+## References
+
+Denardo, E. V. (1977). Periods of connected networks and powers of
+nonnegative matrices. *Mathematics of Operations Research*, 2(1), 20–24.
+[doi:10.1287/moor.2.1.20](https://doi.org/10.1287/moor.2.1.20) .
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.8.
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## See also
 
 [`mix_time()`](https://thechibo.github.io/markov/reference/mix_time.md)

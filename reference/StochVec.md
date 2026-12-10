@@ -64,6 +64,13 @@ A valid `StochVec` must satisfy all of:
 
 - state names are unique, non-missing, and non-empty
 
+## References
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.1 (initial distributions).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## See also
 
 `new_StochVec()`, `validate_StochVec()`, `is.StochVec()`

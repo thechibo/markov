@@ -58,6 +58,12 @@ Counts adjacent states or overlapping histories within each path. A path
 of length `order` contributes zero transitions. Observations must be
 complete and consecutive.
 
+## References
+
+Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+Markov chains. *The Annals of Mathematical Statistics*, 28(1), 89–110.
+[doi:10.1214/aoms/1177707039](https://doi.org/10.1214/aoms/1177707039) .
+
 ## See also
 
 [`fit()`](https://thechibo.github.io/markov/reference/fit.md)

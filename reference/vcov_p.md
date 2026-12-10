@@ -69,10 +69,15 @@ nonfinite covariance entries.
 
 ## References
 
+Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+Markov chains. *The Annals of Mathematical Statistics*, 28(1), 89–110.
+[doi:10.1214/aoms/1177707039](https://doi.org/10.1214/aoms/1177707039) .
+See Section 5 for one long trajectory.
+
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026). *Matrix
 asymptotic calculus for plug-in maximum likelihood estimators in finite
-Markov chains*. arXiv preprint arXiv:2607.17161.
-<https://arxiv.org/abs/2607.17161>. See Theorem 1 for the row-wise
+Markov chains*. arXiv preprint arXiv:2607.17161v2.
+<https://arxiv.org/abs/2607.17161v2>. See Theorem 1 for the row-wise
 transition covariance.
 
 Sadek, A., and Limnios, N. (2002). *Asymptotic properties for maximum

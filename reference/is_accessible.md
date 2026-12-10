@@ -36,6 +36,13 @@ and destinations in columns.
 A state is accessible if it can be reached with positive probability in
 some number of steps. Zero steps allow each state to reach itself.
 
+## References
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Theorem 1.2.1 (accessibility and directed paths).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## Examples
 
 ``` r

@@ -32,6 +32,17 @@ is_irreducible(x, ...)
 A single logical value: `TRUE` if the chain is irreducible and `FALSE`
 otherwise.
 
+## References
+
+Tarjan, R. (1972). Depth-first search and linear graph algorithms. *SIAM
+Journal on Computing*, 1(2), 146–160.
+[doi:10.1137/0201010](https://doi.org/10.1137/0201010) .
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Sections 1.2 and 1.5 (class structure and recurrence).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## Examples
 
 ``` r

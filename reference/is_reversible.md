@@ -40,6 +40,13 @@ If such differences matter, choose `tol` below the smallest flow
 imbalance you want to detect. With `tol = 0`, even differences from
 floating-point rounding can fail the check.
 
+## References
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.9 (detailed balance and time reversal).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## Examples
 
 ``` r

@@ -4,6 +4,7 @@
 <url><loc>https://thechibo.github.io/markov/CONTRIBUTING.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/LICENSE.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/SUPPORT.html</loc></url>
+<url><loc>https://thechibo.github.io/markov/articles/benchmark.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/articles/index.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/articles/markov.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/authors.html</loc></url>
@@ -21,7 +22,7 @@
 <url><loc>https://thechibo.github.io/markov/reference/ci_avail.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/ci_bmpf.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/ci_dssc.html</loc></url>
-<url><loc>https://thechibo.github.io/markov/reference/ci_dti.html</loc></url>
+<url><loc>https://thechibo.github.io/markov/reference/ci_dtiht.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/ci_ftp.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/ci_main.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/ci_mttf.html</loc></url>
@@ -35,7 +36,7 @@
 <url><loc>https://thechibo.github.io/markov/reference/ci_state_prob.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/cron.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/dssc.html</loc></url>
-<url><loc>https://thechibo.github.io/markov/reference/dti.html</loc></url>
+<url><loc>https://thechibo.github.io/markov/reference/dtiht.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/fit.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/fit_parallel.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/ftp.html</loc></url>
@@ -56,6 +57,7 @@
 <url><loc>https://thechibo.github.io/markov/reference/mix_time.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/mttf.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/mttr.html</loc></url>
+<url><loc>https://thechibo.github.io/markov/reference/mut.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/nstates.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/opaque2.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/path.html</loc></url>
@@ -95,7 +97,7 @@
 <url><loc>https://thechibo.github.io/markov/reference/vcov_bmpf.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/vcov_dssc.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/vcov_dssc_sl.html</loc></url>
-<url><loc>https://thechibo.github.io/markov/reference/vcov_dti.html</loc></url>
+<url><loc>https://thechibo.github.io/markov/reference/vcov_dtiht.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/vcov_ftp.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/vcov_main.html</loc></url>
 <url><loc>https://thechibo.github.io/markov/reference/vcov_main_sl.html</loc></url>

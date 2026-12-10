@@ -19,8 +19,9 @@ ci_avail(x, time, up, n, level = 0.95, vcov = NULL)
 
 - time:
 
-  A nonempty positive integer vector giving the discrete time points
-  \\t\\ at which availability \\A(t)\\ is evaluated.
+  A nonempty vector of integer-valued times between zero and
+  `.Machine$integer.max`, inclusive. The order and duplicates are
+  preserved.
 
 - up:
 

@@ -43,6 +43,27 @@ The \\(j,k)\\ entry before stationary scaling is \$\$ \Lambda_i(j,k) =
 p\_{ij}\left(\delta\_{jk} - p\_{ik}\right), \qquad j,k = 1,\ldots,m,
 \$\$ where \\\delta\_{jk}\\ is the Kronecker delta.
 
+## References
+
+Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+Markov chains. *The Annals of Mathematical Statistics*, 28(1), 89–110.
+[doi:10.1214/aoms/1177707039](https://doi.org/10.1214/aoms/1177707039) .
+See Section 5 for one long trajectory.
+
+Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026). *Matrix
+asymptotic calculus for plug-in maximum likelihood estimators in finite
+Markov chains*. arXiv preprint arXiv:2607.17161v2.
+<https://arxiv.org/abs/2607.17161v2>. See Theorem 1 for the row-wise
+transition covariance.
+
+Sadek, A., and Limnios, N. (2002). *Asymptotic properties for maximum
+likelihood estimators for reliability and failure rates of Markov
+chains*. Communications in Statistics - Theory and Methods, 31(10),
+1837–1861.
+[doi:10.1081/STA-120014916](https://doi.org/10.1081/STA-120014916) . See
+Proposition 1 (p. 1846) for the asymptotic covariance matrix of the
+transition probabilities.
+
 ## See also
 
 [`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md)

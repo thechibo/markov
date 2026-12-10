@@ -47,6 +47,13 @@ checks stationarity under the supplied transition law. To assess time
 homogeneity in aligned observations, use
 [`test_const()`](https://thechibo.github.io/markov/reference/test_const.md).
 
+## References
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Sections 1.2, 1.5 and 1.7.
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## See also
 
 [`mc_classes()`](https://thechibo.github.io/markov/reference/mc_classes.md),

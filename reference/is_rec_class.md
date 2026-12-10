@@ -24,6 +24,17 @@ is_rec_class(P, c)
 communicating class. An error is raised if `c` does not identify a
 communicating class.
 
+## References
+
+Tarjan, R. (1972). Depth-first search and linear graph algorithms. *SIAM
+Journal on Computing*, 1(2), 146–160.
+[doi:10.1137/0201010](https://doi.org/10.1137/0201010) .
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Sections 1.2 and 1.5 (class structure and recurrence).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## Examples
 
 ``` r

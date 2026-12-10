@@ -81,6 +81,10 @@ Katz, R. W. (1981). On some criteria for estimating the order of a
 Markov chain. *Technometrics*, 23(3), 243–249.
 [doi:10.2307/1267787](https://doi.org/10.2307/1267787) .
 
+Schwarz, G. (1978). Estimating the dimension of a model. *The Annals of
+Statistics*, 6(2), 461–464.
+[doi:10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136) .
+
 ## See also
 
 [logLik.MarkovChain](https://thechibo.github.io/markov/reference/logLik.MarkovChain.md),

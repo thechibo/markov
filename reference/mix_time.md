@@ -45,7 +45,8 @@ Comparisons near the threshold are subject to rounding.
 ## References
 
 Levin, D. A., and Peres, Y. (2017). *Markov Chains and Mixing Times*,
-2nd edition. American Mathematical Society.
+2nd edition, with contributions by E. L. Wilmer. American Mathematical
+Society, Section 4.5.
 [doi:10.1090/mbk/107](https://doi.org/10.1090/mbk/107) .
 
 ## Examples

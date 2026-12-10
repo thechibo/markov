@@ -70,9 +70,10 @@ matrix columns returned by earlier versions for higher-order chains.
 
 ## References
 
-Grinstead, C. M., and Snell, J. L. (1997). *Introduction to
-Probability*, 2nd revised edition. American Mathematical Society.
-<https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html>
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.1 (Chapman–Kolmogorov equations).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
 
 ## See also
 

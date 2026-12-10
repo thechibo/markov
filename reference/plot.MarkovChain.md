@@ -53,6 +53,13 @@ transitions, including self-transitions. Arrow width increases with
 transition probability. State names appear beside the circles, and
 probability labels are offset from the arrows.
 
+## References
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.2 (directed graph of positive transitions).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## See also
 
 [`trans_edges()`](https://thechibo.github.io/markov/reference/trans_edges.md),

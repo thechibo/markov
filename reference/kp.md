@@ -32,6 +32,13 @@ multiplied by the complete matrix `y`.
 The function is a wrapper for
 [`fastmatrix::kronecker.prod()`](https://rdrr.io/pkg/fastmatrix/man/kronecker.prod.html).
 
+## References
+
+Van Loan, C. F. (2000). The ubiquitous Kronecker product. *Journal of
+Computational and Applied Mathematics*, 123(1–2), 85–100.
+[doi:10.1016/S0377-0427(00)00393-9](https://doi.org/10.1016/S0377-0427%2800%2900393-9)
+.
+
 ## See also
 
 [`fastmatrix::kronecker.prod()`](https://rdrr.io/pkg/fastmatrix/man/kronecker.prod.html)

@@ -48,9 +48,15 @@ linear system for expected visits before absorption.
 
 ## References
 
-Grinstead, C. M., and Snell, J. L. (1997). *Introduction to
-Probability*, 2nd revised edition. American Mathematical Society.
-<https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html>
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Sections 1.1 and 1.5.
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
+Kemeny, J. G., and Snell, J. L. (1960). *Finite Markov Chains*. D. Van
+Nostrand, Princeton, NJ, Section 3.2 (expected visits before
+absorption). <https://link.springer.com/book/9780387901923> (1976
+reprint).
 
 ## Examples
 

@@ -138,16 +138,20 @@
 - [`rel()`](https://thechibo.github.io/markov/reference/rel.md) :
   Reliability of a Markov Chain
 - [`avail()`](https://thechibo.github.io/markov/reference/avail.md) :
-  Availability of a Markov Chain
+  Instantaneous Availability of a Markov Chain
 - [`savail()`](https://thechibo.github.io/markov/reference/savail.md) :
   Stationary Availability of a Markov Chain
 - [`mttf()`](https://thechibo.github.io/markov/reference/mttf.md) : Mean
   Time to Failure
 - [`mttr()`](https://thechibo.github.io/markov/reference/mttr.md) : Mean
-  Time to Recovery
+  Time to Repair
+- [`mut()`](https://thechibo.github.io/markov/reference/mut.md)
+  [`mdt()`](https://thechibo.github.io/markov/reference/mut.md)
+  [`mtbf()`](https://thechibo.github.io/markov/reference/mut.md) : Mean
+  Up Time, Mean Down Time, and Mean Time Between Failures
 - [`main()`](https://thechibo.github.io/markov/reference/main.md) :
   Maintainability of a Markov Chain
-- [`dti()`](https://thechibo.github.io/markov/reference/dti.md) :
+- [`dtiht()`](https://thechibo.github.io/markov/reference/dtiht.md) :
   Discrete-Time Intensity of Hitting Down
 - [`dssc()`](https://thechibo.github.io/markov/reference/dssc.md) :
   Down-State Survival Curve of a Markov Chain
@@ -180,8 +184,8 @@
   : Asymptotic Confidence Intervals for BMP Failure Rate
 - [`ci_dssc()`](https://thechibo.github.io/markov/reference/ci_dssc.md)
   : Asymptotic Confidence Intervals for Down-State Survival
-- [`ci_dti()`](https://thechibo.github.io/markov/reference/ci_dti.md) :
-  Asymptotic Confidence Intervals for Discrete-Time Intensity
+- [`ci_dtiht()`](https://thechibo.github.io/markov/reference/ci_dtiht.md)
+  : Asymptotic Confidence Intervals for Discrete-Time Intensity
 - [`ci_ftp()`](https://thechibo.github.io/markov/reference/ci_ftp.md) :
   Asymptotic Confidence Intervals for Failure-Time Probability
 - [`ci_main()`](https://thechibo.github.io/markov/reference/ci_main.md)
@@ -205,14 +209,16 @@
 - [`ci_state_prob()`](https://thechibo.github.io/markov/reference/ci_state_prob.md)
   : Confidence Intervals for State Occupancy Forecasts
 - [`vcov_avail()`](https://thechibo.github.io/markov/reference/vcov_avail.md)
-  : Variance of availability
+  : Asymptotic Covariance of Instantaneous Availability
+- [`vcov_avail_sl()`](https://thechibo.github.io/markov/reference/vcov_avail_sl.md)
+  : Component-wise Reference for Instantaneous Availability Covariance
 - [`vcov_bmpf()`](https://thechibo.github.io/markov/reference/vcov_bmpf.md)
   : Asymptotic Variance of the BMP Failure Rate
 - [`vcov_dssc()`](https://thechibo.github.io/markov/reference/vcov_dssc.md)
   : Asymptotic Variance of Down-State Survival
 - [`vcov_dssc_sl()`](https://thechibo.github.io/markov/reference/vcov_dssc_sl.md)
   : Component-wise Reference for Down-State Survival Variance
-- [`vcov_dti()`](https://thechibo.github.io/markov/reference/vcov_dti.md)
+- [`vcov_dtiht()`](https://thechibo.github.io/markov/reference/vcov_dtiht.md)
   : Asymptotic Variance of the Discrete-Time Intensity
 - [`vcov_ftp()`](https://thechibo.github.io/markov/reference/vcov_ftp.md)
   : Asymptotic Variance of the Failure-Time Probability
@@ -238,7 +244,7 @@
 - [`var_mttf()`](https://thechibo.github.io/markov/reference/var_mttf.md)
   : Asymptotic Variance of the Mean-Time-to-Failure Estimator
 - [`var_mttr()`](https://thechibo.github.io/markov/reference/var_mttr.md)
-  : Asymptotic Variance of the Mean-Time-to-Recovery Estimator
+  : Asymptotic Variance of the Mean-Time-to-Repair Estimator
 
 ## Utilities
 

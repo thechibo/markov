@@ -58,6 +58,13 @@ full. Each transition samples the next history from the current row of
 fixed random seed gives the same draws as successive single-path calls
 with that seed.
 
+## References
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.1 (initial and conditional transition laws).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## See also
 
 [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md),

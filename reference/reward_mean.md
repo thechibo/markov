@@ -40,7 +40,16 @@ state.
 ## Details
 
 The cumulative reward includes time zero through time, so time = 0
-returns the reward of the starting state.
+returns the reward of the starting state. For a state reward vector
+\\r\\, the expected cumulative reward through step \\t\\ is
+\\\sum\_{k=0}^t P^k r\\.
+
+## References
+
+Howard, R. A. (1960). *Dynamic Programming and Markov Processes*.
+Technology Press of the Massachusetts Institute of Technology and John
+Wiley & Sons, Chapter 2 (finite-horizon Markov rewards).
+<https://books.google.com/books?id=uWamtgEACAAJ>.
 
 ## Examples
 

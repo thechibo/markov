@@ -1,8 +1,8 @@
-# Mean Time to Recovery
+# Mean Time to Repair
 
-Computes the mean time to recovery of a discrete-time, finite-state
-Markov chain. Recovery is defined as the first time the chain leaves the
-set of non-operational states specified by `down`.
+Computes the mean time to repair of a discrete-time, finite-state Markov
+chain. Repair is defined as the first time the chain leaves the set of
+non-operational states specified by `down`.
 
 ## Usage
 
@@ -42,13 +42,13 @@ overflow limits documented in
 apply here.
 
 The initial probabilities on `down` are not renormalized. Paths starting
-outside `down` have recovery time zero; to compute the mean conditional
-on starting down, supply an initial distribution supported on `down`.
+outside `down` have repair time zero; to compute the mean conditional on
+starting down, supply an initial distribution supported on `down`.
 
 Let \\\mathcal{D}\\ denote the set of non-operational states,
 \\P\_{\mathcal{D},\mathcal{D}}\\ be the submatrix of transition
 probabilities between non-operational states, \\d=\|\mathcal{D}\|\\, and
-\\N=(I_d-P\_{\mathcal{D},\mathcal{D}})^{-1}\\. The mean time to recovery
+\\N=(I_d-P\_{\mathcal{D},\mathcal{D}})^{-1}\\. The mean time to repair
 is computed as \$\$ \psi = a\_{\mathcal{D}}^\mathsf{T} N \mathbf{1}\_d,
 \$\$ where \\a\_{\mathcal{D}}\\ is the restriction of the initial
 distribution to the non-operational states and \\\mathbf{1}\_d\\ is a
@@ -71,8 +71,8 @@ The MTTR \\\psi\\ is returned by this function. The asymptotic variance
 
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026). *Matrix
 asymptotic calculus for plug-in maximum likelihood estimators in finite
-Markov chains*. arXiv preprint arXiv:2607.17161.
-<https://arxiv.org/abs/2607.17161>. See Proposition 11 for the MTTR
+Markov chains*. arXiv preprint arXiv:2607.17161v2.
+<https://arxiv.org/abs/2607.17161v2>. See Proposition 11 for the MTTR
 differential and asymptotic variance.
 
 Sadek, A., and Limnios, N. (2002). *Asymptotic properties for maximum

@@ -59,6 +59,17 @@ Workers use the calling session's library paths. For parallel execution,
 `fun` and its arguments must be usable in a fresh R session with the
 package installed.
 
+## References
+
+Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+Markov chains. *The Annals of Mathematical Statistics*, 28(1), 89–110.
+[doi:10.1214/aoms/1177707039](https://doi.org/10.1214/aoms/1177707039) .
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.1 (initial and conditional transition laws).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## See also
 
 [`sim()`](https://thechibo.github.io/markov/reference/sim.md),

@@ -69,8 +69,8 @@ columns of \\M_k\\.
 
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026). *Matrix
 asymptotic calculus for plug-in maximum likelihood estimators in finite
-Markov chains*. arXiv preprint arXiv:2607.17161.
-<https://arxiv.org/abs/2607.17161>. See Proposition 4 for the matrix
+Markov chains*. arXiv preprint arXiv:2607.17161v2.
+<https://arxiv.org/abs/2607.17161v2>. See Proposition 4 for the matrix
 differential and its Kronecker representation.
 
 Sadek, A., and Limnios, N. (2002). *Asymptotic properties for maximum

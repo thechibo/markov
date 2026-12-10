@@ -70,6 +70,18 @@ matter.
 exponent. Real and logical dense matrices use compiled multiplication by
 squaring. Complex matrices use the matrix method of `Ppower()`.
 
+## References
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.1 (Chapman–Kolmogorov equations).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
+Higham, N. J. (2008). *Functions of Matrices: Theory and Computation*.
+Society for Industrial and Applied Mathematics, Section 1.2 (matrix
+functions via diagonalization).
+[doi:10.1137/1.9780898717778](https://doi.org/10.1137/1.9780898717778) .
+
 ## See also
 
 [`Pdecomp()`](https://thechibo.github.io/markov/reference/Pdecomp.md)

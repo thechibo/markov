@@ -38,7 +38,12 @@ intermediate arithmetic risks underflow, as described in
 Grassmann, W. K., Taksar, M. I., and Heyman, D. P. (1985). Regenerative
 Analysis and Steady State Distributions for Markov Chains. *Operations
 Research*, 33(5), 1107–1116.
-[doi:10.1287/opre.33.5.1107](https://doi.org/10.1287/opre.33.5.1107)
+[doi:10.1287/opre.33.5.1107](https://doi.org/10.1287/opre.33.5.1107) .
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.7 (invariant distributions).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
 
 ## Examples
 

@@ -38,15 +38,15 @@ zero rows or zero length, respectively.
 Let Q be the transition matrix restricted to transient states and R the
 block for transitions from transient to recurrent states. The
 probability matrix solves \\(I-Q)B=R\\. The mean times solve
-\\(I-Q)m=\mathbf{1}\\. These are the absorbing-chain equations of
-Grinstead and Snell (1997), section 11.2, with the recurrent states as
-the entry targets.
+\\(I-Q)m=\mathbf{1}\\. These are the absorbing-chain equations of Kemeny
+and Snell (1960, Section 3.2), with the recurrent states as the entry
+targets.
 
 ## References
 
-Grinstead, C. M., and Snell, J. L. (1997). *Introduction to
-Probability*, 2nd revised edition. American Mathematical Society.
-<https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html>
+Kemeny, J. G., and Snell, J. L. (1960). *Finite Markov Chains*. D. Van
+Nostrand, Princeton, NJ, Section 3.2.
+<https://link.springer.com/book/9780387901923> (1976 reprint).
 
 ## See also
 

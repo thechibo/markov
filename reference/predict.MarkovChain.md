@@ -96,6 +96,19 @@ named starting probability vector. For multiple paths, a function is
 evaluated for each distinct starting history. A supplied vector or
 matrix is reused for every path.
 
+## References
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.1 (Chapman–Kolmogorov equations).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
+Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026). *Matrix
+asymptotic calculus for plug-in maximum likelihood estimators in finite
+Markov chains*. arXiv preprint arXiv:2607.17161v2.
+<https://arxiv.org/abs/2607.17161v2>. See Proposition 5 for the optional
+confidence intervals.
+
 ## See also
 
 [`fit()`](https://thechibo.github.io/markov/reference/fit.md),

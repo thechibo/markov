@@ -46,9 +46,10 @@ reachability to the two boundaries.
 
 ## References
 
-Grinstead, C. M., and Snell, J. L. (1997). *Introduction to
-Probability*, 2nd revised edition. American Mathematical Society.
-<https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html>
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Sections 1.3 and 1.4.
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
 
 ## See also
 

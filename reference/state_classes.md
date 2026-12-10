@@ -39,6 +39,17 @@ A recurrent class is a communicating class with no transition to another
 class. States in the remaining classes are transient. An absorbing state
 forms a recurrent class by itself.
 
+## References
+
+Tarjan, R. (1972). Depth-first search and linear graph algorithms. *SIAM
+Journal on Computing*, 1(2), 146–160.
+[doi:10.1137/0201010](https://doi.org/10.1137/0201010) .
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Sections 1.2 and 1.5 (class structure and recurrence).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## See also
 
 [`mc_classes()`](https://thechibo.github.io/markov/reference/mc_classes.md),

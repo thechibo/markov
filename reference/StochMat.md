@@ -76,6 +76,13 @@ A valid `StochMat` must satisfy all of:
 Assign the returned object to retain corrections. `is.StochMat()` only
 checks validity.
 
+## References
+
+Norris, J. R. (1997). *Markov Chains*. Cambridge University Press,
+Section 1.1 (transition matrices).
+[doi:10.1017/CBO9780511810633](https://doi.org/10.1017/CBO9780511810633)
+.
+
 ## See also
 
 `new_StochMat()`, `validate_StochMat()`, `is.StochMat()`
