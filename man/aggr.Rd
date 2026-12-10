@@ -61,5 +61,6 @@ tryCatch(aggr(rare, groups, tol = p / 2), error = conditionMessage)
 }
 \references{
 Kemeny, J. G., and Snell, J. L. (1960). \emph{Finite Markov Chains}.
-D. Van Nostrand, Princeton, NJ. Section 6.3.
+D. Van Nostrand, Princeton, NJ, Theorem 6.3.2 (exact lumpability).
+\url{https://link.springer.com/book/9780387901923} (1976 reprint).
 }

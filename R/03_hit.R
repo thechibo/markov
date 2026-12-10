@@ -24,7 +24,7 @@
 #' The first-passage probability at step t from outside the target is the
 #' corresponding entry of \eqn{Q^{t-1}b}. Eventual probabilities and mean
 #' times use first-step equations after determining reachability. See
-#' Grinstead and Snell (1997), sections 11.2 and 11.5.
+#' Norris (1997, Section 1.3) for the first-step equations.
 #'
 #' @return
 #' With to = NULL, hit_prob() and hit_mean() return numeric matrices with
@@ -32,9 +32,8 @@
 #' they return named numeric vectors indexed by origin. hit_at() returns a
 #' numeric matrix with origins in rows and requested steps in columns.
 #' @references
-#' Grinstead, C. M., and Snell, J. L. (1997). \emph{Introduction to
-#' Probability}, 2nd revised edition. American Mathematical Society.
-#' \url{https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html}
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Sections 1.3 and 1.4. \doi{10.1017/CBO9780511810633}.
 #' @seealso [rec_mean()], [abs_prob()], [ftp()], [mttf()]
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
@@ -252,7 +251,13 @@ sum_matrix_powers <- function(P, n, value) {
 #' from the linear system for expected visits before absorption.
 #' @return A numeric matrix with starting states in rows and destinations in
 #'   columns. NULL selectors include all states.
-#' @inherit hitting references
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Sections 1.1 and 1.5. \doi{10.1017/CBO9780511810633}.
+#'
+#' Kemeny, J. G., and Snell, J. L. (1960). \emph{Finite Markov Chains}.
+#' D. Van Nostrand, Princeton, NJ, Section 3.2 (expected visits before absorption).
+#' \url{https://link.springer.com/book/9780387901923} (1976 reprint).
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 #' visits_mean(P, time = 5)
@@ -289,9 +294,16 @@ visits_mean <- function(x, time = Inf, from = NULL, to = NULL) {
 #' @param rewards A finite numeric vector with one reward per state. An unnamed
 #'   vector follows state order. A named vector must name each state once.
 #' @details The cumulative reward includes time zero through time, so
-#' time = 0 returns the reward of the starting state.
+#' time = 0 returns the reward of the starting state. For a state reward
+#' vector \eqn{r}, the expected cumulative reward through step \eqn{t} is
+#' \eqn{\sum_{k=0}^t P^k r}.
 #' @return A named numeric vector of cumulative expectations indexed by
 #'   starting state.
+#' @references
+#' Howard, R. A. (1960). \emph{Dynamic Programming and Markov Processes}.
+#' Technology Press of the Massachusetts Institute of Technology and
+#' John Wiley & Sons, Chapter 2 (finite-horizon Markov rewards).
+#' \url{https://books.google.com/books?id=uWamtgEACAAJ}.
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 #' reward_mean(P, time = 5, rewards = c(0, 1))

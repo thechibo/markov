@@ -27,9 +27,17 @@ Expected Cumulative State Reward
 }
 \details{
 The cumulative reward includes time zero through time, so
-time = 0 returns the reward of the starting state.
+time = 0 returns the reward of the starting state. For a state reward
+vector \eqn{r}, the expected cumulative reward through step \eqn{t} is
+\eqn{\sum_{k=0}^t P^k r}.
 }
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 reward_mean(P, time = 5, rewards = c(0, 1))
+}
+\references{
+Howard, R. A. (1960). \emph{Dynamic Programming and Markov Processes}.
+Technology Press of the Massachusetts Institute of Technology and
+John Wiley & Sons, Chapter 2 (finite-horizon Markov rewards).
+\url{https://books.google.com/books?id=uWamtgEACAAJ}.
 }

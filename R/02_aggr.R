@@ -29,7 +29,8 @@
 #'   for a MarkovChain input.
 #' @references
 #' Kemeny, J. G., and Snell, J. L. (1960). \emph{Finite Markov Chains}.
-#' D. Van Nostrand, Princeton, NJ. Section 6.3.
+#' D. Van Nostrand, Princeton, NJ, Theorem 6.3.2 (exact lumpability).
+#' \url{https://link.springer.com/book/9780387901923} (1976 reprint).
 #' @examples
 #' P <- StochMat(matrix(c(0.2, 0.3, 0.5,
 #'                        0.4, 0.1, 0.5,

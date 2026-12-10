@@ -36,9 +36,8 @@ P <- StochMat(matrix(c(0, 0.4, 0.6, 0, 1, 0, 0, 0, 1), 3,
 hit_before(P, to = "2", before = "3")
 }
 \references{
-Grinstead, C. M., and Snell, J. L. (1997). \emph{Introduction to
-Probability}, 2nd revised edition. American Mathematical Society.
-\url{https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html}
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Sections 1.3 and 1.4. \doi{10.1017/CBO9780511810633}.
 }
 \seealso{
 \code{\link[=hit_prob]{hit_prob()}}, \code{\link[=abs_prob]{abs_prob()}}

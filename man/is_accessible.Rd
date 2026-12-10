@@ -29,3 +29,8 @@ reach itself.
 P <- StochMat(matrix(c(0.5, 0.5, 0, 1), 2, byrow = TRUE))
 is_accessible(P, "1", "2")
 }
+\references{
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Theorem 1.2.1 (accessibility and directed paths).
+\doi{10.1017/CBO9780511810633}.
+}

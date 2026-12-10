@@ -77,6 +77,10 @@ validate_StochVec <- function(x, tol = 1e-12) {
 #' `"StochVec"`. `is.StochVec()` returns a single logical value. The print method
 #' invisibly returns the validated vector.
 #'
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Section 1.1 (initial distributions). \doi{10.1017/CBO9780511810633}.
+#'
 #' @importFrom utils capture.output
 #' @examples
 #' StochVec(0.2, 0.3, 0.5)
@@ -250,6 +254,10 @@ validate_StochMat <- function(x, tol = 1e-12) {
 #' The constructors and validator return a matrix of class `"StochMat"`.
 #' `is.StochMat()` returns a single logical value. The print method invisibly
 #' returns the validated matrix.
+#'
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Section 1.1 (transition matrices). \doi{10.1017/CBO9780511810633}.
 #'
 #' @examples
 #' StochMat(diag(3))
@@ -473,6 +481,7 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #' logical value. The print method shows the original state names and
 #' invisibly returns the validated chain.
 #'
+#' @inherit sim references
 #' @seealso [StochVec()], [StochMat()], [is.MarkovChain()]
 #' @export
 #'
@@ -599,6 +608,9 @@ setMethod("show", "MarkovChain", function(object) {
 #'   distribution is invariant, including on histories for higher-order chains.
 #' @srrstats {TS2.4a} The printed summary indicates whether the start is
 #'   stationary under the fitted transition law.
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Sections 1.2, 1.5 and 1.7. \doi{10.1017/CBO9780511810633}.
 #' @seealso [mc_classes()], [get_histories()]
 #' @examples
 #' x <- MarkovChain(c(1, 0), rbind(c(0.7, 0.3), c(0, 1)))

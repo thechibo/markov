@@ -298,6 +298,7 @@ fit_unconstrained_transitions <- function(P, order) {
 #' @return A square integer matrix with origins in rows and destinations in
 #'   columns. Row sums are observed departure counts, with zero rows for
 #'   states or histories with no observed departures.
+#' @inherit fit references
 #' @examples
 #' paths <- list(c("a", "b", "a"), c("b", "b"))
 #' trans_counts(paths, states = c("a", "b", "c"))

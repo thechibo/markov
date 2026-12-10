@@ -28,3 +28,11 @@ is_com_class(P, c(1L, 3L))
 is_com_class(P, 3L)
 
 }
+\references{
+Tarjan, R. (1972). Depth-first search and linear graph algorithms.
+\emph{SIAM Journal on Computing}, 1(2), 146--160. \doi{10.1137/0201010}.
+
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Sections 1.2 and 1.5 (class structure and recurrence).
+\doi{10.1017/CBO9780511810633}.
+}

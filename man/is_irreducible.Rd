@@ -31,3 +31,11 @@ Determines whether all states of a finite Markov chain communicate.
 is_irreducible(StochMat(rbind(c(0.8, 0.2), c(0.3, 0.7))))
 is_irreducible(StochMat(rbind(c(0.8, 0.2), c(0, 1))))
 }
+\references{
+Tarjan, R. (1972). Depth-first search and linear graph algorithms.
+\emph{SIAM Journal on Computing}, 1(2), 146--160. \doi{10.1137/0201010}.
+
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Sections 1.2 and 1.5 (class structure and recurrence).
+\doi{10.1017/CBO9780511810633}.
+}

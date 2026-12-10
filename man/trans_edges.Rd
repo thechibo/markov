@@ -24,6 +24,11 @@ List Transitions in a Markov Chain
 P <- StochMat(matrix(c(0.8, 0.2, 0, 1), 2, byrow = TRUE))
 trans_edges(P)
 }
+\references{
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.2 (directed graph of positive transitions).
+\doi{10.1017/CBO9780511810633}.
+}
 \seealso{
 \code{\link[=plot.MarkovChain]{plot.MarkovChain()}}
 }

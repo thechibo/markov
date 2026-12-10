@@ -60,7 +60,10 @@
 #' Grassmann, W. K., Taksar, M. I., and Heyman, D. P. (1985).
 #' Regenerative Analysis and Steady State Distributions for Markov Chains.
 #' \emph{Operations Research}, 33(5), 1107--1116.
-#' \doi{10.1287/opre.33.5.1107}
+#' \doi{10.1287/opre.33.5.1107}.
+#'
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Section 1.7 (invariant distributions). \doi{10.1017/CBO9780511810633}.
 #'
 #' @seealso [ci_stat()], [MarkovChain()], [sim()], [fit()]
 #'
@@ -173,7 +176,7 @@ stat_from_class_ids <- function(x, ids, class_ids) {
 #' @references
 #' Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 #' \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
-#' arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
+#' arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
 #' See Proposition 7 for the stationary differential and covariance.
 #'
 #' @seealso [ci_stat()], [stat()], [vcov_p()], [is_irreducible()]

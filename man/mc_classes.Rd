@@ -24,6 +24,12 @@ communicating class.
 \description{
 Partitions the states of a Markov chain into communicating classes.
 }
+\details{
+The communicating classes are the strongly connected components
+of the graph of positive transitions. The implementation uses an
+iterative form of Tarjan's algorithm on the transposed graph and checks
+closure in the original transition direction.
+}
 \examples{
 P <- StochMat(matrix(c(0.5, 0.5, 0,
                        0.5, 0.5, 0,
@@ -31,4 +37,12 @@ P <- StochMat(matrix(c(0.5, 0.5, 0,
                      nrow = 3, byrow = TRUE))
 mc_classes(P)
 
+}
+\references{
+Tarjan, R. (1972). Depth-first search and linear graph algorithms.
+\emph{SIAM Journal on Computing}, 1(2), 146--160. \doi{10.1137/0201010}.
+
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Sections 1.2 and 1.5 (class structure and recurrence).
+\doi{10.1017/CBO9780511810633}.
 }

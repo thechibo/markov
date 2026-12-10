@@ -37,7 +37,10 @@ P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 visits_mean(P, time = 5)
 }
 \references{
-Grinstead, C. M., and Snell, J. L. (1997). \emph{Introduction to
-Probability}, 2nd revised edition. American Mathematical Society.
-\url{https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html}
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Sections 1.1 and 1.5. \doi{10.1017/CBO9780511810633}.
+
+Kemeny, J. G., and Snell, J. L. (1960). \emph{Finite Markov Chains}.
+D. Van Nostrand, Princeton, NJ, Section 3.2 (expected visits before absorption).
+\url{https://link.springer.com/book/9780387901923} (1976 reprint).
 }

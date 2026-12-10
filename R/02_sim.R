@@ -50,6 +50,10 @@
 #' @srrstats {TS4.0b} A single simulated series is an ordered factor whose
 #'   levels give the chain's original state labels.
 #' @seealso [MarkovChain()], [fit()], [stat()], [logLik.MarkovChain]
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Section 1.1 (initial and conditional transition laws).
+#' \doi{10.1017/CBO9780511810633}.
 #'
 #' @export
 #'

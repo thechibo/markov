@@ -1,6 +1,19 @@
 url: https://thechibo.github.io/markov/
 template:
   bootstrap: 5
+  bootswatch: flatly
+  bslib:
+    primary: "#233d60"
+    link-color: "#21579a"
+    link-hover-color: "#143961"
+
+navbar:
+  structure:
+    left: [intro, reference, articles, benchmarks, news]
+  components:
+    benchmarks:
+      text: Benchmarks
+      href: articles/benchmark.html
 
 reference:
   - title: Models, fitting and simulation

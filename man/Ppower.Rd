@@ -71,6 +71,15 @@ decomposition <- Pdecomp(P)
 Ppower(decomposition, k = c(0.5, 2))
 
 }
+\references{
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.1 (Chapman--Kolmogorov equations).
+\doi{10.1017/CBO9780511810633}.
+
+Higham, N. J. (2008). \emph{Functions of Matrices: Theory and Computation}.
+Society for Industrial and Applied Mathematics, Section 1.2
+(matrix functions via diagonalization). \doi{10.1137/1.9780898717778}.
+}
 \seealso{
 \code{\link[=Pdecomp]{Pdecomp()}}
 }

@@ -396,6 +396,11 @@ nstates.default <- function(x) {
 #' No validation is performed to confirm that `P` is stochastic or square.
 #' Invalid inputs are handled by [base::eigen()].
 #'
+#' @references
+#' Higham, N. J. (2008). \emph{Functions of Matrices: Theory and Computation}.
+#' Society for Industrial and Applied Mathematics, Section 1.2.
+#' \doi{10.1137/1.9780898717778}.
+#'
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 #' decomposition <- Pdecomp(P)
@@ -447,6 +452,15 @@ Pdecomp <- function(P) {
 #' eigenvectors. Fractional powers of negative real eigenvalues can give
 #' `NaN`. Very small transitions can be lost in the eigendecomposition.
 #' Supply the matrix directly for integer powers when those probabilities matter.
+#'
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Section 1.1 (Chapman--Kolmogorov equations).
+#' \doi{10.1017/CBO9780511810633}.
+#'
+#' Higham, N. J. (2008). \emph{Functions of Matrices: Theory and Computation}.
+#' Society for Industrial and Applied Mathematics, Section 1.2
+#' (matrix functions via diagonalization). \doi{10.1137/1.9780898717778}.
 #'
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
@@ -679,6 +693,11 @@ transition_expectations <- function(P, time, initial, weights, stochastic = FALS
 #' multiplied by the complete matrix `y`.
 #'
 #' The function is a wrapper for [fastmatrix::kronecker.prod()].
+#'
+#' @references
+#' Van Loan, C. F. (2000). The ubiquitous Kronecker product.
+#' \emph{Journal of Computational and Applied Mathematics}, 123(1--2),
+#' 85--100. \doi{10.1016/S0377-0427(00)00393-9}.
 #'
 #' @examples
 #' A <- matrix(c(1, 2, 3, 4), nrow = 2)

@@ -31,8 +31,8 @@ Let Q be the transition matrix restricted to transient states
 and R the block for transitions from transient to recurrent states.
 The probability matrix solves \eqn{(I-Q)B=R}. The mean times solve
 \eqn{(I-Q)m=\mathbf{1}}.
-These are the absorbing-chain equations of Grinstead and Snell
-(1997), section 11.2, with the recurrent states as the entry targets.
+These are the absorbing-chain equations of Kemeny and Snell
+(1960, Section 3.2), with the recurrent states as the entry targets.
 }
 \examples{
 P <- StochMat(matrix(c(0.5, 0.5, 0, 1), 2, byrow = TRUE))
@@ -40,9 +40,9 @@ abs_prob(P)
 abs_mean(P)
 }
 \references{
-Grinstead, C. M., and Snell, J. L. (1997). \emph{Introduction to
-Probability}, 2nd revised edition. American Mathematical Society.
-\url{https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html}
+Kemeny, J. G., and Snell, J. L. (1960). \emph{Finite Markov Chains}.
+D. Van Nostrand, Princeton, NJ, Section 3.2.
+\url{https://link.springer.com/book/9780387901923} (1976 reprint).
 }
 \seealso{
 \code{\link[=hit_prob]{hit_prob()}}, \code{\link[=hit_mean]{hit_mean()}}, \code{\link[=rec_classes]{rec_classes()}}

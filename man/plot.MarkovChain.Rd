@@ -39,6 +39,11 @@ circles, and probability labels are offset from the arrows.
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 plot(P)
 }
+\references{
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.2 (directed graph of positive transitions).
+\doi{10.1017/CBO9780511810633}.
+}
 \seealso{
 \code{\link[=trans_edges]{trans_edges()}}, \code{\link[=plot_fit]{plot_fit()}}
 }

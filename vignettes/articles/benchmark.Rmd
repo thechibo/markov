@@ -1,0 +1,15 @@
+---
+title: "Execution-time benchmarks"
+description: "Timing comparisons with other R packages and benchmarks of markov's reliability and inference methods."
+---
+
+```{r benchmark-report, echo=FALSE, results="asis"}
+report <- normalizePath("../../benchmarks/benchmark.Rmd", mustWork = TRUE)
+params <- list(
+  refresh = FALSE,
+  results = file.path(dirname(report), "benchmark-results.rds")
+)
+cat(knitr::knit_child(text = readLines(report, encoding = "UTF-8"),
+                     options = list(echo = FALSE),
+                     envir = environment()), sep = "\n")
+```

@@ -41,3 +41,8 @@ cycle <- StochMat(rbind(c(1 - p, p, 0), c(0, 1 - p, p), c(p, 0, 1 - p)))
 is_reversible(cycle)
 is_reversible(cycle, tol = p / 10)
 }
+\references{
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.9 (detailed balance and time reversal).
+\doi{10.1017/CBO9780511810633}.
+}

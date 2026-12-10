@@ -69,7 +69,7 @@
 #' @references
 #' Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 #' \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
-#' arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
+#' arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
 #' See Proposition 4 for the matrix differential and its Kronecker representation.
 #'
 #' Sadek, A., and Limnios, N. (2002).
@@ -185,7 +185,8 @@ vcov_pk.default <- function(x, k, ...) {
 #' A function is called as `vcov(x, k)`. Supply variances or covariance
 #' entries in origin order, then destination order within each origin.
 #' @inheritSection ci_p Pointwise coverage
-#' @inherit ci_p return references
+#' @inherit ci_p return
+#' @inherit vcov_pk references
 #' @seealso [ci_p()], [vcov_pk()], [Ppower()]
 #'
 #' @examples

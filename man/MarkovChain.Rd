@@ -150,6 +150,11 @@ get_state_names(x2)
 get_histories(x2)
 print(x2)
 }
+\references{
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.1 (initial and conditional transition laws).
+\doi{10.1017/CBO9780511810633}.
+}
 \seealso{
 \code{\link[=StochVec]{StochVec()}}, \code{\link[=StochMat]{StochMat()}}, \code{\link[=is.MarkovChain]{is.MarkovChain()}}
 }

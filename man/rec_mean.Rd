@@ -26,7 +26,6 @@ P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 rec_mean(P)
 }
 \references{
-Grinstead, C. M., and Snell, J. L. (1997). \emph{Introduction to
-Probability}, 2nd revised edition. American Mathematical Society.
-\url{https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html}
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Theorem 1.7.7. \doi{10.1017/CBO9780511810633}.
 }

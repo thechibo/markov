@@ -29,6 +29,11 @@ decomposition <- Pdecomp(P)
 decomposition$values
 
 }
+\references{
+Higham, N. J. (2008). \emph{Functions of Matrices: Theory and Computation}.
+Society for Industrial and Applied Mathematics, Section 1.2.
+\doi{10.1137/1.9780898717778}.
+}
 \seealso{
 \code{\link[base:eigen]{base::eigen()}}, \code{\link[=Ppower]{Ppower()}}
 }

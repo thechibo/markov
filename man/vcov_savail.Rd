@@ -51,7 +51,7 @@ vcov_savail(x, up = 1L)
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
-arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
+arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
 }
 \seealso{
 \code{\link[=savail]{savail()}}, \code{\link[=vcov_stat]{vcov_stat()}}, \code{\link[=vcov_avail]{vcov_avail()}}

@@ -89,7 +89,7 @@ identical(vcov_pk(P, k = 1L), vcov_p(P))
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
-arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
+arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
 See Proposition 4 for the matrix differential and its Kronecker representation.
 
 Sadek, A., and Limnios, N. (2002).

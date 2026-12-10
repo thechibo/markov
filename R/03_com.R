@@ -10,9 +10,22 @@
 #' @param x A valid `MarkovChain` or `StochMat` object.
 #' @param ... Additional arguments passed to methods. Currently unused.
 #'
+#' @details The communicating classes are the strongly connected components
+#'   of the graph of positive transitions. The implementation uses an
+#'   iterative form of Tarjan's algorithm on the transposed graph and checks
+#'   closure in the original transition direction.
+#'
 #' @return
 #' A list of character vectors containing the state names in each
 #' communicating class.
+#'
+#' @references
+#' Tarjan, R. (1972). Depth-first search and linear graph algorithms.
+#' \emph{SIAM Journal on Computing}, 1(2), 146--160. \doi{10.1137/0201010}.
+#'
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Sections 1.2 and 1.5 (class structure and recurrence).
+#' \doi{10.1017/CBO9780511810633}.
 #'
 #' @examples
 #' P <- StochMat(matrix(c(0.5, 0.5, 0,
@@ -79,6 +92,8 @@ mc_class_members <- function(P, ids) {
 #' @return `TRUE` if `c` identifies a communicating class; otherwise `FALSE`.
 #'   Invalid state names raise an error.
 #'
+#' @inherit mc_classes references
+#'
 #' @examples
 #' P <- StochMat(matrix(c(0.5, 0.5, 0,
 #'                        0.5, 0.5, 0,
@@ -131,6 +146,8 @@ check_state_class <- function(P, c) {
 #' @return `TRUE` for a closed communicating class and `FALSE` for a transient
 #'   communicating class. An error is raised if `c` does not identify a
 #'   communicating class.
+#'
+#' @inherit mc_classes references
 #'
 #' @examples
 #' P <- StochMat(matrix(c(0.5, 0.5, 0,
@@ -256,6 +273,8 @@ gth_stationary <- function(P) {
 #' @return A single logical value: `TRUE` if the chain is irreducible and
 #'   `FALSE` otherwise.
 #'
+#' @inherit mc_classes references
+#'
 #' @examples
 #' is_irreducible(StochMat(rbind(c(0.8, 0.2), c(0.3, 0.7))))
 #' is_irreducible(StochMat(rbind(c(0.8, 0.2), c(0, 1))))
@@ -301,6 +320,7 @@ is_irreducible.default <- function(x, ...) {
 #'   vectors. rec_states(), trans_states(), and abs_states() return
 #'   character vectors in transition matrix order. An empty result contains
 #'   zero classes or states.
+#' @inherit mc_classes references
 #' @seealso [mc_classes()], [is_rec_class()]
 #' @examples
 #' P <- StochMat(matrix(c(0.5, 0.5, 0, 1), 2, byrow = TRUE))
@@ -375,14 +395,17 @@ transient_names <- function(P) {
 #'   and R the block for transitions from transient to recurrent states.
 #'   The probability matrix solves \eqn{(I-Q)B=R}. The mean times solve
 #'   \eqn{(I-Q)m=\mathbf{1}}.
-#'   These are the absorbing-chain equations of Grinstead and Snell
-#'   (1997), section 11.2, with the recurrent states as the entry targets.
+#'   These are the absorbing-chain equations of Kemeny and Snell
+#'   (1960, Section 3.2), with the recurrent states as the entry targets.
 #' @return abs_prob() returns a numeric matrix with transient states in
 #'   rows and recurrent destination states in columns, or one column per
 #'   closed class (named by its first state). abs_mean() returns a named
 #'   numeric vector ordered by transient state. With no transient states,
 #'   the results have zero rows or zero length, respectively.
-#' @inherit hitting references
+#' @references
+#' Kemeny, J. G., and Snell, J. L. (1960). \emph{Finite Markov Chains}.
+#' D. Van Nostrand, Princeton, NJ, Section 3.2.
+#' \url{https://link.springer.com/book/9780387901923} (1976 reprint).
 #' @seealso [hit_prob()], [hit_mean()], [rec_classes()]
 #' @examples
 #' P <- StochMat(matrix(c(0.5, 0.5, 0, 1), 2, byrow = TRUE))
@@ -588,7 +611,9 @@ exit_elimination <- function(rates, exit, rhs) {
 #'   closed class. A self-transition is a return at step one.
 #' @return A named numeric vector of mean steps to return, in transition
 #'   matrix order, for recurrent states only.
-#' @inherit hitting references
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Theorem 1.7.7. \doi{10.1017/CBO9780511810633}.
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 #' rec_mean(P)
@@ -614,6 +639,10 @@ rec_mean <- function(x) {
 #'   reach itself.
 #' @return A logical value for one pair, or a logical matrix with origins
 #'   in rows and destinations in columns.
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Theorem 1.2.1 (accessibility and directed paths).
+#' \doi{10.1017/CBO9780511810633}.
 #' @examples
 #' P <- StochMat(matrix(c(0.5, 0.5, 0, 1), 2, byrow = TRUE))
 #' is_accessible(P, "1", "2")
@@ -661,6 +690,13 @@ graph_distances <- function(adjacency, origins) {
 #'   from a root in the transition graph and takes the greatest common
 #'   divisor of \eqn{d(i)+1-d(j)} over directed edges.
 #' @return A positive integer. A reducible chain raises an error.
+#' @references
+#' Denardo, E. V. (1977). Periods of connected networks and powers of
+#' nonnegative matrices. \emph{Mathematics of Operations Research},
+#' 2(1), 20--24. \doi{10.1287/moor.2.1.20}.
+#'
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Section 1.8. \doi{10.1017/CBO9780511810633}.
 #' @seealso [mix_time()]
 #' @examples
 #' P <- StochMat(matrix(c(0, 1, 1, 0), 2))
@@ -707,6 +743,10 @@ chain_period <- function(P) {
 #' imbalance you want to detect. With `tol = 0`, even differences from
 #' floating-point rounding can fail the check.
 #' @return A logical value. A reducible chain raises an error.
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Section 1.9 (detailed balance and time reversal).
+#' \doi{10.1017/CBO9780511810633}.
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 #' is_reversible(P)
@@ -744,7 +784,8 @@ is_reversible <- function(x, tol = sqrt(.Machine$double.eps)) {
 #'   or periodic chain raises an error, as does exceeding max_time.
 #' @references
 #' Levin, D. A., and Peres, Y. (2017). \emph{Markov Chains and Mixing Times},
-#' 2nd edition. American Mathematical Society. \doi{10.1090/mbk/107}.
+#' 2nd edition, with contributions by E. L. Wilmer. American Mathematical
+#' Society, Section 4.5. \doi{10.1090/mbk/107}.
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 #' mix_time(P)

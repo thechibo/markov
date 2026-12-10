@@ -48,7 +48,7 @@ B, and let b be the vector of transition probabilities into the target.
 The first-passage probability at step t from outside the target is the
 corresponding entry of \eqn{Q^{t-1}b}. Eventual probabilities and mean
 times use first-step equations after determining reachability. See
-Grinstead and Snell (1997), sections 11.2 and 11.5.
+Norris (1997, Section 1.3) for the first-step equations.
 }
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
@@ -57,9 +57,8 @@ hit_at(P, time = 1:3, to = "2")
 hit_mean(P, to = "2")
 }
 \references{
-Grinstead, C. M., and Snell, J. L. (1997). \emph{Introduction to
-Probability}, 2nd revised edition. American Mathematical Society.
-\url{https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html}
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Sections 1.3 and 1.4. \doi{10.1017/CBO9780511810633}.
 }
 \seealso{
 \code{\link[=rec_mean]{rec_mean()}}, \code{\link[=abs_prob]{abs_prob()}}, \code{\link[=ftp]{ftp()}}, \code{\link[=mttf]{mttf()}}

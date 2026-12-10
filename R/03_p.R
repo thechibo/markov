@@ -40,6 +40,7 @@
 #' @return A numeric matrix of dimension \eqn{s \times s}, where
 #' \eqn{s = \mathrm{length}(p)} is the number of states.
 #'
+#' @inherit vcov_p references
 #' @seealso [vcov_p()]
 #'
 #' @keywords internal
@@ -122,9 +123,13 @@ lambda_block <- function(p, stationary = 1) {
 #' where \eqn{s} is the number of states.
 #'
 #' @references
+#' Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+#' Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1), 89--110.
+#' \doi{10.1214/aoms/1177707039}. See Section 5 for one long trajectory.
+#'
 #' Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 #' \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
-#' arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
+#' arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
 #' See Theorem 1 for the row-wise transition covariance.
 #'
 #' Sadek, A., and Limnios, N. (2002).

@@ -33,7 +33,10 @@
 #' @return A numeric matrix with one row per requested time, in input
 #'   order including duplicates. Columns follow [get_state_names()] for
 #'   original states and [get_histories()] for histories.
-#' @inherit hitting references
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Section 1.1 (Chapman--Kolmogorov equations).
+#' \doi{10.1017/CBO9780511810633}.
 #' @srrstats {G2.3} state_prob() validates the choice of original-state or
 #'   history columns before forecasting.
 #' @srrstats {G2.3a} state_prob() uses match.arg() for the supported output
@@ -141,6 +144,15 @@ occupancy_initial <- function(P, initial) {
 #'   in path order, with the input list's names if present.
 #'   When `n` is supplied, each forecast is a data frame as returned by
 #'   [ci_state_prob()].
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Section 1.1 (Chapman--Kolmogorov equations).
+#' \doi{10.1017/CBO9780511810633}.
+#'
+#' Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
+#' \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
+#' arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
+#' See Proposition 5 for the optional confidence intervals.
 #' @srrstats {TS4.2} Prediction help gives the return class, shape and ordering
 #'   for probabilities and confidence intervals.
 #' @srrstats {TS4.7} predict() separates forecast values from the observations

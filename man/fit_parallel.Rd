@@ -48,6 +48,15 @@ x <- MarkovChain(c(1, 0), P)
 set.seed(1)
 fit_parallel(x, mttf, k = 4, m = 200, up = 1, n_workers = 1)
 }
+\references{
+Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1), 89--110.
+\doi{10.1214/aoms/1177707039}.
+
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.1 (initial and conditional transition laws).
+\doi{10.1017/CBO9780511810633}.
+}
 \seealso{
 \code{\link[=sim]{sim()}}, \code{\link[=fit]{fit()}}
 }

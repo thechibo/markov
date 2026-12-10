@@ -68,9 +68,9 @@ state_prob(chain, time = 0:3, initial = recent)
 state_prob(chain, time = 0:3, initial = recent, type = "history")
 }
 \references{
-Grinstead, C. M., and Snell, J. L. (1997). \emph{Introduction to
-Probability}, 2nd revised edition. American Mathematical Society.
-\url{https://chance.dartmouth.edu/teaching_aids/books_articles/probability_book/pdf.html}
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.1 (Chapman--Kolmogorov equations).
+\doi{10.1017/CBO9780511810633}.
 }
 \seealso{
 \code{\link[=ci_state_prob]{ci_state_prob()}}, \code{\link[=visits_mean]{visits_mean()}}, \code{\link[=stat]{stat()}}, \code{\link[=sim]{sim()}}, \code{\link[=plot_fit]{plot_fit()}}

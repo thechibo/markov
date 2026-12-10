@@ -10,6 +10,7 @@
 ^codecov\.yml$
 ^data-raw$
 ^benchmarks$
+^vignettes/articles/benchmark\.Rmd$
 ^output$
 ^vignettes/file[[:xdigit:]]+\.html$
 ^vignettes/markov-jss\.tex$

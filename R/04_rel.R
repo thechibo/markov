@@ -100,7 +100,7 @@ rel_validated <- function(x, time, up) {
 #' @references
 #' Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 #' \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
-#' arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
+#' arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
 #' @seealso [rel()], [vcov_rel_sl()], [vcov_p()]
 #' @inherit rel examples
 #' @export

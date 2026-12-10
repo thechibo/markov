@@ -6,6 +6,10 @@
 #' @return A data frame with character columns `from` and `to` and a
 #'   numeric column `prob`. Transitions follow origin and destination
 #'   order in the matrix.
+#' @references
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Section 1.2 (directed graph of positive transitions).
+#' \doi{10.1017/CBO9780511810633}.
 #' @seealso [plot.MarkovChain()]
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0, 1), 2, byrow = TRUE))
@@ -42,6 +46,7 @@ transition_edges <- function(P, min_prob) {
 #'   increases with transition probability. State names appear beside the
 #'   circles, and probability labels are offset from the arrows.
 #' @return Invisibly returns the plotted transition data frame.
+#' @inherit trans_edges references
 #' @seealso [trans_edges()], [plot_fit()]
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))

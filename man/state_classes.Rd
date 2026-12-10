@@ -44,6 +44,14 @@ rec_states(P)
 trans_states(P)
 abs_states(P)
 }
+\references{
+Tarjan, R. (1972). Depth-first search and linear graph algorithms.
+\emph{SIAM Journal on Computing}, 1(2), 146--160. \doi{10.1137/0201010}.
+
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Sections 1.2 and 1.5 (class structure and recurrence).
+\doi{10.1017/CBO9780511810633}.
+}
 \seealso{
 \code{\link[=mc_classes]{mc_classes()}}, \code{\link[=is_rec_class]{is_rec_class()}}
 }

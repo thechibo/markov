@@ -40,5 +40,8 @@ stat_on_class(P, 3L)
 Grassmann, W. K., Taksar, M. I., and Heyman, D. P. (1985).
 Regenerative Analysis and Steady State Distributions for Markov Chains.
 \emph{Operations Research}, 33(5), 1107--1116.
-\doi{10.1287/opre.33.5.1107}
+\doi{10.1287/opre.33.5.1107}.
+
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.7 (invariant distributions). \doi{10.1017/CBO9780511810633}.
 }

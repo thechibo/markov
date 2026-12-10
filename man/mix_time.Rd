@@ -36,5 +36,6 @@ mix_time(P)
 }
 \references{
 Levin, D. A., and Peres, Y. (2017). \emph{Markov Chains and Mixing Times},
-2nd edition. American Mathematical Society. \doi{10.1090/mbk/107}.
+2nd edition, with contributions by E. L. Wilmer. American Mathematical
+Society, Section 4.5. \doi{10.1090/mbk/107}.
 }

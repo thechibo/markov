@@ -180,6 +180,10 @@ BIC.MarkovChain <- function(object, ..., paths, start = NULL) {
 #' Katz, R. W. (1981). On some criteria for estimating the order of a Markov
 #' chain. \emph{Technometrics}, 23(3), 243--249.
 #' \doi{10.2307/1267787}.
+#'
+#' Schwarz, G. (1978). Estimating the dimension of a model.
+#' \emph{The Annals of Statistics}, 6(2), 461--464.
+#' \doi{10.1214/aos/1176344136}.
 #' @examples
 #' path <- rep(c("a", "a", "b", "b"), 20)
 #' result <- select_order(path, max_order = 3)

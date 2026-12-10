@@ -27,6 +27,14 @@
 #'   example, if each call returns a numeric vector of length `p`, the combined
 #'   result has length `p * k`, with one consecutive block per trajectory.
 #'   For one trajectory, the result of `fun` is returned directly.
+#' @references
+#' Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+#' Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1), 89--110.
+#' \doi{10.1214/aoms/1177707039}.
+#'
+#' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+#' Section 1.1 (initial and conditional transition laws).
+#' \doi{10.1017/CBO9780511810633}.
 #' @seealso [sim()], [fit()]
 #' @export
 #' @examples

@@ -63,6 +63,11 @@ sim(5, x2, initial = c("b-a" = 0.8, "a-b" = 0.2))
 paths <- sim(c(4, 6), x2, initial = c("a-b", "b-a"))
 logLik(x2, paths, by_path = TRUE)
 }
+\references{
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.1 (initial and conditional transition laws).
+\doi{10.1017/CBO9780511810633}.
+}
 \seealso{
 \code{\link[=MarkovChain]{MarkovChain()}}, \code{\link[=fit]{fit()}}, \code{\link[=stat]{stat()}}, \link{logLik.MarkovChain}
 }

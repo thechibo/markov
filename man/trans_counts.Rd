@@ -47,6 +47,11 @@ paths <- list(c("a", "b", "a"), c("b", "b"))
 trans_counts(paths, states = c("a", "b", "c"))
 trans_counts(paths, order = 2L)
 }
+\references{
+Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
+Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1), 89--110.
+\doi{10.1214/aoms/1177707039}.
+}
 \seealso{
 \code{\link[=fit]{fit()}}
 }

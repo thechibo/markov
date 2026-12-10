@@ -14,40 +14,42 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 coverage](https://codecov.io/gh/thechibo/markov/graph/badge.svg)](https://app.codecov.io/gh/thechibo/markov)
 <!-- badges: end -->
 
-## Introduction
+The `markov` R package fits and analyzes finite, discrete-time Markov
+chains and quantifies uncertainty in their estimated characteristics.
 
-The `markov` R package provides tools for statistical inference on
-finite, discrete-time Markov chains and the analysis of system
-reliability.
+## Features
 
-### Key Features
-
-- Construct and work with a markov chain (simulation, estimation,
-  computation of stationary distribution and others).
-- Calculate reliability measures, their asymptotic variance, and
-  construct asymptotic confidence intervals.
-- Perform hypothesis testing.
+- **Model fitting and simulation.** Fit first- and higher-order chains
+  from one or more trajectories, select the model order, and simulate
+  new trajectories.
+- **Forecasting and diagnostics.** Forecast state occupancy from
+  observed paths and compare fitted occupancy with observed frequencies.
+- **Chain properties.** Analyze communicating classes, stationary
+  distributions, mixing, hitting and absorption times, cumulative
+  rewards, and state aggregation.
+- **Reliability and availability.** Estimate reliability, availability,
+  maintainability, failure rates, and mean times to failure and repair.
+- **Statistical inference.** Test assumptions about order, transition
+  probabilities, time homogeneity, and sojourn times. Use asymptotic
+  covariance and confidence intervals or bootstrap inference for chain
+  characteristics.
 
 ## Installation
 
-You can install the development version of `markov` from github by
-running the following line of code:
+Install the development version of `markov` from GitHub.
 
 ``` r
- pak::pak("thechibo/markov")
+pak::pak("thechibo/markov")
 ```
-
-More details can be found in the [markov Github
-repository](https://github.com/thechibo/markov "markov Github repository").
 
 ## Documentation
 
-Detailed documentation, along with reproducible examples, can be found
-in the package vignette
-`vignette(topic = "markov", package = "markov")`.
-
-The `benchmarks/` directory in the [source repository](https://github.com/thechibo/markov)
-contains reproduction instructions and timing results for comparisons with other R packages.
+- [Package
+  vignette](https://thechibo.github.io/markov/articles/markov.html)
+- [Function
+  reference](https://thechibo.github.io/markov/reference/index.html)
+- [Execution-time
+  benchmarks](https://thechibo.github.io/markov/articles/benchmark.html)
 
 ## Team
 

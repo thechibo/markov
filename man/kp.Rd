@@ -33,6 +33,11 @@ kp(A, B)
 kp(A)
 
 }
+\references{
+Van Loan, C. F. (2000). The ubiquitous Kronecker product.
+\emph{Journal of Computational and Applied Mathematics}, 123(1--2),
+85--100. \doi{10.1016/S0377-0427(00)00393-9}.
+}
 \seealso{
 \code{\link[fastmatrix:kronecker.prod]{fastmatrix::kronecker.prod()}}
 }

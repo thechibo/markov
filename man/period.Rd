@@ -25,6 +25,14 @@ divisor of \eqn{d(i)+1-d(j)} over directed edges.
 P <- StochMat(matrix(c(0, 1, 1, 0), 2))
 period(P)
 }
+\references{
+Denardo, E. V. (1977). Periods of connected networks and powers of
+nonnegative matrices. \emph{Mathematics of Operations Research},
+2(1), 20--24. \doi{10.1287/moor.2.1.20}.
+
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.8. \doi{10.1017/CBO9780511810633}.
+}
 \seealso{
 \code{\link[=mix_time]{mix_time()}}
 }

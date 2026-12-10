@@ -70,6 +70,10 @@ m <- StochMat(diag(2))
 is.StochMat(m)
 
 }
+\references{
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.1 (transition matrices). \doi{10.1017/CBO9780511810633}.
+}
 \seealso{
 \code{\link[=new_StochMat]{new_StochMat()}}, \code{\link[=validate_StochMat]{validate_StochMat()}}, \code{\link[=is.StochMat]{is.StochMat()}}
 }

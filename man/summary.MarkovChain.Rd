@@ -39,6 +39,10 @@ law. To assess time homogeneity in aligned observations, use
 x <- MarkovChain(c(1, 0), rbind(c(0.7, 0.3), c(0, 1)))
 summary(x)
 }
+\references{
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Sections 1.2, 1.5 and 1.7. \doi{10.1017/CBO9780511810633}.
+}
 \seealso{
 \code{\link[=mc_classes]{mc_classes()}}, \code{\link[=get_histories]{get_histories()}}
 }

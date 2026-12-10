@@ -63,6 +63,10 @@ x <- StochVec(c(0.1, 0.9))
 is.StochVec(x)
 
 }
+\references{
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.1 (initial distributions). \doi{10.1017/CBO9780511810633}.
+}
 \seealso{
 \code{\link[=new_StochVec]{new_StochVec()}}, \code{\link[=validate_StochVec]{validate_StochVec()}}, \code{\link[=is.StochVec]{is.StochVec()}}
 }

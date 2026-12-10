@@ -70,6 +70,16 @@ model <- fit(c(path, "a", "a"), order = 2L)
 predict(model, newdata = c("b", "a", "a", "b"), time = 0:3)
 predict(model, newdata = list(first = c("a", "b"), second = c("b", "b")))
 }
+\references{
+Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
+Section 1.1 (Chapman--Kolmogorov equations).
+\doi{10.1017/CBO9780511810633}.
+
+Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
+\emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
+arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
+See Proposition 5 for the optional confidence intervals.
+}
 \seealso{
 \code{\link[=fit]{fit()}}, \code{\link[=state_prob]{state_prob()}}, \code{\link[=ci_state_prob]{ci_state_prob()}}, \code{\link[=logLik.MarkovChain]{logLik.MarkovChain()}}
 }

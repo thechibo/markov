@@ -68,6 +68,14 @@ ci_pk(P, k = 3, n = 1000)
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
 arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
+See Proposition 4 for the matrix differential and its Kronecker representation.
+
+Sadek, A., and Limnios, N. (2002).
+\emph{Asymptotic properties for maximum likelihood estimators for reliability and failure rates of Markov chains}.
+Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
+\doi{10.1081/STA-120014916}.
+See Theorem 4 (p. 1847) for the asymptotic covariance matrix of the k-step
+transition probabilities.
 }
 \seealso{
 \code{\link[=ci_p]{ci_p()}}, \code{\link[=vcov_pk]{vcov_pk()}}, \code{\link[=Ppower]{Ppower()}}

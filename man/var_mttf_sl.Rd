@@ -35,7 +35,7 @@ component-wise expressions. It is used for internal testing only.
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
-arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
+arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
 See Proposition 11 for the MTTF differential and asymptotic variance.
 
 Sadek, A., and Limnios, N. (2002).

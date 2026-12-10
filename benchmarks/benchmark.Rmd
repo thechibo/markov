@@ -8,6 +8,7 @@ output:
     code_folding: hide
 params:
   refresh: false
+  results: null
 ---
 
 <style>
@@ -62,7 +63,7 @@ independently timed repetitions per method in each experiment.
 > the reference. A ratio below 1 means it was faster. The heading identifies
 > the reference, and we omit the ratio when every value is 1.
 
-> **Benchmark code.** Use the buttons on the right to show or hide the code.
+`r if (!identical(Sys.getenv("IN_PKGDOWN"), "true")) "> **Benchmark code.** Use the buttons on the right to show or hide the code."`
 
 We cover the exported reliability indicators and their available
 inference routines. We leave parallel fitting, sparse powers, plotting,
@@ -72,12 +73,18 @@ conventions. [dtms documentation](https://cran.r-project.org/package=dtms).
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(error = FALSE, collapse = TRUE)
-report_dir <- dirname(knitr::current_input(dir = TRUE))
-cache_file <- file.path(report_dir, "benchmark-results.rds")
+cache_file <- params$results
+if (is.null(cache_file)) {
+  report_dir <- dirname(knitr::current_input(dir = TRUE))
+  cache_file <- file.path(report_dir, "benchmark-results.rds")
+}
 design_version <- 17L
 cached <- if (!isTRUE(params$refresh) && file.exists(cache_file)) readRDS(cache_file)
 run_benchmark <- !identical(cached$design_version, design_version)
 run_additions <- run_benchmark || is.null(cached$comparison_additions)
+if (identical(Sys.getenv("IN_PKGDOWN"), "true") && run_additions) {
+  stop("Refresh and save the benchmark results before building the site.")
+}
 benchmark <- if (run_benchmark) list(design_version = design_version) else cached
 
 show_timings <- function(results, caption, reference = "markov", by_indicator = FALSE) {
@@ -1470,7 +1477,7 @@ knitr::kable(summary_table, caption = "Fastest implementations by benchmark cate
 
 - Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026). *Matrix asymptotic
   calculus for plug-in maximum likelihood estimators in finite Markov
-  chains*. arXiv preprint 2607.17161. [Preprint](https://arxiv.org/abs/2607.17161).
+  chains*. arXiv preprint 2607.17161v2. [Preprint](https://arxiv.org/abs/2607.17161v2).
 - Sadek, A., and Limnios, N. (2002). *Asymptotic properties for maximum
   likelihood estimators for reliability and failure rates of Markov
   chains*. Communications in Statistics – Theory and Methods, 31(10),
@@ -1509,8 +1516,9 @@ knitr::kable(summary_table, caption = "Fastest implementations by benchmark cate
 
 We render from the `markov` repository root using the saved results.
 To collect new timings, we set `refresh = TRUE`.
+[Benchmark source and saved results](https://github.com/thechibo/markov/tree/main/benchmarks)
 
-```{r install-and-render, eval=FALSE}
+```{r install-and-render, eval=FALSE, echo=TRUE}
 # Render the saved results.
 rmarkdown::render("benchmarks/benchmark.Rmd")
 
