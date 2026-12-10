@@ -2,15 +2,15 @@
 % Please edit documentation in R/04_avail.R
 \name{avail}
 \alias{avail}
-\title{Availability of a Markov Chain}
+\title{Instantaneous Availability of a Markov Chain}
 \usage{
 avail(x, time, up, initial = NULL)
 }
 \arguments{
 \item{x}{A \code{MarkovChain}, \code{StochMat}, or square transition matrix.}
 
-\item{time}{A nonempty positive integer vector giving the discrete time points
-\eqn{t} at which availability \eqn{A(t)} is evaluated.}
+\item{time}{A nonempty vector of integer-valued times between zero and
+\code{.Machine$integer.max}, inclusive. The order and duplicates are preserved.}
 
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
@@ -45,16 +45,20 @@ where \eqn{a} is the initial distribution, \eqn{P} is the transition
 matrix, and \eqn{\mathbf{1}_{\mathcal{U}}} is the indicator vector of the
 operational states.
 
-Duplicate values in \code{up} are ignored.
+At time zero the result is the initial probability of the operational set.
 The state probability vector advances by matrix squaring across gaps
 and by a single matrix-vector product at consecutive times.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
-avail(x, time = 1:3, up = 1L)
-vcov_avail(x, time = 3L, up = 1L)
+avail(x, time = 0:3, up = 1L)
 
+}
+\references{
+Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
+\emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
+arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
 }
 \seealso{
 \code{\link[=MarkovChain]{MarkovChain()}}, \code{\link[=state_prob]{state_prob()}}, \code{\link[=vcov_avail]{vcov_avail()}}

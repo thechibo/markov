@@ -2,7 +2,7 @@
 % Please edit documentation in R/04_mttr.R
 \name{mttr}
 \alias{mttr}
-\title{Mean Time to Recovery}
+\title{Mean Time to Repair}
 \usage{
 mttr(x, down)
 }
@@ -19,8 +19,8 @@ A numeric scalar giving the expected number of discrete-time transitions
 before the chain first enters a state outside \code{down}.
 }
 \description{
-Computes the mean time to recovery of a discrete-time, finite-state Markov
-chain. Recovery is defined as the first time the chain leaves the set of
+Computes the mean time to repair of a discrete-time, finite-state Markov
+chain. Repair is defined as the first time the chain leaves the set of
 non-operational states specified by \code{down}.
 }
 \details{
@@ -32,13 +32,13 @@ distribution as fixed.
 The numerical overflow limits documented in \code{\link[=mttf]{mttf()}} also apply here.
 
 The initial probabilities on \code{down} are not renormalized. Paths starting
-outside \code{down} have recovery time zero; to compute the mean conditional on
+outside \code{down} have repair time zero; to compute the mean conditional on
 starting down, supply an initial distribution supported on \code{down}.
 
 Let \eqn{\mathcal{D}} denote the set of non-operational states,
 \eqn{P_{\mathcal{D},\mathcal{D}}} be the submatrix of transition
 probabilities between non-operational states, \eqn{d=|\mathcal{D}|}, and
-\eqn{N=(I_d-P_{\mathcal{D},\mathcal{D}})^{-1}}. The mean time to recovery is
+\eqn{N=(I_d-P_{\mathcal{D},\mathcal{D}})^{-1}}. The mean time to repair is
 computed as
 \deqn{
   \psi

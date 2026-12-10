@@ -2,15 +2,16 @@
 % Please edit documentation in R/04_avail.R
 \name{vcov_avail}
 \alias{vcov_avail}
-\title{Variance of availability}
+\title{Asymptotic Covariance of Instantaneous Availability}
 \usage{
 vcov_avail(x, time, up)
 }
 \arguments{
-\item{x}{An object of class \code{MarkovChain}.}
+\item{x}{An irreducible \code{MarkovChain}. The default covariance applies to
+the unrestricted transition estimator from a fully observed trajectory.}
 
-\item{time}{A single positive integer giving the time at which the
-asymptotic variance is evaluated.}
+\item{time}{A nonempty vector of integer-valued times between zero and
+\code{.Machine$integer.max}, inclusive. The order and duplicates are preserved.}
 
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
@@ -18,30 +19,33 @@ not allowed. Duplicates are ignored. Empty and full state sets are valid.
 In a higher-order chain, positions and names refer to histories.}
 }
 \value{
-A numeric scalar containing the variance in the \eqn{\sqrt{m}} limit
-of the availability estimator, where \eqn{m} is the sample size.
-Divide by \eqn{m} to approximate the variance of the estimator itself.
-This is a pointwise variance, not a joint covariance across times.
+A symmetric numeric matrix with one row and column per requested time,
+in the supplied order, including duplicates. A single time returns a
+numeric scalar variance. The result is on the \eqn{\sqrt{n}} limit scale.
+Divide by the number of observed transitions \eqn{n} to approximate the
+covariance of the estimator itself.
 }
 \description{
-Compute the pointwise asymptotic variance of the plug-in availability
+Compute the joint asymptotic covariance of the plug-in availability
 estimator for an irreducible finite-state Markov chain, treating the
 initial distribution as fixed.
 }
 \details{
-This function evaluates the diagonal entry of Equation (29) for the
-requested time, using the operational-state indicator specified in
-Proposition 9 of Gavrilopoulos, Trevezas, and Votsi (2026). It uses
-the derivative of the matrix power computed from \code{\link[=Ppower]{Ppower()}}. Each row of
-the derivative is centered before applying its multinomial covariance
-factor. The variance is zero for an empty or full operational set.
+Equation (29) and Proposition 9 of Gavrilopoulos, Trevezas, and Votsi
+(2026) give the entry at times \eqn{t} and \eqn{s} as
+\eqn{D_t\Sigma_{\mathbf p}D_s^{\mathsf T}}, where \eqn{D_t} is the
+row-wise derivative of \eqn{a P^t e_U}. The matrix implementation
+contracts the power derivative with the initial and operational vectors.
+For the default transition covariance, each derivative is centered
+within each transition row before applying its multinomial factor.
+Time zero and empty or full operational sets have zero covariance.
+Repeated times are evaluated once.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
-avail(x, time = 1:3, up = 1L)
-vcov_avail(x, time = 3L, up = 1L)
-
+vcov_avail(x, time = 0:3, up = 1L)
+vcov_avail_sl(x, time = 0:3, up = 1L)
 }
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
@@ -49,5 +53,5 @@ Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 arXiv preprint arXiv:2607.17161. \url{https://arxiv.org/abs/2607.17161}.
 }
 \seealso{
-\code{\link[=avail]{avail()}}, \code{\link[=vcov_p]{vcov_p()}}, \code{\link[=vcov_pk]{vcov_pk()}}
+\code{\link[=avail]{avail()}}, \code{\link[=vcov_avail_sl]{vcov_avail_sl()}}, \code{\link[=vcov_p]{vcov_p()}}, \code{\link[=vcov_pk]{vcov_pk()}}
 }

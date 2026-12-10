@@ -5,7 +5,7 @@ ci_test_chain <- function() {
 test_that("all reliability CIs use the corresponding point estimate and variance", {
   x <- ci_test_chain()
   variances <- c(rel = "vcov_rel", avail = "vcov_avail", dssc = "vcov_dssc",
-                 main = "vcov_main", ftp = "vcov_ftp", dti = "vcov_dti",
+                 main = "vcov_main", ftp = "vcov_ftp", dtiht = "vcov_dtiht",
                  bmpf = "vcov_bmpf", rgf = "vcov_rgf", savail = "vcov_savail",
                  mttf = "var_mttf", mttr = "var_mttr")
   for (statistic in names(variances)) {
@@ -71,7 +71,7 @@ test_that("CI controls reject invalid values before computing statistics", {
                     0, -1, 1.5, "100", TRUE, matrix(100))
   invalid_level <- list(NULL, numeric(), c(0.9, 0.95), NA_real_, NaN, Inf,
                         -Inf, 0, 1, -0.1, 1.1, "0.95", TRUE, matrix(0.95))
-  for (name in c("rel", "avail", "dssc", "main", "ftp", "dti", "bmpf",
+  for (name in c("rel", "avail", "dssc", "main", "ftp", "dtiht", "bmpf",
                  "rgf", "savail", "mttf", "mttr")) {
     ci <- get(paste0("ci_", name))
     for (n in invalid_n) {
@@ -88,7 +88,7 @@ test_that("CI controls reject invalid values before computing statistics", {
 
 test_that("degenerate intervals and inherited domain restrictions are explicit", {
   x <- ci_test_chain()
-  for (name in c("rel", "dssc", "main", "bmpf", "rgf")) {
+  for (name in c("avail", "rel", "dssc", "main", "bmpf", "rgf")) {
     result <- get(paste0("ci_", name))(x, 0L, 1, 100)
     expect_equal(result$std.error, 0)
     expect_equal(result$lower, result$estimate)
@@ -99,7 +99,6 @@ test_that("degenerate intervals and inherited domain restrictions are explicit",
   expect_equal(ci_main(x, 1:3, 2, 100)$lower,
                1 - ci_dssc(x, 1:3, 2, 100)$upper)
   expect_error(ci_rel(x, numeric(), 1, 100), "time")
-  expect_error(ci_avail(x, 0, 1, 100), "time")
   expect_error(ci_ftp(x, 0, 1, 100), "time")
   expect_error(ci_rel(x, 1, "missing", 100), "unknown")
   expect_error(ci_mttf(x, 1:2, 100), "proper subset")

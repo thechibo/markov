@@ -9,8 +9,8 @@ ci_avail(x, time, up, n, level = 0.95, vcov = NULL)
 \arguments{
 \item{x}{An object of class \code{MarkovChain}.}
 
-\item{time}{A nonempty positive integer vector giving the discrete time points
-\eqn{t} at which availability \eqn{A(t)} is evaluated.}
+\item{time}{A nonempty vector of integer-valued times between zero and
+\code{.Machine$integer.max}, inclusive. The order and duplicates are preserved.}
 
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are

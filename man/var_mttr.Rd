@@ -2,7 +2,7 @@
 % Please edit documentation in R/04_mttr.R
 \name{var_mttr}
 \alias{var_mttr}
-\title{Asymptotic Variance of the Mean-Time-to-Recovery Estimator}
+\title{Asymptotic Variance of the Mean-Time-to-Repair Estimator}
 \usage{
 var_mttr(x, down)
 }
@@ -21,7 +21,7 @@ the approximate variance of the estimator itself is \eqn{\sigma_\psi^2/n}.
 }
 \description{
 Computes the asymptotic variance of the plug-in estimator of the mean time
-to recovery (MTTR) for a finite-state Markov chain.
+to repair (MTTR) for a finite-state Markov chain.
 }
 \details{
 These functions use \code{\link[=mttf]{mttf()}} and \code{\link[=var_mttf]{var_mttf()}} with \code{down} as the selected
@@ -31,13 +31,13 @@ variance additionally requires an irreducible chain and treats the initial
 distribution as fixed.
 
 The initial probabilities on \code{down} are not renormalized. Paths starting
-outside \code{down} have recovery time zero; to compute the mean conditional on
+outside \code{down} have repair time zero; to compute the mean conditional on
 starting down, supply an initial distribution supported on \code{down}.
 
 Let \eqn{\mathcal{D}} denote the set of non-operational states,
 \eqn{P_{\mathcal{D},\mathcal{D}}} be the submatrix of transition
 probabilities between non-operational states, \eqn{d=|\mathcal{D}|}, and
-\eqn{N=(I_d-P_{\mathcal{D},\mathcal{D}})^{-1}}. The mean time to recovery is
+\eqn{N=(I_d-P_{\mathcal{D},\mathcal{D}})^{-1}}. The mean time to repair is
 computed as
 \deqn{
   \psi

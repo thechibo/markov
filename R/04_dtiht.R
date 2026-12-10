@@ -30,14 +30,14 @@
 #' @return A numeric vector of the same length and order as `time` containing
 #'   the discrete-time intensities.
 #' @inherit vcov_rel references
-#' @seealso [ftp()], [avail()], [vcov_dti()]
+#' @seealso [ftp()], [avail()], [vcov_dtiht()]
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 #' x <- MarkovChain(c(0.4, 0.6), P)
-#' dti(x, time = 1:3, up = 1L)
-#' vcov_dti(x, time = 3L, up = 1L)
+#' dtiht(x, time = 1:3, up = 1L)
+#' vcov_dtiht(x, time = 3L, up = 1L)
 #' @export
-dti <- function(x, time, up) {
+dtiht <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_ftp_time(time)
   up <- validate_avail_up(up, get_histories(x$P))
@@ -84,10 +84,10 @@ dti <- function(x, time, up) {
 #'   transitions \eqn{n} to approximate the variance of the estimator itself.
 #'   This is a pointwise variance, not a joint covariance across times.
 #' @inherit vcov_rel references
-#' @seealso [dti()], [vcov_ftp()], [vcov_p()]
-#' @inherit dti examples
+#' @seealso [dtiht()], [vcov_ftp()], [vcov_p()]
+#' @inherit dtiht examples
 #' @export
-vcov_dti <- function(x, time, up) {
+vcov_dtiht <- function(x, time, up) {
   x <- validate_MarkovChain(x)
   validate_ftp_time(time, scalar = TRUE)
   up <- validate_avail_up(up, get_histories(x$P))
@@ -122,14 +122,14 @@ vcov_dti <- function(x, time, up) {
 
 #' Asymptotic Confidence Intervals for Discrete-Time Intensity
 #'
-#' Compute two-sided, pointwise normal-approximation confidence intervals using [dti()]
-#' and [vcov_dti()].
-#' @inheritParams dti
+#' Compute two-sided, pointwise normal-approximation confidence intervals using [dtiht()]
+#' and [vcov_dtiht()].
+#' @inheritParams dtiht
 #' @inheritParams ci_rel
 #' @inheritSection ci_rel Normal approximation
 #' @details
 #' The asymptotic normality result is Proposition 12 of Gavrilopoulos, Trevezas, and Votsi (2026).
-#' The domain restrictions of [vcov_dti()] apply when `vcov = NULL`.
+#' The domain restrictions of [vcov_dtiht()] apply when `vcov = NULL`.
 #' @section Custom covariance:
 #' A function is called as `vcov(x, time, up)` with the full time vector.
 #' @return A data frame with numeric columns `estimate`, `std.error`,
@@ -137,18 +137,18 @@ vcov_dti <- function(x, time, up) {
 #'   error, and confidence limits.
 #'   There is one row per requested time, preserving order and duplicates.
 #' @inherit ci_rel references
-#' @seealso [dti()], [vcov_dti()], [ci_rel()]
+#' @seealso [dtiht()], [vcov_dtiht()], [ci_rel()]
 #' @examples
 #' P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
 #' x <- MarkovChain(c(0.4, 0.6), P)
-#' ci_dti(x, time = 1:3, up = 1L, n = 1000)
+#' ci_dtiht(x, time = 1:3, up = 1L, n = 1000)
 #' @export
-ci_dti <- function(x, time, up, n, level = 0.95, vcov = NULL) {
+ci_dtiht <- function(x, time, up, n, level = 0.95, vcov = NULL) {
   validate_ci_parameters(n, level)
-  estimate <- dti(x, time, up)
+  estimate <- dtiht(x, time, up)
   variance <- ci_variances(vcov, length(estimate), {
     times <- unique(time)
-    by_time <- vapply(times, function(t) vcov_dti(x, t, up),
+    by_time <- vapply(times, function(t) vcov_dtiht(x, t, up),
                       numeric(1), USE.NAMES = FALSE)
     by_time[match(time, times)]
   }, x, time, up)

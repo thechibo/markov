@@ -274,7 +274,7 @@ SEXP markov_operational_curve(SEXP x, SEXP initial, SEXP up, SEXP time, SEXP sur
     int max_gap = 0;
     for (R_xlen_t i = 0; i < length; ++i) {
         double step = exponent_at(time, i);
-        if (!R_FINITE(step) || step < (reliability ? 0 : 1) || step > INT_MAX ||
+        if (!R_FINITE(step) || step < 0 || step > INT_MAX ||
             (reliability && step == INT_MAX) || step != floor(step) ||
             (i > 0 && step <= last)) return R_NilValue;
         int gap = (int) step - last;

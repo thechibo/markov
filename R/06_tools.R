@@ -624,7 +624,7 @@ matrix_operational_curve <- function(P, time, up, initial, reliability) {
   }
 
   P <- if (inherits(P, "StochMat")) validate_StochMat(P) else StochMat(P)
-  if (reliability) validate_rel_time(time) else validate_avail_time(time, scalar = FALSE)
+  if (reliability) validate_rel_time(time) else validate_avail_time(time)
   states <- get_histories(P)
   initial <- sim_start_prob(initial, states)
   up <- validate_avail_up(up, states)

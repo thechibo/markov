@@ -58,7 +58,7 @@ test_that("well-defined reliability and inference results contain finite values"
   observations <- rep(c("a", "a", "b", "b", "a", "b"), 20)
   x <- fit(observations)
   P <- x$P
-  by_time <- c("avail", "bmpf", "dssc", "dti", "ftp", "main", "rel", "rgf")
+  by_time <- c("avail", "bmpf", "dssc", "dtiht", "ftp", "main", "rel", "rgf")
   outputs <- lapply(by_time, function(name) {
     estimate <- get(name)(x, 2L, "a")
     variance <- get(paste0("vcov_", name))(x, 2L, "a")

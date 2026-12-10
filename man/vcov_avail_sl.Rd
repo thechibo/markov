@@ -2,15 +2,16 @@
 % Please edit documentation in R/04_avail.R
 \name{vcov_avail_sl}
 \alias{vcov_avail_sl}
-\title{Component-wise Reference for Availability Variance}
+\title{Component-wise Reference for Instantaneous Availability Covariance}
 \usage{
 vcov_avail_sl(x, time, up)
 }
 \arguments{
-\item{x}{An object of class \code{MarkovChain}.}
+\item{x}{An irreducible \code{MarkovChain}. The default covariance applies to
+the unrestricted transition estimator from a fully observed trajectory.}
 
-\item{time}{A single positive integer giving the time at which the
-asymptotic variance is evaluated.}
+\item{time}{A nonempty vector of integer-valued times between zero and
+\code{.Machine$integer.max}, inclusive. The order and duplicates are preserved.}
 
 \item{up}{Integer-valued numeric vector of state positions or character
 vector of state names giving the operational states. Missing values are
@@ -18,22 +19,30 @@ not allowed. Duplicates are ignored. Empty and full state sets are valid.
 In a higher-order chain, positions and names refer to histories.}
 }
 \value{
-A numeric scalar containing the pointwise asymptotic variance.
+A symmetric numeric matrix with one row and column per requested time,
+in the supplied order, including duplicates. A single time returns a
+numeric scalar variance. The result is on the \eqn{\sqrt{n}} limit scale.
+Divide by the number of observed transitions \eqn{n} to approximate the
+covariance of the estimator itself.
 }
 \description{
-Computes the pointwise asymptotic variance using the
-component-wise covariance expansion of Sadek and Limnios (2002).
+Compute asymptotic covariances from the component-wise
+transition-power derivatives of Sadek and Limnios (2002).
 }
 \details{
-Theorem 5 (p. 1850) takes the variance of the sum of
-\eqn{a_i f_{ij}^{t}} over all initial states \eqn{i} and operational
-destination states \eqn{j}. The implementation adds the weighted diagonal
-variances and twice every unordered pairwise covariance. The covariance
-entries are computed by \code{\link[=vcov_pk_sl]{vcov_pk_sl()}} using Theorem 4 (p. 1847).
-If the complementary set has fewer states, its variance is used.
-Unlike \code{\link[=vcov_avail]{vcov_avail()}}, this reference does not construct a Kronecker
-derivative. Arbitrary operational-state labels replace the paper's
-convention that the first \eqn{r} states are operational.
+Theorem 4 (p. 1847) differentiates each entry of \eqn{P^t}.
+Theorem 5 (p. 1850) applies these derivatives to the weighted sum of
+operational transition probabilities at a single time. This function
+extends that calculation across times by contracting the two component-wise
+derivatives with the same one-step transition covariance. The initial and
+operational weights are summed before forming the covariance, avoiding
+a separate covariance matrix for all entries of each transition power.
+}
+\examples{
+P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
+x <- MarkovChain(c(0.4, 0.6), P)
+vcov_avail(x, time = 0:3, up = 1L)
+vcov_avail_sl(x, time = 0:3, up = 1L)
 }
 \references{
 Sadek, A., and Limnios, N. (2002).
@@ -43,4 +52,6 @@ Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 See Theorem 5 (p. 1850) for availability and Theorem 4 (p. 1847)
 for the covariance of transition powers.
 }
-\keyword{internal}
+\seealso{
+\code{\link[=avail]{avail()}}, \code{\link[=vcov_avail]{vcov_avail()}}
+}

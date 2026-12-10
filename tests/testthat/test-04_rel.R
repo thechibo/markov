@@ -21,8 +21,8 @@ test_that("matrix operational curves agree with the MarkovChain entry points", {
 
   expect_equal(rel(P, c(0L, 1L, 3L, 128L), 1:2, initial = a),
                rel(x, c(0L, 1L, 3L, 128L), 1:2), tolerance = 1e-12)
-  expect_equal(avail(P, c(1L, 2L, 128L, 2^30), 1:2, initial = a),
-               avail(x, c(1L, 2L, 128L, 2^30), 1:2), tolerance = 1e-12)
+  expect_equal(avail(P, c(0L, 1L, 2L, 128L, 2^30), 1:2, initial = a),
+               avail(x, c(0L, 1L, 2L, 128L, 2^30), 1:2), tolerance = 1e-12)
   expect_equal(rel(P, c(3, 0, 3), c("up-b", "up-a", "up-a"), initial = rev(a)),
                rel(x, c(3, 0, 3), 1:2))
   expect_equal(avail(StochMat(P), c(3, 1, 3), 1:2, initial = unname(a)),
@@ -30,7 +30,6 @@ test_that("matrix operational curves agree with the MarkovChain entry points", {
   expect_equal(rel(unname(P), 0L, integer(), initial = unname(a)), 0)
   expect_equal(avail(unname(P), 1L, 1:3, initial = unname(a)), 1)
   expect_error(rel(P, 1L, 1:2), "Supply `initial`")
-  expect_error(avail(P, 0L, 1:2, initial = a), "positive integer")
   expect_error(avail(P, 1L, 1:2, initial = c(1, 0)), "one probability per state")
 })
 

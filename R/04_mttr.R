@@ -1,12 +1,12 @@
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-# Mean Time to Recovery                                                     ----
+# Mean Time to Repair                                                     ----
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#' Mean Time to Recovery
+#' Mean Time to Repair
 #'
 #' @description
-#' Computes the mean time to recovery of a discrete-time, finite-state Markov
-#' chain. Recovery is defined as the first time the chain leaves the set of
+#' Computes the mean time to repair of a discrete-time, finite-state Markov
+#' chain. Repair is defined as the first time the chain leaves the set of
 #' non-operational states specified by `down`.
 #'
 #' @param x An object of class \code{MarkovChain}.
@@ -24,13 +24,13 @@
 #' The numerical overflow limits documented in [mttf()] also apply here.
 #'
 #' The initial probabilities on `down` are not renormalized. Paths starting
-#' outside `down` have recovery time zero; to compute the mean conditional on
+#' outside `down` have repair time zero; to compute the mean conditional on
 #' starting down, supply an initial distribution supported on `down`.
 #'
 #' Let \eqn{\mathcal{D}} denote the set of non-operational states,
 #' \eqn{P_{\mathcal{D},\mathcal{D}}} be the submatrix of transition
 #' probabilities between non-operational states, \eqn{d=|\mathcal{D}|}, and
-#' \eqn{N=(I_d-P_{\mathcal{D},\mathcal{D}})^{-1}}. The mean time to recovery is
+#' \eqn{N=(I_d-P_{\mathcal{D},\mathcal{D}})^{-1}}. The mean time to repair is
 #' computed as
 #' \deqn{
 #'   \psi
@@ -99,11 +99,11 @@ mttr <- function(x, down) {
   mttf(x, down)
 }
 
-#' Asymptotic Variance of the Mean-Time-to-Recovery Estimator
+#' Asymptotic Variance of the Mean-Time-to-Repair Estimator
 #'
 #' @description
 #' Computes the asymptotic variance of the plug-in estimator of the mean time
-#' to recovery (MTTR) for a finite-state Markov chain.
+#' to repair (MTTR) for a finite-state Markov chain.
 #'
 #' @param x An object of class \code{MarkovChain}.
 #' @param down Nonempty integer-valued numeric vector of state positions, or
@@ -119,13 +119,13 @@ mttr <- function(x, down) {
 #' distribution as fixed.
 #'
 #' The initial probabilities on `down` are not renormalized. Paths starting
-#' outside `down` have recovery time zero; to compute the mean conditional on
+#' outside `down` have repair time zero; to compute the mean conditional on
 #' starting down, supply an initial distribution supported on `down`.
 #'
 #' Let \eqn{\mathcal{D}} denote the set of non-operational states,
 #' \eqn{P_{\mathcal{D},\mathcal{D}}} be the submatrix of transition
 #' probabilities between non-operational states, \eqn{d=|\mathcal{D}|}, and
-#' \eqn{N=(I_d-P_{\mathcal{D},\mathcal{D}})^{-1}}. The mean time to recovery is
+#' \eqn{N=(I_d-P_{\mathcal{D},\mathcal{D}})^{-1}}. The mean time to repair is
 #' computed as
 #' \deqn{
 #'   \psi

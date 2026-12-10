@@ -118,21 +118,56 @@ test_that("availability resolves numeric selectors with named states", {
   expect_equal(vcov_avail_sl(x, 1, 1), vcov_avail_sl(x, 1, "working"))
 })
 
-test_that("availability validates its object and scalar variance time", {
+test_that("availability validates its object and requested times", {
   x <- MarkovChain(c(0.4, 0.6), matrix(c(0.8, 0.2, 0.3, 0.7),
                                     2, byrow = TRUE))
-  expect_error(vcov_avail(x, c(1, 2), 1), "time")
   expect_error(avail(x, -1, 1), "time")
   expect_error(avail(x, 1, 1, initial = c(1, 0)), "only when.*transition matrix")
   invalid <- x
   invalid$a[] <- c(2, 0)
   expect_error(avail(invalid, 1, 1), "valid StochVec")
   for (f in list(vcov_avail, vcov_avail_sl)) {
-    expect_error(f(x, c(1, 2), 1), "single positive integer")
+    for (time in list(integer(), c(1, NA), c(0, -1), 0.5, matrix(1))) {
+      expect_error(f(x, time, 1), "nonnegative integers")
+    }
     expect_error(f(invalid, 1, 1), "valid StochVec")
     expect_error(f(x, 1, 1.5), "indices")
     expect_error(f(x, 1, NA_integer_), "up")
   }
+})
+
+test_that("joint availability covariance matches a two-state delta method", {
+  p <- 0.8
+  q <- 0.9
+  a <- c(0.4, 0.6)
+  P <- rbind(c(1 - p, p), c(q, 1 - q))
+  x <- MarkovChain(a, P)
+  time <- c(3L, 0L, 1L, 3L, 2L)
+  mu <- q / (p + q)
+  eigenvalue <- 1 - p - q
+  mu_derivative <- c(-q, p) / (p + q)^2
+  derivative <- outer(1 - eigenvalue^time, mu_derivative) -
+    (a[1] - mu) * outer(time * eigenvalue^(time - 1L), c(1, 1))
+  expected <- derivative %*% diag(c(p * (1 - p), q * (1 - q)) / c(mu, 1 - mu)) %*%
+    t(derivative)
+
+  expect_equal(avail(x, time, 1), mu + (a[1] - mu) * eigenvalue^time)
+  expect_identical(avail(P, 0L, 1L, initial = a), a[1])
+  expect_equal(avail(P, 0:3, 1L, initial = a), avail(x, 0:3, 1L))
+  for (f in list(vcov_avail, vcov_avail_sl)) {
+    covariance <- f(x, time, 1L)
+    expect_equal(covariance, expected)
+    expect_identical(covariance[1L, ], covariance[4L, ])
+    expect_equal(f(x, time, 2L), covariance)
+    expect_identical(f(x, time, integer()), matrix(0, length(time), length(time)))
+    expect_identical(f(x, 0L, 1L), 0)
+    expect_equal(diag(covariance),
+                 vapply(time, function(k) f(x, k, 1L), numeric(1)))
+    expect_equal(ci_avail(x, time, 1L, n = 100L, vcov = f)$std.error,
+                 sqrt(diag(expected) / 100))
+  }
+  expect_equal(ci_avail(x, time, 1L, n = 100L)$std.error,
+               sqrt(diag(expected) / 100))
 })
 
 test_that("the component-wise reference handles noncontiguous named up states", {
@@ -174,7 +209,7 @@ test_that("availability and failure probabilities support gapped and dense times
   availability <- function(t) (q + p * (1 - p - q)^t) / (p + q)
   for (time in list(1:100, c(1e6, 1, 3, 1e6, 100))) {
     expect_equal(avail(x, time, 1), availability(time), tolerance = 1e-11)
-    expect_equal(dti(x, time, 1) / p, availability(time - 1), tolerance = 1e-11)
+    expect_equal(dtiht(x, time, 1) / p, availability(time - 1), tolerance = 1e-11)
     expect_equal(ftp(x, time, 1) / p, (1 - p)^(time - 1), tolerance = 1e-10)
   }
 })
