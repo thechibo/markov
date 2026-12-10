@@ -1,0 +1,1281 @@
+"chain","step","method","elapsed_ns"
+"Repairable machine",3,"Componentwise C",364800
+"Repairable machine",3,"Matrix C",209400
+"Repairable machine",3,"Matrix C",194600
+"Repairable machine",3,"Componentwise R",1890700
+"Repairable machine",3,"Componentwise C",225600
+"Repairable machine",3,"Componentwise C",199800
+"Repairable machine",3,"Componentwise C",324000
+"Repairable machine",3,"Matrix R",368100
+"Repairable machine",3,"Matrix R",408700
+"Repairable machine",3,"Componentwise R",1829300
+"Repairable machine",3,"Matrix R",365700
+"Repairable machine",3,"Matrix R",337900
+"Repairable machine",3,"Matrix C",214300
+"Repairable machine",3,"Matrix C",192100
+"Repairable machine",3,"Matrix R",329100
+"Repairable machine",3,"Componentwise R",1677000
+"Repairable machine",3,"Matrix R",358500
+"Repairable machine",3,"Componentwise C",205600
+"Repairable machine",3,"Componentwise C",189600
+"Repairable machine",3,"Matrix C",188400
+"Repairable machine",3,"Componentwise C",184900
+"Repairable machine",3,"Matrix C",184000
+"Repairable machine",3,"Componentwise R",1639400
+"Repairable machine",3,"Matrix C",213900
+"Repairable machine",3,"Componentwise R",1646900
+"Repairable machine",3,"Componentwise C",215900
+"Repairable machine",3,"Componentwise R",1669100
+"Repairable machine",3,"Componentwise C",218600
+"Repairable machine",3,"Matrix R",338100
+"Repairable machine",3,"Matrix R",335000
+"Repairable machine",3,"Matrix C",205400
+"Repairable machine",3,"Matrix C",190200
+"Repairable machine",3,"Matrix C",185600
+"Repairable machine",3,"Componentwise R",1639900
+"Repairable machine",3,"Matrix R",358200
+"Repairable machine",3,"Componentwise R",1777400
+"Repairable machine",3,"Matrix C",264200
+"Repairable machine",3,"Matrix C",233000
+"Repairable machine",3,"Matrix R",353300
+"Repairable machine",3,"Matrix C",205600
+"Repairable machine",3,"Componentwise R",1879300
+"Repairable machine",3,"Componentwise R",1793000
+"Repairable machine",3,"Matrix C",225400
+"Repairable machine",3,"Matrix C",192800
+"Repairable machine",3,"Componentwise C",190400
+"Repairable machine",3,"Matrix C",186100
+"Repairable machine",3,"Matrix R",352300
+"Repairable machine",3,"Matrix R",334100
+"Repairable machine",3,"Componentwise R",1652400
+"Repairable machine",3,"Componentwise C",217500
+"Repairable machine",3,"Matrix C",194300
+"Repairable machine",3,"Componentwise C",189400
+"Repairable machine",3,"Matrix C",186000
+"Repairable machine",3,"Componentwise R",1633300
+"Repairable machine",3,"Componentwise R",1666800
+"Repairable machine",3,"Matrix C",214400
+"Repairable machine",3,"Componentwise C",194200
+"Repairable machine",3,"Componentwise R",1640700
+"Repairable machine",3,"Matrix R",359300
+"Repairable machine",3,"Componentwise R",1755000
+"Repairable machine",3,"Componentwise C",284200
+"Repairable machine",3,"Matrix R",370200
+"Repairable machine",3,"Matrix R",333600
+"Repairable machine",3,"Componentwise C",200700
+"Repairable machine",3,"Matrix R",326900
+"Repairable machine",3,"Matrix C",197100
+"Repairable machine",3,"Componentwise C",198200
+"Repairable machine",3,"Matrix C",185300
+"Repairable machine",3,"Componentwise C",184300
+"Repairable machine",3,"Componentwise C",183400
+"Repairable machine",3,"Matrix R",323800
+"Repairable machine",3,"Componentwise R",1665800
+"Repairable machine",3,"Componentwise R",1663900
+"Repairable machine",3,"Componentwise R",1655700
+"Repairable machine",3,"Componentwise C",217500
+"Repairable machine",3,"Matrix C",193500
+"Repairable machine",3,"Matrix C",188800
+"Repairable machine",3,"Componentwise C",208300
+"Repairable machine",3,"Matrix C",186100
+"Repairable machine",3,"Matrix R",331700
+"Repairable machine",3,"Componentwise R",1644400
+"Repairable machine",3,"Componentwise R",1660600
+"Repairable machine",3,"Matrix R",357700
+"Repairable machine",3,"Componentwise R",1654100
+"Repairable machine",3,"Matrix R",523100
+"Repairable machine",3,"Matrix R",369300
+"Repairable machine",3,"Componentwise C",216900
+"Repairable machine",3,"Matrix R",339500
+"Repairable machine",3,"Componentwise C",204300
+"Repairable machine",3,"Componentwise R",1934800
+"Repairable machine",3,"Matrix R",448600
+"Repairable machine",3,"Matrix C",228700
+"Repairable machine",3,"Componentwise C",223900
+"Repairable machine",3,"Matrix R",340100
+"Repairable machine",3,"Matrix R",340800
+"Repairable machine",3,"Componentwise C",203700
+"Repairable machine",3,"Matrix C",191300
+"Repairable machine",3,"Componentwise C",189600
+"Repairable machine",3,"Matrix R",332300
+"Repairable machine",3,"Componentwise C",212600
+"Repairable machine",3,"Componentwise R",1803600
+"Repairable machine",3,"Componentwise R",1689700
+"Repairable machine",3,"Matrix R",372500
+"Repairable machine",3,"Matrix C",207400
+"Repairable machine",3,"Componentwise C",193500
+"Repairable machine",3,"Matrix C",187200
+"Repairable machine",3,"Componentwise R",1647100
+"Repairable machine",3,"Componentwise C",217200
+"Repairable machine",3,"Matrix R",341300
+"Repairable machine",3,"Componentwise R",1664400
+"Repairable machine",3,"Componentwise R",1699400
+"Repairable machine",3,"Componentwise R",1895700
+"Repairable machine",3,"Matrix R",398200
+"Repairable machine",3,"Componentwise C",524800
+"Repairable machine",3,"Componentwise C",251400
+"Repairable machine",3,"Componentwise C",201300
+"Repairable machine",3,"Componentwise C",210500
+"Repairable machine",3,"Matrix C",197600
+"Repairable machine",3,"Matrix C",196600
+"Repairable machine",3,"Matrix C",204300
+"Repairable machine",3,"Matrix C",194500
+"Repairable machine",3,"Componentwise C",192800
+"Repairable machine",3,"Matrix R",353200
+"Repairable machine",3,"Componentwise C",208500
+"Repairable machine",3,"Componentwise R",1816700
+"Repairable machine",3,"Matrix C",226800
+"Repairable machine",3,"Matrix R",368700
+"Repairable machine",3,"Matrix C",211900
+"Repairable machine",3,"Matrix R",345400
+"Repairable machine",3,"Componentwise C",210300
+"Repairable machine",3,"Componentwise R",1775600
+"Repairable machine",3,"Componentwise R",1761500
+"Repairable machine",3,"Matrix C",225100
+"Repairable machine",3,"Matrix R",357500
+"Repairable machine",3,"Matrix R",356400
+"Repairable machine",3,"Matrix R",351600
+"Repairable machine",3,"Componentwise R",1753800
+"Repairable machine",3,"Componentwise C",226700
+"Repairable machine",3,"Matrix C",204000
+"Repairable machine",3,"Matrix R",368800
+"Repairable machine",3,"Componentwise R",1809200
+"Repairable machine",3,"Matrix C",228000
+"Repairable machine",3,"Componentwise C",205300
+"Repairable machine",3,"Componentwise R",2195800
+"Repairable machine",3,"Componentwise C",254100
+"Repairable machine",3,"Componentwise R",1924100
+"Repairable machine",3,"Matrix R",440100
+"Repairable machine",3,"Matrix C",222700
+"Repairable machine",3,"Componentwise C",199600
+"Repairable machine",3,"Matrix C",203500
+"Repairable machine",3,"Matrix C",191900
+"Repairable machine",3,"Componentwise R",1803200
+"Repairable machine",3,"Componentwise R",1743900
+"Repairable machine",3,"Matrix R",387000
+"Repairable machine",3,"Componentwise R",1720000
+"Repairable machine",3,"Componentwise C",234400
+"Repairable machine",3,"Componentwise R",1710700
+"Repairable machine",3,"Matrix R",382700
+"Repairable machine",3,"Componentwise R",1712800
+"Repairable machine",3,"Matrix R",379700
+"Repairable machine",12,"Matrix R",685100
+"Repairable machine",12,"Componentwise C",218900
+"Repairable machine",12,"Componentwise C",197400
+"Repairable machine",12,"Componentwise C",202700
+"Repairable machine",12,"Componentwise C",192600
+"Repairable machine",12,"Matrix R",513400
+"Repairable machine",12,"Componentwise C",224700
+"Repairable machine",12,"Matrix R",513500
+"Repairable machine",12,"Componentwise C",203800
+"Repairable machine",12,"Componentwise R",2012000
+"Repairable machine",12,"Matrix C",220700
+"Repairable machine",12,"Componentwise C",207500
+"Repairable machine",12,"Matrix R",514100
+"Repairable machine",12,"Componentwise C",206700
+"Repairable machine",12,"Componentwise C",195600
+"Repairable machine",12,"Componentwise R",1860800
+"Repairable machine",12,"Matrix R",538700
+"Repairable machine",12,"Matrix R",527400
+"Repairable machine",12,"Componentwise C",206600
+"Repairable machine",12,"Componentwise C",193100
+"Repairable machine",12,"Componentwise C",190400
+"Repairable machine",12,"Componentwise R",1910700
+"Repairable machine",12,"Matrix C",265700
+"Repairable machine",12,"Matrix C",202100
+"Repairable machine",12,"Componentwise C",195600
+"Repairable machine",12,"Matrix R",535600
+"Repairable machine",12,"Componentwise C",255200
+"Repairable machine",12,"Componentwise C",208900
+"Repairable machine",12,"Matrix R",549800
+"Repairable machine",12,"Componentwise C",211200
+"Repairable machine",12,"Matrix C",195600
+"Repairable machine",12,"Componentwise C",190400
+"Repairable machine",12,"Matrix C",187300
+"Repairable machine",12,"Componentwise R",2033900
+"Repairable machine",12,"Matrix R",565000
+"Repairable machine",12,"Matrix R",519200
+"Repairable machine",12,"Matrix C",207500
+"Repairable machine",12,"Matrix C",194000
+"Repairable machine",12,"Componentwise R",1860600
+"Repairable machine",12,"Componentwise C",222900
+"Repairable machine",12,"Componentwise C",199100
+"Repairable machine",12,"Matrix R",513500
+"Repairable machine",12,"Componentwise C",212600
+"Repairable machine",12,"Matrix C",195400
+"Repairable machine",12,"Componentwise C",190700
+"Repairable machine",12,"Componentwise R",1833200
+"Repairable machine",12,"Componentwise C",220200
+"Repairable machine",12,"Componentwise R",1831800
+"Repairable machine",12,"Componentwise R",1919100
+"Repairable machine",12,"Matrix C",247300
+"Repairable machine",12,"Matrix C",208100
+"Repairable machine",12,"Componentwise C",201500
+"Repairable machine",12,"Matrix R",650600
+"Repairable machine",12,"Matrix C",205300
+"Repairable machine",12,"Matrix R",517600
+"Repairable machine",12,"Matrix R",513500
+"Repairable machine",12,"Componentwise C",203600
+"Repairable machine",12,"Matrix R",507700
+"Repairable machine",12,"Matrix C",203100
+"Repairable machine",12,"Componentwise C",192300
+"Repairable machine",12,"Matrix R",514000
+"Repairable machine",12,"Componentwise C",204200
+"Repairable machine",12,"Matrix C",191900
+"Repairable machine",12,"Componentwise C",188500
+"Repairable machine",12,"Matrix R",500300
+"Repairable machine",12,"Componentwise R",1877700
+"Repairable machine",12,"Matrix R",537000
+"Repairable machine",12,"Componentwise R",1873600
+"Repairable machine",12,"Matrix C",219900
+"Repairable machine",12,"Matrix C",206900
+"Repairable machine",12,"Matrix R",514000
+"Repairable machine",12,"Componentwise R",1839300
+"Repairable machine",12,"Matrix C",219000
+"Repairable machine",12,"Componentwise R",1827800
+"Repairable machine",12,"Matrix C",218200
+"Repairable machine",12,"Componentwise C",196000
+"Repairable machine",12,"Componentwise C",191000
+"Repairable machine",12,"Matrix R",579200
+"Repairable machine",12,"Matrix R",543200
+"Repairable machine",12,"Componentwise C",209500
+"Repairable machine",12,"Matrix C",193800
+"Repairable machine",12,"Componentwise R",1903700
+"Repairable machine",12,"Matrix R",588200
+"Repairable machine",12,"Matrix R",564200
+"Repairable machine",12,"Matrix C",214600
+"Repairable machine",12,"Matrix C",209900
+"Repairable machine",12,"Matrix C",191800
+"Repairable machine",12,"Componentwise R",1990000
+"Repairable machine",12,"Componentwise R",1887300
+"Repairable machine",12,"Matrix C",222800
+"Repairable machine",12,"Matrix R",529800
+"Repairable machine",12,"Matrix C",204700
+"Repairable machine",12,"Matrix C",192500
+"Repairable machine",12,"Matrix R",506500
+"Repairable machine",12,"Matrix R",522100
+"Repairable machine",12,"Matrix C",204100
+"Repairable machine",12,"Componentwise C",196500
+"Repairable machine",12,"Matrix R",508900
+"Repairable machine",12,"Matrix C",204800
+"Repairable machine",12,"Componentwise R",1842800
+"Repairable machine",12,"Matrix C",221800
+"Repairable machine",12,"Componentwise R",1851500
+"Repairable machine",12,"Componentwise C",220700
+"Repairable machine",12,"Matrix R",533400
+"Repairable machine",12,"Matrix C",209500
+"Repairable machine",12,"Componentwise R",1989600
+"Repairable machine",12,"Componentwise C",232900
+"Repairable machine",12,"Componentwise R",2070500
+"Repairable machine",12,"Componentwise R",1953700
+"Repairable machine",12,"Matrix C",238900
+"Repairable machine",12,"Componentwise R",1854100
+"Repairable machine",12,"Matrix R",581600
+"Repairable machine",12,"Componentwise R",1914800
+"Repairable machine",12,"Matrix R",562200
+"Repairable machine",12,"Matrix C",221500
+"Repairable machine",12,"Componentwise C",202600
+"Repairable machine",12,"Componentwise R",1950400
+"Repairable machine",12,"Matrix R",563600
+"Repairable machine",12,"Matrix C",221700
+"Repairable machine",12,"Matrix C",202700
+"Repairable machine",12,"Componentwise C",219300
+"Repairable machine",12,"Matrix C",200200
+"Repairable machine",12,"Componentwise R",1939300
+"Repairable machine",12,"Componentwise R",2151700
+"Repairable machine",12,"Componentwise R",2242700
+"Repairable machine",12,"Componentwise R",2339900
+"Repairable machine",12,"Componentwise C",296400
+"Repairable machine",12,"Componentwise R",1985100
+"Repairable machine",12,"Matrix R",596700
+"Repairable machine",12,"Matrix R",545900
+"Repairable machine",12,"Matrix R",539900
+"Repairable machine",12,"Componentwise C",218900
+"Repairable machine",12,"Componentwise R",1939400
+"Repairable machine",12,"Componentwise C",227900
+"Repairable machine",12,"Componentwise R",1935600
+"Repairable machine",12,"Componentwise R",1950100
+"Repairable machine",12,"Matrix R",574500
+"Repairable machine",12,"Matrix C",235500
+"Repairable machine",12,"Matrix R",600300
+"Repairable machine",12,"Componentwise R",2197700
+"Repairable machine",12,"Matrix R",620300
+"Repairable machine",12,"Componentwise R",1960400
+"Repairable machine",12,"Matrix C",231500
+"Repairable machine",12,"Matrix C",202400
+"Repairable machine",12,"Componentwise R",2115500
+"Repairable machine",12,"Matrix C",232000
+"Repairable machine",12,"Componentwise C",259300
+"Repairable machine",12,"Matrix R",573200
+"Repairable machine",12,"Componentwise R",2089900
+"Repairable machine",12,"Componentwise R",2113800
+"Repairable machine",12,"Matrix R",608500
+"Repairable machine",12,"Componentwise R",2084400
+"Repairable machine",12,"Matrix R",593900
+"Repairable machine",12,"Matrix C",249300
+"Repairable machine",12,"Componentwise R",2384900
+"Repairable machine",12,"Componentwise C",322600
+"Repairable machine",12,"Matrix C",221300
+"Repairable machine",12,"Componentwise R",2309100
+"Repairable machine",12,"Matrix C",296800
+"Repairable machine",12,"Componentwise R",2179100
+"Dense 7-state",3,"Matrix C",360700
+"Dense 7-state",3,"Componentwise R",5660500
+"Dense 7-state",3,"Componentwise R",5557300
+"Dense 7-state",3,"Componentwise R",5827200
+"Dense 7-state",3,"Matrix C",301000
+"Dense 7-state",3,"Componentwise C",240300
+"Dense 7-state",3,"Componentwise R",5477900
+"Dense 7-state",3,"Componentwise R",6003700
+"Dense 7-state",3,"Matrix R",466500
+"Dense 7-state",3,"Matrix C",221100
+"Dense 7-state",3,"Componentwise C",217900
+"Dense 7-state",3,"Matrix C",198700
+"Dense 7-state",3,"Matrix R",373500
+"Dense 7-state",3,"Componentwise C",224300
+"Dense 7-state",3,"Matrix R",389600
+"Dense 7-state",3,"Matrix R",385800
+"Dense 7-state",3,"Componentwise C",225800
+"Dense 7-state",3,"Matrix R",372900
+"Dense 7-state",3,"Componentwise C",241700
+"Dense 7-state",3,"Matrix R",373600
+"Dense 7-state",3,"Componentwise C",225500
+"Dense 7-state",3,"Componentwise C",216600
+"Dense 7-state",3,"Matrix R",376800
+"Dense 7-state",3,"Matrix R",372000
+"Dense 7-state",3,"Matrix C",211300
+"Dense 7-state",3,"Matrix C",2e+05
+"Dense 7-state",3,"Matrix R",364800
+"Dense 7-state",3,"Matrix C",215900
+"Dense 7-state",3,"Componentwise R",5605000
+"Dense 7-state",3,"Matrix C",229200
+"Dense 7-state",3,"Matrix C",211200
+"Dense 7-state",3,"Componentwise R",5861100
+"Dense 7-state",3,"Componentwise R",5846300
+"Dense 7-state",3,"Matrix R",485100
+"Dense 7-state",3,"Componentwise R",5674700
+"Dense 7-state",3,"Componentwise R",5839500
+"Dense 7-state",3,"Componentwise R",5672100
+"Dense 7-state",3,"Matrix C",259600
+"Dense 7-state",3,"Matrix C",206000
+"Dense 7-state",3,"Matrix R",395600
+"Dense 7-state",3,"Componentwise C",228300
+"Dense 7-state",3,"Matrix C",202700
+"Dense 7-state",3,"Componentwise C",214400
+"Dense 7-state",3,"Componentwise R",5800500
+"Dense 7-state",3,"Componentwise R",6071100
+"Dense 7-state",3,"Componentwise C",327500
+"Dense 7-state",3,"Matrix C",213100
+"Dense 7-state",3,"Matrix R",416200
+"Dense 7-state",3,"Componentwise C",229000
+"Dense 7-state",3,"Matrix R",385300
+"Dense 7-state",3,"Matrix C",213500
+"Dense 7-state",3,"Componentwise R",5785700
+"Dense 7-state",3,"Matrix R",417800
+"Dense 7-state",3,"Componentwise C",232700
+"Dense 7-state",3,"Componentwise R",6201000
+"Dense 7-state",3,"Componentwise R",6367700
+"Dense 7-state",3,"Componentwise C",283400
+"Dense 7-state",3,"Componentwise R",7202500
+"Dense 7-state",3,"Matrix R",718200
+"Dense 7-state",3,"Matrix C",362100
+"Dense 7-state",3,"Componentwise R",7433100
+"Dense 7-state",3,"Matrix C",324200
+"Dense 7-state",3,"Componentwise R",7700500
+"Dense 7-state",3,"Matrix R",524300
+"Dense 7-state",3,"Matrix R",408800
+"Dense 7-state",3,"Matrix R",378400
+"Dense 7-state",3,"Matrix C",218600
+"Dense 7-state",3,"Matrix C",199000
+"Dense 7-state",3,"Matrix R",367800
+"Dense 7-state",3,"Matrix C",207200
+"Dense 7-state",3,"Componentwise R",5552200
+"Dense 7-state",3,"Componentwise C",271700
+"Dense 7-state",3,"Componentwise R",5410900
+"Dense 7-state",3,"Matrix R",403500
+"Dense 7-state",3,"Matrix R",376200
+"Dense 7-state",3,"Componentwise C",225700
+"Dense 7-state",3,"Componentwise R",5600200
+"Dense 7-state",3,"Componentwise C",381900
+"Dense 7-state",3,"Matrix C",223800
+"Dense 7-state",3,"Matrix R",404500
+"Dense 7-state",3,"Matrix C",210700
+"Dense 7-state",3,"Componentwise C",211000
+"Dense 7-state",3,"Matrix R",368400
+"Dense 7-state",3,"Componentwise C",220800
+"Dense 7-state",3,"Componentwise R",5574100
+"Dense 7-state",3,"Matrix R",410400
+"Dense 7-state",3,"Matrix R",377300
+"Dense 7-state",3,"Componentwise R",5614200
+"Dense 7-state",3,"Componentwise C",324100
+"Dense 7-state",3,"Matrix R",403300
+"Dense 7-state",3,"Matrix R",418700
+"Dense 7-state",3,"Matrix C",217000
+"Dense 7-state",3,"Matrix C",199100
+"Dense 7-state",3,"Matrix R",367600
+"Dense 7-state",3,"Componentwise C",226600
+"Dense 7-state",3,"Componentwise C",214600
+"Dense 7-state",3,"Matrix C",198300
+"Dense 7-state",3,"Matrix C",195300
+"Dense 7-state",3,"Matrix C",194200
+"Dense 7-state",3,"Componentwise R",5546400
+"Dense 7-state",3,"Componentwise R",5469600
+"Dense 7-state",3,"Matrix C",230900
+"Dense 7-state",3,"Matrix C",204400
+"Dense 7-state",3,"Componentwise R",6090200
+"Dense 7-state",3,"Matrix C",307100
+"Dense 7-state",3,"Matrix R",420600
+"Dense 7-state",3,"Componentwise R",5534100
+"Dense 7-state",3,"Componentwise C",249900
+"Dense 7-state",3,"Matrix C",217100
+"Dense 7-state",3,"Componentwise C",215000
+"Dense 7-state",3,"Matrix C",199900
+"Dense 7-state",3,"Matrix C",197700
+"Dense 7-state",3,"Componentwise C",210300
+"Dense 7-state",3,"Componentwise C",209700
+"Dense 7-state",3,"Componentwise C",212000
+"Dense 7-state",3,"Matrix C",196200
+"Dense 7-state",3,"Matrix R",376700
+"Dense 7-state",3,"Componentwise R",5800300
+"Dense 7-state",3,"Componentwise C",381700
+"Dense 7-state",3,"Matrix R",451900
+"Dense 7-state",3,"Componentwise R",5631300
+"Dense 7-state",3,"Componentwise C",279500
+"Dense 7-state",3,"Matrix R",398600
+"Dense 7-state",3,"Componentwise R",5549400
+"Dense 7-state",3,"Componentwise C",257900
+"Dense 7-state",3,"Matrix C",206600
+"Dense 7-state",3,"Componentwise C",213700
+"Dense 7-state",3,"Componentwise R",5836200
+"Dense 7-state",3,"Matrix R",495200
+"Dense 7-state",3,"Componentwise R",5554500
+"Dense 7-state",3,"Componentwise C",261000
+"Dense 7-state",3,"Matrix R",388100
+"Dense 7-state",3,"Componentwise R",5746400
+"Dense 7-state",3,"Componentwise R",5535300
+"Dense 7-state",3,"Matrix C",240100
+"Dense 7-state",3,"Componentwise C",217100
+"Dense 7-state",3,"Componentwise R",5408800
+"Dense 7-state",3,"Componentwise C",275300
+"Dense 7-state",3,"Matrix C",209700
+"Dense 7-state",3,"Componentwise C",213800
+"Dense 7-state",3,"Matrix C",194900
+"Dense 7-state",3,"Componentwise C",208300
+"Dense 7-state",3,"Matrix R",390400
+"Dense 7-state",3,"Matrix C",209400
+"Dense 7-state",3,"Componentwise C",212700
+"Dense 7-state",3,"Matrix R",390100
+"Dense 7-state",3,"Matrix R",379800
+"Dense 7-state",3,"Matrix C",210800
+"Dense 7-state",3,"Componentwise R",7665300
+"Dense 7-state",3,"Matrix R",494900
+"Dense 7-state",3,"Componentwise R",5522100
+"Dense 7-state",3,"Matrix R",405200
+"Dense 7-state",3,"Matrix R",381500
+"Dense 7-state",3,"Componentwise R",5588500
+"Dense 7-state",3,"Componentwise R",5433900
+"Dense 7-state",3,"Componentwise C",256400
+"Dense 7-state",3,"Componentwise C",217800
+"Dense 7-state",3,"Componentwise C",209200
+"Dense 7-state",3,"Componentwise C",207700
+"Dense 7-state",3,"Matrix C",194100
+"Dense 7-state",12,"Matrix R",757500
+"Dense 7-state",12,"Matrix C",234700
+"Dense 7-state",12,"Matrix R",624000
+"Dense 7-state",12,"Componentwise R",12828900
+"Dense 7-state",12,"Matrix R",697900
+"Dense 7-state",12,"Matrix R",582400
+"Dense 7-state",12,"Matrix C",225300
+"Dense 7-state",12,"Componentwise C",234600
+"Dense 7-state",12,"Componentwise R",13398100
+"Dense 7-state",12,"Matrix R",726700
+"Dense 7-state",12,"Componentwise C",253900
+"Dense 7-state",12,"Componentwise R",13292600
+"Dense 7-state",12,"Matrix R",722600
+"Dense 7-state",12,"Componentwise R",17455200
+"Dense 7-state",12,"Componentwise C",342200
+"Dense 7-state",12,"Componentwise R",15774700
+"Dense 7-state",12,"Matrix C",356300
+"Dense 7-state",12,"Componentwise R",17611300
+"Dense 7-state",12,"Matrix R",972500
+"Dense 7-state",12,"Componentwise R",17399000
+"Dense 7-state",12,"Componentwise C",311400
+"Dense 7-state",12,"Matrix C",217000
+"Dense 7-state",12,"Componentwise R",12979700
+"Dense 7-state",12,"Matrix C",325000
+"Dense 7-state",12,"Componentwise C",233100
+"Dense 7-state",12,"Matrix R",613900
+"Dense 7-state",12,"Componentwise R",13832300
+"Dense 7-state",12,"Componentwise C",343100
+"Dense 7-state",12,"Matrix C",218000
+"Dense 7-state",12,"Componentwise R",13112800
+"Dense 7-state",12,"Matrix C",329600
+"Dense 7-state",12,"Componentwise R",12881200
+"Dense 7-state",12,"Componentwise R",12915600
+"Dense 7-state",12,"Matrix C",302900
+"Dense 7-state",12,"Componentwise C",249100
+"Dense 7-state",12,"Componentwise R",12911000
+"Dense 7-state",12,"Componentwise R",12952900
+"Dense 7-state",12,"Matrix R",706300
+"Dense 7-state",12,"Matrix R",621700
+"Dense 7-state",12,"Componentwise C",243800
+"Dense 7-state",12,"Matrix C",217000
+"Dense 7-state",12,"Componentwise R",14108000
+"Dense 7-state",12,"Matrix C",336000
+"Dense 7-state",12,"Componentwise C",246100
+"Dense 7-state",12,"Componentwise R",12760400
+"Dense 7-state",12,"Componentwise R",12563800
+"Dense 7-state",12,"Matrix C",281600
+"Dense 7-state",12,"Componentwise C",227900
+"Dense 7-state",12,"Matrix C",301500
+"Dense 7-state",12,"Matrix C",200500
+"Dense 7-state",12,"Matrix C",225900
+"Dense 7-state",12,"Matrix C",222200
+"Dense 7-state",12,"Matrix R",634700
+"Dense 7-state",12,"Componentwise C",259700
+"Dense 7-state",12,"Matrix R",621200
+"Dense 7-state",12,"Matrix R",585800
+"Dense 7-state",12,"Componentwise R",12546500
+"Dense 7-state",12,"Matrix C",280300
+"Dense 7-state",12,"Matrix C",210000
+"Dense 7-state",12,"Componentwise C",220400
+"Dense 7-state",12,"Matrix C",201000
+"Dense 7-state",12,"Matrix R",732300
+"Dense 7-state",12,"Componentwise C",312900
+"Dense 7-state",12,"Componentwise R",12766800
+"Dense 7-state",12,"Componentwise C",319200
+"Dense 7-state",12,"Matrix C",208700
+"Dense 7-state",12,"Componentwise C",215200
+"Dense 7-state",12,"Componentwise C",214300
+"Dense 7-state",12,"Matrix C",199300
+"Dense 7-state",12,"Componentwise C",212600
+"Dense 7-state",12,"Componentwise R",12764400
+"Dense 7-state",12,"Componentwise R",14402600
+"Dense 7-state",12,"Matrix R",680500
+"Dense 7-state",12,"Componentwise C",248200
+"Dense 7-state",12,"Componentwise C",226400
+"Dense 7-state",12,"Matrix C",206400
+"Dense 7-state",12,"Componentwise R",12881300
+"Dense 7-state",12,"Componentwise C",331300
+"Dense 7-state",12,"Componentwise C",231500
+"Dense 7-state",12,"Matrix C",204800
+"Dense 7-state",12,"Componentwise C",213000
+"Dense 7-state",12,"Matrix R",584100
+"Dense 7-state",12,"Componentwise C",227600
+"Dense 7-state",12,"Componentwise R",12584600
+"Dense 7-state",12,"Matrix R",628900
+"Dense 7-state",12,"Componentwise R",12409100
+"Dense 7-state",12,"Componentwise C",262800
+"Dense 7-state",12,"Componentwise R",12577000
+"Dense 7-state",12,"Componentwise C",318100
+"Dense 7-state",12,"Matrix R",597400
+"Dense 7-state",12,"Matrix R",564800
+"Dense 7-state",12,"Componentwise R",12660700
+"Dense 7-state",12,"Componentwise C",291800
+"Dense 7-state",12,"Matrix R",597600
+"Dense 7-state",12,"Componentwise C",235400
+"Dense 7-state",12,"Componentwise R",12701000
+"Dense 7-state",12,"Matrix R",702700
+"Dense 7-state",12,"Matrix R",586200
+"Dense 7-state",12,"Matrix C",223300
+"Dense 7-state",12,"Matrix R",561200
+"Dense 7-state",12,"Matrix R",567100
+"Dense 7-state",12,"Matrix C",216700
+"Dense 7-state",12,"Matrix R",570500
+"Dense 7-state",12,"Componentwise R",14750000
+"Dense 7-state",12,"Matrix C",315200
+"Dense 7-state",12,"Matrix C",230600
+"Dense 7-state",12,"Componentwise R",13092100
+"Dense 7-state",12,"Matrix R",702500
+"Dense 7-state",12,"Componentwise R",13154800
+"Dense 7-state",12,"Componentwise R",12677700
+"Dense 7-state",12,"Componentwise C",296700
+"Dense 7-state",12,"Componentwise R",12935200
+"Dense 7-state",12,"Componentwise C",321800
+"Dense 7-state",12,"Matrix C",211700
+"Dense 7-state",12,"Matrix C",198000
+"Dense 7-state",12,"Componentwise C",214000
+"Dense 7-state",12,"Componentwise C",209500
+"Dense 7-state",12,"Matrix R",590400
+"Dense 7-state",12,"Componentwise R",12879000
+"Dense 7-state",12,"Matrix C",329900
+"Dense 7-state",12,"Matrix C",213200
+"Dense 7-state",12,"Matrix R",592500
+"Dense 7-state",12,"Componentwise R",13609200
+"Dense 7-state",12,"Matrix C",335700
+"Dense 7-state",12,"Matrix R",628800
+"Dense 7-state",12,"Matrix R",597500
+"Dense 7-state",12,"Componentwise C",242700
+"Dense 7-state",12,"Matrix R",596800
+"Dense 7-state",12,"Matrix R",587600
+"Dense 7-state",12,"Componentwise C",241600
+"Dense 7-state",12,"Componentwise R",14434400
+"Dense 7-state",12,"Componentwise R",12863800
+"Dense 7-state",12,"Matrix R",702300
+"Dense 7-state",12,"Componentwise C",248600
+"Dense 7-state",12,"Matrix C",218700
+"Dense 7-state",12,"Componentwise C",218700
+"Dense 7-state",12,"Matrix R",565200
+"Dense 7-state",12,"Componentwise R",12891200
+"Dense 7-state",12,"Matrix C",330900
+"Dense 7-state",12,"Matrix C",213200
+"Dense 7-state",12,"Matrix R",603500
+"Dense 7-state",12,"Matrix C",220800
+"Dense 7-state",12,"Matrix R",564100
+"Dense 7-state",12,"Componentwise R",12801000
+"Dense 7-state",12,"Componentwise C",324900
+"Dense 7-state",12,"Matrix R",618200
+"Dense 7-state",12,"Componentwise C",237200
+"Dense 7-state",12,"Matrix C",209500
+"Dense 7-state",12,"Componentwise R",12731000
+"Dense 7-state",12,"Componentwise C",408100
+"Dense 7-state",12,"Componentwise R",12843600
+"Dense 7-state",12,"Matrix R",649500
+"Dense 7-state",12,"Matrix C",230400
+"Dense 7-state",12,"Matrix R",579100
+"Dense 7-state",12,"Matrix R",589200
+"Dense 7-state",12,"Componentwise C",239800
+"Dense 7-state",12,"Matrix C",209800
+"Dense 7-state",12,"Matrix C",203900
+"Dense 7-state",12,"Matrix C",309800
+"Dense 7-state",12,"Componentwise C",262000
+"Dense 16-state",3,"Matrix R",681800
+"Dense 16-state",3,"Componentwise R",94091200
+"Dense 16-state",3,"Matrix C",369900
+"Dense 16-state",3,"Matrix C",231700
+"Dense 16-state",3,"Matrix C",215600
+"Dense 16-state",3,"Componentwise R",91125100
+"Dense 16-state",3,"Componentwise C",2277700
+"Dense 16-state",3,"Componentwise R",95360000
+"Dense 16-state",3,"Matrix R",623200
+"Dense 16-state",3,"Matrix R",480700
+"Dense 16-state",3,"Componentwise R",94774000
+"Dense 16-state",3,"Componentwise R",96288500
+"Dense 16-state",3,"Componentwise C",2325200
+"Dense 16-state",3,"Matrix C",309100
+"Dense 16-state",3,"Matrix C",229900
+"Dense 16-state",3,"Componentwise R",93774600
+"Dense 16-state",3,"Matrix C",342800
+"Dense 16-state",3,"Matrix R",504500
+"Dense 16-state",3,"Componentwise R",94190200
+"Dense 16-state",3,"Componentwise R",91103700
+"Dense 16-state",3,"Componentwise R",92763000
+"Dense 16-state",3,"Componentwise R",92113500
+"Dense 16-state",3,"Componentwise C",2444500
+"Dense 16-state",3,"Componentwise R",91125000
+"Dense 16-state",3,"Componentwise R",90880500
+"Dense 16-state",3,"Componentwise C",2321500
+"Dense 16-state",3,"Componentwise C",2302400
+"Dense 16-state",3,"Componentwise C",2263800
+"Dense 16-state",3,"Componentwise C",2259300
+"Dense 16-state",3,"Componentwise R",90876600
+"Dense 16-state",3,"Matrix C",412400
+"Dense 16-state",3,"Componentwise R",91701500
+"Dense 16-state",3,"Componentwise R",91260600
+"Dense 16-state",3,"Componentwise C",2390200
+"Dense 16-state",3,"Componentwise R",92660800
+"Dense 16-state",3,"Matrix C",354900
+"Dense 16-state",3,"Componentwise C",2307000
+"Dense 16-state",3,"Matrix C",286400
+"Dense 16-state",3,"Componentwise C",2260500
+"Dense 16-state",3,"Componentwise R",91820200
+"Dense 16-state",3,"Matrix C",358100
+"Dense 16-state",3,"Componentwise C",2122200
+"Dense 16-state",3,"Matrix C",237500
+"Dense 16-state",3,"Matrix C",221400
+"Dense 16-state",3,"Matrix C",216100
+"Dense 16-state",3,"Matrix R",490800
+"Dense 16-state",3,"Matrix C",235000
+"Dense 16-state",3,"Matrix C",234500
+"Dense 16-state",3,"Matrix R",457800
+"Dense 16-state",3,"Componentwise C",2194700
+"Dense 16-state",3,"Componentwise R",92345600
+"Dense 16-state",3,"Componentwise C",2187400
+"Dense 16-state",3,"Matrix C",238600
+"Dense 16-state",3,"Matrix R",490000
+"Dense 16-state",3,"Matrix C",242500
+"Dense 16-state",3,"Componentwise R",90644000
+"Dense 16-state",3,"Matrix R",609500
+"Dense 16-state",3,"Matrix C",257200
+"Dense 16-state",3,"Matrix C",221400
+"Dense 16-state",3,"Matrix R",451400
+"Dense 16-state",3,"Matrix C",231000
+"Dense 16-state",3,"Matrix R",447600
+"Dense 16-state",3,"Componentwise R",90830600
+"Dense 16-state",3,"Matrix R",598500
+"Dense 16-state",3,"Componentwise R",93089000
+"Dense 16-state",3,"Componentwise C",2231200
+"Dense 16-state",3,"Componentwise C",2336500
+"Dense 16-state",3,"Matrix R",505300
+"Dense 16-state",3,"Matrix C",257700
+"Dense 16-state",3,"Matrix R",486500
+"Dense 16-state",3,"Matrix R",463400
+"Dense 16-state",3,"Componentwise R",91841900
+"Dense 16-state",3,"Componentwise C",2192800
+"Dense 16-state",3,"Componentwise C",2080400
+"Dense 16-state",3,"Componentwise C",2261600
+"Dense 16-state",3,"Componentwise R",90902400
+"Dense 16-state",3,"Matrix R",604700
+"Dense 16-state",3,"Componentwise C",2086500
+"Dense 16-state",3,"Componentwise C",2066000
+"Dense 16-state",3,"Componentwise C",2076300
+"Dense 16-state",3,"Matrix R",475900
+"Dense 16-state",3,"Componentwise C",2280400
+"Dense 16-state",3,"Matrix C",234500
+"Dense 16-state",3,"Matrix C",215400
+"Dense 16-state",3,"Componentwise C",2315900
+"Dense 16-state",3,"Matrix R",486600
+"Dense 16-state",3,"Matrix R",490900
+"Dense 16-state",3,"Componentwise R",90425900
+"Dense 16-state",3,"Matrix R",621000
+"Dense 16-state",3,"Matrix C",247800
+"Dense 16-state",3,"Matrix R",461100
+"Dense 16-state",3,"Matrix C",233800
+"Dense 16-state",3,"Componentwise C",2054600
+"Dense 16-state",3,"Matrix C",223000
+"Dense 16-state",3,"Componentwise C",2048200
+"Dense 16-state",3,"Componentwise C",2080100
+"Dense 16-state",3,"Componentwise R",97747000
+"Dense 16-state",3,"Matrix R",603800
+"Dense 16-state",3,"Matrix R",484700
+"Dense 16-state",3,"Matrix R",453700
+"Dense 16-state",3,"Componentwise C",2197700
+"Dense 16-state",3,"Matrix C",334900
+"Dense 16-state",3,"Componentwise C",2307400
+"Dense 16-state",3,"Componentwise C",2209900
+"Dense 16-state",3,"Componentwise R",97197200
+"Dense 16-state",3,"Componentwise R",95028600
+"Dense 16-state",3,"Componentwise C",2436400
+"Dense 16-state",3,"Matrix R",885000
+"Dense 16-state",3,"Componentwise R",94372700
+"Dense 16-state",3,"Matrix R",629700
+"Dense 16-state",3,"Componentwise C",2140700
+"Dense 16-state",3,"Componentwise C",2169000
+"Dense 16-state",3,"Matrix R",765800
+"Dense 16-state",3,"Componentwise R",95100400
+"Dense 16-state",3,"Matrix R",612000
+"Dense 16-state",3,"Matrix R",475700
+"Dense 16-state",3,"Matrix C",241200
+"Dense 16-state",3,"Matrix R",470900
+"Dense 16-state",3,"Componentwise R",93183000
+"Dense 16-state",3,"Matrix R",627200
+"Dense 16-state",3,"Matrix R",490600
+"Dense 16-state",3,"Matrix C",244300
+"Dense 16-state",3,"Matrix R",1914600
+"Dense 16-state",3,"Matrix R",508400
+"Dense 16-state",3,"Matrix R",464300
+"Dense 16-state",3,"Matrix C",234900
+"Dense 16-state",3,"Componentwise R",91814100
+"Dense 16-state",3,"Componentwise R",91632900
+"Dense 16-state",3,"Matrix R",607500
+"Dense 16-state",3,"Componentwise R",90967400
+"Dense 16-state",3,"Matrix C",351600
+"Dense 16-state",3,"Componentwise C",2070500
+"Dense 16-state",3,"Matrix C",229300
+"Dense 16-state",3,"Componentwise R",90786400
+"Dense 16-state",3,"Matrix R",596800
+"Dense 16-state",3,"Componentwise C",2131000
+"Dense 16-state",3,"Componentwise C",2240700
+"Dense 16-state",3,"Componentwise C",2183700
+"Dense 16-state",3,"Componentwise R",91959500
+"Dense 16-state",3,"Matrix R",600600
+"Dense 16-state",3,"Componentwise R",92958100
+"Dense 16-state",3,"Componentwise C",2384000
+"Dense 16-state",3,"Matrix R",504900
+"Dense 16-state",3,"Matrix C",246100
+"Dense 16-state",3,"Matrix C",226200
+"Dense 16-state",3,"Matrix C",212000
+"Dense 16-state",3,"Componentwise C",2249100
+"Dense 16-state",3,"Componentwise R",92014800
+"Dense 16-state",3,"Componentwise R",91230700
+"Dense 16-state",3,"Matrix C",337800
+"Dense 16-state",3,"Matrix R",485200
+"Dense 16-state",3,"Matrix C",230300
+"Dense 16-state",3,"Componentwise C",2054900
+"Dense 16-state",3,"Matrix C",221300
+"Dense 16-state",3,"Matrix C",212100
+"Dense 16-state",3,"Componentwise R",93269800
+"Dense 16-state",3,"Matrix C",341300
+"Dense 16-state",3,"Matrix R",492100
+"Dense 16-state",3,"Componentwise C",2082500
+"Dense 16-state",3,"Componentwise R",90417900
+"Dense 16-state",12,"Matrix R",889000
+"Dense 16-state",12,"Componentwise R",333574600
+"Dense 16-state",12,"Matrix R",833900
+"Dense 16-state",12,"Componentwise R",332030900
+"Dense 16-state",12,"Componentwise C",2513500
+"Dense 16-state",12,"Matrix C",278100
+"Dense 16-state",12,"Matrix R",727500
+"Dense 16-state",12,"Componentwise C",2408300
+"Dense 16-state",12,"Matrix R",706100
+"Dense 16-state",12,"Componentwise R",326194800
+"Dense 16-state",12,"Matrix R",975800
+"Dense 16-state",12,"Matrix R",724300
+"Dense 16-state",12,"Matrix R",689100
+"Dense 16-state",12,"Componentwise R",325893000
+"Dense 16-state",12,"Matrix R",946000
+"Dense 16-state",12,"Componentwise R",329891900
+"Dense 16-state",12,"Componentwise R",395401500
+"Dense 16-state",12,"Componentwise C",2298900
+"Dense 16-state",12,"Matrix C",262500
+"Dense 16-state",12,"Matrix C",241600
+"Dense 16-state",12,"Matrix R",710600
+"Dense 16-state",12,"Componentwise R",329003400
+"Dense 16-state",12,"Componentwise R",327597600
+"Dense 16-state",12,"Matrix C",409900
+"Dense 16-state",12,"Matrix R",811000
+"Dense 16-state",12,"Componentwise R",327653800
+"Dense 16-state",12,"Matrix R",812400
+"Dense 16-state",12,"Componentwise C",2489600
+"Dense 16-state",12,"Componentwise C",2617000
+"Dense 16-state",12,"Componentwise C",2503700
+"Dense 16-state",12,"Componentwise C",2400200
+"Dense 16-state",12,"Componentwise C",2374200
+"Dense 16-state",12,"Componentwise C",2378400
+"Dense 16-state",12,"Componentwise R",329642600
+"Dense 16-state",12,"Componentwise R",331420700
+"Dense 16-state",12,"Matrix R",856800
+"Dense 16-state",12,"Matrix C",284600
+"Dense 16-state",12,"Componentwise C",2442200
+"Dense 16-state",12,"Matrix C",253800
+"Dense 16-state",12,"Matrix C",244800
+"Dense 16-state",12,"Componentwise R",326725100
+"Dense 16-state",12,"Matrix C",362100
+"Dense 16-state",12,"Matrix C",246100
+"Dense 16-state",12,"Componentwise R",329081600
+"Dense 16-state",12,"Matrix C",374800
+"Dense 16-state",12,"Matrix C",294200
+"Dense 16-state",12,"Matrix C",276600
+"Dense 16-state",12,"Componentwise R",328996700
+"Dense 16-state",12,"Matrix C",367700
+"Dense 16-state",12,"Matrix C",272800
+"Dense 16-state",12,"Componentwise C",2495700
+"Dense 16-state",12,"Componentwise C",2531100
+"Dense 16-state",12,"Matrix R",827200
+"Dense 16-state",12,"Matrix C",281900
+"Dense 16-state",12,"Componentwise C",2687700
+"Dense 16-state",12,"Componentwise C",2486200
+"Dense 16-state",12,"Componentwise C",2434900
+"Dense 16-state",12,"Matrix R",804500
+"Dense 16-state",12,"Componentwise C",2414500
+"Dense 16-state",12,"Componentwise C",2505400
+"Dense 16-state",12,"Componentwise R",329456000
+"Dense 16-state",12,"Componentwise C",2366200
+"Dense 16-state",12,"Matrix R",758300
+"Dense 16-state",12,"Matrix R",815300
+"Dense 16-state",12,"Componentwise R",327901400
+"Dense 16-state",12,"Componentwise R",337855100
+"Dense 16-state",12,"Componentwise C",2670200
+"Dense 16-state",12,"Matrix C",288800
+"Dense 16-state",12,"Componentwise R",327662500
+"Dense 16-state",12,"Matrix C",373200
+"Dense 16-state",12,"Matrix C",268800
+"Dense 16-state",12,"Matrix R",736200
+"Dense 16-state",12,"Componentwise R",328665000
+"Dense 16-state",12,"Componentwise C",2433600
+"Dense 16-state",12,"Componentwise C",2386600
+"Dense 16-state",12,"Componentwise R",333235500
+"Dense 16-state",12,"Matrix R",1301400
+"Dense 16-state",12,"Componentwise R",330055100
+"Dense 16-state",12,"Matrix C",380700
+"Dense 16-state",12,"Matrix C",262400
+"Dense 16-state",12,"Componentwise R",329060500
+"Dense 16-state",12,"Componentwise C",2294700
+"Dense 16-state",12,"Componentwise R",332319700
+"Dense 16-state",12,"Matrix C",369300
+"Dense 16-state",12,"Matrix R",756100
+"Dense 16-state",12,"Matrix R",703000
+"Dense 16-state",12,"Componentwise C",2245500
+"Dense 16-state",12,"Componentwise C",2729000
+"Dense 16-state",12,"Matrix C",416100
+"Dense 16-state",12,"Componentwise R",331969000
+"Dense 16-state",12,"Matrix C",415200
+"Dense 16-state",12,"Matrix R",811900
+"Dense 16-state",12,"Componentwise C",2387800
+"Dense 16-state",12,"Componentwise R",339608300
+"Dense 16-state",12,"Componentwise R",346128300
+"Dense 16-state",12,"Matrix R",875100
+"Dense 16-state",12,"Componentwise R",339651800
+"Dense 16-state",12,"Matrix R",856200
+"Dense 16-state",12,"Matrix C",286900
+"Dense 16-state",12,"Matrix R",698200
+"Dense 16-state",12,"Componentwise C",2518200
+"Dense 16-state",12,"Componentwise C",2450400
+"Dense 16-state",12,"Componentwise C",2414000
+"Dense 16-state",12,"Matrix C",252300
+"Dense 16-state",12,"Componentwise C",2416300
+"Dense 16-state",12,"Matrix R",759300
+"Dense 16-state",12,"Matrix C",262800
+"Dense 16-state",12,"Matrix C",242900
+"Dense 16-state",12,"Componentwise R",330642800
+"Dense 16-state",12,"Matrix C",367400
+"Dense 16-state",12,"Componentwise C",2205000
+"Dense 16-state",12,"Componentwise R",329048300
+"Dense 16-state",12,"Matrix C",384600
+"Dense 16-state",12,"Componentwise C",2397100
+"Dense 16-state",12,"Componentwise C",2385200
+"Dense 16-state",12,"Matrix R",750000
+"Dense 16-state",12,"Matrix R",735500
+"Dense 16-state",12,"Matrix R",750900
+"Dense 16-state",12,"Matrix R",713700
+"Dense 16-state",12,"Matrix R",690800
+"Dense 16-state",12,"Matrix R",668500
+"Dense 16-state",12,"Componentwise R",330689100
+"Dense 16-state",12,"Componentwise C",2306400
+"Dense 16-state",12,"Matrix R",735700
+"Dense 16-state",12,"Matrix C",254400
+"Dense 16-state",12,"Componentwise C",2667600
+"Dense 16-state",12,"Matrix R",879100
+"Dense 16-state",12,"Matrix C",280900
+"Dense 16-state",12,"Componentwise C",2507800
+"Dense 16-state",12,"Componentwise R",331442900
+"Dense 16-state",12,"Componentwise C",2310800
+"Dense 16-state",12,"Componentwise R",337030200
+"Dense 16-state",12,"Matrix R",884900
+"Dense 16-state",12,"Matrix C",284300
+"Dense 16-state",12,"Componentwise C",2393200
+"Dense 16-state",12,"Componentwise R",328581100
+"Dense 16-state",12,"Componentwise R",335521800
+"Dense 16-state",12,"Componentwise C",2391800
+"Dense 16-state",12,"Matrix C",252200
+"Dense 16-state",12,"Matrix C",242000
+"Dense 16-state",12,"Matrix C",239300
+"Dense 16-state",12,"Matrix R",706600
+"Dense 16-state",12,"Matrix R",685700
+"Dense 16-state",12,"Componentwise R",333984500
+"Dense 16-state",12,"Matrix R",1245300
+"Dense 16-state",12,"Componentwise C",2601600
+"Dense 16-state",12,"Componentwise R",328155300
+"Dense 16-state",12,"Matrix C",366500
+"Dense 16-state",12,"Matrix R",870100
+"Dense 16-state",12,"Matrix R",793200
+"Dense 16-state",12,"Componentwise C",2379700
+"Dense 16-state",12,"Matrix C",367900
+"Dense 16-state",12,"Matrix C",262900
+"Dense 16-state",12,"Matrix R",805300
+"Dense 16-state",12,"Matrix C",268000
+"Dense 16-state",12,"Componentwise R",327409400
+"Dense 16-state",12,"Componentwise R",395626200
+"Dense 16-state",12,"Componentwise R",327346100
+"Dense 16-state",12,"Componentwise R",326808900
+"Dense 16-state",12,"Matrix C",371500
+"Sparse 16-state ring",3,"Matrix C",4e+05
+"Sparse 16-state ring",3,"Matrix C",224600
+"Sparse 16-state ring",3,"Matrix C",229400
+"Sparse 16-state ring",3,"Componentwise R",22941100
+"Sparse 16-state ring",3,"Matrix R",695400
+"Sparse 16-state ring",3,"Matrix C",300800
+"Sparse 16-state ring",3,"Componentwise C",466800
+"Sparse 16-state ring",3,"Componentwise R",23697700
+"Sparse 16-state ring",3,"Matrix C",343900
+"Sparse 16-state ring",3,"Matrix C",237600
+"Sparse 16-state ring",3,"Matrix C",213800
+"Sparse 16-state ring",3,"Componentwise C",435000
+"Sparse 16-state ring",3,"Componentwise C",437900
+"Sparse 16-state ring",3,"Componentwise C",439400
+"Sparse 16-state ring",3,"Matrix C",229500
+"Sparse 16-state ring",3,"Componentwise C",441700
+"Sparse 16-state ring",3,"Componentwise R",23459300
+"Sparse 16-state ring",3,"Matrix C",381000
+"Sparse 16-state ring",3,"Matrix C",249800
+"Sparse 16-state ring",3,"Matrix R",469700
+"Sparse 16-state ring",3,"Componentwise R",23867700
+"Sparse 16-state ring",3,"Componentwise R",24205500
+"Sparse 16-state ring",3,"Componentwise R",23106700
+"Sparse 16-state ring",3,"Matrix C",336600
+"Sparse 16-state ring",3,"Componentwise R",22390800
+"Sparse 16-state ring",3,"Matrix R",561100
+"Sparse 16-state ring",3,"Componentwise R",23516000
+"Sparse 16-state ring",3,"Componentwise R",24486900
+"Sparse 16-state ring",3,"Componentwise C",513100
+"Sparse 16-state ring",3,"Matrix R",460700
+"Sparse 16-state ring",3,"Componentwise R",22716800
+"Sparse 16-state ring",3,"Matrix R",602200
+"Sparse 16-state ring",3,"Matrix C",275700
+"Sparse 16-state ring",3,"Componentwise R",22456100
+"Sparse 16-state ring",3,"Componentwise R",23194100
+"Sparse 16-state ring",3,"Matrix R",602100
+"Sparse 16-state ring",3,"Matrix R",450300
+"Sparse 16-state ring",3,"Componentwise R",24749200
+"Sparse 16-state ring",3,"Matrix R",562600
+"Sparse 16-state ring",3,"Matrix C",249600
+"Sparse 16-state ring",3,"Componentwise C",405000
+"Sparse 16-state ring",3,"Componentwise R",22362800
+"Sparse 16-state ring",3,"Componentwise R",23157600
+"Sparse 16-state ring",3,"Matrix C",368200
+"Sparse 16-state ring",3,"Matrix R",489600
+"Sparse 16-state ring",3,"Componentwise R",22876100
+"Sparse 16-state ring",3,"Componentwise C",557900
+"Sparse 16-state ring",3,"Matrix R",468300
+"Sparse 16-state ring",3,"Componentwise C",463800
+"Sparse 16-state ring",3,"Matrix C",227100
+"Sparse 16-state ring",3,"Componentwise R",24532100
+"Sparse 16-state ring",3,"Componentwise C",528000
+"Sparse 16-state ring",3,"Componentwise C",421800
+"Sparse 16-state ring",3,"Matrix R",456400
+"Sparse 16-state ring",3,"Matrix R",426700
+"Sparse 16-state ring",3,"Componentwise C",426400
+"Sparse 16-state ring",3,"Matrix C",225200
+"Sparse 16-state ring",3,"Componentwise R",22682000
+"Sparse 16-state ring",3,"Componentwise C",513900
+"Sparse 16-state ring",3,"Componentwise R",23228200
+"Sparse 16-state ring",3,"Matrix R",582200
+"Sparse 16-state ring",3,"Matrix R",447100
+"Sparse 16-state ring",3,"Componentwise R",22915200
+"Sparse 16-state ring",3,"Matrix R",603300
+"Sparse 16-state ring",3,"Matrix R",450200
+"Sparse 16-state ring",3,"Matrix C",249400
+"Sparse 16-state ring",3,"Matrix R",426700
+"Sparse 16-state ring",3,"Componentwise C",456600
+"Sparse 16-state ring",3,"Matrix C",237100
+"Sparse 16-state ring",3,"Matrix R",434900
+"Sparse 16-state ring",3,"Matrix C",235500
+"Sparse 16-state ring",3,"Matrix C",221200
+"Sparse 16-state ring",3,"Componentwise R",25099600
+"Sparse 16-state ring",3,"Matrix C",356700
+"Sparse 16-state ring",3,"Componentwise R",29686300
+"Sparse 16-state ring",3,"Componentwise R",43198000
+"Sparse 16-state ring",3,"Componentwise R",30554500
+"Sparse 16-state ring",3,"Componentwise R",26150500
+"Sparse 16-state ring",3,"Componentwise R",22903100
+"Sparse 16-state ring",3,"Matrix C",351800
+"Sparse 16-state ring",3,"Matrix R",495500
+"Sparse 16-state ring",3,"Matrix C",255000
+"Sparse 16-state ring",3,"Matrix C",222900
+"Sparse 16-state ring",3,"Matrix R",420700
+"Sparse 16-state ring",3,"Matrix R",439000
+"Sparse 16-state ring",3,"Componentwise C",410000
+"Sparse 16-state ring",3,"Matrix R",426400
+"Sparse 16-state ring",3,"Componentwise C",405000
+"Sparse 16-state ring",3,"Componentwise R",22652400
+"Sparse 16-state ring",3,"Componentwise R",22976400
+"Sparse 16-state ring",3,"Componentwise C",503900
+"Sparse 16-state ring",3,"Componentwise R",23881900
+"Sparse 16-state ring",3,"Componentwise C",519400
+"Sparse 16-state ring",3,"Componentwise C",400300
+"Sparse 16-state ring",3,"Matrix R",439900
+"Sparse 16-state ring",3,"Componentwise C",460400
+"Sparse 16-state ring",3,"Componentwise R",23017900
+"Sparse 16-state ring",3,"Componentwise C",517600
+"Sparse 16-state ring",3,"Matrix C",251800
+"Sparse 16-state ring",3,"Matrix C",216700
+"Sparse 16-state ring",3,"Matrix R",451700
+"Sparse 16-state ring",3,"Matrix C",228100
+"Sparse 16-state ring",3,"Matrix R",415300
+"Sparse 16-state ring",3,"Matrix R",432400
+"Sparse 16-state ring",3,"Componentwise C",396600
+"Sparse 16-state ring",3,"Componentwise C",391000
+"Sparse 16-state ring",3,"Componentwise C",387000
+"Sparse 16-state ring",3,"Matrix C",226000
+"Sparse 16-state ring",3,"Componentwise R",22477900
+"Sparse 16-state ring",3,"Componentwise R",22843000
+"Sparse 16-state ring",3,"Componentwise C",546500
+"Sparse 16-state ring",3,"Componentwise C",457200
+"Sparse 16-state ring",3,"Componentwise R",24529600
+"Sparse 16-state ring",3,"Componentwise C",510300
+"Sparse 16-state ring",3,"Matrix C",230600
+"Sparse 16-state ring",3,"Matrix R",443800
+"Sparse 16-state ring",3,"Componentwise C",401200
+"Sparse 16-state ring",3,"Componentwise C",418300
+"Sparse 16-state ring",3,"Matrix R",433500
+"Sparse 16-state ring",3,"Componentwise R",23589400
+"Sparse 16-state ring",3,"Matrix R",564400
+"Sparse 16-state ring",3,"Matrix R",425600
+"Sparse 16-state ring",3,"Matrix C",239600
+"Sparse 16-state ring",3,"Componentwise C",395000
+"Sparse 16-state ring",3,"Matrix C",216600
+"Sparse 16-state ring",3,"Matrix C",208400
+"Sparse 16-state ring",3,"Matrix R",416300
+"Sparse 16-state ring",3,"Matrix C",224900
+"Sparse 16-state ring",3,"Matrix R",411100
+"Sparse 16-state ring",3,"Matrix R",409000
+"Sparse 16-state ring",3,"Matrix C",221700
+"Sparse 16-state ring",3,"Componentwise C",385000
+"Sparse 16-state ring",3,"Matrix C",213400
+"Sparse 16-state ring",3,"Matrix R",410400
+"Sparse 16-state ring",3,"Componentwise R",22338800
+"Sparse 16-state ring",3,"Componentwise C",510900
+"Sparse 16-state ring",3,"Matrix C",242600
+"Sparse 16-state ring",3,"Componentwise C",392100
+"Sparse 16-state ring",3,"Matrix C",220400
+"Sparse 16-state ring",3,"Matrix R",541300
+"Sparse 16-state ring",3,"Matrix R",512300
+"Sparse 16-state ring",3,"Componentwise R",22679000
+"Sparse 16-state ring",3,"Componentwise C",508400
+"Sparse 16-state ring",3,"Matrix R",460000
+"Sparse 16-state ring",3,"Componentwise R",24407200
+"Sparse 16-state ring",3,"Componentwise C",499900
+"Sparse 16-state ring",3,"Componentwise C",400800
+"Sparse 16-state ring",3,"Componentwise R",23062800
+"Sparse 16-state ring",3,"Matrix C",344600
+"Sparse 16-state ring",3,"Componentwise R",23507200
+"Sparse 16-state ring",3,"Componentwise C",481700
+"Sparse 16-state ring",3,"Componentwise C",398500
+"Sparse 16-state ring",3,"Matrix R",450500
+"Sparse 16-state ring",3,"Componentwise C",525800
+"Sparse 16-state ring",3,"Matrix R",488300
+"Sparse 16-state ring",3,"Matrix R",499600
+"Sparse 16-state ring",3,"Componentwise C",414500
+"Sparse 16-state ring",3,"Componentwise R",22346200
+"Sparse 16-state ring",3,"Matrix C",312400
+"Sparse 16-state ring",3,"Matrix C",222200
+"Sparse 16-state ring",12,"Matrix C",437500
+"Sparse 16-state ring",12,"Componentwise R",81500100
+"Sparse 16-state ring",12,"Componentwise C",614600
+"Sparse 16-state ring",12,"Componentwise C",515600
+"Sparse 16-state ring",12,"Matrix C",283300
+"Sparse 16-state ring",12,"Matrix R",806400
+"Sparse 16-state ring",12,"Componentwise C",518200
+"Sparse 16-state ring",12,"Componentwise R",75187300
+"Sparse 16-state ring",12,"Componentwise C",619400
+"Sparse 16-state ring",12,"Matrix R",756900
+"Sparse 16-state ring",12,"Componentwise C",462200
+"Sparse 16-state ring",12,"Matrix R",642500
+"Sparse 16-state ring",12,"Matrix C",237000
+"Sparse 16-state ring",12,"Matrix C",240100
+"Sparse 16-state ring",12,"Matrix R",670100
+"Sparse 16-state ring",12,"Matrix C",249000
+"Sparse 16-state ring",12,"Componentwise R",70713300
+"Sparse 16-state ring",12,"Matrix R",775100
+"Sparse 16-state ring",12,"Matrix C",253600
+"Sparse 16-state ring",12,"Matrix R",647500
+"Sparse 16-state ring",12,"Componentwise R",72310600
+"Sparse 16-state ring",12,"Matrix R",775800
+"Sparse 16-state ring",12,"Matrix C",336200
+"Sparse 16-state ring",12,"Componentwise C",430400
+"Sparse 16-state ring",12,"Matrix R",686400
+"Sparse 16-state ring",12,"Matrix R",655000
+"Sparse 16-state ring",12,"Matrix C",238500
+"Sparse 16-state ring",12,"Componentwise R",70695100
+"Sparse 16-state ring",12,"Matrix C",353100
+"Sparse 16-state ring",12,"Componentwise C",424400
+"Sparse 16-state ring",12,"Componentwise C",427500
+"Sparse 16-state ring",12,"Matrix R",653000
+"Sparse 16-state ring",12,"Matrix R",625600
+"Sparse 16-state ring",12,"Componentwise R",68543200
+"Sparse 16-state ring",12,"Componentwise C",581200
+"Sparse 16-state ring",12,"Matrix C",240600
+"Sparse 16-state ring",12,"Matrix R",645100
+"Sparse 16-state ring",12,"Matrix C",257500
+"Sparse 16-state ring",12,"Componentwise R",72226900
+"Sparse 16-state ring",12,"Componentwise R",69574500
+"Sparse 16-state ring",12,"Componentwise R",70645800
+"Sparse 16-state ring",12,"Matrix C",364200
+"Sparse 16-state ring",12,"Matrix C",234300
+"Sparse 16-state ring",12,"Componentwise R",70287500
+"Sparse 16-state ring",12,"Componentwise R",69778500
+"Sparse 16-state ring",12,"Componentwise C",512000
+"Sparse 16-state ring",12,"Componentwise R",70241500
+"Sparse 16-state ring",12,"Componentwise R",70535300
+"Sparse 16-state ring",12,"Matrix C",373100
+"Sparse 16-state ring",12,"Matrix R",667400
+"Sparse 16-state ring",12,"Matrix R",619100
+"Sparse 16-state ring",12,"Matrix R",636300
+"Sparse 16-state ring",12,"Componentwise C",448000
+"Sparse 16-state ring",12,"Componentwise C",419800
+"Sparse 16-state ring",12,"Matrix R",609900
+"Sparse 16-state ring",12,"Matrix C",232800
+"Sparse 16-state ring",12,"Componentwise R",70237700
+"Sparse 16-state ring",12,"Matrix C",346000
+"Sparse 16-state ring",12,"Matrix R",657000
+"Sparse 16-state ring",12,"Componentwise C",434900
+"Sparse 16-state ring",12,"Componentwise C",412600
+"Sparse 16-state ring",12,"Matrix R",613900
+"Sparse 16-state ring",12,"Matrix R",618000
+"Sparse 16-state ring",12,"Matrix R",707800
+"Sparse 16-state ring",12,"Componentwise R",70513700
+"Sparse 16-state ring",12,"Componentwise R",69911800
+"Sparse 16-state ring",12,"Componentwise C",592000
+"Sparse 16-state ring",12,"Componentwise R",69561400
+"Sparse 16-state ring",12,"Matrix C",327000
+"Sparse 16-state ring",12,"Matrix C",242000
+"Sparse 16-state ring",12,"Componentwise R",68060700
+"Sparse 16-state ring",12,"Componentwise C",580200
+"Sparse 16-state ring",12,"Componentwise C",464700
+"Sparse 16-state ring",12,"Componentwise C",468100
+"Sparse 16-state ring",12,"Componentwise R",69976800
+"Sparse 16-state ring",12,"Matrix C",338400
+"Sparse 16-state ring",12,"Matrix R",659500
+"Sparse 16-state ring",12,"Componentwise R",69634300
+"Sparse 16-state ring",12,"Componentwise C",559700
+"Sparse 16-state ring",12,"Matrix C",250400
+"Sparse 16-state ring",12,"Componentwise R",69457200
+"Sparse 16-state ring",12,"Componentwise C",531500
+"Sparse 16-state ring",12,"Componentwise C",427300
+"Sparse 16-state ring",12,"Matrix C",245200
+"Sparse 16-state ring",12,"Componentwise C",408800
+"Sparse 16-state ring",12,"Matrix R",651600
+"Sparse 16-state ring",12,"Matrix R",624400
+"Sparse 16-state ring",12,"Matrix R",629500
+"Sparse 16-state ring",12,"Matrix C",232900
+"Sparse 16-state ring",12,"Matrix C",219100
+"Sparse 16-state ring",12,"Matrix C",215000
+"Sparse 16-state ring",12,"Componentwise C",411300
+"Sparse 16-state ring",12,"Componentwise C",457300
+"Sparse 16-state ring",12,"Componentwise R",72920500
+"Sparse 16-state ring",12,"Componentwise R",71513900
+"Sparse 16-state ring",12,"Matrix R",767400
+"Sparse 16-state ring",12,"Componentwise C",461800
+"Sparse 16-state ring",12,"Matrix C",246300
+"Sparse 16-state ring",12,"Matrix R",628500
+"Sparse 16-state ring",12,"Componentwise C",430700
+"Sparse 16-state ring",12,"Componentwise R",69746300
+"Sparse 16-state ring",12,"Matrix C",351300
+"Sparse 16-state ring",12,"Matrix R",697000
+"Sparse 16-state ring",12,"Matrix R",669000
+"Sparse 16-state ring",12,"Componentwise C",450900
+"Sparse 16-state ring",12,"Componentwise R",79586300
+"Sparse 16-state ring",12,"Matrix C",362900
+"Sparse 16-state ring",12,"Matrix C",247700
+"Sparse 16-state ring",12,"Matrix R",671900
+"Sparse 16-state ring",12,"Componentwise C",436000
+"Sparse 16-state ring",12,"Componentwise C",425500
+"Sparse 16-state ring",12,"Componentwise C",435300
+"Sparse 16-state ring",12,"Componentwise C",425100
+"Sparse 16-state ring",12,"Matrix R",648300
+"Sparse 16-state ring",12,"Componentwise R",72105300
+"Sparse 16-state ring",12,"Componentwise R",71799500
+"Sparse 16-state ring",12,"Componentwise C",532400
+"Sparse 16-state ring",12,"Matrix R",665200
+"Sparse 16-state ring",12,"Matrix C",232600
+"Sparse 16-state ring",12,"Matrix C",237000
+"Sparse 16-state ring",12,"Matrix C",217500
+"Sparse 16-state ring",12,"Matrix R",603700
+"Sparse 16-state ring",12,"Componentwise C",422600
+"Sparse 16-state ring",12,"Componentwise R",70699700
+"Sparse 16-state ring",12,"Matrix C",416600
+"Sparse 16-state ring",12,"Componentwise R",70358800
+"Sparse 16-state ring",12,"Componentwise C",614700
+"Sparse 16-state ring",12,"Matrix C",233100
+"Sparse 16-state ring",12,"Componentwise C",432300
+"Sparse 16-state ring",12,"Matrix R",637600
+"Sparse 16-state ring",12,"Componentwise C",458800
+"Sparse 16-state ring",12,"Componentwise R",68718300
+"Sparse 16-state ring",12,"Matrix R",755800
+"Sparse 16-state ring",12,"Componentwise C",485900
+"Sparse 16-state ring",12,"Componentwise R",70516900
+"Sparse 16-state ring",12,"Componentwise R",70820400
+"Sparse 16-state ring",12,"Matrix R",798600
+"Sparse 16-state ring",12,"Componentwise C",455200
+"Sparse 16-state ring",12,"Componentwise C",440300
+"Sparse 16-state ring",12,"Matrix C",228100
+"Sparse 16-state ring",12,"Componentwise R",71581000
+"Sparse 16-state ring",12,"Matrix C",341500
+"Sparse 16-state ring",12,"Matrix R",663200
+"Sparse 16-state ring",12,"Matrix C",235700
+"Sparse 16-state ring",12,"Componentwise C",430100
+"Sparse 16-state ring",12,"Componentwise R",71592800
+"Sparse 16-state ring",12,"Matrix C",334400
+"Sparse 16-state ring",12,"Componentwise R",71213200
+"Sparse 16-state ring",12,"Matrix R",810200
+"Sparse 16-state ring",12,"Componentwise R",70545300
+"Sparse 16-state ring",12,"Matrix R",770000
+"Sparse 16-state ring",12,"Matrix R",636400
+"Sparse 16-state ring",12,"Matrix C",241600
+"Sparse 16-state ring",12,"Componentwise R",70501800
+"Sparse 16-state ring",12,"Matrix C",357900
+"Sparse 16-state ring",12,"Componentwise R",70598700
+"Sparse 16-state ring",12,"Matrix R",792400
+"Sparse 16-state ring",12,"Matrix C",265900
+"Sparse 16-state ring",12,"Componentwise R",69744500
+"Sparse 16-state ring",12,"Componentwise R",70606600
