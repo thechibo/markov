@@ -2,6 +2,7 @@
 title: "Execution-time benchmarks"
 output:
   html_document:
+    theme: flatly
     toc: true
     toc_float: true
     number_sections: true
@@ -62,8 +63,6 @@ independently timed repetitions per method in each experiment.
 > usually `markov`'s. A ratio of 2 means the method took twice as long as
 > the reference. A ratio below 1 means it was faster. The heading identifies
 > the reference, and we omit the ratio when every value is 1.
-
-`r if (!identical(Sys.getenv("IN_PKGDOWN"), "true")) "> **Benchmark code.** Use the buttons on the right to show or hide the code."`
 
 We cover the exported reliability indicators and their available
 inference routines. We leave parallel fitting, sparse powers, plotting,
