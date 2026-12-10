@@ -246,7 +246,7 @@ chain provides the basis for computing stationary distributions,
 transition matrix powers, first-passage and reward quantities, and
 the reliability measures in Table~\ref{tab:reliability-api}. These
 include availability, reliability, maintainability, and mean failure
-and recovery times. For irreducible chains with a fixed initial
+and repair times. For irreducible chains with a fixed initial
 distribution, the reliability routines provide asymptotic variances
 and pointwise confidence intervals. A common bootstrap interface
 supports inference on transition probabilities and user-supplied
@@ -737,10 +737,10 @@ $\Pr_a(T_D=t\mid T_D\geq t)$ & \code{bmpf()} \tabularnewline[2pt]
 \raggedright RG failure rate & \raggedright Log decrease in reliability &
 $-\log\Pr_a(T_D>t\mid T_D\geq t)$ & \code{rgf()} \tabularnewline[2pt]
 \raggedright Intensity of hitting down & \raggedright Moves from $U$ to $D$ at step $t$ &
-$\Pr_a(X_{t-1}\in U,X_t\in D)$ & \code{dti()} \tabularnewline[2pt]
+$\Pr_a(X_{t-1}\in U,X_t\in D)$ & \code{dtiht()} \tabularnewline[2pt]
 \raggedright Mean time to failure & \raggedright Expected first entry time into $D$ &
 $\mathbb{E}_a[T_D]$ & \code{mttf()} \tabularnewline[2pt]
-\raggedright Mean time to recovery & \raggedright Expected first entry time into $U$ &
+\raggedright Mean time to repair & \raggedright Expected first entry time into $U$ &
 $\mathbb{E}_a[T_U]$ & \code{mttr()} \tabularnewline
 \hline
 \end{tabular}
@@ -1150,7 +1150,7 @@ In each case we checked that the variances agreed to a relative
 tolerance of $10^{-12}$ before timing. After one warm-up call, we timed
 five batches of 100 serial calls per method and recorded the median
 elapsed time per call. We ran the benchmark with \proglang{R} 4.6.2
-and \pkg{markov} 0.6.2 on 64-bit Windows with an Intel Core i5-9400.
+and \pkg{markov} 0.8.0 on 64-bit Windows with an Intel Core i5-9400.
 
 \begin{table}[!htbp]
 \centering
@@ -1158,21 +1158,20 @@ and \pkg{markov} 0.6.2 on 64-bit Windows with an Intel Core i5-9400.
 \hline
 Model & Operational states & Step & Matrix (ms) & Componentwise (ms) \\
 \hline
-Repairable machine & 2 & 3  & 2.0 & 2.2 \\
-Repairable machine & 2 & 12 & 2.3 & 2.4 \\
-Dense chain        & 5 & 3  & 3.6 & 6.4 \\
-Dense chain        & 5 & 12 & 3.9 & 14.3 \\
+Repairable machine & 2 & 3  & 0.3 & 2.2 \\
+Repairable machine & 2 & 12 & 0.5 & 2.2 \\
+Dense chain        & 5 & 3  & 0.3 & 6.3 \\
+Dense chain        & 5 & 12 & 0.6 & 14.5 \\
 \hline
 \end{tabular}
 \caption{Median elapsed time per call for the reliability variance.}
 \label{tab:reliability-benchmark}
 \end{table}
 
-Table~\ref{tab:reliability-benchmark} shows that the matrix
-calculation was about 1.8 and 3.7 times as fast at steps 3 and 12,
-respectively, for the five-state operational block. The differences
-for the two-state block were small. These timings compare the two
-implementations in \pkg{markov} at the indicated sizes and horizons.
+Table~\ref{tab:reliability-benchmark} shows that the matrix calculation
+reduced median elapsed time in all four cases. For the five-state
+operational block, the componentwise calculation took about 21 and 24
+times as long at steps 3 and 12, respectively.
 The following code reproduces the comparison.
 
 <<benchmark-reliability, eval=FALSE>>=
