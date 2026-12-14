@@ -333,11 +333,34 @@ test_that("print.MarkovChain() prints both components and returns invisibly", {
   output <- capture.output(returned <- print(chain))
   text <- paste(output, collapse = "\n")
   expect_match(text, "Markov Chain")
-  expect_match(text, "Number of states: 2")
-  expect_match(text, "State names: A, B")
+  expect_match(text, "States (2): A, B", fixed = TRUE)
   expect_match(text, "Initial distribution")
   expect_match(text, "Transition matrix")
   expect_identical(returned, chain)
+})
+
+test_that("MarkovChain() can declare the matrix state order", {
+  a <- c(z = 0.6, a = 0.4)
+  P <- matrix(c(0.7, 0.3, 0.2, 0.8), 2L, byrow = TRUE,
+              dimnames = list(names(a), names(a)))
+  plain <- MarkovChain(a, P)
+  ranked <- MarkovChain(a, P, ordered = TRUE)
+  ascending <- MarkovChain(a, P, ordered = TRUE, direction = "ascending")
+
+  expect_null(attr(plain, "ordered_state_levels", exact = TRUE))
+  expect_identical(attr(ranked, "ordered_state_levels", exact = TRUE), c("z", "a"))
+  expect_identical(ranked$P, plain$P)
+  expect_identical(ranked$a, plain$a)
+  expect_output(print(plain), "States (2): z, a", fixed = TRUE)
+  expect_output(print(ranked), "States (2): z > a", fixed = TRUE)
+  expect_output(print(ascending), "States (2): z < a", fixed = TRUE)
+  expect_identical(ascending$P, ranked$P)
+  expect_error(MarkovChain(a, P, ordered = TRUE, direction = "sideways"), "descending.*ascending")
+
+  for (bad in list(NA, NULL, 1, "TRUE", c(TRUE, FALSE), matrix(TRUE))) {
+    expect_error(MarkovChain(a, P, ordered = bad),
+                 "`ordered` must be a single non-missing logical value.", fixed = TRUE)
+  }
 })
 
 test_that("printing distinguishes original states from histories", {
@@ -349,10 +372,22 @@ test_that("printing distinguishes original states from histories", {
               dimnames = list(histories, histories))
   x <- MarkovChain(setNames(rep(0.25, 4), histories), P, order = 2L)
   output <- paste(capture.output(returned <- print(x)), collapse = "\n")
-  expect_match(output, "Number of states: 2")
-  expect_match(output, "State names: b, a")
+  expect_match(output, "States (2): b, a", fixed = TRUE)
   expect_match(output, "Number of histories: 4")
   expect_identical(returned, x)
+  ranked <- MarkovChain(x$a, x$P, order = 2L, ordered = TRUE)
+  expect_output(print(ranked), "States (2): b > a", fixed = TRUE)
+  expect_identical(get_histories(ranked), histories)
+})
+
+test_that("printing uses factor levels for ordered states", {
+  x <- factor(c("high", "low", "high", "low"), c("low", "high"),
+              ordered = TRUE)
+  expect_output(print(fit(x)), "States (2): high > low", fixed = TRUE)
+  expect_output(print(fit(x, order = 2L)), "States (2): high > low",
+                fixed = TRUE)
+  expect_output(print(fit(x, direction = "ascending")), "States (2): low < high",
+                fixed = TRUE)
 })
 
 test_that("MarkovChain requires exactly the elements a and P", {

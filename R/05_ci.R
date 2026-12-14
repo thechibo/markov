@@ -1,17 +1,38 @@
 # Shared validation and arithmetic for pointwise normal-approximation intervals.
-#' Check the transition count and confidence level for a normal interval.
+#' Obtain the training count used to scale a normal interval.
 #' @noRd
-validate_ci_parameters <- function(n, level) {
+ci_sample_size <- function(x, level) {
+  validate_ci_level(level)
+  if (!inherits(x, "FittedMarkovChain")) {
+    stop("Confidence intervals require a FittedMarkovChain returned by fit().",
+         call. = FALSE)
+  }
+  n <- stats::nobs(x)
   if (!is_plain_numeric(n) || !is.null(dim(n)) || length(n) != 1L ||
       is.na(n) || !is.finite(n) || n <= 0 || n != floor(n)) {
-    stop("`n` must be a single finite positive integer.", call. = FALSE)
+    stop("Confidence intervals require a positive training transition count.",
+         call. = FALSE)
   }
+  n
+}
+
+#' Check the coverage level for confidence or predictive limits.
+#' @noRd
+validate_ci_level <- function(level) {
   if (!is_plain_numeric(level) || !is.null(dim(level)) || length(level) != 1L ||
       is.na(level) || !is.finite(level) || level <= 0 || level >= 1) {
     stop("`level` must be a single finite number strictly between 0 and 1.",
          call. = FALSE)
   }
-  invisible(NULL)
+}
+
+#' Validate the explicit interval request used by prediction and occupancy plots.
+#' @noRd
+validate_ci_request <- function(interval) {
+  if (!is.logical(interval) || length(interval) != 1L ||
+      !is.null(dim(interval)) || is.na(interval)) {
+    stop("`interval` must be TRUE or FALSE.", call. = FALSE)
+  }
 }
 
 #' Resolve a supplied covariance or lazily compute the package variances.

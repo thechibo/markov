@@ -44,7 +44,6 @@ P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0, 1), P)
 main(x, time = 0:3, down = 2L)
 vcov_main(x, time = 3L, down = 2L)
-vcov_main_sl(x, time = 3L, down = 2L)
 }
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).

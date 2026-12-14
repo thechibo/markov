@@ -4,7 +4,7 @@
 #' and apply a function to each fit.
 #'
 #' @param x A `MarkovChain` object.
-#' @param fun A function accepting a fitted `MarkovChain` as argument `x`.
+#' @param fun A function accepting a [FittedMarkovChain][is.FittedMarkovChain()] as argument `x`.
 #' @param k A single positive integer giving the number of trajectories.
 #' @param m An integer greater than the chain order giving the number of
 #'   original observations per trajectory.
@@ -85,7 +85,11 @@ estimate_trajectory <- function(i, chain, m, callback, args) {
   if (!all(states %in% get_histories(fitted$P))) {
     stop(sprintf("Trajectory %d omitted at least one state.", i), call. = FALSE)
   }
-  fitted <- MarkovChain(a = chain$a, P = fitted$P[states, states, drop = FALSE],
-                        order = order)
-  do.call(callback, c(list(x = fitted), args))
+  model <- MarkovChain(a = chain$a, P = fitted$P[states, states, drop = FALSE],
+                       order = order)
+  for (name in c("ordered_state_levels", "ordered_state_direction")) {
+    attr(model, name) <- attr(chain, name, exact = TRUE)
+  }
+  model <- new_fitted_markov_chain(model, fitted$data, stats::nobs(fitted))
+  do.call(callback, c(list(x = model), args))
 }

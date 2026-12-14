@@ -24,6 +24,10 @@
 #'   the alphabet and its order. It must include every observed state.
 #'   For higher-order chains the matrix includes the histories observed
 #'   in the paths, in first-appearance order.
+#' @param direction Display direction for an inherited ordered factor ranking.
+#'   The default, `"descending"`, lists the highest-ranked state first.
+#'   Use `"ascending"` to list the lowest-ranked state first. This leaves
+#'   the factor's ranking and the order of the fitted matrix unchanged.
 #' @param order A single positive integer giving the chain's order. For
 #'   orders greater than one, every path must have at least `order`
 #'   observations and original state labels cannot contain `-`.
@@ -35,12 +39,16 @@
 #'   Columns name the next states. Rows name origin states at order one and
 #'   overlapping histories such as `"a-b"` at higher orders.
 #' @param init Initial distribution to attach to the fitted Markov chain.
-#'   The choices are case-sensitive. Supply exactly one of:
+#'   String choices are case-sensitive. Supply one of:
 #'   \describe{
 #'     \item{`"uniform"`}{Uniform distribution over the state space.}
 #'     \item{`"realized"`}{Empirical distribution of the initial states or
 #'       histories across paths. This is the default.}
 #'     \item{`"stationary"`}{The unique stationary distribution of the estimated transition matrix (via `stat()`).}
+#'     \item{Numeric vector or `StochVec`}{One finite, nonnegative
+#'       probability per fitted state (or history), summing to one.
+#'       Supply values in fitted row order, or name all states or histories
+#'       to match by label. The supplied distribution leaves the transition estimate unchanged.}
 #'   }
 #'
 #' @details
@@ -142,7 +150,9 @@
 #' The package's existing asymptotic covariance and confidence-interval
 #' methods are for unrestricted fits.
 #'
-#' @return A `MarkovChain` object at the requested order.
+#' @return A [FittedMarkovChain][is.FittedMarkovChain()] at the requested order. It retains the
+#'   original input in `$data`. Use [stats::nobs()] for the number of
+#'   likelihood contributions.
 #' @references
 #' Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
 #' Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1), 89--110.
@@ -180,7 +190,9 @@
 #' @inherit MarkovChain examples
 #' @examples
 #' observed <- c("a", "a", "b", "b", "a")
-#' fit(observed)
+#' fitted <- fit(observed)
+#' nobs(fitted)
+#' fit(observed, init = c(b = 0.75, a = 0.25))
 #' indexed <- path(observed, step = 0:4)
 #' fit(indexed)
 #'
@@ -198,12 +210,14 @@
 #' fit(c("a", "a", NA, "b", "b", "a", "b"))
 #' @export
 fit <- function(x, init = "realized", states = NULL, order = 1L,
-                constraints = NULL) {
+                constraints = NULL, direction = c("descending", "ascending")) {
 
-  if (!is.character(init) || length(init) != 1L ||
-      !is.null(dim(init)) || !init %in% c("realized", "uniform", "stationary")) {
+  direction <- match.arg(direction)
+  supplied_init <- is_probability_numeric(init)
+  if (!supplied_init && (!is.character(init) || length(init) != 1L ||
+      !is.null(dim(init)) || !init %in% c("realized", "uniform", "stationary"))) {
     stop(
-      '`init` must be one of "realized", "uniform", or "stationary".',
+      '`init` must be one of "realized", "uniform", or "stationary", or a probability vector.',
       call. = FALSE
     )
   }
@@ -214,6 +228,8 @@ fit <- function(x, init = "realized", states = NULL, order = 1L,
     if (is.null(states)) states <- colnames(constraints)
   }
   paths <- observed_paths(x, states, allow_missing = TRUE)
+  ordered_levels <- if (is.ordered(states)) levels(states) else levels(paths$values)
+  if (!is.ordered(states) && !is.ordered(paths$values)) ordered_levels <- NULL
   incomplete <- has_missing_observations(paths)
   if (incomplete) {
     if (order != 1L || !is.null(constraints)) {
@@ -221,12 +237,14 @@ fit <- function(x, init = "realized", states = NULL, order = 1L,
            call. = FALSE)
     }
     pairs <- observed_endpoint_pairs(paths)
+    nobs <- length(pairs$gap)
     message("Missing observations detected. Using the observed-data likelihood.")
     P <- fit_missing_transitions(pairs, paths$states)
   } else {
     paths <- encode_transition_histories(paths, order)
+    nobs <- length(paths$from)
     if (is.null(constraints)) {
-      if (!length(paths$from)) {
+      if (nobs == 0L) {
         stop("At least one within-path transition is required to fit a chain.",
              call. = FALSE)
       }
@@ -240,7 +258,9 @@ fit <- function(x, init = "realized", states = NULL, order = 1L,
   labels <- rownames(P)
   s <- length(labels)
 
-  if (init == "uniform") {
+  if (supplied_init) {
+    a <- align_initial_prob(init, labels, arg = "init")
+  } else if (init == "uniform") {
     a <- setNames(rep(1 / s, s), labels)
   } else if (init == "realized") {
     starts <- if (incomplete) pairs$initial else paths$ids[paths$first]
@@ -258,9 +278,13 @@ fit <- function(x, init = "realized", states = NULL, order = 1L,
   }
 
   model <- MarkovChain(a = a, P = P, order = order)
+  if (!is.null(ordered_levels)) {
+    if (direction == "descending") ordered_levels <- rev(ordered_levels)
+    model <- set_chain_ranking(model, ordered_levels, direction)
+  }
   if (!is.null(constraints)) model <- set_constraint_df(model, estimated$df)
   if (incomplete) attr(model$P, "missing_fit") <- TRUE
-  model
+  new_fitted_markov_chain(model, x, nobs)
 }
 
 #' Normalize transition counts, handling origin rows with no departures.
@@ -388,7 +412,7 @@ count_transitions <- function(paths) {
 #' Validate trajectories and encode states in the requested alphabet order.
 #' @noRd
 observed_paths <- function(x, states = NULL, allow_missing = FALSE) {
-  if (inherits(x, "markov_paths")) x <- as.list(x)
+  if (is_path_panel(x)) x <- as.list(x)
   paths <- if (is_indexed_path(x)) {
     list_trajectory_data(list(x), !allow_missing, allow_missing)
   } else if (is.list(x) && is.null(dim(x))) {
@@ -484,7 +508,7 @@ list_trajectory_data <- function(x, check_gaps = TRUE, allow_missing = FALSE,
     if (is.null(row$time)) NULL else list(time = row$time, frequency = row$frequency)
   })
   if (all(vapply(times, is.null, logical(1)))) times <- NULL
-  x <- lapply(rows, `[[`, "states")
+  x <- lapply(rows, function(row) row$states)
   x <- lapply(x, normalize_state_values, argument = "x")
   for (path in x) validate_finite_states(path, "x")
   if (!allow_missing && any(vapply(x, anyNA, logical(1)))) missing_trajectory_values()

@@ -329,6 +329,7 @@ validate_mttf_up <- function(up, state_names) {
 #'
 #' Compute two-sided, pointwise normal-approximation confidence intervals using [mttf()]
 #' and [var_mttf()].
+#' @param x A fitted chain returned by [fit()].
 #' @inheritParams mttf
 #' @inheritParams ci_rel
 #' @inheritSection ci_rel Normal approximation
@@ -344,12 +345,12 @@ validate_mttf_up <- function(up, state_names) {
 #' @inherit ci_rel references
 #' @seealso [mttf()], [var_mttf()], [ci_rel()]
 #' @examples
-#' P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
-#' x <- MarkovChain(c(0.4, 0.6), P)
-#' ci_mttf(x, up = 1L, n = 1000)
+#' observed <- rep(c("a", "a", "b", "b", "a"), 50L)
+#' x <- fit(observed, init = c(a = 0.4, b = 0.6))
+#' ci_mttf(x, up = 1L)
 #' @export
-ci_mttf <- function(x, up, n, level = 0.95, vcov = NULL) {
-  validate_ci_parameters(n, level)
+ci_mttf <- function(x, up, level = 0.95, vcov = NULL) {
+  n <- ci_sample_size(x, level)
   x <- validate_MarkovChain(x)
   operational <- validate_mttf_up(up, get_histories(x$P))
   estimate <- mttf_validated(x, operational)

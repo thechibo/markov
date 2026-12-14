@@ -254,8 +254,7 @@ vcov_stat.default <- function(x, ...) {
 #' for the stationary probabilities of a fitted finite-state Markov chain.
 #'
 #' @inheritParams ci_p
-#' @param x A [MarkovChain()] or [StochMat()] containing the unrestricted
-#'   transition matrix estimate. The chain must have a unique stationary
+#' @param x A fitted chain returned by [fit()]. The chain must have a unique stationary
 #'   distribution. The package covariance also requires irreducibility.
 #' @details The estimates come from [stat()]. Default standard errors use
 #'   the diagonal of [vcov_stat()] divided by the number of observed
@@ -269,20 +268,19 @@ vcov_stat.default <- function(x, ...) {
 #' @inherit vcov_stat references
 #' @seealso [stat()], [vcov_stat()], [ci_state_prob()], [boot_mc()]
 #' @examples
-#' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
-#' ci_stat(P, n = 1000)
+#' model <- fit(rep(c("a", "a", "b", "b", "a"), 50L))
+#' ci_stat(model)
 #' @export
-ci_stat <- function(x, n, level = 0.95, vcov = NULL) {
-  validate_ci_parameters(n, level)
+ci_stat <- function(x, level = 0.95, vcov = NULL) {
+  n <- ci_sample_size(x, level)
   if (!is.null(vcov)) {
     estimate <- stat(x)
     if (is.list(estimate)) {
       stop("Stationary intervals require a unique stationary distribution.", call. = FALSE)
     }
     variance <- ci_variances(vcov, length(estimate), NULL, x)
-  } else if (identical(class(x), c("StochMat", "matrix")) ||
-             (identical(class(x), c("MarkovChain", "list")) &&
-              identical(class(x$P), c("StochMat", "matrix")))) {
+  } else if (is_standard_markov_chain(x) &&
+             identical(class(x$P), c("StochMat", "matrix"))) {
     P <- mc_matrix(x)
     estimate <- stationary_for_covariance(P)
     variance <- diag(stationary_covariance(P, estimate))

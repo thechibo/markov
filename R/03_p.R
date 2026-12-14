@@ -54,16 +54,17 @@ lambda_block <- function(p, stationary = 1) {
   if (stationary <= 0) block / stationary else block
 }
 
-#' @title Asymptotic Variance-Covariance of the Transition Probability Vector
+#' @title Asymptotic Covariance of Transition Probabilities
 #'
 #' @description
-#' Constructs the block-diagonal asymptotic variance-covariance matrix for the
-#' row-wise vectorization of an empirical transition matrix from an
-#' irreducible finite-state Markov chain.
+#' Computes the asymptotic covariance of the row-wise vectorized estimator
+#' of the transition matrix \eqn{P^k} for an irreducible finite-state Markov chain.
 #'
 #' @param x A `MarkovChain` or `StochMat` object representing an
 #'   \eqn{s \times s} row-stochastic transition matrix. The Markov chain must
 #'   be irreducible.
+#' @param k A single positive integer giving the number of transition steps.
+#'   Defaults to `1L`.
 #' @param ... Additional arguments passed to methods.
 #'
 #' @details
@@ -89,7 +90,7 @@ lambda_block <- function(p, stationary = 1) {
 #'   \right).
 #' }
 #'
-#' This function calculates the matrix \eqn{\Sigma_{\mathbf p}}. Specifically,
+#' For `k = 1`, this function calculates \eqn{\Sigma_{\mathbf p}}. Specifically,
 #' if \eqn{\boldsymbol{\pi} = (\pi_1,\ldots,\pi_s)^{\mathsf T}} is the unique
 #' stationary distribution, then the asymptotic covariance matrix is
 #' \deqn{
@@ -112,6 +113,15 @@ lambda_block <- function(p, stationary = 1) {
 #'   -
 #'   p_{i\bullet}p_{i\bullet}^{\mathsf T}, \qquad i = 1,\ldots,s.
 #' }
+#'
+#' For a fixed \eqn{k > 1}, the covariance of the row-wise vectorized plug-in
+#' estimator on the same \eqn{\sqrt{n}} scale is
+#' \deqn{M_k \Sigma_{\mathbf p} M_k^{\mathsf T}, \qquad
+#'   M_k = \sum_{i=0}^{k-1} P^i \otimes (P^{k-1-i})^{\mathsf T},}
+#' where \eqn{\otimes} denotes the Kronecker product. The calculation
+#' propagates factors of the one-step covariance blocks through \eqn{M_k}.
+#' For fitted chains, the package covariance requires a complete,
+#' unrestricted fit and uses the long-trajectory asymptotic approximation.
 #' @section Numerical underflow:
 #' Each row's covariance block is divided by its stationary probability.
 #' A stationary probability below the representable range can round to
@@ -119,8 +129,10 @@ lambda_block <- function(p, stationary = 1) {
 #' very small stationary probability can produce nonfinite covariance entries.
 #'
 #' @return
-#' A numeric block-diagonal matrix of dimension \eqn{s^2 \times s^2},
-#' where \eqn{s} is the number of states.
+#' A numeric covariance matrix of dimension \eqn{s^2 \times s^2}, where
+#' \eqn{s} is the number of states. Entries follow origin order, then
+#' destination order within each origin. The matrix is block diagonal for
+#' `k = 1`.
 #'
 #' @references
 #' Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
@@ -130,43 +142,49 @@ lambda_block <- function(p, stationary = 1) {
 #' Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 #' \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
 #' arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
-#' See Theorem 1 for the row-wise transition covariance.
+#' See Theorem 1 for the row-wise transition covariance and Proposition 4
+#' for the matrix differential and Kronecker representation.
 #'
 #' Sadek, A., and Limnios, N. (2002).
 #' \emph{Asymptotic properties for maximum likelihood estimators for reliability and failure rates of Markov chains}.
 #' Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 #' \doi{10.1081/STA-120014916}.
 #' See Proposition 1 (p. 1846) for the asymptotic covariance matrix of the
-#' transition probabilities.
+#' transition probabilities and Theorem 4 (p. 1847) for transition powers.
 #'
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
 #' Sigma <- vcov_p(P)
 #' dim(Sigma) # Four transition probabilities in row-wise order
+#' vcov_p(P, k = 2L)
+#' @seealso [ci_p()], [Ppower()]
 #'
 #' @export
-vcov_p <- function(x, ...) {
+vcov_p <- function(x, k = 1L, ...) {
   UseMethod("vcov_p", x)
 }
 
 #' @rdname vcov_p
 #' @export
-vcov_p.MarkovChain <- function(x, ...) {
+vcov_p.MarkovChain <- function(x, k = 1L, ...) {
   x <- validate_MarkovChain(x)
   method <- validated_stochmat_method(x$P, vcov_p_validated, vcov_p)
-  method(x$P, ...)
+  if (missing(k)) return(method(x$P, ...))
+  method(x$P, k = k, ...)
 }
 
 #' @rdname vcov_p
 #' @export
-vcov_p.StochMat <- function(x, ...) {
-  vcov_p_validated(validate_StochMat(x), ...)
+vcov_p.StochMat <- function(x, k = 1L, ...) {
+  vcov_p_validated(validate_StochMat(x), k = k, ...)
 }
 
-#' Compute the dense one-step transition covariance for a validated matrix.
+#' Compute the transition covariance for a validated matrix.
 #' @noRd
-vcov_p_validated <- function(x, ...) {
+vcov_p_validated <- function(x, k = 1L, ...) {
+  k <- validate_pk_steps(k)
   stationary <- stationary_for_covariance(x)
+  if (k > 1L) return(transition_power_covariance(x, k, stationary))
   if (identical(class(x), c("StochMat", "matrix")) && is.double(x)) {
     return(.Call(C_transition_covariance, x, stationary))
   }
@@ -182,7 +200,7 @@ vcov_p_validated <- function(x, ...) {
 
 #' @rdname vcov_p
 #' @export
-vcov_p.default <- function(x, ...) {
+vcov_p.default <- function(x, k = 1L, ...) {
   invalid_chain_input()
 }
 
@@ -215,25 +233,37 @@ transition_covariance_sparse <- function(x, stationary = stationary_for_covarian
 #' Confidence Intervals for Transition Probabilities
 #'
 #' Compute a two-sided, pointwise normal-approximation confidence interval
-#' for each entry of the one-step transition matrix.
+#' for each entry of the fitted transition matrix raised to the power `k`.
 #'
-#' @param x A [MarkovChain()] or [StochMat()] containing the transition
-#'   matrix estimated from a single observed trajectory. The package
-#'   covariance requires an irreducible chain.
-#' @param n A single finite positive integer giving the number of observed
-#'   one-step transitions used to estimate the transition matrix.
+#' @param x A fitted chain returned by [fit()]. The package covariance
+#'   requires an irreducible chain.
+#' @inheritParams vcov_p
 #' @inheritParams ci_rel
+#' @param vcov Optional variance override. Supply one finite nonnegative
+#'   variance per transition, a finite symmetric covariance matrix, or a
+#'   function returning either form. Entries follow the order of the output
+#'   rows. The calculation uses only the diagonal of a matrix. Supply the
+#'   variances on the \eqn{\sqrt{n}} asymptotic scale. To use a finite-sample
+#'   covariance estimate, multiply it by [stats::nobs()] of the fitted chain.
+#'   The default `NULL` uses the package variances.
 #'
 #' @details
 #' The default intervals use the diagonal of the row-wise asymptotic covariance
-#' matrix from [vcov_p()], as in Theorem 1, Equation (2), of Gavrilopoulos,
-#' Trevezas, and Votsi (2026). The standard errors divide the square roots
-#' of these variances by \eqn{\sqrt{n}} before applying the normal quantile
-#' in Remark 3.
+#' matrix from [vcov_p()]. Theorem 1, Equation (2), of Gavrilopoulos,
+#' Trevezas, and Votsi (2026) gives the one-step variances, and Proposition 4,
+#' Equation (26), gives the transition-power covariance. The standard errors
+#' divide the square roots of the variances by \eqn{\sqrt{n}} before applying
+#' the normal quantile in Remark 3.
+#' The count \eqn{n} is [stats::nobs()] of the fitted chain. With incomplete
+#' data it counts observed endpoint pairs.
+#' The default covariance requires a complete, unrestricted fit and uses
+#' the long-path asymptotic approximation. Use a covariance appropriate to
+#' the sampling design or estimator when these assumptions do not apply.
 #'
 #' @section Custom covariance:
-#' A function is called as `vcov(x)`. Supply variances or covariance entries
-#' in origin order, then destination order within each origin.
+#' A function is called as `vcov(x)` when `k` is omitted and as `vcov(x, k)`
+#' when `k` is supplied. Supply variances or covariance entries in origin
+#' order, then destination order within each origin.
 #'
 #' @section Pointwise coverage:
 #' The confidence level applies to each entry separately. Bounds may extend
@@ -246,23 +276,48 @@ transition_covariance_sparse <- function(x, stationary = stationary_for_covarian
 #'   `std.error`, `lower`, and `upper` give the plug-in probability,
 #'   its estimated standard error, and its confidence limits.
 #' @inherit ci_rel references
-#' @seealso [vcov_p()], [ci_pk()]
+#' @seealso [vcov_p()], [Ppower()]
 #'
 #' @examples
-#' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
-#' ci_p(P, n = 1000)
-#' ci_p(P, n = 1000, vcov = vcov_p(P))
+#' model <- fit(rep(c("a", "a", "b", "b", "a"), 50L))
+#' ci_p(model)
+#' ci_p(model, k = 3L)
+#' ci_p(model, vcov = vcov_p(model))
 #' @export
-ci_p <- function(x, n, level = 0.95, vcov = NULL) {
-  validate_ci_parameters(n, level)
+ci_p <- function(x, k = 1L, level = 0.95, vcov = NULL) {
+  n <- ci_sample_size(x, level)
   P <- mc_matrix(x)
-  variance <- ci_variances(vcov, length(P), {
-    standard <- identical(class(P), c("StochMat", "matrix")) &&
-      (identical(class(x), class(P)) || identical(class(x), c("MarkovChain", "list")))
-    covariance <- if (standard) vcov_p_validated(P) else vcov_p(x)
-    diag(covariance)
-  }, x)
-  transition_ci(P, variance, n, level)
+  steps <- validate_pk_steps(k)
+  use_marginals <- is.null(vcov) && identical(class(P), c("StochMat", "matrix")) &&
+    is_standard_markov_chain(x)
+  powers <- if (use_marginals && steps > 1L) Ppower(P, 0:steps)
+  estimate <- if (steps == 1L) {
+    P
+  } else if (is.null(powers)) {
+    Ppower(P, steps)[[1L]]
+  } else {
+    powers[[length(powers)]]
+  }
+  if (!is.null(vcov)) {
+    variance <- if (missing(k)) ci_variances(vcov, length(estimate), NULL, x) else
+      ci_variances(vcov, length(estimate), NULL, x, k)
+    return(transition_ci(estimate, variance, n, level))
+  }
+
+  variance <- if (use_marginals) {
+    pk_variances(P, steps, powers, stationary_for_covariance(P))
+  } else if (missing(k)) {
+    diag(vcov_p(x))
+  } else {
+    diag(vcov_p(x, k = k))
+  }
+  if (steps > 1L) {
+    # Remove covariance roundoff at structural zeros and deterministic rows.
+    deterministic <- estimate <= 0
+    deterministic[rowSums(estimate > 0) == 1L, ] <- TRUE
+    variance[as.vector(t(deterministic))] <- 0
+  }
+  transition_ci(estimate, variance, n, level)
 }
 
 #' Label normal intervals for row-wise transition probability estimates.

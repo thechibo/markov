@@ -92,6 +92,7 @@ vcov_savail <- function(x, up) {
 #'
 #' Compute two-sided, pointwise normal-approximation confidence intervals using [savail()]
 #' and [vcov_savail()].
+#' @param x A fitted chain returned by [fit()].
 #' @inheritParams savail
 #' @inheritParams ci_rel
 #' @inheritSection ci_rel Normal approximation
@@ -107,12 +108,12 @@ vcov_savail <- function(x, up) {
 #' @inherit ci_rel references
 #' @seealso [savail()], [vcov_savail()], [ci_rel()]
 #' @examples
-#' P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
-#' x <- MarkovChain(c(0.4, 0.6), P)
-#' ci_savail(x, up = 1L, n = 1000)
+#' observed <- rep(c("a", "a", "b", "b", "a"), 50L)
+#' x <- fit(observed, init = c(a = 0.4, b = 0.6))
+#' ci_savail(x, up = 1L)
 #' @export
-ci_savail <- function(x, up, n, level = 0.95, vcov = NULL) {
-  validate_ci_parameters(n, level)
+ci_savail <- function(x, up, level = 0.95, vcov = NULL) {
+  n <- ci_sample_size(x, level)
   estimate <- savail(x, up)
   variance <- ci_variances(vcov, 1L, vcov_savail(x, up), x, up)
   norm_ci(estimate, variance, n, level)

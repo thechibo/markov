@@ -20,7 +20,7 @@ test_that("sim() follows deterministic transitions exactly", {
                        ))
   observed <- sim(6, chain)
   expected <- ordered(c("A", "B", "A", "B", "A", "B"), levels = c("A", "B"))
-  expect_identical(observed, expected)
+  expect_identical(observed$states, expected)
 })
 
 test_that("sim() draws the first state from the initial distribution", {
@@ -33,7 +33,7 @@ test_that("sim() draws the first state from the initial distribution", {
                        ))
   observed <- sim(5, chain)
   expected <- ordered(rep("B", 5), levels = c("A", "B"))
-  expect_identical(observed, expected)
+  expect_identical(observed$states, expected)
 })
 
 test_that("sim() returns an ordered factor with all state levels", {
@@ -47,7 +47,10 @@ test_that("sim() returns an ordered factor with all state levels", {
     )
   )
   observed <- sim(4, chain)
+  expect_s3_class(observed, "MarkovPath")
   expect_s3_class(observed, "factor")
+  expect_identical(observed$step, 1:4)
+  expect_identical(observed[2:3]$step, 2:3)
   expect_true(is.ordered(observed))
   expect_identical(levels(observed), c("unvisited", "visited"))
   expect_identical(as.character(observed), rep("visited", 4))
@@ -63,7 +66,7 @@ test_that("sim() preserves the Markov chain state ordering", {
                        ))
   observed <- sim(4, chain)
   expected <- ordered(c("z", "a", "z", "a"), levels = c("z", "a"))
-  expect_identical(observed, expected)
+  expect_identical(observed$states, expected)
 })
 
 test_that("sim() handles a one-state chain", {
@@ -76,7 +79,7 @@ test_that("sim() handles a one-state chain", {
                        ))
   observed <- sim(5, chain)
   expected <- ordered(rep("only", 5), levels = "only")
-  expect_identical(observed, expected)
+  expect_identical(observed$states, expected)
 })
 
 test_that("sim() handles a trajectory of length one", {
@@ -89,7 +92,7 @@ test_that("sim() handles a trajectory of length one", {
                        ))
   observed <- sim(1, chain)
   expected <- ordered("A", levels = c("A", "B"))
-  expect_identical(observed, expected)
+  expect_identical(observed$states, expected)
 })
 
 test_that("sim() is reproducible when the random seed is fixed", {
@@ -128,12 +131,12 @@ test_that("first-order simulation preserves weighted draws and the RNG state", {
   })
   final_seed <- .Random.seed
   set.seed(193)
-  expect_identical(sim(sizes, x, initial = rev(a)), expected)
+  expect_identical(lapply(sim(sizes, x, initial = rev(a)), as.character), expected)
   expect_identical(.Random.seed, final_seed)
 
   set.seed(193)
   initial_seed <- .Random.seed
-  expect_identical(sim(1L, x, initial = states[2L]),
+  expect_identical(sim(1L, x, initial = states[2L])$states,
                    ordered(states[2L], levels = states))
   expect_identical(.Random.seed, initial_seed)
 })
@@ -158,7 +161,7 @@ test_that("sim() uses corrected probabilities for tolerated negative roundoff", 
   chain <- MarkovChain(c(1, 0), matrix(c(0, 1, 1, 0), 2, byrow = TRUE))
   chain$P[1, ] <- c(-1e-17, 1)
   observed <- sim(4, chain)
-  expect_identical(observed, ordered(c("1", "2", "1", "2"),
+  expect_identical(observed$states, ordered(c("1", "2", "1", "2"),
                                      levels = c("1", "2")))
   expect_identical(as.numeric(chain$P[1, ]), c(-1e-17, 1))
 })
@@ -196,12 +199,16 @@ test_that("sim() returns independent paths in rows in seeded draw order", {
   set.seed(123)
   paths <- sim(m = 7, x = chain, n = 4)
   set.seed(123)
-  expect_identical(paths, t(replicate(4, as.character(sim(7, chain)))))
+  expect_identical(path_state_matrix(paths), t(replicate(4, as.character(sim(7, chain)))))
+  expect_s3_class(paths, "MarkovPaths")
+  expect_true(is.matrix(paths))
   expect_identical(dim(paths), c(4L, 7L))
+  expect_identical(paths$step, 1:7)
+  expect_identical(paths[, 2:4]$step, 2:4)
 
   set.seed(123)
   path <- sim(7, chain, n = 1)
-  expect_identical(path, ordered(paths[1L, ], levels = states))
+  expect_identical(path, paths[[1L]])
 })
 
 test_that("sim() returns paths that fit() can pool without crossing boundaries", {
@@ -210,12 +217,13 @@ test_that("sim() returns paths that fit() can pool without crossing boundaries",
   chain <- MarkovChain(c(A = 1, B = 0), P)
   paths <- sim(3, chain, n = 5)
 
-  expect_identical(paths, matrix(rep(c("A", "B", "A"), each = 5), 5, 3))
-  expect_identical(fit(paths), chain)
-  expect_identical(sim(1, chain, n = 5), matrix("A", nrow = 5, ncol = 1))
+  expect_identical(path_state_matrix(paths), matrix(rep(c("A", "B", "A"), each = 5), 5, 3))
+  expect_identical(fit(paths)$P, chain$P)
+  expect_identical(fit(paths)$a, chain$a)
+  expect_identical(path_state_matrix(sim(1, chain, n = 5)), matrix("A", nrow = 5, ncol = 1))
 
   single_state <- MarkovChain(c(only = 1), matrix(1, dimnames = list("only", "only")))
-  expect_identical(sim(4, single_state, n = 3), matrix("only", 3, 4))
+  expect_identical(path_state_matrix(sim(4, single_state, n = 3)), matrix("only", 3, 4))
 })
 
 test_that("sim() requires n to be a single positive integer", {
@@ -232,10 +240,10 @@ test_that("sim() emits original states using the full starting history", {
   P <- diag(3)[c(2, 1, 3), ]
   dimnames(P) <- list(histories, histories)
   x <- MarkovChain(setNames(c(1, 0, 0), histories), P, order = 2L)
-  expect_identical(sim(5, x), ordered(c("a", "b", "a", "b", "a"),
+  expect_identical(sim(5, x)$states, ordered(c("a", "b", "a", "b", "a"),
                                      levels = c("a", "b")))
-  expect_identical(sim(2, x), ordered(c("a", "b"), levels = c("a", "b")))
-  expect_identical(sim(4, x, n = 2, initial = "b-b"), matrix("b", 2, 4))
+  expect_identical(sim(2, x)$states, ordered(c("a", "b"), levels = c("a", "b")))
+  expect_identical(path_state_matrix(sim(4, x, n = 2, initial = "b-b")), matrix("b", 2, 4))
   expect_error(sim(1, x), "at least the chain order")
   expect_error(sim(5, x, initial = "b"), "state or history name")
   expect_error(sim(5, x, initial = NA_character_), "state or history name")
@@ -251,13 +259,17 @@ test_that("higher-order paths use the same seeded draws in batch or alone", {
   set.seed(123)
   paths <- sim(7, x, n = 4)
   set.seed(123)
-  expect_identical(paths, t(replicate(4, as.character(sim(7, x)))))
+  expect_identical(path_state_matrix(paths), t(replicate(4, as.character(sim(7, x)))))
+  expect_s3_class(paths, "MarkovPaths")
+  expect_true(is.matrix(paths))
   expect_identical(dim(paths), c(4L, 7L))
+  expect_identical(paths$step, 1:7)
+  expect_identical(paths[, 2:4]$step, 2:4)
 })
 
 test_that("first-order simulation reads literal state labels", {
   x <- MarkovChain(c("a-b" = 1), matrix(1, dimnames = list("a-b", "a-b")))
-  expect_identical(sim(2, x, initial = "a-b"),
+  expect_identical(sim(2, x, initial = "a-b")$states,
                    ordered(c("a-b", "a-b"), levels = "a-b"))
 })
 
@@ -282,12 +294,12 @@ test_that("weighted higher-order simulation preserves draws and RNG state", {
   })
   final_seed <- .Random.seed
   set.seed(193)
-  expect_identical(sim(sizes, x), expected)
+  expect_identical(lapply(sim(sizes, x), as.character), expected)
   expect_identical(.Random.seed, final_seed)
 
   set.seed(193)
   initial_seed <- .Random.seed
-  expect_identical(sim(2L, x, initial = "b-a"), ordered(c("b", "a"), c("a", "b")))
+  expect_identical(sim(2L, x, initial = "b-a")$states, ordered(c("b", "a"), c("a", "b")))
   expect_identical(.Random.seed, initial_seed)
 })
 
@@ -297,14 +309,16 @@ test_that("sim pairs unequal lengths with starting histories in path order", {
   dimnames(P) <- list(histories, histories)
   x <- MarkovChain(setNames(c(1, 0, 0), histories), P, order = 2L)
   paths <- sim(c(5, 2, 4), x, initial = c("a-b", "b-a", "b-b"))
-  expect_identical(paths, list(c("a", "b", "a", "b", "a"), c("b", "a"),
+  expect_true(all(vapply(paths, inherits, logical(1), "MarkovPath")))
+  expect_identical(lapply(paths, function(row) row$step), list(1:5, 1:2, 1:4))
+  expect_identical(lapply(paths, as.character), list(c("a", "b", "a", "b", "a"), c("b", "a"),
                                rep("b", 4)))
   expect_equal(stats::logLik(x, paths, by_path = TRUE), rep(0, 3))
-  expect_identical(sim(c(2, 2), x, initial = c("a-b", "b-a")),
+  expect_identical(path_state_matrix(sim(c(2, 2), x, initial = c("a-b", "b-a"))),
                    rbind(c("a", "b"), c("b", "a")))
-  expect_identical(sim(3, x, initial = c("a-b", "b-b")),
+  expect_identical(path_state_matrix(sim(3, x, initial = c("a-b", "b-b"))),
                    rbind(c("a", "b", "a"), rep("b", 3)))
-  expect_identical(sim(c(2, 3), x, n = 2, initial = "b-b"),
+  expect_identical(lapply(sim(c(2, 3), x, n = 2, initial = "b-b"), as.character),
                    list(rep("b", 2), rep("b", 3)))
   expect_error(sim(c(2, 3), x, n = 1), "`m` must have length")
   expect_error(sim(c(2, 3), x, initial = rep("b-b", 3)), "`m` must have length")
@@ -320,12 +334,12 @@ test_that("matched simulation preserves the seeded sequence of draws", {
   set.seed(123)
   fixed <- sim(sizes, x, initial = starts)
   set.seed(123)
-  expect_identical(fixed, Map(function(m, start) as.character(sim(m, x, initial = start)),
+  expect_identical(fixed, Map(function(m, start) sim(m, x, initial = start),
                               sizes, starts))
   set.seed(888)
   drawn <- sim(sizes, x)
   set.seed(888)
-  expect_identical(drawn, lapply(sizes, function(m) as.character(sim(m, x))))
+  expect_identical(drawn, lapply(sizes, function(m) sim(m, x)))
 })
 
 test_that("sim draws initial states from a supplied distribution", {
@@ -338,20 +352,20 @@ test_that("sim draws initial states from a supplied distribution", {
   actual <- sim(1, x, n = 20, initial = initial)
   set.seed(208)
   expected <- replicate(20, states[sample.int(3, 1, prob = c(0, 0.75, 0.25))])
-  expect_identical(actual, matrix(expected, ncol = 1L))
+  expect_identical(path_state_matrix(actual), matrix(expected, ncol = 1L))
 
-  expect_identical(sim(2, x, initial = c(0, 1, 0)), ordered(c("a", "a"), states))
-  expect_identical(sim(c(1, 2), x, initial = c(0, 1, 0)), list("a", c("a", "a")))
-  expect_identical(sim(1, x, initial = c(c = 0, a = 1 + 5e-13, b = 0)),
+  expect_identical(sim(2, x, initial = c(0, 1, 0))$states, ordered(c("a", "a"), states))
+  expect_identical(lapply(sim(c(1, 2), x, initial = c(0, 1, 0)), as.character), list("a", c("a", "a")))
+  expect_identical(sim(1, x, initial = c(c = 0, a = 1 + 5e-13, b = 0))$states,
                    ordered("a", states))
-  expect_identical(sim(1, x), ordered("b", states))
+  expect_identical(sim(1, x)$states, ordered("b", states))
 })
 
 test_that("sim uses history probabilities for higher-order chains", {
   histories <- c("a-b", "b-a")
   P <- matrix(c(0, 1, 1, 0), 2, dimnames = list(histories, histories))
   x <- MarkovChain(c("a-b" = 1, "b-a" = 0), P, order = 2L)
-  expect_identical(sim(3, x, initial = c("b-a" = 1, "a-b" = 0)),
+  expect_identical(sim(3, x, initial = c("b-a" = 1, "a-b" = 0))$states,
                    ordered(c("b", "a", "b"), c("a", "b")))
   set.seed(619)
   stationary <- sim(2, x, n = 12, initial = stat(x))
@@ -395,4 +409,30 @@ test_that("native and subclass simulations agree in values and RNG state", {
   set.seed(14)
   expect_identical(sim(12L, subclass, initial = "3"), expected)
   expect_identical(.Random.seed, after)
+})
+
+test_that("ordered simulations compare states in either ranking direction", {
+  states <- c("good", "bad")
+  P <- matrix(c(0, 1, 1, 0), 2L, dimnames = list(states, states))
+  a <- c(good = 1, bad = 0)
+  descending <- MarkovChain(a, P, ordered = TRUE)
+  ascending <- MarkovChain(a, P, ordered = TRUE, direction = "ascending")
+  single <- sim(3L, descending, initial = "good")
+  reverse <- sim(3L, ascending, initial = "good")
+  expect_identical(as.character(single), as.character(reverse))
+  expect_true(single[1L] > single[2L])
+  expect_true(reverse[1L] < reverse[2L])
+  expect_identical(levels(single), c("bad", "good"))
+  panel <- sim(3L, descending, n = 2L, initial = "good")
+  expect_identical(panel[[2L]], single)
+  expect_identical(sim(c(3L, 4L), descending, initial = "good")[[1L]], single)
+  expect_output(print(fit(panel)), "States (2): good > bad", fixed = TRUE)
+  expect_output(print(fit(panel, direction = "ascending")),
+                "States (2): bad < good", fixed = TRUE)
+
+  histories <- c("good-bad", "bad-good")
+  dimnames(P) <- list(histories, histories)
+  higher <- MarkovChain(setNames(c(1, 0), histories), P, order = 2L, ordered = TRUE)
+  higher_paths <- sim(3L, higher, n = 2L, initial = "good-bad")
+  expect_true(higher_paths[[1L]][1L] > higher_paths[[1L]][2L])
 })

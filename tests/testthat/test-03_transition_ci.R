@@ -3,7 +3,7 @@ test_that("one-step intervals follow row-wise order and the multinomial variance
   P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE,
                       dimnames = list(states, states)))
   x <- MarkovChain(setNames(c(0.4, 0.6), states), P)
-  result <- ci_p(x, n = 400, level = 0.9)
+  result <- ci_p(ci_fixture(x, 400), level = 0.9)
   expected <- c(0.8, 0.2, 0.3, 0.7)
   std_error <- sqrt(expected * (1 - expected) / rep(c(0.6, 0.4), each = 2) / 400)
 
@@ -15,8 +15,8 @@ test_that("one-step intervals follow row-wise order and the multinomial variance
   expect_equal(result$std.error, std_error)
   expect_equal(result$lower, expected - qnorm(0.95) * std_error)
   expect_equal(result$upper, expected + qnorm(0.95) * std_error)
-  expect_identical(ci_p(P, n = 400, level = 0.9), result)
-  expect_identical(ci_pk(x, k = 1, n = 400, level = 0.9), result)
+  expect_error(ci_p(P), "require a FittedMarkovChain")
+  expect_identical(ci_p(ci_fixture(x, 400), k = 1, level = 0.9), result)
 })
 
 test_that("three-step standard errors agree with independent finite differences", {
@@ -38,7 +38,7 @@ test_that("three-step standard errors agree with independent finite differences"
     variance <- variance + rowSums((derivative %*% row_covariance) * derivative)
   }
 
-  result <- ci_pk(StochMat(P), k = 3, n = 250)
+  result <- ci_p(ci_fixture(StochMat(P), 250), k = 3)
   expect_equal(result$estimate, cube(P))
   expect_equal(result$std.error, sqrt(variance / 250), tolerance = 1e-8)
   expect_equal(result$lower, cube(P) - qnorm(0.975) * sqrt(variance / 250),
@@ -49,22 +49,21 @@ test_that("three-step standard errors agree with independent finite differences"
 
 test_that("transition intervals handle deterministic entries and reject invalid inputs", {
   P <- StochMat(matrix(c(0, 1, 1, 0), 2, byrow = TRUE))
-  result <- ci_pk(P, k = 2, n = 50)
+  result <- ci_p(ci_fixture(P, 50), k = 2)
   expect_equal(result$estimate, c(1, 0, 0, 1))
   expect_equal(result$std.error, rep(0, 4))
   expect_identical(result$lower, result$upper)
 
   singleton <- StochMat(matrix(1, 1, 1))
-  expect_equal(ci_p(singleton, n = 10)$estimate, 1)
-  expect_equal(ci_pk(singleton, k = 3, n = 10)$std.error, 0)
+  expect_equal(ci_p(ci_fixture(singleton, 10))$estimate, 1)
+  expect_equal(ci_p(ci_fixture(singleton, 10), k = 3)$std.error, 0)
 
   for (k in list(0, -1, 1.5, NA, Inf, c(1, 2))) {
-    expect_error(ci_pk(P, k = k, n = 50), "single positive integer")
+    expect_error(ci_p(ci_fixture(P, 50), k = k), "single positive integer")
   }
-  expect_error(ci_p(P, n = 0), "n")
-  expect_error(ci_pk(P, k = 2, n = 50, level = 1), "level")
-  expect_error(ci_p(diag(2), n = 50), "MarkovChain.*StochMat")
-  expect_error(ci_pk(StochMat(diag(2)), k = 2, n = 50), "irreducible")
+  expect_error(ci_p(ci_fixture(P, 50), k = 2, level = 1), "level")
+  expect_error(ci_p(diag(2)), "require a FittedMarkovChain")
+  expect_error(ci_p(ci_fixture(StochMat(diag(2)), 50), k = 2), "irreducible")
 })
 
 test_that("deterministic k-step entries have zero standard error in a periodic chain", {
@@ -74,18 +73,18 @@ test_that("deterministic k-step entries have zero standard error in a periodic c
     c(1, 0, 0, 0),
     c(1, 0, 0, 0)
   ))
-  result <- ci_pk(P, k = 8, n = 50)
+  result <- ci_p(ci_fixture(P, 50), k = 8)
 
   expect_equal(result$estimate[1:4], c(1, 0, 0, 0))
   expect_equal(result$std.error[1:4], rep(0, 4))
   expect_true(all(result$std.error[c(6:8, 10:12, 14:16)] > 0))
 })
 
-test_that("marginal k-step variances match the full covariance on ordinary chains", {
+test_that("marginal transition variances match the full covariance", {
   P <- StochMat(rbind(c(0.6, 0.4, 0), c(0.2, 0.4, 0.4), c(0.1, 0.2, 0.7)))
-  for (k in c(2L, 4L, 7L)) {
-    result <- ci_pk(P, k, n = 100)
-    expect_equal(result$std.error, sqrt(diag(vcov_pk(P, k)) / 100),
+  for (k in c(1L, 2L, 4L, 7L)) {
+    result <- ci_p(ci_fixture(P, 100), k)
+    expect_equal(result$std.error, sqrt(diag(vcov_p(P, k)) / 100),
                  tolerance = 1e-12)
   }
 })
@@ -96,7 +95,7 @@ test_that("k-step intervals retain variance from rare transitions", {
   k <- 4L
   gap <- -expm1(k * log1p(-2 * p))
   variance <- p * (1 - p) * ((k * (1 - 2 * p)^(k - 1L))^2 + (gap / (2 * p))^2)
-  result <- ci_pk(P, k, n = 100)
+  result <- ci_p(ci_fixture(P, 100), k)
   expect_equal(result$estimate[2] / (gap / 2), 1, tolerance = 1e-12)
   expect_equal(result$std.error / sqrt(variance / 100), rep(1, 4), tolerance = 1e-12)
 })

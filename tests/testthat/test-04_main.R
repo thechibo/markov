@@ -44,7 +44,7 @@ test_that("maintainability preserves rare recovery on dense and sparse grids", {
   last_time <- .Machine$integer.max - 1L
   expected <- -expm1(last_time * log1p(-p))
   expect_equal(main(x, last_time, down = 2) / expected, 1, tolerance = 1e-11)
-  expect_equal(ci_main(x, 1, down = 2, n = 100)$estimate / p, 1,
+  expect_equal(ci_main(ci_fixture(x, 100), 1, down = 2)$estimate / p, 1,
                tolerance = 1e-12)
 })
 

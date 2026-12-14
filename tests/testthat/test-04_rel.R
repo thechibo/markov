@@ -177,6 +177,6 @@ test_that("reliability variance retains a rare exit from a multi-state up set", 
   # Stationary flow gives pi[2] = exit * pi[1] and pi[3] = 1.1 * pi[1].
   expected <- exit * (1 - exit) * (1 + exit + 1.1)
   expect_equal(vcov_rel(chain, 1L, c(1L, 3L)) / expected, 1, tolerance = 1e-14)
-  interval <- ci_rel(chain, c(1L, 0L, 1L), c(1L, 3L), n = 100L)
+  interval <- ci_rel(ci_fixture(chain, 100L), c(1L, 0L, 1L), c(1L, 3L))
   expect_equal(interval$std.error / sqrt(expected / 100), c(1, 0, 1), tolerance = 1e-14)
 })

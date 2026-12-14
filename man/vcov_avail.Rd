@@ -45,7 +45,6 @@ Repeated times are evaluated once.
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
 vcov_avail(x, time = 0:3, up = 1L)
-vcov_avail_sl(x, time = 0:3, up = 1L)
 }
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
@@ -53,5 +52,5 @@ Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
 }
 \seealso{
-\code{\link[=avail]{avail()}}, \code{\link[=vcov_avail_sl]{vcov_avail_sl()}}, \code{\link[=vcov_p]{vcov_p()}}, \code{\link[=vcov_pk]{vcov_pk()}}
+\code{\link[=avail]{avail()}}, \code{\link[=vcov_avail_sl]{vcov_avail_sl()}}, \code{\link[=vcov_p]{vcov_p()}}
 }

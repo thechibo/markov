@@ -74,7 +74,7 @@ test_that("availability intervals collapse for full and empty up sets", {
     expect_error(vcov_avail(reducible, 3L, up), "irreducible")
     expect_error(vcov_avail_sl(reducible, 3L, up), "irreducible")
     expect_identical(
-      ci_avail(x, c(4, 1, 4), up, n = 100L),
+      ci_avail(ci_fixture(x, 100L), c(4, 1, 4), up),
       data.frame(estimate = estimate, std.error = rep(0, 3),
                  lower = estimate, upper = estimate)
     )
@@ -163,10 +163,10 @@ test_that("joint availability covariance matches a two-state delta method", {
     expect_identical(f(x, 0L, 1L), 0)
     expect_equal(diag(covariance),
                  vapply(time, function(k) f(x, k, 1L), numeric(1)))
-    expect_equal(ci_avail(x, time, 1L, n = 100L, vcov = f)$std.error,
+    expect_equal(ci_avail(ci_fixture(x, 100L), time, 1L, vcov = f)$std.error,
                  sqrt(diag(expected) / 100))
   }
-  expect_equal(ci_avail(x, time, 1L, n = 100L)$std.error,
+  expect_equal(ci_avail(ci_fixture(x, 100L), time, 1L)$std.error,
                sqrt(diag(expected) / 100))
 })
 

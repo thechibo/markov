@@ -9,7 +9,7 @@ fit_parallel(x, fun, k = 1000, m = 500, ..., n_workers = 2L)
 \arguments{
 \item{x}{A \code{MarkovChain} object.}
 
-\item{fun}{A function accepting a fitted \code{MarkovChain} as argument \code{x}.}
+\item{fun}{A function accepting a \link[=is.FittedMarkovChain]{FittedMarkovChain} as argument \code{x}.}
 
 \item{k}{A single positive integer giving the number of trajectories.}
 

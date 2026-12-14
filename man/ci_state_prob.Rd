@@ -7,7 +7,6 @@
 ci_state_prob(
   x,
   time,
-  n,
   level = 0.95,
   initial = NULL,
   type = c("state", "history"),
@@ -15,7 +14,7 @@ ci_state_prob(
 )
 }
 \arguments{
-\item{x}{A \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}}. For the package variance at
+\item{x}{A fitted chain returned by \code{\link[=fit]{fit()}}. For the package variance at
 positive horizons, the
 transition matrix must come from an unrestricted fit of an irreducible
 finite-state chain to a long trajectory.}
@@ -24,15 +23,11 @@ finite-state chain to a long trajectory.}
 \code{.Machine$integer.max}. Step zero is the starting state or the last
 observation of the starting history. Step one is the next observation.}
 
-\item{n}{A single finite positive integer giving the number of observed
-one-step transitions used to estimate the transition matrix.}
-
 \item{level}{A single finite numeric confidence level strictly between
 zero and one. Defaults to \code{0.95}; missing values are not allowed.}
 
 \item{initial}{A starting state or history name, or a probability vector,
-as in \code{\link[=state_prob]{state_prob()}}. The default uses the initial distribution stored
-in a \code{\link[=MarkovChain]{MarkovChain()}} or the uniform distribution for a \code{\link[=StochMat]{StochMat()}}.
+as in \code{\link[=state_prob]{state_prob()}}. The default uses the fitted chain's initial distribution.
 The calculation treats this distribution as fixed.}
 
 \item{type}{Output columns. Use \code{"state"} (default) for original states
@@ -46,7 +41,7 @@ A single variance is accepted for a single result. Pointwise intervals
 use only the diagonal of a matrix. Entries are matched by position,
 including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
 asymptotic scale. For a finite-sample covariance estimate, multiply by
-\code{n} before supplying it. The default \code{NULL} uses the package variance.}
+\code{\link[stats:nobs]{stats::nobs()}} of the fitted chain before supplying it. The default \code{NULL} uses the package variance.}
 }
 \value{
 A data frame with \code{time}, \code{state}, \code{estimate}, \code{std.error},
@@ -95,16 +90,16 @@ Nominal asymptotic coverage requires a positive limiting variance.
 }
 
 \examples{
-P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
-ci_state_prob(P, time = 0:3, n = 1000, level = 0.9, initial = "1")
+model <- fit(rep(c("a", "a", "b", "b", "a"), 50L))
+ci_state_prob(model, time = 0:3, level = 0.9, initial = "a")
 
 path <- rep(c("a", "a", "b", "b", "a", "b"), 4L)
 higher_order <- fit(path, order = 2L)
-ci_state_prob(higher_order, time = 1:2, n = length(path) - 2L,
+ci_state_prob(higher_order, time = 1:2,
               type = "history")
 
 # Retain horizons where every state's standard error is at most 0.025.
-forecast <- ci_state_prob(P, time = 1:5, n = 500, initial = "1")
+forecast <- ci_state_prob(model, time = 1:5, initial = "a")
 max_se <- tapply(forecast$std.error, forecast$time, max)
 keep <- names(max_se)[max_se <= 0.025]
 forecast[forecast$time \%in\% keep, ]
@@ -115,5 +110,5 @@ Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
 }
 \seealso{
-\code{\link[=state_prob]{state_prob()}}, \code{\link[=predict.MarkovChain]{predict.MarkovChain()}}, \code{\link[=ci_stat]{ci_stat()}}, \code{\link[=ci_pk]{ci_pk()}}
+\code{\link[=state_prob]{state_prob()}}, \code{\link[=predict.MarkovChain]{predict.MarkovChain()}}, \code{\link[=ci_stat]{ci_stat()}}, \code{\link[=ci_p]{ci_p()}}
 }

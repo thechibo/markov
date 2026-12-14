@@ -46,7 +46,7 @@ test_that("likelihood handles empty windows and zero or missing history transiti
   expect_error(stats::logLik(x, c("a", "b", "c")), "every observed state")
   expect_error(stats::logLik(x, c("a", "b"), start = 1.5), "start.*positive integer")
   expect_error(stats::AIC(x, paths = c("a", "b")), "at least one scored")
-  expect_error(stats::BIC(x), "observed trajectories")
+  expect_equal(stats::BIC(x), stats::BIC(x, paths = x$data))
 
   states <- c("a-a", "a-b", "b-a", "b-b")
   P <- matrix(c(0.5, 0.5, 0, 0,

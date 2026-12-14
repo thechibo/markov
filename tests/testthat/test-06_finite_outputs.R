@@ -69,11 +69,11 @@ test_that("well-defined reliability and inference results contain finite values"
     stationary_availability = savail(x, "a"), availability_variance = vcov_savail(x, "a"),
     mttf = mttf(x, "a"), mttr = mttr(x, "a"),
     mttf_variance = var_mttf(x, "a"), mttr_variance = var_mttr(x, "a"),
-    transition_covariance = vcov_p(x), power_covariance = vcov_pk(x, 3L),
+    transition_covariance = vcov_p(x), power_covariance = vcov_p(x, 3L),
     stationary_covariance = vcov_stat(x),
-    transition_intervals = ci_p(P, 100)$std.error,
-    power_intervals = ci_pk(P, 3L, 100)$std.error,
-    stationary_intervals = ci_stat(P, 100)$std.error
+    transition_intervals = ci_p(ci_fixture(P, 100))$std.error,
+    power_intervals = ci_p(ci_fixture(P, 100), 3L)$std.error,
+    stationary_intervals = ci_stat(ci_fixture(P, 100))$std.error
   ))
   for (name in names(outputs)) {
     expect_true(length(outputs[[name]]) > 0L && all(is.finite(outputs[[name]])),

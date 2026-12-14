@@ -53,14 +53,15 @@ Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1), 89--110.
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
 arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
-See Theorem 1 for the row-wise transition covariance.
+See Theorem 1 for the row-wise transition covariance and Proposition 4
+for the matrix differential and Kronecker representation.
 
 Sadek, A., and Limnios, N. (2002).
 \emph{Asymptotic properties for maximum likelihood estimators for reliability and failure rates of Markov chains}.
 Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 \doi{10.1081/STA-120014916}.
 See Proposition 1 (p. 1846) for the asymptotic covariance matrix of the
-transition probabilities.
+transition probabilities and Theorem 4 (p. 1847) for transition powers.
 }
 \seealso{
 \code{\link[=vcov_p]{vcov_p()}}

@@ -136,6 +136,7 @@ validate_ftp_time <- function(time, scalar = FALSE) {
 #'
 #' Compute two-sided, pointwise normal-approximation confidence intervals using [ftp()]
 #' and [vcov_ftp()].
+#' @param x A fitted chain returned by [fit()].
 #' @inheritParams ftp
 #' @inheritParams ci_rel
 #' @inheritSection ci_rel Normal approximation
@@ -151,12 +152,12 @@ validate_ftp_time <- function(time, scalar = FALSE) {
 #' @inherit ci_rel references
 #' @seealso [ftp()], [vcov_ftp()], [ci_rel()]
 #' @examples
-#' P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
-#' x <- MarkovChain(c(0.4, 0.6), P)
-#' ci_ftp(x, time = 1:3, up = 1L, n = 1000)
+#' observed <- rep(c("a", "a", "b", "b", "a"), 50L)
+#' x <- fit(observed, init = c(a = 0.4, b = 0.6))
+#' ci_ftp(x, time = 1:3, up = 1L)
 #' @export
-ci_ftp <- function(x, time, up, n, level = 0.95, vcov = NULL) {
-  validate_ci_parameters(n, level)
+ci_ftp <- function(x, time, up, level = 0.95, vcov = NULL) {
+  n <- ci_sample_size(x, level)
   estimate <- ftp(x, time, up)
   variance <- ci_variances(vcov, length(estimate), {
     times <- unique(time)

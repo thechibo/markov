@@ -4,7 +4,15 @@
 \alias{predict.MarkovChain}
 \title{Predict Future States from Observed Paths}
 \usage{
-\method{predict}{MarkovChain}(object, newdata, time = 1L, ..., n = NULL, level = 0.95, vcov = NULL)
+\method{predict}{MarkovChain}(
+  object,
+  newdata,
+  time = 1L,
+  ...,
+  level = 0.95,
+  vcov = NULL,
+  interval = FALSE
+)
 }
 \arguments{
 \item{object}{A valid \code{\link[=MarkovChain]{MarkovChain()}} object, for example from \code{\link[=fit]{fit()}}.}
@@ -24,10 +32,7 @@ observation. Step zero returns the last observed state with probability one.}
 
 \item{...}{Unused.}
 
-\item{n}{Optional number of observed transitions for a pointwise confidence
-interval, as in \code{\link[=ci_state_prob]{ci_state_prob()}}.}
-
-\item{level}{Confidence level used when \code{n} is supplied.}
+\item{level}{Confidence level used for intervals.}
 
 \item{vcov}{Optional variance override. Supply one finite nonnegative
 variance per output row, a finite symmetric covariance matrix in the
@@ -36,14 +41,17 @@ A single variance is accepted for a single result. Pointwise intervals
 use only the diagonal of a matrix. Entries are matched by position,
 including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
 asymptotic scale. For a finite-sample covariance estimate, multiply by
-\code{n} before supplying it. The default \code{NULL} uses the package variance.}
+\code{\link[stats:nobs]{stats::nobs()}} of the fitted chain before supplying it. The default \code{NULL} uses the package variance.}
+
+\item{interval}{A single logical value. Set to \code{TRUE} to request intervals
+for a fitted chain using its training count.}
 }
 \value{
 For a vector or factor, a numeric matrix with one row per requested
 horizon, in input order including duplicates, and columns in
 \code{\link[=get_state_names]{get_state_names()}} order. For a list of paths, a list of such matrices
 in path order, with the input list's names if present.
-When \code{n} is supplied, each forecast is a data frame as returned by
+When intervals are requested, each forecast is a data frame as returned by
 \code{\link[=ci_state_prob]{ci_state_prob()}}.
 }
 \description{
@@ -57,7 +65,7 @@ it sums the probabilities of all histories that end in each state.
 }
 \section{Custom covariance}{
 
-When \code{n} is supplied, use the same \code{vcov} convention as \code{\link[=ci_state_prob]{ci_state_prob()}}.
+When intervals are requested, use the same \code{vcov} convention as \code{\link[=ci_state_prob]{ci_state_prob()}}.
 A function is called as \code{vcov(object, time, initial, "state")}, with a
 named starting probability vector. For multiple paths, a function is
 evaluated for each distinct starting history. A supplied vector or matrix

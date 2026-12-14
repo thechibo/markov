@@ -16,7 +16,13 @@ new_MarkovChain(a, P, order = 1L)
 
 validate_MarkovChain(x)
 
-MarkovChain(a, P, order = 1L)
+MarkovChain(
+  a,
+  P,
+  order = 1L,
+  ordered = FALSE,
+  direction = c("descending", "ascending")
+)
 
 is.MarkovChain(x)
 
@@ -44,6 +50,17 @@ Defaults to one. Higher-order chains require named histories in both
 validate or print, a list of valid chains to construct a \code{MarkovChainList},
 or a \code{MarkovChainList} to subset.}
 
+\item{ordered}{A single logical value. If \code{TRUE}, record the original
+states as ordered. At order one, use the row order of \code{P}. At higher
+orders, use the first appearance of each original state when reading the
+history labels in matrix row order, from oldest to newest within a history.
+Defaults to \code{FALSE}. This argument leaves the probabilities and matrix
+row and column order unchanged.}
+
+\item{direction}{State ranking when \code{ordered = TRUE}. The default,
+\code{"descending"}, ranks earlier states higher (e.g., \code{good > bad}).
+Use \code{"ascending"} to rank earlier states lower.}
+
 \item{digits}{Number of significant digits used to round displayed values.
 Defaults to \code{getOption("digits")}.}
 
@@ -57,7 +74,11 @@ omitted, all elements are selected.}
 \code{MarkovChain()} returns a list of class \code{"MarkovChain"} with elements \code{a} and
 \code{P} and an integer \code{order} attribute. \code{is.MarkovChain()} returns a single
 logical value. The print method shows the original state names and
-invisibly returns the validated chain.
+their count on one line. When states are declared ordered or a fit retains
+ordered factor levels, the attribute \code{ordered_state_levels} records the
+labels in display order. The print method uses \code{>} for descending
+order and \code{<} for ascending order. \code{\link[=sim]{sim()}} preserves this ranking in
+its ordered factors. The print method invisibly returns the validated chain.
 
 \code{MarkovChainList()} and its subsetting method return an object of
 class \code{"MarkovChainList"}.
@@ -156,6 +177,6 @@ Section 1.1 (initial and conditional transition laws).
 \doi{10.1017/CBO9780511810633}.
 }
 \seealso{
-\code{\link[=StochVec]{StochVec()}}, \code{\link[=StochMat]{StochMat()}}, \code{\link[=is.MarkovChain]{is.MarkovChain()}}
+\code{\link[=StochVec]{StochVec()}}, \code{\link[=StochMat]{StochMat()}}, \code{\link[=is.MarkovChain]{is.MarkovChain()}}, \link[=is.FittedMarkovChain]{FittedMarkovChain}
 }
 \keyword{internal}

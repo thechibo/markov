@@ -42,7 +42,6 @@ a separate covariance matrix for all entries of each transition power.
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
 vcov_avail(x, time = 0:3, up = 1L)
-vcov_avail_sl(x, time = 0:3, up = 1L)
 }
 \references{
 Sadek, A., and Limnios, N. (2002).
@@ -55,3 +54,4 @@ for the covariance of transition powers.
 \seealso{
 \code{\link[=avail]{avail()}}, \code{\link[=vcov_avail]{vcov_avail()}}
 }
+\keyword{internal}

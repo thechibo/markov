@@ -19,7 +19,7 @@
 #'   or lengths.
 #'
 #' @return `paths()`, `[` and `rbind()` return an object of class
-#'   `markov_paths`. Its `step` component holds the shared grid or, for time
+#'   `MarkovPaths`, backed by a matrix. Its `$step` holds the shared grid or, for time
 #'   series, the first row's step numbers. Time-indexed collections also expose
 #'   `time` and `frequency`. `[[` returns a single path. `as.list()` retains
 #'   each path object. `as.matrix()` returns state values, using character
@@ -43,7 +43,8 @@ paths <- function(..., step = NULL) {
   inputs <- list(...)
   if (length(inputs) == 1L) {
     x <- inputs[[1L]]
-    if (is.matrix(x) && !is_indexed_path(x)) {
+    if (inherits(x, "MarkovPaths") && is.null(step)) return(x)
+    if (is.matrix(x) && !is_path_panel(x) && !is_indexed_path(x)) {
       if (!is.atomic(x) || !nrow(x) || !ncol(x)) {
         stop("Supply a nonempty atomic matrix of state values.", call. = FALSE)
       }
@@ -53,14 +54,14 @@ paths <- function(..., step = NULL) {
       if (is.null(step)) message("No shared steps supplied. Numbered the matrix columns from step 1.")
       return(result)
     }
-    if (is.list(x) && !is_indexed_path(x) && !inherits(x, "markov_paths")) {
+    if (is.list(x) && !is_indexed_path(x) && !is_path_panel(x)) {
       inputs <- x
     }
   }
   if (!is.null(step)) stop("`step` can only be supplied with a matrix.", call. = FALSE)
   groups <- lapply(seq_along(inputs), function(i) {
     value <- inputs[[i]]
-    if (inherits(value, "markov_paths")) return(as.list(value))
+    if (is_path_panel(value)) return(as.list(value))
     if (!is_indexed_path(value)) {
       stop("Supply a matrix, indexed paths, univariate ts series, or aligned collections.",
            call. = FALSE)
@@ -77,13 +78,40 @@ paths <- function(..., step = NULL) {
   if (length(unique(modes)) != 1L) {
     stop("All paths must use the same state type.", call. = FALSE)
   }
-  structure(list(rows = rows, step = reference$step, time = reference$time,
-                 frequency = reference$frequency), class = "markov_paths")
+  data <- lapply(rows, function(row) row$states)
+  values <- matrix(unlist(lapply(data, as.vector), use.names = FALSE),
+                   nrow = length(rows), byrow = TRUE,
+                   dimnames = list(names(rows), names(data[[1L]])))
+  if (all(vapply(dimnames(values), is.null, logical(1)))) dimnames(values) <- NULL
+  row_meta <- lapply(data, function(states) {
+    list(type = typeof(states), attributes = attributes(states))
+  })
+  new_path_panel(values, reference$step, reference$time, reference$frequency,
+                 row_meta = row_meta)
+}
+
+#' Build an aligned collection from validated state values and index metadata.
+#' @noRd
+new_path_panel <- function(values, step, time = NULL, frequency = NULL,
+                           state_levels = NULL, row_meta = NULL) {
+  structure(values, class = c("MarkovPaths", "matrix", "array"), step = step,
+            time = time, frequency = frequency, state_levels = state_levels,
+            row_meta = row_meta)
+}
+
+#' Recognize aligned collections, including saved list-backed objects.
+#' @noRd
+is_path_panel <- function(x) inherits(x, c("MarkovPaths", "markov_paths"))
+
+#' @export
+`$.MarkovPaths` <- function(x, name) {
+  if (name == "rows") return(as.list(x))
+  if (name %in% c("step", "time", "frequency")) attr(x, name, exact = TRUE)
 }
 
 #' @rdname paths
 #' @export
-`[.markov_paths` <- function(x, i, j, drop = FALSE) {
+`[.MarkovPaths` <- function(x, i, j, drop = FALSE) {
   rows <- as.list(x)
   if (!missing(i)) rows <- rows[i]
   if (!missing(j)) rows <- lapply(rows, function(row) row[j])
@@ -92,50 +120,66 @@ paths <- function(..., step = NULL) {
 
 #' @rdname paths
 #' @export
-`[[.markov_paths` <- function(x, i) as.list(x)[[i]]
+`[[.MarkovPaths` <- function(x, i) {
+  index <- setNames(seq_len(nrow(x)), rownames(x))[[i]]
+  panel_row(x, path_state_matrix(x), index)
+}
 
 #' @rdname paths
 #' @export
-as.list.markov_paths <- function(x, ...) x$rows
+as.list.MarkovPaths <- function(x, ...) {
+  values <- path_state_matrix(x)
+  setNames(lapply(seq_len(nrow(x)), function(i) panel_row(x, values, i)), rownames(x))
+}
 
-#' @rdname paths
+#' @noRd
 #' @export
-as.matrix.markov_paths <- function(x, ...) {
-  result <- path_state_matrix(x)
-  factors <- any(vapply(as.list(x), function(row) is.factor(row$states), logical(1)))
-  detail <- if (factors) " Factor levels and ordering were also dropped." else ""
-  message("Converted aligned paths to a state matrix. The observation index was dropped.", detail)
+as.list.markov_paths <- function(x, ...) lapply(x$rows, as.path)
+
+#' Restore an indexed row and its original state representation.
+#' @noRd
+panel_row <- function(x, values, i) {
+  states <- values[i, ]
+  meta <- attr(x, "row_meta", exact = TRUE)
+  state_levels <- attr(x, "state_levels", exact = TRUE)
+  if (!is.null(meta)) {
+    info <- meta[[i]]
+    if ("factor" %in% info$attributes$class) {
+      states <- match(states, info$attributes$levels)
+    } else if (typeof(states) != info$type) {
+      storage.mode(states) <- info$type
+    }
+    attributes(states) <- info$attributes
+  } else if (!is.null(state_levels)) {
+    states <- ordered(states, levels = state_levels)
+  }
+  result <- new_indexed_path(states, x$step)
+  attr(result, "time") <- x$time
+  attr(result, "frequency") <- x$frequency
   result
 }
 
-#' Extract a state matrix in the display order of the aligned paths.
+#' @rdname paths
+#' @export
+as.matrix.MarkovPaths <- function(x, ...) {
+  meta <- attr(x, "row_meta", exact = TRUE)
+  factors <- !is.null(attr(x, "state_levels", exact = TRUE)) ||
+    any(vapply(meta, function(info) "factor" %in% info$attributes$class, logical(1)))
+  detail <- if (factors) " Factor levels and ordering were also dropped." else ""
+  message("Converted aligned paths to a state matrix. The observation index was dropped.", detail)
+  path_state_matrix(x)
+}
+
+#' Extract the backing matrix without its observation index.
 #' @noRd
 path_state_matrix <- function(x) {
-  rows <- as.list(x)
-  data <- list_trajectory_data(rows, check_gaps = FALSE, report = FALSE)
-  matrix(as.vector(data$values), nrow = length(rows), byrow = TRUE,
-         dimnames = dimnames(x))
+  attributes(x) <- list(dim = dim(x), dimnames = dimnames(x))
+  x
 }
 
 #' @rdname paths
 #' @export
-dim.markov_paths <- function(x) c(length(x$rows), length(x$step))
-
-#' @rdname paths
-#' @export
-dimnames.markov_paths <- function(x) {
-  rows <- names(x$rows)
-  columns <- names(x$rows[[1L]]$states)
-  if (!is.null(rows) || !is.null(columns)) list(rows, columns)
-}
-
-#' @rdname paths
-#' @export
-length.markov_paths <- function(x) prod(dim(x))
-
-#' @rdname paths
-#' @export
-print.markov_paths <- function(x, ...) {
+print.MarkovPaths <- function(x, ...) {
   display <- path_state_matrix(x)
   index <- if (is.null(x$time)) x$step else x$time
   colnames(display) <- trajectory_labels(index)
@@ -145,4 +189,4 @@ print.markov_paths <- function(x, ...) {
 
 #' @rdname paths
 #' @export
-rbind.markov_paths <- function(..., deparse.level = 1) paths(...)
+rbind.MarkovPaths <- function(..., deparse.level = 1) paths(...)

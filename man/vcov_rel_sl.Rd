@@ -51,7 +51,6 @@ P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
 rel(x, time = 0:3, up = 1L)
 vcov_rel(x, time = 3L, up = 1L)
-vcov_rel_sl(x, time = 3L, up = 1L)
 }
 \references{
 Sadek, A., and Limnios, N. (2002).
@@ -62,3 +61,4 @@ Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 \seealso{
 \code{\link[=rel]{rel()}}, \code{\link[=vcov_rel]{vcov_rel()}}
 }
+\keyword{internal}

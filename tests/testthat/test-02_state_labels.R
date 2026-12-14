@@ -8,12 +8,15 @@ test_that("date labels are preserved across the fitting and prediction interface
   legacy <- path(labels)
   legacy$states <- dated
   expect_identical(as.path(legacy), path(dated))
-  expect_identical(fit(list(legacy)), model)
+  expect_identical(chain_parameters(fit(list(legacy))), chain_parameters(model))
   expect_identical(path(b, a)$states, c("2026-01-02", "2026-01-01"))
-  expect_identical(fit(dated), model)
-  expect_identical(fit(list(dated, dated)), fit(list(labels, labels)))
-  expect_identical(fit(paths(as.path(dated), as.path(dated))), model)
-  expect_identical(fit(dated, states = c(a, b)), fit(labels, states = as.character(c(a, b))))
+  expect_identical(chain_parameters(fit(dated)), chain_parameters(model))
+  expect_identical(chain_parameters(fit(list(dated, dated))),
+                   chain_parameters(fit(list(labels, labels))))
+  expect_identical(chain_parameters(fit(paths(as.path(dated), as.path(dated)))),
+                   chain_parameters(model))
+  expect_identical(chain_parameters(fit(dated, states = c(a, b))),
+                   chain_parameters(fit(labels, states = as.character(c(a, b)))))
   expect_identical(trans_counts(list(dated, labels)), trans_counts(list(labels, labels)))
   expect_identical(logLik(model, dated), logLik(model, labels))
   expect_identical(predict(model, dated), predict(model, labels))
@@ -29,9 +32,9 @@ test_that("equivalent instants and durations use common labels before pooling", 
   labels <- c("1970-01-01 00:00:00 UTC", "1970-01-01 00:00:00 UTC [0.5]")
   pacific <- as.POSIXlt(time, tz = "America/Los_Angeles")
   expect_identical(as.path(pacific)$states, labels[c(1, 1, 2, 2, 1)])
-  expect_identical(fit(pacific), fit(time))
-  expect_identical(fit(list(time, pacific), states = rev(pacific[c(1, 3)])),
-                   fit(as.path(time)$states, states = rev(labels)))
+  expect_identical(chain_parameters(fit(pacific)), chain_parameters(fit(time)))
+  expect_identical(chain_parameters(fit(list(time, pacific), states = rev(pacific[c(1, 3)]))),
+                   chain_parameters(fit(as.path(time)$states, states = rev(labels))))
   expect_identical(path(pacific[1L], time[3L])$states, labels)
   expect_identical(as.path(time[c(1L, NA_integer_)])$states, c(labels[1L], NA_character_))
 
@@ -39,7 +42,7 @@ test_that("equivalent instants and durations use common labels before pooling", 
   minutes <- as.difftime(c(60, 60, 120, 120, 60), units = "mins")
   model <- fit(list(hours, minutes), states = hours[c(1L, 3L)])
   expect_identical(get_state_names(model), c("3600 s", "7200 s"))
-  expect_identical(model, fit(minutes))
+  expect_identical(chain_parameters(model), chain_parameters(fit(minutes)))
   expect_identical(predict(model, hours), predict(model, minutes))
   expect_identical(path(hours[1L], minutes[3L])$states, c("3600 s", "7200 s"))
   expect_identical(as.path(hours[c(1L, NA_integer_)])$states, c("3600 s", NA_character_))
@@ -72,7 +75,8 @@ test_that("state labels retain names and handle missing or unsupported values", 
   expect_error(fit(list(tagged)), "Unsupported state class")
   expect_error(fit(c(1L, 2L, 1L), states = structure(1:2, class = class(tagged))),
                "Unsupported state class")
-  expect_identical(fit(I(c(1L, 2L, 1L))), fit(c(1L, 2L, 1L)))
+  expect_identical(chain_parameters(fit(I(c(1L, 2L, 1L)))),
+                   chain_parameters(fit(c(1L, 2L, 1L))))
   expect_error(as.path(character()), "nonempty vector")
   indexed <- as.path(stats::ts(c(1, 2, 1), frequency = 4))
   expect_error(as.path(indexed, step = 1:3), "already supplies its index")

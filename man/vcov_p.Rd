@@ -5,31 +5,35 @@
 \alias{vcov_p.MarkovChain}
 \alias{vcov_p.StochMat}
 \alias{vcov_p.default}
-\title{Asymptotic Variance-Covariance of the Transition Probability Vector}
+\title{Asymptotic Covariance of Transition Probabilities}
 \usage{
-vcov_p(x, ...)
+vcov_p(x, k = 1L, ...)
 
-\method{vcov_p}{MarkovChain}(x, ...)
+\method{vcov_p}{MarkovChain}(x, k = 1L, ...)
 
-\method{vcov_p}{StochMat}(x, ...)
+\method{vcov_p}{StochMat}(x, k = 1L, ...)
 
-\method{vcov_p}{default}(x, ...)
+\method{vcov_p}{default}(x, k = 1L, ...)
 }
 \arguments{
 \item{x}{A \code{MarkovChain} or \code{StochMat} object representing an
 \eqn{s \times s} row-stochastic transition matrix. The Markov chain must
 be irreducible.}
 
+\item{k}{A single positive integer giving the number of transition steps.
+Defaults to \code{1L}.}
+
 \item{...}{Additional arguments passed to methods.}
 }
 \value{
-A numeric block-diagonal matrix of dimension \eqn{s^2 \times s^2},
-where \eqn{s} is the number of states.
+A numeric covariance matrix of dimension \eqn{s^2 \times s^2}, where
+\eqn{s} is the number of states. Entries follow origin order, then
+destination order within each origin. The matrix is block diagonal for
+\code{k = 1}.
 }
 \description{
-Constructs the block-diagonal asymptotic variance-covariance matrix for the
-row-wise vectorization of an empirical transition matrix from an
-irreducible finite-state Markov chain.
+Computes the asymptotic covariance of the row-wise vectorized estimator
+of the transition matrix \eqn{P^k} for an irreducible finite-state Markov chain.
 }
 \details{
 Let \eqn{\widehat{\mathbf P}(n)} be the empirical transition matrix
@@ -54,7 +58,7 @@ asymptotically normal:
   \right).
 }
 
-This function calculates the matrix \eqn{\Sigma_{\mathbf p}}. Specifically,
+For \code{k = 1}, this function calculates \eqn{\Sigma_{\mathbf p}}. Specifically,
 if \eqn{\boldsymbol{\pi} = (\pi_1,\ldots,\pi_s)^{\mathsf T}} is the unique
 stationary distribution, then the asymptotic covariance matrix is
 \deqn{
@@ -77,6 +81,15 @@ where
   -
   p_{i\bullet}p_{i\bullet}^{\mathsf T}, \qquad i = 1,\ldots,s.
 }
+
+For a fixed \eqn{k > 1}, the covariance of the row-wise vectorized plug-in
+estimator on the same \eqn{\sqrt{n}} scale is
+\deqn{M_k \Sigma_{\mathbf p} M_k^{\mathsf T}, \qquad
+  M_k = \sum_{i=0}^{k-1} P^i \otimes (P^{k-1-i})^{\mathsf T},}
+where \eqn{\otimes} denotes the Kronecker product. The calculation
+propagates factors of the one-step covariance blocks through \eqn{M_k}.
+For fitted chains, the package covariance requires a complete,
+unrestricted fit and uses the long-trajectory asymptotic approximation.
 }
 \section{Numerical underflow}{
 
@@ -90,7 +103,7 @@ very small stationary probability can produce nonfinite covariance entries.
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
 Sigma <- vcov_p(P)
 dim(Sigma) # Four transition probabilities in row-wise order
-
+vcov_p(P, k = 2L)
 }
 \references{
 Anderson, T. W., and Goodman, L. A. (1957). Statistical inference about
@@ -100,12 +113,16 @@ Markov chains. \emph{The Annals of Mathematical Statistics}, 28(1), 89--110.
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
 arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
-See Theorem 1 for the row-wise transition covariance.
+See Theorem 1 for the row-wise transition covariance and Proposition 4
+for the matrix differential and Kronecker representation.
 
 Sadek, A., and Limnios, N. (2002).
 \emph{Asymptotic properties for maximum likelihood estimators for reliability and failure rates of Markov chains}.
 Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 \doi{10.1081/STA-120014916}.
 See Proposition 1 (p. 1846) for the asymptotic covariance matrix of the
-transition probabilities.
+transition probabilities and Theorem 4 (p. 1847) for transition powers.
+}
+\seealso{
+\code{\link[=ci_p]{ci_p()}}, \code{\link[=Ppower]{Ppower()}}
 }

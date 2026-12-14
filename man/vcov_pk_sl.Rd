@@ -26,13 +26,13 @@ vectorized estimator of the \eqn{k}-step transition matrix \eqn{P^k} for an
 irreducible finite-state Markov chain.
 }
 \details{
-Unlike \code{\link[=vcov_pk]{vcov_pk()}}, which uses a matrix and Kronecker-product
+Unlike \code{\link[=vcov_p]{vcov_p()}}, which uses a matrix and Kronecker-product
 implementation, this function follows the corresponding scalar or
 component-wise expressions. It is used for internal testing only.
 }
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
-all.equal(markov:::vcov_pk_sl(P, k = 2L), vcov_pk(P, k = 2L))
+all.equal(markov:::vcov_pk_sl(P, k = 2L), vcov_p(P, k = 2L))
 
 }
 \references{
@@ -43,7 +43,6 @@ Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 See Theorem 4 (p. 1847) for the component-wise covariance construction.
 }
 \seealso{
-\code{\link[=vcov_pk]{vcov_pk()}} for the primary implementation and \code{\link[=vcov_p]{vcov_p()}} for the
-one-step asymptotic covariance matrix.
+\code{\link[=vcov_p]{vcov_p()}}
 }
 \keyword{internal}

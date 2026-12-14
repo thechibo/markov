@@ -41,10 +41,12 @@
 #'   missing observations.
 #'   Functions such as [fit()] validate the observations they use.
 #'
-#' @return `path()`, `as.path()` and `[` return a list of class `markov_path` with
-#'   components `states` and `step`. A path made from a `ts` also has
-#'   `time` and `frequency`. `length()` returns the number of states.
-#'   `as.ts()` returns a univariate time series.
+#' @return `path()`, `as.path()` and `[` return a `MarkovPath` that inherits
+#'   from a factor, retaining any ordered factor levels. Use `$states`
+#'   for the original state vector and its type, and `$step` for its
+#'   observation steps. A path made from a `ts` also exposes `$time` and
+#'   `$frequency`. `length()` counts states and `as.ts()` returns a univariate
+#'   time series.
 #' @seealso [paths()], [fit()], [trans_counts()]
 #' @examples
 #' first <- path("up", "up", "down", step = 0:2)
@@ -124,12 +126,15 @@ new_indexed_path <- function(x, step = NULL) {
   }
   if (is.null(step)) step <- seq_along(x)
   validate_path_steps(step, length(x))
-  structure(list(states = x, step = step), class = "markov_path")
+  if (is.factor(x)) return(structure(x, step = step, class = c("MarkovPath", class(x))))
+  values <- unique(unname(x[!is.na(x) | is.nan(x)]))
+  structure(match(x, values), names = names(x), levels = trajectory_labels(values),
+            state_values = values, step = step, class = c("MarkovPath", "factor"))
 }
 
 #' @rdname path
 #' @export
-as.path.markov_path <- function(x, ..., step = NULL) {
+as.path.MarkovPath <- function(x, ..., step = NULL) {
   if (is.null(step)) {
     if (is.object(x$states) && !is.factor(x$states)) {
       x$states <- normalize_state_values(x$states, "states")
@@ -163,7 +168,7 @@ as.path.ts <- function(x, ..., step = NULL) {
 
 #' @rdname path
 #' @export
-`[.markov_path` <- function(x, i) {
+`[.MarkovPath` <- function(x, i) {
   if (missing(i)) return(x)
   positions <- setNames(seq_along(x$states), names(x$states))[i]
   result <- as.path.default(x$states[positions], step = x$step[positions])
@@ -174,14 +179,67 @@ as.path.ts <- function(x, ..., step = NULL) {
   result
 }
 
-#' @rdname path
+#' Extract a state vector without its path metadata.
+#' @noRd
+path_states <- function(x) {
+  values <- attr(x, "state_values", exact = TRUE)
+  if (!is.null(values)) return(setNames(values[as.integer(x)], names(x)))
+  attributes(x) <- attributes(x)[setdiff(names(attributes(x)),
+                                         c("step", "time", "frequency"))]
+  original_class <- attr(x, "class", exact = TRUE)[-1L]
+  class(x) <- if (length(original_class)) original_class else NULL
+  x
+}
+
 #' @export
-length.markov_path <- function(x) length(x$states)
+`$.MarkovPath` <- function(x, name) {
+  if (name == "states") return(path_states(x))
+  if (name %in% c("step", "time", "frequency")) attr(x, name, exact = TRUE)
+}
+
+#' @export
+`[[.MarkovPath` <- function(x, i, ...) {
+  if (is.character(i) && length(i) == 1L &&
+      i %in% c("states", "step", "time", "frequency")) return(`$.MarkovPath`(x, i))
+  x$states[[i, ...]]
+}
+
+#' @export
+`$<-.MarkovPath` <- function(x, name, value) {
+  if (name == "states") {
+    result <- new_indexed_path(value, x$step)
+    attr(result, "time") <- x$time
+    attr(result, "frequency") <- x$frequency
+    return(result)
+  }
+  if (!name %in% c("step", "time", "frequency")) stop("Unknown path field.", call. = FALSE)
+  attr(x, name) <- value
+  x
+}
+
+#' @export
+as.character.MarkovPath <- function(x, ...) as.character(x$states, ...)
+
+#' @export
+print.MarkovPath <- function(x, ...) {
+  print(x$states, ...)
+  invisible(x)
+}
+
+#' Read a path saved before the vector-backed representation.
+#' @noRd
+#' @export
+as.path.markov_path <- function(x, ..., step = NULL) {
+  result <- new_indexed_path(x$states, x$step)
+  attr(result, "time") <- x$time
+  attr(result, "frequency") <- x$frequency
+  as.path(result, step = step)
+}
 
 #' @rdname path
 #' @importFrom stats as.ts
 #' @export
-as.ts.markov_path <- function(x, ...) {
+as.ts.MarkovPath <- function(x, ...) {
   consecutive_path_steps(x)
   if (is.null(x$time)) return(stats::ts(x$states, start = x$step[1L]))
   stats::ts(x$states, start = x$time[1L], frequency = x$frequency)
@@ -191,7 +249,7 @@ as.ts.markov_path <- function(x, ...) {
 #' @importFrom utils getS3method
 #' @noRd
 is_indexed_path <- function(x) {
-  if (inherits(x, c("markov_path", "ts", "POSIXlt"))) return(TRUE)
+  if (inherits(x, c("MarkovPath", "markov_path", "ts", "POSIXlt"))) return(TRUE)
   if (!is.object(x)) return(FALSE)
   any(vapply(setdiff(class(x), "default"), function(type) {
     !is.null(getS3method("as.path", type, optional = TRUE))
@@ -240,7 +298,7 @@ consecutive_path_steps <- function(x) {
 #' Validate the index supplied by an individual path or an S3 adapter.
 #' @noRd
 validate_path_index <- function(x) {
-  if (!inherits(x, "markov_path") || !is.atomic(x$states) ||
+  if (!inherits(x, "MarkovPath") || !is.atomic(x$states) ||
       !length(x$states) || !is.null(dim(x$states))) {
     stop("`as.path()` must return a path with a nonempty state vector.", call. = FALSE)
   }

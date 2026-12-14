@@ -4,10 +4,10 @@
 \alias{ci_avail}
 \title{Asymptotic Confidence Intervals for Availability}
 \usage{
-ci_avail(x, time, up, n, level = 0.95, vcov = NULL)
+ci_avail(x, time, up, level = 0.95, vcov = NULL)
 }
 \arguments{
-\item{x}{An object of class \code{MarkovChain}.}
+\item{x}{A fitted chain returned by \code{\link[=fit]{fit()}}.}
 
 \item{time}{A nonempty vector of integer-valued times between zero and
 \code{.Machine$integer.max}, inclusive. The order and duplicates are preserved.}
@@ -16,10 +16,6 @@ ci_avail(x, time, up, n, level = 0.95, vcov = NULL)
 vector of state names giving the operational states. Missing values are
 not allowed. Duplicates are ignored. Empty and full state sets are valid.
 In a higher-order chain, positions and names refer to histories.}
-
-\item{n}{A single finite positive integer: the number of observed
-transitions used to estimate \code{x$P} (a trajectory of length \code{n + 1}).
-Missing values are not allowed.}
 
 \item{level}{A single finite numeric confidence level strictly between
 zero and one. Defaults to \code{0.95}; missing values are not allowed.}
@@ -31,7 +27,7 @@ A single variance is accepted for a single result. Pointwise intervals
 use only the diagonal of a matrix. Entries are matched by position,
 including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
 asymptotic scale. For a finite-sample covariance estimate, multiply by
-\code{n} before supplying it. The default \code{NULL} uses the package variance.}
+\code{\link[stats:nobs]{stats::nobs()}} of the fitted chain before supplying it. The default \code{NULL} uses the package variance.}
 }
 \value{
 A data frame with numeric columns \code{estimate}, \code{std.error},
@@ -75,9 +71,9 @@ variances produce an error.
 }
 
 \examples{
-P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
-x <- MarkovChain(c(0.4, 0.6), P)
-ci_avail(x, time = 1:3, up = 1L, n = 1000)
+observed <- rep(c("a", "a", "b", "b", "a"), 50L)
+x <- fit(observed, init = c(a = 0.4, b = 0.6))
+ci_avail(x, time = 1:3, up = 1L)
 }
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).

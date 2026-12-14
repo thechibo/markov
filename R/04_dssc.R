@@ -36,7 +36,6 @@
 #' x <- MarkovChain(c(0.4, 0.6), P)
 #' dssc(x, time = 0:3, down = 2L)
 #' vcov_dssc(x, time = 3L, down = 2L)
-#' vcov_dssc_sl(x, time = 3L, down = 2L)
 #' @export
 dssc <- function(x, time, down) {
   rel(x, time = time, up = down)
@@ -101,7 +100,7 @@ vcov_dssc <- function(x, time, down) {
 #' @inherit rel references
 #' @seealso [dssc()], [vcov_dssc()], [vcov_rel_sl()]
 #' @inherit dssc examples
-#' @export
+#' @keywords internal
 vcov_dssc_sl <- function(x, time, down) {
   vcov_rel_sl(x, time = time, up = down)
 }
@@ -110,6 +109,7 @@ vcov_dssc_sl <- function(x, time, down) {
 #'
 #' Compute two-sided, pointwise normal-approximation confidence intervals using [dssc()]
 #' and [vcov_dssc()].
+#' @param x A fitted chain returned by [fit()].
 #' @inheritParams dssc
 #' @inheritParams ci_rel
 #' @inheritSection ci_rel Normal approximation
@@ -125,12 +125,12 @@ vcov_dssc_sl <- function(x, time, down) {
 #' @inherit ci_rel references
 #' @seealso [dssc()], [vcov_dssc()], [ci_rel()]
 #' @examples
-#' P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
-#' x <- MarkovChain(c(0.4, 0.6), P)
-#' ci_dssc(x, time = 1:3, down = 1L, n = 1000)
+#' observed <- rep(c("a", "a", "b", "b", "a"), 50L)
+#' x <- fit(observed, init = c(a = 0.4, b = 0.6))
+#' ci_dssc(x, time = 1:3, down = 1L)
 #' @export
-ci_dssc <- function(x, time, down, n, level = 0.95, vcov = NULL) {
-  validate_ci_parameters(n, level)
+ci_dssc <- function(x, time, down, level = 0.95, vcov = NULL) {
+  n <- ci_sample_size(x, level)
   estimate <- dssc(x, time, down)
   variance <- ci_variances(vcov, length(estimate), {
     times <- unique(time)

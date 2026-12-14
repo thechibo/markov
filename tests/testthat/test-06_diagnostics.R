@@ -10,8 +10,7 @@ test_that("path and chain validators identify the invalid input", {
                       "`step` can only be supplied with a matrix.")
   expect_markov_error(paths(c("a", "b")),
                       "Supply a matrix, indexed paths, univariate ts series, or aligned collections.")
-  malformed <- path("a", "b")
-  malformed$states <- list("a", "b")
+  malformed <- structure(list("a", "b"), class = "MarkovPath", step = 1:2)
   expect_markov_error(fit(malformed), "`as.path()` must return a path with a nonempty state vector.")
   expect_markov_error(test_const(path("a", "b", "a")),
                       "`x` must have at least two paths and three observation times.")

@@ -2,36 +2,27 @@
 % Please edit documentation in R/02_paths.R
 \name{paths}
 \alias{paths}
-\alias{[.markov_paths}
-\alias{[[.markov_paths}
-\alias{as.list.markov_paths}
-\alias{as.matrix.markov_paths}
-\alias{dim.markov_paths}
-\alias{dimnames.markov_paths}
-\alias{length.markov_paths}
-\alias{print.markov_paths}
-\alias{rbind.markov_paths}
+\alias{[.MarkovPaths}
+\alias{[[.MarkovPaths}
+\alias{as.list.MarkovPaths}
+\alias{as.matrix.MarkovPaths}
+\alias{print.MarkovPaths}
+\alias{rbind.MarkovPaths}
 \title{Aligned Markov Chain Paths}
 \usage{
 paths(..., step = NULL)
 
-\method{[}{markov_paths}(x, i, j, drop = FALSE)
+\method{[}{MarkovPaths}(x, i, j, drop = FALSE)
 
-\method{[[}{markov_paths}(x, i)
+\method{[[}{MarkovPaths}(x, i)
 
-\method{as.list}{markov_paths}(x, ...)
+\method{as.list}{MarkovPaths}(x, ...)
 
-\method{as.matrix}{markov_paths}(x, ...)
+\method{as.matrix}{MarkovPaths}(x, ...)
 
-\method{dim}{markov_paths}(x)
+\method{print}{MarkovPaths}(x, ...)
 
-\method{dimnames}{markov_paths}(x)
-
-\method{length}{markov_paths}(x)
-
-\method{print}{markov_paths}(x, ...)
-
-\method{rbind}{markov_paths}(..., deparse.level = 1)
+\method{rbind}{MarkovPaths}(..., deparse.level = 1)
 }
 \arguments{
 \item{...}{An atomic matrix with one path per row, or indexed \code{\link[=path]{path()}}
@@ -54,7 +45,7 @@ or name to extract a path.}
 }
 \value{
 \code{paths()}, \code{[} and \code{rbind()} return an object of class
-\code{markov_paths}. Its \code{step} component holds the shared grid or, for time
+\code{MarkovPaths}, backed by a matrix. Its \verb{$step} holds the shared grid or, for time
 series, the first row's step numbers. Time-indexed collections also expose
 \code{time} and \code{frequency}. \code{[[} returns a single path. \code{as.list()} retains
 each path object. \code{as.matrix()} returns state values, using character

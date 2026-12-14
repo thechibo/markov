@@ -208,6 +208,7 @@ var_mttr <- function(x, down) {
 #'
 #' Compute two-sided, pointwise normal-approximation confidence intervals using [mttr()]
 #' and [var_mttr()].
+#' @param x A fitted chain returned by [fit()].
 #' @inheritParams mttr
 #' @inheritParams ci_rel
 #' @inheritSection ci_rel Normal approximation
@@ -223,12 +224,12 @@ var_mttr <- function(x, down) {
 #' @inherit ci_rel references
 #' @seealso [mttr()], [var_mttr()], [ci_rel()]
 #' @examples
-#' P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
-#' x <- MarkovChain(c(0.4, 0.6), P)
-#' ci_mttr(x, down = 1L, n = 1000)
+#' observed <- rep(c("a", "a", "b", "b", "a"), 50L)
+#' x <- fit(observed, init = c(a = 0.4, b = 0.6))
+#' ci_mttr(x, down = 1L)
 #' @export
-ci_mttr <- function(x, down, n, level = 0.95, vcov = NULL) {
-  validate_ci_parameters(n, level)
+ci_mttr <- function(x, down, level = 0.95, vcov = NULL) {
+  n <- ci_sample_size(x, level)
   estimate <- mttr(x, down)
   variance <- ci_variances(vcov, 1L, var_mttr(x, down), x, down)
   norm_ci(estimate, variance, n, level)

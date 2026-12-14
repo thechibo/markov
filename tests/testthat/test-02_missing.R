@@ -21,7 +21,7 @@ test_that("the missing-data estimate maximizes the observed likelihood", {
   expect_equal(attr(logLik(model, paths = x), "nobs"), 5)
   expect_equal(AIC(model, paths = x), 4 - 2 * optimum$value)
   expect_equal(BIC(model, paths = x), 2 * log(5) - 2 * optimum$value)
-  expect_error(ci_p(model, n = 6), "complete-data covariance", fixed = TRUE)
+  expect_error(ci_p(model), "complete-data covariance", fixed = TRUE)
 })
 
 test_that("omitted steps and missing observations preserve the same gap", {
@@ -29,11 +29,14 @@ test_that("omitted steps and missing observations preserve the same gap", {
   indexed <- path(x[-3L], step = c(-2L, -1L, 1:4))
   model <- suppressMessages(fit(x))
   expect_message(indexed_model <- fit(indexed), "Missing observations detected.", fixed = TRUE)
-  expect_equal(indexed_model, model)
-  expect_equal(suppressMessages(fit(as.path(x))), model)
-  expect_equal(suppressMessages(fit(stats::ts(x, frequency = 4))), model)
-  expect_equal(suppressMessages(fit(matrix(x, nrow = 1L))), model)
-  expect_equal(suppressMessages(fit(paths(indexed))), model)
+  expect_equal(chain_parameters(indexed_model), chain_parameters(model))
+  for (input in list(as.path(x), stats::ts(x, frequency = 4),
+                     matrix(x, nrow = 1L), paths(indexed))) {
+    alternative <- suppressMessages(fit(input))
+    expect_equal(chain_parameters(alternative), chain_parameters(model))
+    expect_identical(alternative$data, input)
+    expect_equal(nobs(alternative), 5L)
+  }
   expect_equal(logLik(model, paths = indexed), logLik(model, paths = x))
 
   y <- c(1L, 1L, 2L, 2L, 1L, 2L)

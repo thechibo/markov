@@ -16,7 +16,10 @@
 \item{object}{A fitted or manually constructed \code{\link[=MarkovChain]{MarkovChain()}}.}
 
 \item{paths}{Observed paths in the formats accepted by \code{\link[=fit]{fit()}}. Each
-path must have at least as many observations as the chain's order.}
+path must have at least as many observations as the chain's order.
+For a \link[=is.FittedMarkovChain]{FittedMarkovChain}, the default is its training data. When
+comparing multiple models without \code{paths}, all must retain identical
+training data. Supply \code{paths} explicitly to choose a common dataset.}
 
 \item{start}{A positive integer giving the first observation scored in
 each path. The default starts immediately after the initial history.

@@ -116,9 +116,15 @@ test_that("higher-order fitted chains simulate and refit at the same order", {
   path <- c("a", "b", "c", "a", "b", "c")
   x <- fit(path, order = 3L)
   actual <- sim(length(path), x, n = 3)
-  expect_identical(actual, matrix(rep(path, each = 3), 3))
-  expect_identical(fit(actual, order = 3L), x)
-  expect_identical(fit_parallel(x, identity, k = 1L, m = 6, n_workers = 1L), x)
+  expect_identical(path_state_matrix(actual), matrix(rep(path, each = 3), 3))
+  refitted <- fit(actual, order = 3L)
+  expect_identical(refitted$P, x$P)
+  expect_identical(refitted$a, x$a)
+  parallel_fit <- fit_parallel(x, identity, k = 1L, m = 6, n_workers = 1L)
+  expect_s3_class(parallel_fit, "FittedMarkovChain")
+  expect_identical(chain_parameters(parallel_fit), chain_parameters(x))
+  expect_identical(as.character(parallel_fit$data), path)
+  expect_equal(nobs(parallel_fit), 3L)
   expect_error(fit_parallel(x, identity, k = 1L, m = 3), ">= 4")
 })
 
@@ -130,7 +136,8 @@ test_that("fit pools paths without between-path transitions", {
   expect_equal(unname(unclass(fitted$P)), matrix(0.5, 2, 2))
   expect_equal(as.numeric(fit(x, "uniform")$a), c(0.5, 0.5))
   expect_equal(as.numeric(fit(x, "stationary")$a), c(0.5, 0.5))
-  expect_equal(fit(matrix(x[1, ], nrow = 1)), fit(x[1, ]))
+  expect_equal(chain_parameters(fit(matrix(x[1, ], nrow = 1))),
+               chain_parameters(fit(x[1, ])))
   expect_equal(fit(matrix(1, 3, 4))$a, StochVec(c("1" = 1)))
   expect_warning(terminal <- fit(rbind(c(10, 20), c(10, 20))), "absorbing")
   expect_equal(as.numeric(terminal$a), c(1, 0))
@@ -162,6 +169,27 @@ test_that("fit() requires exactly one valid init value", {
   }
 })
 
+test_that("fit() accepts and aligns supplied initial probabilities", {
+  x <- list(c("a", "b", "a", "b"), c("b", "a", "b"))
+  baseline <- fit(x)
+  for (initial in list(c(0.25, 0.75), c(b = 0.75, a = 0.25),
+                       StochVec(c(a = 0.25, b = 0.75)))) {
+    model <- fit(x, init = initial)
+    expect_equal(model$a, StochVec(c(a = 0.25, b = 0.75)))
+    expect_identical(model$P, baseline$P)
+  }
+
+  history_fit <- fit(x, order = 2L, init = c("b-a" = 0.8, "a-b" = 0.2))
+  expect_equal(history_fit$a, fit(x, order = 2L, init = c(0.2, 0.8))$a)
+  expect_equal(as.numeric(history_fit$a), c(0.2, 0.8))
+
+  for (initial in list(1, matrix(c(0.25, 0.75)), c(0.2, 0.2),
+                       c(1.5, -0.5), c(NA_real_, 1), c(Inf, 0),
+                       c(a = 0.25, z = 0.75), c(a = 0.25, a = 0.75))) {
+    expect_error(fit(x, init = initial))
+  }
+})
+
 test_that("fit() estimates numeric transitions and sorts states", {
   x <- c(2, 1, 2, 2, 1)
   expected_P <- matrix(c(0, 1, 2/3, 1/3), nrow = 2, byrow = TRUE,
@@ -169,7 +197,7 @@ test_that("fit() estimates numeric transitions and sorts states", {
   expected_a <- c("1" = 0, "2" = 1)
   expected <- MarkovChain(a = expected_a, P = expected_P)
   observed <- fit(x)
-  expect_equal(observed, expected, tolerance = 1e-12)
+  expect_equal(chain_parameters(observed), chain_parameters(expected), tolerance = 1e-12)
 })
 
 
@@ -198,7 +226,7 @@ test_that("fit() preserves first-appearance order for character states", {
   expected_a <- c("b" = 0.5, "a" = 0.5)
   expected <- MarkovChain(a = expected_a, P = expected_P)
   observed <- fit(x, init = "uniform")
-  expect_equal(observed, expected, tolerance = 1e-12)
+  expect_equal(chain_parameters(observed), chain_parameters(expected), tolerance = 1e-12)
 })
 
 test_that("fit() preserves first-appearance order for unordered factors", {
@@ -208,7 +236,7 @@ test_that("fit() preserves first-appearance order for unordered factors", {
   expected_a <- c("b" = 1, "a" = 0)
   expected <- MarkovChain(a = expected_a, P = expected_P)
   observed <- fit(x)
-  expect_equal(observed, expected, tolerance = 1e-12)
+  expect_equal(chain_parameters(observed), chain_parameters(expected), tolerance = 1e-12)
 })
 
 test_that("fit() sorts ordered-factor states", {
@@ -220,7 +248,9 @@ test_that("fit() sorts ordered-factor states", {
   expected_a <- c("low" = 0, "medium" = 1, "high"   = 0)
   expected <- MarkovChain(a = expected_a, P = expected_P)
   observed <- fit(x)
-  expect_equal(observed, expected, tolerance = 1e-12)
+  expect_equal(observed$a, expected$a, tolerance = 1e-12)
+  expect_equal(observed$P, expected$P, tolerance = 1e-12)
+  expect_output(print(observed), "States (3): high > medium > low", fixed = TRUE)
 })
 
 test_that("fit() treats states with no outgoing observations as absorbing", {
@@ -231,7 +261,7 @@ test_that("fit() treats states with no outgoing observations as absorbing", {
   expected <- MarkovChain(a = expected_a, P = expected_P)
 
   expect_warning(observed <- fit(x), "absorbing states: b")
-  expect_equal(observed, expected, tolerance = 1e-12)
+  expect_equal(chain_parameters(observed), chain_parameters(expected), tolerance = 1e-12)
 })
 
 test_that("fit() makes terminal-only numeric states absorbing by position", {
@@ -251,7 +281,7 @@ test_that("fit() makes terminal-only numeric states absorbing by position", {
       paste("absorbing states:", terminal),
       fixed = TRUE
     )
-    expect_equal(observed, expected, tolerance = 1e-12,
+    expect_equal(chain_parameters(observed), chain_parameters(expected), tolerance = 1e-12,
                  info = paste("Terminal state:", terminal))
   }
 })
@@ -268,7 +298,7 @@ test_that("fit() estimates correctly the stationary distribution", {
   expected_a <- c("a" = 0.4, "b" = 0.6)
   expected <- MarkovChain(a = expected_a, P = expected_P)
   observed <- fit(x, init = "stationary")
-  expect_equal(observed, expected, tolerance = 1e-12)
+  expect_equal(chain_parameters(observed), chain_parameters(expected), tolerance = 1e-12)
 })
 
 test_that("all initialization choices agree for a one-state chain", {
@@ -276,9 +306,9 @@ test_that("all initialization choices agree for a one-state chain", {
   expected <- MarkovChain(
     a = c("a" = 1),
     P = matrix(1, nrow = 1, ncol = 1, dimnames = list("a", "a")))
-  expect_equal(fit(x, init = "realized"), expected)
-  expect_equal(fit(x, init = "uniform"), expected)
-  expect_equal(fit(x, init = "stationary"), expected)
+  expect_equal(chain_parameters(fit(x, init = "realized")), chain_parameters(expected))
+  expect_equal(chain_parameters(fit(x, init = "uniform")), chain_parameters(expected))
+  expect_equal(chain_parameters(fit(x, init = "stationary")), chain_parameters(expected))
 })
 test_that("fitting rejects invalid alphabets", {
   expect_error(fit(c("a", "b"), states = c("a", "a", "b")), "distinct, non-missing")

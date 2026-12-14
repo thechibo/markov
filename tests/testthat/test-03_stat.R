@@ -110,7 +110,7 @@ test_that("covariance functions handle small transition rates", {
   variance <- (b / (a + b)^2)^2 * a * (1 - a) / pi[1] +
     (a / (a + b)^2)^2 * b * (1 - b) / pi[2]
   expect_true(all(is.finite(vcov_p(P))))
-  expect_true(all(is.finite(vcov_pk(P, 2))))
+  expect_true(all(is.finite(vcov_p(P, 2))))
   expect_equal(vcov_stat(P) / variance, matrix(c(1, -1, -1, 1), 2),
                tolerance = 1e-7)
 })
@@ -123,7 +123,7 @@ test_that("stationary covariance and availability retain nearly absorbing transi
     expect_equal(vcov_stat(P) / variance, matrix(c(1, -1, -1, 1), 2),
                  tolerance = 1e-12)
     expect_equal(vcov_savail(x, "A") / variance, 1, tolerance = 1e-12)
-    ci <- ci_savail(x, "A", n = 100)
+    ci <- ci_savail(ci_fixture(x, 100), "A")
     expect_equal(ci$std.error / sqrt(variance / 100), 1, tolerance = 1e-12)
   }
 })

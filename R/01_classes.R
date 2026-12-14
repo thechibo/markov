@@ -350,8 +350,14 @@ validate_MarkovChain <- function(x) {
     stop("`x` must be a MarkovChain object.", call. = FALSE)
   }
   components <- c("a", "P")
-  if (length(x) != 2L ||
+  fitted <- inherits(x, "FittedMarkovChain")
+  if (fitted) components <- c(components, "data")
+  if (length(x) != length(components) ||
       (!identical(names(x), components) && !setequal(names(x), components))) {
+    if (fitted) {
+      stop("A FittedMarkovChain must have elements 'a', 'P', and 'data'.",
+           call. = FALSE)
+    }
     stop("A Markov Chain must have exactly two elements named 'a' and 'P'.",
          call. = FALSE)
   }
@@ -467,6 +473,15 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #' @param order A single positive integer giving the chain's order.
 #'   Defaults to one. Higher-order chains require named histories in both
 #'   `a` and `P`.
+#' @param ordered A single logical value. If `TRUE`, record the original
+#'   states as ordered. At order one, use the row order of `P`. At higher
+#'   orders, use the first appearance of each original state when reading the
+#'   history labels in matrix row order, from oldest to newest within a history.
+#'   Defaults to `FALSE`. This argument leaves the probabilities and matrix
+#'   row and column order unchanged.
+#' @param direction State ranking when `ordered = TRUE`. The default,
+#'   `"descending"`, ranks earlier states higher (e.g., `good > bad`).
+#'   Use `"ascending"` to rank earlier states lower.
 #' @param x An object to check with `is.MarkovChain()`, a `MarkovChain` to
 #'   validate or print, a list of valid chains to construct a `MarkovChainList`,
 #'   or a `MarkovChainList` to subset.
@@ -479,10 +494,14 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #' `MarkovChain()` returns a list of class `"MarkovChain"` with elements `a` and
 #' `P` and an integer `order` attribute. `is.MarkovChain()` returns a single
 #' logical value. The print method shows the original state names and
-#' invisibly returns the validated chain.
+#' their count on one line. When states are declared ordered or a fit retains
+#' ordered factor levels, the attribute `ordered_state_levels` records the
+#' labels in display order. The print method uses `>` for descending
+#' order and `<` for ascending order. [sim()] preserves this ranking in
+#' its ordered factors. The print method invisibly returns the validated chain.
 #'
 #' @inherit sim references
-#' @seealso [StochVec()], [StochMat()], [is.MarkovChain()]
+#' @seealso [StochVec()], [StochMat()], [is.MarkovChain()], [FittedMarkovChain][is.FittedMarkovChain()]
 #' @export
 #'
 #' @examples
@@ -521,9 +540,44 @@ validated_stochmat_method <- function(P, implementation, generic) {
 #' get_state_names(x2)
 #' get_histories(x2)
 #' print(x2)
-MarkovChain <- function(a, P, order = 1L) {
+MarkovChain <- function(a, P, order = 1L, ordered = FALSE,
+                        direction = c("descending", "ascending")) {
+  if (!is.logical(ordered) || length(ordered) != 1L ||
+      !is.null(dim(ordered)) || is.na(ordered)) {
+    stop("`ordered` must be a single non-missing logical value.", call. = FALSE)
+  }
+  direction <- match.arg(direction)
   x <- new_MarkovChain(a, P, order)
-  validate_chain_components(x, x$a, x$P, attr(x, "order", exact = TRUE))
+  x <- validate_chain_components(x, x$a, x$P, attr(x, "order", exact = TRUE))
+  if (ordered) x <- set_chain_ranking(x, get_state_names(x), direction)
+  x
+}
+
+#' Record the displayed sequence of ranked states, independent of matrix layout.
+#' @noRd
+set_chain_ranking <- function(x, states, direction) {
+  attr(x, "ordered_state_levels") <- states
+  attr(x, "ordered_state_direction") <- direction
+  x
+}
+
+#' Return ranked labels in the order used to display the chain.
+#' @noRd
+chain_ranked_states <- function(x, states) {
+  levels <- attr(x, "ordered_state_levels", exact = TRUE)
+  if (all(states %in% levels)) intersect(levels, states)
+}
+
+#' Translate a chain's ranking into ascending R factor levels.
+#' @noRd
+chain_factor_levels <- function(x, states) {
+  ranked <- chain_ranked_states(x, states)
+  if (is.null(ranked)) return(states)
+  if (identical(attr(x, "ordered_state_direction", exact = TRUE), "descending")) {
+    rev(ranked)
+  } else {
+    ranked
+  }
 }
 
 #' @rdname MarkovChain
@@ -539,6 +593,15 @@ is.MarkovChain <- function(x) {
 }
 
 setOldClass("MarkovChain")
+setOldClass(c("FittedMarkovChain", "MarkovChain"))
+
+#' Identify the package's chain classes for optimized covariance calculations.
+#' @noRd
+is_standard_markov_chain <- function(x) {
+  cls <- class(x)
+  identical(cls, c("MarkovChain", "list")) ||
+    identical(cls, c("FittedMarkovChain", "MarkovChain", "list"))
+}
 
 #' @rdname MarkovChain
 #' @export
@@ -552,11 +615,20 @@ print.MarkovChain <- function(x, digits = getOption("digits"), ...) {
 
   indent <- "    "  # 4 spaces
 
-  cat("Markov Chain\n")
+  fitted <- inherits(x, "FittedMarkovChain")
+  cat(if (fitted) "Fitted Markov Chain\n" else "Markov Chain\n")
   cat("  Order:", order, "\n")
-  cat("  Number of states:", length(states), "\n")
-  cat("  State names:", paste(states, collapse = ", "), "\n")
+  ranked <- chain_ranked_states(x, states)
+  separator <- ", "
+  if (!is.null(ranked)) {
+    states <- ranked
+    descending <- identical(attr(x, "ordered_state_direction", exact = TRUE), "descending")
+    separator <- if (descending) " > " else " < "
+  }
+  cat(sprintf("  States (%d): %s\n", length(states),
+              paste(states, collapse = separator)))
   if (order > 1L) cat("  Number of histories:", length(a), "\n")
+  if (fitted) cat("  Likelihood contributions:", stats::nobs(x), "\n")
   cat("\n")
 
   ## Initial distribution

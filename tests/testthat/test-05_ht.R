@@ -399,7 +399,7 @@ test_that("test_sojourn matches an independent full-path bootstrap calculation",
   model <- fit(paths)
   discrepancy <- function(paths) {
     runs <- lapply(paths, function(path) {
-      runs <- rle(path)
+      runs <- rle(as.character(path))
       exits <- seq_along(runs$lengths) < length(runs$lengths)
       data.frame(time = (runs$lengths - !exits)[runs$values == "1"],
                  exit = exits[runs$values == "1"])

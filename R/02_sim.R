@@ -29,13 +29,18 @@
 #' and appends its final label. Simulating multiple paths with a fixed
 #' random seed gives the same draws as successive single-path calls with
 #' that seed.
+#' For a chain with ranked states, the simulated ordered factors preserve
+#' the ranking in both single paths and rows of aligned collections.
+#' R stores factor levels from lowest to highest, so the factor levels run
+#' in reverse display order when the chain uses `direction = "descending"`.
 #'
 #' @return
-#' If `n = 1`, an ordered factor of length `m` with one level per original
-#' state in first-appearance order across the chain's histories. For multiple
-#' paths of equal length, a character matrix with one path per row. For paths
-#' of unequal lengths, a list of character vectors in request order. Both
-#' formats contain the original state labels and can be passed to [fit()].
+#' One trajectory returns a [MarkovPath][path()] that inherits from an ordered
+#' factor. Multiple trajectories of equal length return a [MarkovPaths][paths()]
+#' matrix with one trajectory per row. Unequal lengths return a list of
+#' `MarkovPath` objects in request order. Each path is indexed from step one
+#' and retains every original state level when extracted individually.
+#' All three forms can be passed directly to [fit()].
 #'
 #' @srrstats {G2.0} Simulation checks scalar versus per-path lengths against
 #'   the requested number of trajectories.
@@ -45,7 +50,7 @@
 #'   count.
 #' @srrstats {G2.4a} Validated whole-number path counts and lengths are
 #'   converted to integer before native simulation.
-#' @srrstats {TS4.0} sim() returns an ordered factor, matrix or list of paths,
+#' @srrstats {TS4.0} sim() returns a MarkovPath, MarkovPaths or list of MarkovPath objects,
 #'   depending on the request.
 #' @srrstats {TS4.0b} A single simulated series is an ordered factor whose
 #'   levels give the chain's original state labels.
@@ -103,7 +108,7 @@ sim <- function(m, x, n = 1, initial = NULL) {
   start_prob <- x$a
   fixed <- integer()
   if (is.numeric(initial) || is.complex(initial)) {
-    start_prob <- sim_start_prob(initial, labels)
+    start_prob <- align_initial_prob(initial, labels)
   } else if (!is.null(initial)) {
     if (!is.character(initial) || !is.null(dim(initial)) || !all(initial %in% labels)) {
       stop("`initial` must contain valid state or history names in `x`, or be a probability vector.",
@@ -124,15 +129,18 @@ sim <- function(m, x, n = 1, initial = NULL) {
     paths <- .Call(C_sim_paths, x$P, history_lengths, starts, start_prob)
   }
   if (native && order == 1L) {
-    if (n == 1L) {
-      return(structure(paths[[1L]], levels = as.character(labels),
-                       class = c("ordered", "factor")))
+    state_levels <- chain_factor_levels(x, labels)
+    if (n > 1L && all(lengths == lengths[1L])) {
+      values <- matrix(labels[unlist(paths, use.names = FALSE)],
+                       nrow = n, ncol = lengths[1L], byrow = TRUE)
+      return(new_path_panel(values, seq_len(ncol(values)), state_levels = state_levels))
     }
-    if (any(lengths != lengths[1L])) {
-      return(lapply(paths, function(indices) labels[indices]))
-    }
-    return(matrix(labels[unlist(paths, use.names = FALSE)],
-                  nrow = n, ncol = lengths[1L], byrow = TRUE))
+    remap <- if (!identical(state_levels, labels)) match(labels, state_levels)
+    result <- lapply(paths, function(indices) {
+      if (!is.null(remap)) indices <- remap[indices]
+      new_indexed_path(structure(indices, levels = state_levels, class = c("ordered", "factor")))
+    })
+    return(if (n == 1L) result[[1L]] else result)
   }
 
   histories <- chain_state_components(x)
@@ -162,27 +170,29 @@ sim <- function(m, x, n = 1, initial = NULL) {
     }
   }
 
-  if (n == 1L) {
-    states <- unique(unlist(histories, use.names = FALSE))
-    return(ordered(draw_path(1L), levels = states))
+  states <- chain_factor_levels(x, unique(unlist(histories, use.names = FALSE)))
+  if (n > 1L && all(lengths == lengths[1L])) {
+    decoded <- vapply(seq_len(n), draw_path, character(lengths[1L]))
+    values <- matrix(decoded, nrow = n, ncol = lengths[1L], byrow = TRUE)
+    return(new_path_panel(values, seq_len(ncol(values)), state_levels = states))
   }
-
-  if (any(lengths != lengths[1L])) return(lapply(seq_len(n), draw_path))
-  decoded <- vapply(seq_len(n), draw_path, character(lengths[1L]))
-  matrix(decoded, nrow = n, ncol = lengths[1L], byrow = TRUE)
+  result <- lapply(seq_len(n), function(i) {
+    new_indexed_path(ordered(draw_path(i), levels = states))
+  })
+  if (n == 1L) result[[1L]] else result
 }
 
-#' Validate and align initial probabilities to the simulation histories.
+#' Validate and align initial probabilities to the model's states or histories.
 #' @noRd
-sim_start_prob <- function(initial, labels) {
+align_initial_prob <- function(initial, labels, arg = "initial") {
   if (!is_probability_numeric(initial) || !is.null(dim(initial)) ||
       length(initial) != length(labels)) {
-    stop("`initial` must be a numeric vector with one probability per state or history.",
+    stop(sprintf("`%s` must be a numeric vector with one probability per state or history.", arg),
          call. = FALSE)
   }
   if (is.null(names(initial))) return(StochVec(setNames(initial, labels)))
-  if (!setequal(names(initial), labels)) {
-    stop("Names of `initial` must match the state or history names in `x`.", call. = FALSE)
+  if (anyDuplicated(names(initial)) || !setequal(names(initial), labels)) {
+    stop(sprintf("Names of `%s` must match the state or history names in `x`.", arg), call. = FALSE)
   }
   StochVec(initial[labels])
 }

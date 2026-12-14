@@ -90,7 +90,7 @@ test_prob <- function(x, ij = NULL, p0) {
   data_name <- deparse1(substitute(x))
   if (is.null(ij) && is.matrix(p0)) return(test_prob_matrix(x, p0, data_name))
 
-  paths <- if (inherits(x, "markov_paths")) {
+  paths <- if (is_path_panel(x)) {
     list_trajectory_data(as.list(x))
   } else if (is_indexed_path(x)) {
     list_trajectory_data(list(x))
@@ -298,7 +298,7 @@ prob_test_pvalue <- function(statistic, df, small) {
 test_const <- function(x, ij = NULL) {
   data_name <- deparse1(substitute(x))
   index <- NULL
-  if (inherits(x, "markov_paths") ||
+  if (is_path_panel(x) ||
       (is.list(x) && !is_indexed_path(x) && length(x) &&
        all(vapply(x, is_indexed_path, logical(1))))) {
     rows <- lapply(as.list(x), as.path)
@@ -482,7 +482,7 @@ test_homog <- function(x, order = 1L, ij = NULL, states = NULL,
   method <- match.arg(method)
   group_names <- if (is.null(names(x))) as.character(seq_along(x)) else names(x)
   groups <- lapply(x, function(group) {
-    if (inherits(group, "markov_paths")) return(as.list(group))
+    if (is_path_panel(group)) return(as.list(group))
     if (is_indexed_path(group)) return(list(group))
     if (is.list(group) && is.null(dim(group))) {
       if (!length(group)) stop("Every group must contain at least one path.", call. = FALSE)

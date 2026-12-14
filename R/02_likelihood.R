@@ -3,6 +3,9 @@
 #' @param object A fitted or manually constructed [MarkovChain()].
 #' @param paths Observed paths in the formats accepted by [fit()]. Each
 #'   path must have at least as many observations as the chain's order.
+#'   For a [FittedMarkovChain][is.FittedMarkovChain()], the default is its training data. When
+#'   comparing multiple models without `paths`, all must retain identical
+#'   training data. Supply `paths` explicitly to choose a common dataset.
 #' @param start A positive integer giving the first observation scored in
 #'   each path. The default starts immediately after the initial history.
 #'   For several models in [stats::AIC()] or [stats::BIC()], the default
@@ -82,7 +85,7 @@
 #' @importFrom stats logLik
 #' @export
 logLik.MarkovChain <- function(object, paths, start = NULL, ..., by_path = FALSE) {
-  if (missing(paths)) stop("Supply observed trajectories in `paths` for logLik().", call. = FALSE)
+  if (missing(paths)) paths <- fitted_chain_data(object, "logLik")
   if (!is.logical(by_path) || length(by_path) != 1L ||
       !is.null(dim(by_path)) || is.na(by_path)) {
     stop("`by_path` must be TRUE or FALSE.", call. = FALSE)
@@ -114,12 +117,13 @@ chain_df <- function(size, order) {
 #' @importFrom stats AIC
 #' @export
 AIC.MarkovChain <- function(object, ..., k = 2, paths, start = NULL) {
-  if (missing(paths)) stop("Supply observed trajectories in `paths` for AIC().", call. = FALSE)
+  models <- list(object, ...)
+  if (missing(paths)) paths <- criterion_paths(models, "AIC")
   if (!is_plain_numeric(k) || length(k) != 1L ||
       !is.null(dim(k)) || !is.finite(k)) {
     stop("`k` must be a single finite number.", call. = FALSE)
   }
-  scores <- criterion_loglik(list(object, ...), paths, start)
+  scores <- criterion_loglik(models, paths, start)
   criteria_table(scores, function(score) stats::AIC(score, k = k), "AIC")
 }
 
@@ -127,9 +131,23 @@ AIC.MarkovChain <- function(object, ..., k = 2, paths, start = NULL) {
 #' @importFrom stats BIC
 #' @export
 BIC.MarkovChain <- function(object, ..., paths, start = NULL) {
-  if (missing(paths)) stop("Supply observed trajectories in `paths` for BIC().", call. = FALSE)
-  scores <- criterion_loglik(list(object, ...), paths, start)
+  models <- list(object, ...)
+  if (missing(paths)) paths <- criterion_paths(models, "BIC")
+  scores <- criterion_loglik(models, paths, start)
   criteria_table(scores, stats::BIC, "BIC")
+}
+
+#' Resolve one common training dataset for an information criterion.
+#' @noRd
+criterion_paths <- function(models, caller) {
+  paths <- fitted_chain_data(models[[1L]], caller)
+  for (model in models[-1L]) {
+    if (!inherits(model, "FittedMarkovChain") || !identical(model[["data"]], paths)) {
+      stop("Models must retain identical training data or share explicit `paths`.",
+           call. = FALSE)
+    }
+  }
+  paths
 }
 
 #' Select the Order of a Markov Chain
@@ -266,7 +284,7 @@ conditional_loglik <- function(object, paths, start, by_path = FALSE) {
   order <- attr(object, "order", exact = TRUE)
   start <- likelihood_start(start, order)
   histories <- get_histories(object)
-  path_names <- if (is.matrix(paths) || inherits(paths, "markov_paths")) {
+  path_names <- if (is.matrix(paths) || is_path_panel(paths)) {
     rownames(paths)
   } else if (is.list(paths) && !is_indexed_path(paths)) {
     names(paths)

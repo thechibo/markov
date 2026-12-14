@@ -45,7 +45,6 @@ P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)
 x <- MarkovChain(c(0.4, 0.6), P)
 dssc(x, time = 0:3, down = 2L)
 vcov_dssc(x, time = 3L, down = 2L)
-vcov_dssc_sl(x, time = 3L, down = 2L)
 }
 \references{
 Sadek, A., and Limnios, N. (2002).
@@ -56,3 +55,4 @@ Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
 \seealso{
 \code{\link[=dssc]{dssc()}}, \code{\link[=vcov_dssc]{vcov_dssc()}}, \code{\link[=vcov_rel_sl]{vcov_rel_sl()}}
 }
+\keyword{internal}

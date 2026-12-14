@@ -4,15 +4,11 @@
 \alias{ci_stat}
 \title{Confidence Intervals for Stationary Probabilities}
 \usage{
-ci_stat(x, n, level = 0.95, vcov = NULL)
+ci_stat(x, level = 0.95, vcov = NULL)
 }
 \arguments{
-\item{x}{A \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}} containing the unrestricted
-transition matrix estimate. The chain must have a unique stationary
+\item{x}{A fitted chain returned by \code{\link[=fit]{fit()}}. The chain must have a unique stationary
 distribution. The package covariance also requires irreducibility.}
-
-\item{n}{A single finite positive integer giving the number of observed
-one-step transitions used to estimate the transition matrix.}
 
 \item{level}{A single finite numeric confidence level strictly between
 zero and one. Defaults to \code{0.95}; missing values are not allowed.}
@@ -24,7 +20,7 @@ A single variance is accepted for a single result. Pointwise intervals
 use only the diagonal of a matrix. Entries are matched by position,
 including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
 asymptotic scale. For a finite-sample covariance estimate, multiply by
-\code{n} before supplying it. The default \code{NULL} uses the package variance.}
+\code{\link[stats:nobs]{stats::nobs()}} of the fitted chain before supplying it. The default \code{NULL} uses the package variance.}
 }
 \value{
 A data frame with \code{state}, \code{estimate}, \code{std.error}, \code{lower}, and
@@ -53,8 +49,8 @@ Nominal asymptotic coverage requires a positive limiting variance.
 }
 
 \examples{
-P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
-ci_stat(P, n = 1000)
+model <- fit(rep(c("a", "a", "b", "b", "a"), 50L))
+ci_stat(model)
 }
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).

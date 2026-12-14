@@ -42,15 +42,15 @@ test_that("covariance fallbacks preserve the row-wise delta method for subclasse
 
   expect_equal(as.numeric(stat(chain)), stationary)
   expect_equal(vcov_p(chain), gamma)
-  expect_equal(vcov_pk(chain, 3L), expected_power)
+  expect_equal(vcov_p(chain, 3L), expected_power)
   expect_equal(vcov_stat(chain), expected_stationary)
-  expect_equal(ci_pk(chain, 3L, n = 100)$std.error, sqrt(diag(expected_power) / 100))
-  expect_equal(ci_stat(chain, n = 100)$std.error, sqrt(diag(expected_stationary) / 100))
+  expect_equal(ci_p(ci_fixture(chain, 100), 3L)$std.error, sqrt(diag(expected_power) / 100))
+  expect_equal(ci_stat(ci_fixture(chain, 100))$std.error, sqrt(diag(expected_stationary) / 100))
   weights <- as.vector(t(tcrossprod(initial, c(1, 0, 0))))
   expect_equal(vcov_avail(chain, 3L, 1L),
                as.numeric(crossprod(weights, expected_power %*% weights)))
 
-  for (f in list(vcov_p, vcov_stat, function(x) vcov_pk(x, 3L))) {
+  for (f in list(vcov_p, vcov_stat, function(x) vcov_p(x, 3L))) {
     expect_error(f(P), "MarkovChain.*StochMat")
   }
 })
@@ -60,7 +60,7 @@ test_that("covariance functions reject corrupted classed inputs", {
     c(0.8, 0.1, 0.1, 0.2, 0.5, 0.3, 0.3, 0.3, 0.4), 3, byrow = TRUE
   ))
   covariance_functions <- list(
-    vcov_p, function(x) vcov_pk(x, 2), vcov_stat,
+    vcov_p, function(x) vcov_p(x, 2), vcov_stat,
     function(x) vcov_pk_sl(x, 2)
   )
   for (row in list(c(0.8, 0.3, -0.1), c(0.8, 0.3, 0.1),
@@ -88,7 +88,7 @@ test_that("covariance functions use the cleaned transition matrix", {
   cleaned <- validate_StochMat(roundoff)
   chain <- MarkovChain(rep(1 / 3, 3), P)
   chain$P <- roundoff
-  for (covariance in list(vcov_p, function(x) vcov_pk(x, 3), vcov_stat,
+  for (covariance in list(vcov_p, function(x) vcov_p(x, 3), vcov_stat,
                           function(x) vcov_pk_sl(x, 3))) {
     expect_equal(covariance(roundoff), covariance(cleaned), tolerance = 1e-14)
     expect_equal(covariance(chain), covariance(cleaned), tolerance = 1e-14)

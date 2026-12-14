@@ -4,11 +4,10 @@
 \alias{path}
 \alias{as.path}
 \alias{as.path.default}
-\alias{as.path.markov_path}
+\alias{as.path.MarkovPath}
 \alias{as.path.ts}
-\alias{[.markov_path}
-\alias{length.markov_path}
-\alias{as.ts.markov_path}
+\alias{[.MarkovPath}
+\alias{as.ts.MarkovPath}
 \title{Indexed Markov Chain Path}
 \usage{
 path(..., step = NULL)
@@ -17,15 +16,13 @@ as.path(x, ...)
 
 \method{as.path}{default}(x, ..., step = NULL)
 
-\method{as.path}{markov_path}(x, ..., step = NULL)
+\method{as.path}{MarkovPath}(x, ..., step = NULL)
 
 \method{as.path}{ts}(x, ..., step = NULL)
 
-\method{[}{markov_path}(x, i)
+\method{[}{MarkovPath}(x, i)
 
-\method{length}{markov_path}(x)
-
-\method{as.ts}{markov_path}(x, ...)
+\method{as.ts}{MarkovPath}(x, ...)
 }
 \arguments{
 \item{...}{A nonempty vector of observed states, or individual scalar states
@@ -49,10 +46,12 @@ univariate \code{ts}. For the other methods, a path.}
 nonempty and strictly increasing.}
 }
 \value{
-\code{path()}, \code{as.path()} and \code{[} return a list of class \code{markov_path} with
-components \code{states} and \code{step}. A path made from a \code{ts} also has
-\code{time} and \code{frequency}. \code{length()} returns the number of states.
-\code{as.ts()} returns a univariate time series.
+\code{path()}, \code{as.path()} and \code{[} return a \code{MarkovPath} that inherits
+from a factor, retaining any ordered factor levels. Use \verb{$states}
+for the original state vector and its type, and \verb{$step} for its
+observation steps. A path made from a \code{ts} also exposes \verb{$time} and
+\verb{$frequency}. \code{length()} counts states and \code{as.ts()} returns a univariate
+time series.
 }
 \description{
 Indexed Markov Chain Path

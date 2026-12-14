@@ -316,7 +316,7 @@ boot_mc_refitter <- function(data, model, order, spec) {
 #' @noRd
 boot_mc_starts <- function(initial, model, realized) {
   histories <- get_histories(model)
-  if (is.numeric(initial) || is.complex(initial)) return(sim_start_prob(initial, histories))
+  if (is.numeric(initial) || is.complex(initial)) return(align_initial_prob(initial, histories))
   rule <- match.arg(initial, c("realized", "uniform", "stationary"))
   if (rule == "realized") return(realized)
   if (rule == "uniform") return(rep(1 / length(histories), length(histories)))

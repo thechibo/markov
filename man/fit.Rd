@@ -4,7 +4,14 @@
 \alias{fit}
 \title{Estimate a Markov Chain from One or More Trajectories}
 \usage{
-fit(x, init = "realized", states = NULL, order = 1L, constraints = NULL)
+fit(
+  x,
+  init = "realized",
+  states = NULL,
+  order = 1L,
+  constraints = NULL,
+  direction = c("descending", "ascending")
+)
 }
 \arguments{
 \item{x}{An indexed \code{\link[=path]{path()}}, an aligned \code{\link[=paths]{paths()}} collection, a univariate
@@ -21,12 +28,16 @@ Path indices must use a regular integer step grid. \code{\link[=path]{path()}} d
 the conversion of dates, date-times and durations to consistent state labels.}
 
 \item{init}{Initial distribution to attach to the fitted Markov chain.
-The choices are case-sensitive. Supply exactly one of:
+String choices are case-sensitive. Supply one of:
 \describe{
 \item{\code{"uniform"}}{Uniform distribution over the state space.}
 \item{\code{"realized"}}{Empirical distribution of the initial states or
 histories across paths. This is the default.}
 \item{\code{"stationary"}}{The unique stationary distribution of the estimated transition matrix (via \code{stat()}).}
+\item{Numeric vector or \code{StochVec}}{One finite, nonnegative
+probability per fitted state (or history), summing to one.
+Supply values in fitted row order, or name all states or histories
+to match by label. The supplied distribution leaves the transition estimate unchanged.}
 }}
 
 \item{states}{Optional nonempty vector of distinct state values defining
@@ -45,9 +56,16 @@ probability, or an affine expression such as \code{"p"}, \code{"3p"}, \code{"3*p
 it occurs. Use \code{"p = 0.1"} to fix a cell while linking it to other cells.
 Columns name the next states. Rows name origin states at order one and
 overlapping histories such as \code{"a-b"} at higher orders.}
+
+\item{direction}{Display direction for an inherited ordered factor ranking.
+The default, \code{"descending"}, lists the highest-ranked state first.
+Use \code{"ascending"} to list the lowest-ranked state first. This leaves
+the factor's ranking and the order of the fitted matrix unchanged.}
 }
 \value{
-A \code{MarkovChain} object at the requested order.
+A \link[=is.FittedMarkovChain]{FittedMarkovChain} at the requested order. It retains the
+original input in \verb{$data}. Use \code{\link[stats:nobs]{stats::nobs()}} for the number of
+likelihood contributions.
 }
 \description{
 Estimates a time-homogeneous, discrete-time Markov chain from an observed
@@ -160,7 +178,9 @@ methods are for unrestricted fits.
 
 \examples{
 observed <- c("a", "a", "b", "b", "a")
-fit(observed)
+fitted <- fit(observed)
+nobs(fitted)
+fit(observed, init = c(b = 0.75, a = 0.25))
 indexed <- path(observed, step = 0:4)
 fit(indexed)
 

@@ -104,7 +104,7 @@ occupancy_initial <- function(P, initial) {
   if (!higher_order && !is.null(names(initial))) {
     select_mc_states(names(initial), histories, "initial")
   }
-  as.numeric(sim_start_prob(initial, histories))
+  as.numeric(align_initial_prob(initial, histories))
 }
 
 #' Predict Future States from Observed Paths
@@ -124,12 +124,12 @@ occupancy_initial <- function(P, initial) {
 #'   `.Machine$integer.max`. The default, step one, forecasts the next
 #'   observation. Step zero returns the last observed state with probability one.
 #' @param ... Unused.
-#' @param n Optional number of observed transitions for a pointwise confidence
-#'   interval, as in [ci_state_prob()].
-#' @param level Confidence level used when `n` is supplied.
+#' @param level Confidence level used for intervals.
+#' @param interval A single logical value. Set to `TRUE` to request intervals
+#'   for a fitted chain using its training count.
 #' @inheritParams ci_p
 #' @section Custom covariance:
-#' When `n` is supplied, use the same `vcov` convention as [ci_state_prob()].
+#' When intervals are requested, use the same `vcov` convention as [ci_state_prob()].
 #' A function is called as `vcov(object, time, initial, "state")`, with a
 #' named starting probability vector. For multiple paths, a function is
 #' evaluated for each distinct starting history. A supplied vector or matrix
@@ -142,7 +142,7 @@ occupancy_initial <- function(P, initial) {
 #'   horizon, in input order including duplicates, and columns in
 #'   [get_state_names()] order. For a list of paths, a list of such matrices
 #'   in path order, with the input list's names if present.
-#'   When `n` is supplied, each forecast is a data frame as returned by
+#'   When intervals are requested, each forecast is a data frame as returned by
 #'   [ci_state_prob()].
 #' @references
 #' Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,
@@ -167,15 +167,21 @@ occupancy_initial <- function(P, initial) {
 #' predict(model, newdata = list(first = c("a", "b"), second = c("b", "b")))
 #' @importFrom stats predict
 #' @export
-predict.MarkovChain <- function(object, newdata, time = 1L, ..., n = NULL,
-                                level = 0.95, vcov = NULL) {
+predict.MarkovChain <- function(object, newdata, time = 1L, ...,
+                                level = 0.95, vcov = NULL, interval = FALSE) {
+  if ("n" %in% names(sys.call())) {
+    stop("Unused argument `n`; intervals use the fitted chain's training count.",
+         call. = FALSE)
+  }
   object <- validate_MarkovChain(object)
   validate_rel_time(time)
-  if (!is.null(n)) validate_ci_parameters(n, level)
-  if (is.null(n) && !is.null(vcov)) {
-    stop("Supply `n` to use `vcov` in prediction intervals.", call. = FALSE)
+  validate_ci_request(interval)
+  n <- if (interval) ci_sample_size(object, level)
+  if (!interval && !is.null(vcov)) {
+    stop("Set `interval = TRUE` to use `vcov` in prediction.",
+         call. = FALSE)
   }
-  if (inherits(newdata, "markov_paths")) newdata <- as.list(newdata)
+  if (is_path_panel(newdata)) newdata <- as.list(newdata)
   single <- is_indexed_path(newdata) || !is.list(newdata)
   paths <- if (single) list(newdata) else newdata
   if (!length(paths) || (!is_indexed_path(newdata) && !is.null(dim(newdata)))) {
@@ -296,13 +302,12 @@ history_end_groups <- function(P, states, order) {
 #'
 #' @inheritParams state_prob
 #' @inheritParams ci_p
-#' @param x A [MarkovChain()] or [StochMat()]. For the package variance at
+#' @param x A fitted chain returned by [fit()]. For the package variance at
 #'   positive horizons, the
 #'   transition matrix must come from an unrestricted fit of an irreducible
 #'   finite-state chain to a long trajectory.
 #' @param initial A starting state or history name, or a probability vector,
-#'   as in [state_prob()]. The default uses the initial distribution stored
-#'   in a [MarkovChain()] or the uniform distribution for a [StochMat()].
+#'   as in [state_prob()]. The default uses the fitted chain's initial distribution.
 #'   The calculation treats this distribution as fixed.
 #' @details For a fixed initial row vector \eqn{a} and a destination
 #'   indicator vector \eqn{w}, the estimated probability at horizon \eqn{t}
@@ -346,31 +351,30 @@ history_end_groups <- function(P, states, order) {
 #'   pointwise intervals.
 #' @srrstats {TS4.6b} For each state and horizon the interval output includes
 #'   an estimated probability and its standard error.
-#' @seealso [state_prob()], [predict.MarkovChain()], [ci_stat()], [ci_pk()]
+#' @seealso [state_prob()], [predict.MarkovChain()], [ci_stat()], [ci_p()]
 #' @examples
-#' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
-#' ci_state_prob(P, time = 0:3, n = 1000, level = 0.9, initial = "1")
+#' model <- fit(rep(c("a", "a", "b", "b", "a"), 50L))
+#' ci_state_prob(model, time = 0:3, level = 0.9, initial = "a")
 #'
 #' path <- rep(c("a", "a", "b", "b", "a", "b"), 4L)
 #' higher_order <- fit(path, order = 2L)
-#' ci_state_prob(higher_order, time = 1:2, n = length(path) - 2L,
+#' ci_state_prob(higher_order, time = 1:2,
 #'               type = "history")
 #'
 #' # Retain horizons where every state's standard error is at most 0.025.
-#' forecast <- ci_state_prob(P, time = 1:5, n = 500, initial = "1")
+#' forecast <- ci_state_prob(model, time = 1:5, initial = "a")
 #' max_se <- tapply(forecast$std.error, forecast$time, max)
 #' keep <- names(max_se)[max_se <= 0.025]
 #' forecast[forecast$time %in% keep, ]
 #' @export
-ci_state_prob <- function(x, time, n, level = 0.95, initial = NULL,
+ci_state_prob <- function(x, time, level = 0.95, initial = NULL,
                           type = c("state", "history"), vcov = NULL) {
   type <- match.arg(type)
-  validate_ci_parameters(n, level)
+  n <- ci_sample_size(x, level)
   validate_rel_time(time)
-  has_initial <- inherits(x, "MarkovChain")
-  if (has_initial) x <- validate_MarkovChain(x)
-  P <- if (has_initial) x$P else mc_matrix(x)
-  if (is.null(initial) && has_initial) initial <- x$a
+  x <- validate_MarkovChain(x)
+  P <- x$P
+  if (is.null(initial)) initial <- x$a
   current <- occupancy_initial(P, initial)
   forecast <- occupancy_interval_forecaster(P, time, type, n, level, vcov, x)
   forecast(current)

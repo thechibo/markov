@@ -27,11 +27,12 @@ or name every probability with its state or history to allow any order.
 Probabilities must be finite, nonnegative, and sum to one within \code{1e-12}.}
 }
 \value{
-If \code{n = 1}, an ordered factor of length \code{m} with one level per original
-state in first-appearance order across the chain's histories. For multiple
-paths of equal length, a character matrix with one path per row. For paths
-of unequal lengths, a list of character vectors in request order. Both
-formats contain the original state labels and can be passed to \code{\link[=fit]{fit()}}.
+One trajectory returns a \link[=path]{MarkovPath} that inherits from an ordered
+factor. Multiple trajectories of equal length return a \link[=paths]{MarkovPaths}
+matrix with one trajectory per row. Unequal lengths return a list of
+\code{MarkovPath} objects in request order. Each path is indexed from step one
+and retains every original state level when extracted individually.
+All three forms can be passed directly to \code{\link[=fit]{fit()}}.
 }
 \description{
 Generate one or more independent sample paths from a
@@ -43,6 +44,10 @@ Each transition samples the next history from the current row of \code{x$P}
 and appends its final label. Simulating multiple paths with a fixed
 random seed gives the same draws as successive single-path calls with
 that seed.
+For a chain with ranked states, the simulated ordered factors preserve
+the ranking in both single paths and rows of aligned collections.
+R stores factor levels from lowest to highest, so the factor levels run
+in reverse display order when the chain uses \code{direction = "descending"}.
 }
 \examples{
 P <- matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE)

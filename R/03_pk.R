@@ -2,121 +2,9 @@
 # k-step Transition Matrix                                                  ----
 # ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-#' @title Asymptotic Covariance Matrix for k-Step Transition Probabilities
-#'
-#' @description
-#' Computes the asymptotic variance-covariance matrix of the row-wise
-#' vectorized estimator of the \eqn{k}-step transition matrix \eqn{P^k} for an
-#' irreducible finite-state Markov chain.
-#'
-#' @param x A `MarkovChain` or `StochMat` object representing an
-#'   \eqn{s \times s} transition matrix \eqn{P}. The associated Markov chain
-#'   must be irreducible.
-#' @param k A positive integer specifying the transition step. Thus,
-#'   \eqn{k = 1} corresponds to the one-step transition matrix, \eqn{k = 2}
-#'   to the two-step transition matrix, and so forth.
-#' @param ... Additional arguments passed to methods. Currently unused.
-#'
-#' @details
-#' Let \eqn{\widehat P(n)} denote the empirical estimator of the one-step
-#' transition matrix \eqn{P}. Then, for a fixed positive integer \eqn{k},
-#' \deqn{
-#'   \sqrt{n}
-#'   \left\{
-#'     \widehat P^k(n) - P^k
-#'   \right\}
-#'   \mathrel{\mathop{\longrightarrow}\limits^{d}}
-#'   W_{P^k},
-#' }
-#'
-#' For which,
-#' \deqn{
-#'   W_{\mathbf p^{(k)}}
-#'   =
-#'   \mathrm{vec}\left(W_{P^k}^{\top}\right)
-#'   \sim
-#'   \mathcal N_{s^2}
-#'   \left(
-#'     \mathbf 0_{s^2},
-#'     \Sigma_{\mathbf p^{(k)}}
-#'   \right).
-#' }
-#' This function calculates the asymptotic variance covariance matrix
-#' \deqn{
-#'   \Sigma_{\mathbf p^{(k)}}
-#'   =
-#'   M_k \Sigma_{\mathbf p} M_k^{\top},
-#' }
-#'
-#' where
-#' \deqn{
-#'   M_k
-#'   =
-#'   \sum_{i=0}^{k-1}
-#'   P^i \mathbin{\otimes}
-#'   \left(P^{k-1-i}\right)^{\top},
-#' }
-#' and \eqn{\otimes} denotes the Kronecker product.
-#'
-#' The one-step covariance \eqn{\Sigma_{\mathbf p}} has the row blocks
-#' described in [vcov_p()]. The calculation propagates a factor of each
-#' block through the corresponding columns of \eqn{M_k}.
-#'
-#' @return
-#' A numeric matrix of dimension \eqn{s^2 \times s^2} containing
-#' \eqn{\Sigma_{\mathbf p^{(k)}}}, where \eqn{s} is the number of states.
-#'
-#' @references
-#' Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
-#' \emph{Matrix asymptotic calculus for plug-in maximum likelihood estimators in finite Markov chains}.
-#' arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
-#' See Proposition 4 for the matrix differential and its Kronecker representation.
-#'
-#' Sadek, A., and Limnios, N. (2002).
-#' \emph{Asymptotic properties for maximum likelihood estimators for reliability and failure rates of Markov chains}.
-#' Communications in Statistics - Theory and Methods, 31(10), 1837--1861.
-#' \doi{10.1081/STA-120014916}.
-#' See Theorem 4 (p. 1847) for the asymptotic covariance matrix of the k-step
-#' transition probabilities.
-#'
-#' @examples
-#' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
-#' dim(vcov_pk(P, k = 2L))
-#' identical(vcov_pk(P, k = 1L), vcov_p(P))
-#'
-#' @seealso
-#' [vcov_p()] for the one-step asymptotic covariance matrix.
-#'
-#' @export
-vcov_pk <- function(x, k, ...) {
-  UseMethod("vcov_pk", x)
-}
-
-#' @rdname vcov_pk
-#' @export
-vcov_pk.MarkovChain <- function(x, k, ...) {
-  x <- validate_MarkovChain(x)
-  method <- validated_stochmat_method(x$P, vcov_pk_validated, vcov_pk)
-  method(x$P, k = k, ...)
-}
-
-#' @rdname vcov_pk
-#' @export
-vcov_pk.StochMat <- function(x, k, ...) {
-  vcov_pk_validated(validate_StochMat(x), k = k, ...)
-}
-
-#' Compute the row-wise covariance of an integer transition power.
+#' Propagate the one-step covariance through a validated transition power.
 #' @noRd
-vcov_pk_validated <- function(x, k, ...) {
-  k <- validate_pk_steps(k)
-
-  if (k == 1L) {
-    method <- validated_stochmat_method(x, vcov_p_validated, vcov_p)
-    return(method(x))
-  }
-
-  stationary <- stationary_for_covariance(x)
+transition_power_covariance <- function(x, k, stationary) {
   s <- nstates(x)
   powers <- Ppower(x, 0:(k - 1L))
   if (all(stationary > 0) && identical(class(x), c("StochMat", "matrix")) && is.double(x)) {
@@ -157,68 +45,6 @@ validate_pk_steps <- function(k) {
     stop("`k` must be a single positive integer.", call. = FALSE)
   }
   as.integer(k)
-}
-
-#' @rdname vcov_pk
-#' @export
-vcov_pk.default <- function(x, k, ...) {
-  invalid_chain_input()
-}
-
-#' Confidence Intervals for k-Step Transition Probabilities
-#'
-#' Compute a two-sided, pointwise normal-approximation confidence interval
-#' for each entry of the k-step transition matrix \eqn{P^k}.
-#'
-#' @inheritParams ci_p
-#' @param k A single positive integer giving the number of steps.
-#'
-#' @details
-#' The estimates are the entries of the fitted transition matrix raised to
-#' the kth power. The default intervals use the marginal variances of [vcov_pk()],
-#' based on Proposition 4, Equation (26), of Gavrilopoulos, Trevezas, and
-#' Votsi (2026). The calculation works one transition row at a time.
-#' The normal approximation follows Remark 3, as in [ci_p()]. For `k = 1`,
-#' the two functions give the same intervals.
-#'
-#' @section Custom covariance:
-#' A function is called as `vcov(x, k)`. Supply variances or covariance
-#' entries in origin order, then destination order within each origin.
-#' @inheritSection ci_p Pointwise coverage
-#' @inherit ci_p return
-#' @inherit vcov_pk references
-#' @seealso [ci_p()], [vcov_pk()], [Ppower()]
-#'
-#' @examples
-#' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
-#' ci_pk(P, k = 3, n = 1000)
-#' @export
-ci_pk <- function(x, k, n, level = 0.95, vcov = NULL) {
-  validate_ci_parameters(n, level)
-  P <- mc_matrix(x)
-  steps <- validate_pk_steps(k)
-  if (!is.null(vcov)) {
-    Pk <- Ppower(P, steps)[[1L]]
-    return(transition_ci(Pk, ci_variances(vcov, length(Pk), NULL, x, k), n, level))
-  }
-
-  standard <- identical(class(P), c("StochMat", "matrix")) &&
-    (identical(class(x), class(P)) || identical(class(x), c("MarkovChain", "list")))
-  if (standard) {
-    stationary <- stationary_for_covariance(P)
-  } else {
-    variance <- diag(vcov_pk(x, k))
-  }
-  powers <- Ppower(P, 0:steps)
-  Pk <- powers[[steps + 1L]]
-  if (standard) variance <- pk_variances(P, steps, powers, stationary)
-
-  # Structural zeros and rows with one reachable state have zero variance.
-  # Enforce this before taking square roots to remove covariance roundoff.
-  deterministic <- Pk <= 0
-  deterministic[rowSums(Pk > 0) == 1L, ] <- TRUE
-  variance[as.vector(t(deterministic))] <- 0
-  transition_ci(Pk, variance, n, level)
 }
 
 #' Compute marginal transition power variances without forming the full covariance.
@@ -278,7 +104,7 @@ pk_factor_block <- function(powers, right_powers, row, destinations, p, stationa
 #'   to the two-step transition matrix, and so forth.
 #'
 #' @details
-#' Unlike [vcov_pk()], which uses a matrix and Kronecker-product
+#' Unlike [vcov_p()], which uses a matrix and Kronecker-product
 #' implementation, this function follows the corresponding scalar or
 #' component-wise expressions. It is used for internal testing only.
 #'
@@ -293,12 +119,11 @@ pk_factor_block <- function(powers, right_powers, row, destinations, p, stationa
 #' \doi{10.1081/STA-120014916}.
 #' See Theorem 4 (p. 1847) for the component-wise covariance construction.
 #'
-#' @seealso [vcov_pk()] for the primary implementation and [vcov_p()] for the
-#'   one-step asymptotic covariance matrix.
+#' @seealso [vcov_p()]
 #'
 #' @examples
 #' P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
-#' all.equal(markov:::vcov_pk_sl(P, k = 2L), vcov_pk(P, k = 2L))
+#' all.equal(markov:::vcov_pk_sl(P, k = 2L), vcov_p(P, k = 2L))
 #'
 #' @keywords internal
 vcov_pk_sl <- function(x, k) {

@@ -99,6 +99,7 @@ vcov_rgf <- function(x, time, up) {
 #'
 #' Compute two-sided, pointwise normal-approximation confidence intervals using [rgf()]
 #' and [vcov_rgf()].
+#' @param x A fitted chain returned by [fit()].
 #' @inheritParams rgf
 #' @inheritParams ci_rel
 #' @inheritSection ci_rel Normal approximation
@@ -122,12 +123,12 @@ vcov_rgf <- function(x, time, up) {
 #' \doi{10.1081/STA-120014916}.
 #' @seealso [rgf()], [vcov_rgf()], [ci_rel()]
 #' @examples
-#' P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
-#' x <- MarkovChain(c(0.4, 0.6), P)
-#' ci_rgf(x, time = 1:3, up = 1L, n = 1000)
+#' observed <- rep(c("a", "a", "b", "b", "a"), 50L)
+#' x <- fit(observed, init = c(a = 0.4, b = 0.6))
+#' ci_rgf(x, time = 1:3, up = 1L)
 #' @export
-ci_rgf <- function(x, time, up, n, level = 0.95, vcov = NULL) {
-  validate_ci_parameters(n, level)
+ci_rgf <- function(x, time, up, level = 0.95, vcov = NULL) {
+  n <- ci_sample_size(x, level)
   estimate <- rgf(x, time, up)
   variance <- ci_variances(vcov, length(estimate), {
     times <- unique(time)

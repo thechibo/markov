@@ -4,27 +4,25 @@
 \alias{ci_p}
 \title{Confidence Intervals for Transition Probabilities}
 \usage{
-ci_p(x, n, level = 0.95, vcov = NULL)
+ci_p(x, k = 1L, level = 0.95, vcov = NULL)
 }
 \arguments{
-\item{x}{A \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}} containing the transition
-matrix estimated from a single observed trajectory. The package
-covariance requires an irreducible chain.}
+\item{x}{A fitted chain returned by \code{\link[=fit]{fit()}}. The package covariance
+requires an irreducible chain.}
 
-\item{n}{A single finite positive integer giving the number of observed
-one-step transitions used to estimate the transition matrix.}
+\item{k}{A single positive integer giving the number of transition steps.
+Defaults to \code{1L}.}
 
 \item{level}{A single finite numeric confidence level strictly between
 zero and one. Defaults to \code{0.95}; missing values are not allowed.}
 
 \item{vcov}{Optional variance override. Supply one finite nonnegative
-variance per output row, a finite symmetric covariance matrix in the
-same row and column order, or a function that returns either form.
-A single variance is accepted for a single result. Pointwise intervals
-use only the diagonal of a matrix. Entries are matched by position,
-including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
-asymptotic scale. For a finite-sample covariance estimate, multiply by
-\code{n} before supplying it. The default \code{NULL} uses the package variance.}
+variance per transition, a finite symmetric covariance matrix, or a
+function returning either form. Entries follow the order of the output
+rows. The calculation uses only the diagonal of a matrix. Supply the
+variances on the \eqn{\sqrt{n}} asymptotic scale. To use a finite-sample
+covariance estimate, multiply it by \code{\link[stats:nobs]{stats::nobs()}} of the fitted chain.
+The default \code{NULL} uses the package variances.}
 }
 \value{
 A data frame with one row per transition, ordered by origin state
@@ -35,19 +33,26 @@ its estimated standard error, and its confidence limits.
 }
 \description{
 Compute a two-sided, pointwise normal-approximation confidence interval
-for each entry of the one-step transition matrix.
+for each entry of the fitted transition matrix raised to the power \code{k}.
 }
 \details{
 The default intervals use the diagonal of the row-wise asymptotic covariance
-matrix from \code{\link[=vcov_p]{vcov_p()}}, as in Theorem 1, Equation (2), of Gavrilopoulos,
-Trevezas, and Votsi (2026). The standard errors divide the square roots
-of these variances by \eqn{\sqrt{n}} before applying the normal quantile
-in Remark 3.
+matrix from \code{\link[=vcov_p]{vcov_p()}}. Theorem 1, Equation (2), of Gavrilopoulos,
+Trevezas, and Votsi (2026) gives the one-step variances, and Proposition 4,
+Equation (26), gives the transition-power covariance. The standard errors
+divide the square roots of the variances by \eqn{\sqrt{n}} before applying
+the normal quantile in Remark 3.
+The count \eqn{n} is \code{\link[stats:nobs]{stats::nobs()}} of the fitted chain. With incomplete
+data it counts observed endpoint pairs.
+The default covariance requires a complete, unrestricted fit and uses
+the long-path asymptotic approximation. Use a covariance appropriate to
+the sampling design or estimator when these assumptions do not apply.
 }
 \section{Custom covariance}{
 
-A function is called as \code{vcov(x)}. Supply variances or covariance entries
-in origin order, then destination order within each origin.
+A function is called as \code{vcov(x)} when \code{k} is omitted and as \code{vcov(x, k)}
+when \code{k} is supplied. Supply variances or covariance entries in origin
+order, then destination order within each origin.
 }
 
 \section{Pointwise coverage}{
@@ -58,9 +63,10 @@ Nominal asymptotic coverage requires a positive limiting variance.
 }
 
 \examples{
-P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
-ci_p(P, n = 1000)
-ci_p(P, n = 1000, vcov = vcov_p(P))
+model <- fit(rep(c("a", "a", "b", "b", "a"), 50L))
+ci_p(model)
+ci_p(model, k = 3L)
+ci_p(model, vcov = vcov_p(model))
 }
 \references{
 Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
@@ -68,5 +74,5 @@ Gavrilopoulos, G., Trevezas, S., and Votsi, I. (2026).
 arXiv preprint arXiv:2607.17161v2. \url{https://arxiv.org/abs/2607.17161v2}.
 }
 \seealso{
-\code{\link[=vcov_p]{vcov_p()}}, \code{\link[=ci_pk]{ci_pk()}}
+\code{\link[=vcov_p]{vcov_p()}}, \code{\link[=Ppower]{Ppower()}}
 }
