@@ -17,7 +17,9 @@ fit_parallel(x, fun, k = 1000, m = 500, ..., n_workers = 2L)
 
 - fun:
 
-  A function accepting a fitted `MarkovChain` as argument `x`.
+  A function accepting a
+  [FittedMarkovChain](https://thechibo.github.io/markov/reference/is.FittedMarkovChain.md)
+  as argument `x`.
 
 - k:
 

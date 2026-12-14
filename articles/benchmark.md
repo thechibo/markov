@@ -46,7 +46,9 @@ documentation](https://cran.r-project.org/package=dtms).
 ### Simulation
 
 We time any conversion needed to return one row of state labels per
-path.
+path. The saved measurements predate indexed simulation returns. A
+refreshed run includes conversion from the current indexed classes to
+comparable label outputs.
 
 | Scenario | Method | Median (ms) | P25 (ms) | P75 (ms) | Times markov median |
 |----|----|----|----|----|----|
@@ -124,9 +126,7 @@ We compare the covariance estimates on a 16-state chain. The one-step
 covariance in
 [`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md)
 appears in both Gavrilopoulos et al. (2026) and Sadek and Limnios
-(2002). The timed
-[`vcov_pk()`](https://thechibo.github.io/markov/reference/vcov_pk.md)
-and
+(2002). The timed `vcov_p(k = 4L)` and
 [`vcov_stat()`](https://thechibo.github.io/markov/reference/vcov_stat.md)
 implement the matrix delta method of Gavrilopoulos et al. (2026),
 Propositions 4 and 7, respectively. [Gavrilopoulos et
@@ -336,10 +336,9 @@ The package implements the Kronecker-product method of Gavrilopoulos,
 Trevezas, and Votsi (GTV) and the component-wise method of Sadek and
 Limnios (SL) in
 [`vcov_rel()`](https://thechibo.github.io/markov/reference/vcov_rel.md)
-and
-[`vcov_rel_sl()`](https://thechibo.github.io/markov/reference/vcov_rel_sl.md),
-respectively. We compare the two methods at steps 3 and 12 on 3-, 7-,
-and 16-state chains with a fixed initial distribution. [Gavrilopoulos et
+and `markov:::vcov_rel_sl()`, respectively. We compare the two methods
+at steps 3 and 12 on 3-, 7-, and 16-state chains with a fixed initial
+distribution. [Gavrilopoulos et
 al. (2026)](https://arxiv.org/abs/2607.17161), [Sadek and Limnios
 (2002)](https://doi.org/10.1081/STA-120014916).
 

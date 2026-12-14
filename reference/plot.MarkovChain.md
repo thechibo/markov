@@ -6,10 +6,10 @@ Plot a Markov Chain Transition Graph
 
 ``` r
 # S3 method for class 'MarkovChain'
-plot(x, min_prob = 0, labels = TRUE, main = NULL, ...)
+plot(x, min_prob = 0, labels = TRUE, main = NULL, ..., xlab = "", ylab = "")
 
 # S3 method for class 'StochMat'
-plot(x, min_prob = 0, labels = TRUE, main = NULL, ...)
+plot(x, min_prob = 0, labels = TRUE, main = NULL, ..., xlab = "", ylab = "")
 ```
 
 ## Arguments
@@ -34,13 +34,17 @@ plot(x, min_prob = 0, labels = TRUE, main = NULL, ...)
 
 - main:
 
-  Plot title.
+  Optional plot title. Defaults to no title.
 
 - ...:
 
   Additional arguments to
   [`graphics::plot.default()`](https://rdrr.io/r/graphics/plot.default.html),
   such as `cex.main` or `xlim`.
+
+- xlab, ylab:
+
+  Axis labels.
 
 ## Value
 
@@ -70,5 +74,5 @@ Section 1.2 (directed graph of positive transitions).
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
 #> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
-plot(P)
+plot(P, main = "Transition Graph")
 ```

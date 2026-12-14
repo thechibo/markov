@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -103,15 +103,44 @@ never join separate paths.</p>
 <span><span class="co">#&gt;   a b</span></span>
 <span><span class="co">#&gt; a 0 1</span></span>
 <span><span class="co">#&gt; b 2 0</span></span>
-<span><span class="fu"><a href="../reference/fit.html">fit</a></span><span class="op">(</span><span class="va">paths</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Markov Chain</span></span>
+<span><span class="va">fitted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit.html">fit</a></span><span class="op">(</span><span class="va">paths</span><span class="op">)</span></span>
+<span><span class="va">fitted</span></span>
+<span><span class="co">#&gt; Fitted Markov Chain</span></span>
 <span><span class="co">#&gt;   Order: 1 </span></span>
-<span><span class="co">#&gt;   Number of states: 2 </span></span>
-<span><span class="co">#&gt;   State names: a, b </span></span>
+<span><span class="co">#&gt;   States (2): a, b</span></span>
+<span><span class="co">#&gt;   Likelihood contributions: 3 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Initial distribution (a):</span></span>
 <span><span class="co">#&gt;       a   b </span></span>
 <span><span class="co">#&gt;     0.5 0.5 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Transition matrix (P):</span></span>
+<span><span class="co">#&gt;       a b</span></span>
+<span><span class="co">#&gt;     a 0 1</span></span>
+<span><span class="co">#&gt;     b 1 0</span></span>
+<span><span class="va">fitted</span><span class="op">$</span><span class="va">data</span><span class="op">$</span><span class="va">first</span><span class="op">$</span><span class="va">step</span></span>
+<span><span class="co">#&gt; [1] 0 1 2</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs</a></span><span class="op">(</span><span class="va">fitted</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 3</span></span></code></pre></div>
+<p>The <code>FittedMarkovChain</code> returned by <code><a href="../reference/fit.html">fit()</a></code>
+inherits from <code>MarkovChain</code> and keeps its training paths in
+<code>$data</code>. Confidence interval functions such as
+<code><a href="../reference/ci_p.html">ci_p()</a></code> use the fitted chain’s transition count from
+<code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs()</a></code>.</p>
+<p>Supply <code>init</code> as a probability vector to attach a starting
+law to the fit. Names are matched to the fitted states. For higher
+orders, name the fitted histories instead. The transition estimate is
+unchanged.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/fit.html">fit</a></span><span class="op">(</span><span class="va">paths</span>, init <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>b <span class="op">=</span> <span class="fl">0.25</span>, a <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Fitted Markov Chain</span></span>
+<span><span class="co">#&gt;   Order: 1 </span></span>
+<span><span class="co">#&gt;   States (2): a, b</span></span>
+<span><span class="co">#&gt;   Likelihood contributions: 3 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;   Initial distribution (a):</span></span>
+<span><span class="co">#&gt;        a    b </span></span>
+<span><span class="co">#&gt;     0.75 0.25 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Transition matrix (P):</span></span>
 <span><span class="co">#&gt;       a b</span></span>
@@ -121,15 +150,15 @@ never join separate paths.</p>
 checks alignment and lets you select rows or time columns. A univariate
 <code>ts</code> can be used directly or converted to a path to inspect
 its retained index.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/paths.html">paths</a></span><span class="op">(</span>first <span class="op">=</span> <span class="fu"><a href="../reference/path.html">path</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span><span class="op">)</span>, second <span class="op">=</span> <span class="fu"><a href="../reference/path.html">path</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; No observation steps supplied. Numbered the path from step 1.</span></span>
 <span><span class="co">#&gt; No observation steps supplied. Numbered the path from step 1.</span></span>
 <span><span class="fu"><a href="../reference/fit.html">fit</a></span><span class="op">(</span><span class="va">panel</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Markov Chain</span></span>
+<span><span class="co">#&gt; Fitted Markov Chain</span></span>
 <span><span class="co">#&gt;   Order: 1 </span></span>
-<span><span class="co">#&gt;   Number of states: 2 </span></span>
-<span><span class="co">#&gt;   State names: a, b </span></span>
+<span><span class="co">#&gt;   States (2): a, b</span></span>
+<span><span class="co">#&gt;   Likelihood contributions: 4 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Initial distribution (a):</span></span>
 <span><span class="co">#&gt;       a   b </span></span>
@@ -147,10 +176,10 @@ its retained index.</p>
 <span><span class="fu"><a href="../reference/path.html">as.path</a></span><span class="op">(</span><span class="va">recorded</span><span class="op">)</span><span class="op">$</span><span class="va">time</span></span>
 <span><span class="co">#&gt; [1] 2020.00 2020.25 2020.50</span></span>
 <span><span class="fu"><a href="../reference/fit.html">fit</a></span><span class="op">(</span><span class="va">recorded</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Markov Chain</span></span>
+<span><span class="co">#&gt; Fitted Markov Chain</span></span>
 <span><span class="co">#&gt;   Order: 1 </span></span>
-<span><span class="co">#&gt;   Number of states: 2 </span></span>
-<span><span class="co">#&gt;   State names: 1, 2 </span></span>
+<span><span class="co">#&gt;   States (2): 1, 2</span></span>
+<span><span class="co">#&gt;   Likelihood contributions: 2 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Initial distribution (a):</span></span>
 <span><span class="co">#&gt;     1 2 </span></span>
@@ -160,6 +189,32 @@ its retained index.</p>
 <span><span class="co">#&gt;       1 2</span></span>
 <span><span class="co">#&gt;     1 0 1</span></span>
 <span><span class="co">#&gt;     2 1 0</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="simulate-indexed-paths">Simulate indexed paths<a class="anchor" aria-label="anchor" href="#simulate-indexed-paths"></a>
+</h2>
+<p>A single call to <code><a href="../reference/sim.html">sim()</a></code> can return a
+<code>MarkovPath</code>, a <code>MarkovPaths</code> matrix, or a list of
+<code>MarkovPath</code> objects for unequal lengths. Each trajectory is
+indexed from step one. Extract a row with <code>[[</code> to get its
+indexed ordered factor.</p>
+<p>With <code>ordered = TRUE</code>, <code><a href="../reference/MarkovChain.html">MarkovChain()</a></code> ranks
+its matrix rows in descending order by default. Rows named
+<code>good</code> and <code>bad</code> in that order give
+<code>good &gt; bad</code>. Set <code>direction = "ascending"</code> for
+<code>good &lt; bad</code>. Simulated paths use the same ranking in
+comparisons.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/MarkovChain.html">MarkovChain</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="va">P</span><span class="op">)</span></span>
+<span><span class="co">#&gt; State names were missing from the vector. Assigned sequential names starting at 1.</span></span>
+<span><span class="co">#&gt; State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.</span></span>
+<span><span class="va">draws</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim.html">sim</a></span><span class="op">(</span>m <span class="op">=</span> <span class="fl">5L</span>, x <span class="op">=</span> <span class="va">model</span>, n <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span>
+<span><span class="va">draws</span><span class="op">$</span><span class="va">step</span></span>
+<span><span class="co">#&gt; [1] 1 2 3 4 5</span></span>
+<span><span class="va">draws</span><span class="op">[[</span><span class="fl">1L</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [1] 1 1 1 1 1</span></span>
+<span><span class="co">#&gt; Levels: 1 &lt; 2</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="fit-paths-with-missing-observations">Fit paths with missing observations<a class="anchor" aria-label="anchor" href="#fit-paths-with-missing-observations"></a>
@@ -172,7 +227,7 @@ the original grid. An indexed path can also omit that step. In either
 form, observations two steps apart contribute an entry of the squared
 transition matrix to the likelihood. Each independent path is
 conditioned on its first observed state.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">incomplete</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="cn">NA</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span></span>
 <span><span class="va">missing_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit.html">fit</a></span><span class="op">(</span><span class="va">incomplete</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Missing observations detected. Using the observed-data likelihood.</span></span>
@@ -182,8 +237,10 @@ conditioned on its first observed state.</p>
 <span><span class="co">#&gt;             a         b</span></span>
 <span><span class="co">#&gt;   a 0.4119458 0.5880542</span></span>
 <span><span class="co">#&gt;   b 0.3847704 0.6152296</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">missing_fit</span>, paths <span class="op">=</span> <span class="va">incomplete</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">missing_fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 'log Lik.' -3.362791 (df=2)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs</a></span><span class="op">(</span><span class="va">missing_fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 5</span></span>
 <span></span>
 <span><span class="va">skipped</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/path.html">path</a></span><span class="op">(</span><span class="va">incomplete</span><span class="op">[</span><span class="op">-</span><span class="fl">3L</span><span class="op">]</span>, step <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, <span class="fl">4</span><span class="op">:</span><span class="fl">7</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">missing_fit</span>, paths <span class="op">=</span> <span class="va">skipped</span><span class="op">)</span></span>
@@ -197,7 +254,7 @@ observations available at the forecast origin to <code><a href="https://rdrr.io/
 The last two observations initialize this second-order chain. Each row
 gives the state probabilities at the corresponding number of steps
 ahead.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">observed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>,</span>
 <span>              <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span></span>
 <span><span class="va">order</span> <span class="op">&lt;-</span> <span class="fl">2L</span></span>
@@ -217,7 +274,7 @@ resolves ties in column order. Mean log loss is the negative average log
 probability assigned to the observed states. Lower log loss is better,
 and assigning probability zero to an observed state gives infinite
 loss.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">test_steps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq.int</a></span><span class="op">(</span><span class="va">train_end</span> <span class="op">+</span> <span class="fl">1L</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">observed</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">recent</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">test_steps</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="va">observed</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq.int</a></span><span class="op">(</span><span class="va">i</span> <span class="op">-</span> <span class="va">order</span>, <span class="va">i</span> <span class="op">-</span> <span class="fl">1L</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">probabilities</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model</span>, newdata <span class="op">=</span> <span class="va">recent</span><span class="op">)</span><span class="op">)</span></span>
@@ -237,7 +294,7 @@ state is constant at every step of a run. Use
 with the fitted geometric curve. The risk set at each age includes runs
 with an observed stay or exit at that age. Runs still in progress at the
 end of a path contribute their observed stays.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>,</span>
 <span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"a"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">durations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sojourn_summary.html">sojourn_summary</a></span><span class="op">(</span><span class="va">paths</span>, state <span class="op">=</span> <span class="st">"a"</span><span class="op">)</span></span>
@@ -274,7 +331,7 @@ paths simulated under the fitted model.</p>
 the current state and columns the next state. Use <code>NA</code> for
 free cells, numbers in quotes for fixed cells, and a shared parameter
 name to link probabilities.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"c"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"a"</span><span class="op">)</span>,</span>
 <span>              <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"c"</span>, <span class="st">"c"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">constraints</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
@@ -300,18 +357,17 @@ calling <code><a href="../reference/fit.html">fit()</a></code>.</p>
 <h2 id="quantify-uncertainty-in-forecasts-and-stationary-probabilities">Quantify uncertainty in forecasts and stationary probabilities<a class="anchor" aria-label="anchor" href="#quantify-uncertainty-in-forecasts-and-stationary-probabilities"></a>
 </h2>
 <p>For an unrestricted fit, <code><a href="../reference/ci_stat.html">ci_stat()</a></code> gives pointwise
-intervals for its stationary probabilities. Supply the number of
-observed transitions as <code>n</code> to get intervals from
+intervals for its stationary probabilities. Set
+<code>interval = TRUE</code> to get intervals from
 <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, conditional on the supplied path.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">observed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"b"</span>, <span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit.html">fit</a></span><span class="op">(</span><span class="va">observed</span><span class="op">)</span></span>
-<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">observed</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1L</span></span>
-<span><span class="fu"><a href="../reference/ci_stat.html">ci_stat</a></span><span class="op">(</span><span class="va">model</span>, n <span class="op">=</span> <span class="va">n</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ci_stat.html">ci_stat</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   state  estimate  std.error     lower     upper</span></span>
 <span><span class="co">#&gt; 1     a 0.4978723 0.03261611 0.4339459 0.5617987</span></span>
 <span><span class="co">#&gt; 2     b 0.5021277 0.03261611 0.4382013 0.5660541</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model</span>, newdata <span class="op">=</span> <span class="st">"a"</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">3L</span><span class="op">)</span>, n <span class="op">=</span> <span class="va">n</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model</span>, newdata <span class="op">=</span> <span class="st">"a"</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">3L</span><span class="op">)</span>, interval <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   time state  estimate  std.error     lower     upper</span></span>
 <span><span class="co">#&gt; 1    1     a 0.3333333 0.06124368 0.2132979 0.4533687</span></span>
 <span><span class="co">#&gt; 2    1     b 0.6666667 0.06124368 0.5466313 0.7867021</span></span>
@@ -324,16 +380,16 @@ full time vector. Its results are on the asymptotic scale, so the
 interval divides by the transition count when forming the estimated
 sampling variance. You can also pass a covariance matrix in output-row
 order, as shown for <code><a href="../reference/ci_p.html">ci_p()</a></code>.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sadek_limnios</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">time</span>, <span class="va">up</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">time</span>, <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="fu"><a href="../reference/vcov_rel_sl.html">vcov_rel_sl</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">t</span>, <span class="va">up</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">reliability_variance</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">time</span>, <span class="va">up</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">time</span>, <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="fu"><a href="../reference/vcov_rel.html">vcov_rel</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">t</span>, <span class="va">up</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu"><a href="../reference/ci_rel.html">ci_rel</a></span><span class="op">(</span><span class="va">model</span>, time <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, up <span class="op">=</span> <span class="st">"a"</span>, n <span class="op">=</span> <span class="va">n</span>, vcov <span class="op">=</span> <span class="va">sadek_limnios</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ci_rel.html">ci_rel</a></span><span class="op">(</span><span class="va">model</span>, time <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, up <span class="op">=</span> <span class="st">"a"</span>, vcov <span class="op">=</span> <span class="va">reliability_variance</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     estimate  std.error        lower      upper</span></span>
 <span><span class="co">#&gt; 1 0.33333333 0.06124368  0.213297931 0.45336874</span></span>
 <span><span class="co">#&gt; 2 0.11111111 0.04082912  0.031087509 0.19113471</span></span>
 <span><span class="co">#&gt; 3 0.03703704 0.02041456 -0.002974764 0.07704884</span></span>
-<span><span class="fu"><a href="../reference/ci_p.html">ci_p</a></span><span class="op">(</span><span class="va">model</span>, n <span class="op">=</span> <span class="va">n</span>, vcov <span class="op">=</span> <span class="fu"><a href="../reference/vcov_p.html">vcov_p</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ci_p.html">ci_p</a></span><span class="op">(</span><span class="va">model</span>, vcov <span class="op">=</span> <span class="fu"><a href="../reference/vcov_p.html">vcov_p</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   from to  estimate  std.error     lower     upper</span></span>
 <span><span class="co">#&gt; 1    a  a 0.3333333 0.06124368 0.2132979 0.4533687</span></span>
 <span><span class="co">#&gt; 2    a  b 0.6666667 0.06124368 0.5466313 0.7867021</span></span>
@@ -343,7 +399,7 @@ order, as shown for <code><a href="../reference/ci_p.html">ci_p()</a></code>.</p
 <code><a href="../reference/boot_mc.html">boot_mc()</a></code>. The original estimate and each bootstrap refit
 then satisfy the constraints. Here, the statistic extracts two forecast
 probabilities from each refit.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">constraints</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="cn">NA</span>, b <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"p"</span>, b <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">forecast_a</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model</span>, newdata <span class="op">=</span> <span class="st">"a"</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">3L</span><span class="op">)</span><span class="op">)</span></span>

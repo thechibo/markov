@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,7 +44,15 @@
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'MarkovChain'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">object</span>, <span class="va">newdata</span>, time <span class="op">=</span> <span class="fl">1L</span>, <span class="va">...</span>, n <span class="op">=</span> <span class="cn">NULL</span>, level <span class="op">=</span> <span class="fl">0.95</span>, vcov <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span></span>
+<span>  <span class="va">object</span>,</span>
+<span>  <span class="va">newdata</span>,</span>
+<span>  time <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  <span class="va">...</span>,</span>
+<span>  level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  interval <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -76,13 +84,8 @@ observation. Step zero returns the last observed state with probability one.</p>
 <dd><p>Unused.</p></dd>
 
 
-<dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>Optional number of observed transitions for a pointwise confidence
-interval, as in <code><a href="ci_state_prob.html">ci_state_prob()</a></code>.</p></dd>
-
-
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
-<dd><p>Confidence level used when <code>n</code> is supplied.</p></dd>
+<dd><p>Confidence level used for intervals.</p></dd>
 
 
 <dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
@@ -93,7 +96,12 @@ A single variance is accepted for a single result. Pointwise intervals
 use only the diagonal of a matrix. Entries are matched by position,
 including repeated horizons. Supply variances on the \(\sqrt{n}\)
 asymptotic scale. For a finite-sample covariance estimate, multiply by
-<code>n</code> before supplying it. The default <code>NULL</code> uses the package variance.</p></dd>
+<code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">stats::nobs()</a></code> of the fitted chain before supplying it. The default <code>NULL</code> uses the package variance.</p></dd>
+
+
+<dt id="arg-interval">interval<a class="anchor" aria-label="anchor" href="#arg-interval"></a></dt>
+<dd><p>A single logical value. Set to <code>TRUE</code> to request intervals
+for a fitted chain using its training count.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -102,7 +110,7 @@ asymptotic scale. For a finite-sample covariance estimate, multiply by
 horizon, in input order including duplicates, and columns in
 <code><a href="state_names.html">get_state_names()</a></code> order. For a list of paths, a list of such matrices
 in path order, with the input list's names if present.
-When <code>n</code> is supplied, each forecast is a data frame as returned by
+When intervals are requested, each forecast is a data frame as returned by
 <code><a href="ci_state_prob.html">ci_state_prob()</a></code>.</p>
     </div>
     <div class="section level2">
@@ -116,7 +124,7 @@ it sums the probabilities of all histories that end in each state.</p>
     <h2 id="custom-covariance">Custom covariance<a class="anchor" aria-label="anchor" href="#custom-covariance"></a></h2>
 
 
-<p>When <code>n</code> is supplied, use the same <code>vcov</code> convention as <code><a href="ci_state_prob.html">ci_state_prob()</a></code>.
+<p>When intervals are requested, use the same <code>vcov</code> convention as <code><a href="ci_state_prob.html">ci_state_prob()</a></code>.
 A function is called as <code>vcov(object, time, initial, "state")</code>, with a
 named starting probability vector. For multiple paths, a function is
 evaluated for each distinct starting history. A supplied vector or matrix

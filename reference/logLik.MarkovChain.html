@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -63,7 +63,10 @@
 
 <dt id="arg-paths">paths<a class="anchor" aria-label="anchor" href="#arg-paths"></a></dt>
 <dd><p>Observed paths in the formats accepted by <code><a href="fit.html">fit()</a></code>. Each
-path must have at least as many observations as the chain's order.</p></dd>
+path must have at least as many observations as the chain's order.
+For a <a href="is.FittedMarkovChain.html">FittedMarkovChain</a>, the default is its training data. When
+comparing multiple models without <code>paths</code>, all must retain identical
+training data. Supply <code>paths</code> explicitly to choose a common dataset.</p></dd>
 
 
 <dt id="arg-start">start<a class="anchor" aria-label="anchor" href="#arg-start"></a></dt>

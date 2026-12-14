@@ -7,7 +7,14 @@ transition matrix.
 ## Usage
 
 ``` r
-fit(x, init = "realized", states = NULL, order = 1L, constraints = NULL)
+fit(
+  x,
+  init = "realized",
+  states = NULL,
+  order = 1L,
+  constraints = NULL,
+  direction = c("descending", "ascending")
+)
 ```
 
 ## Arguments
@@ -37,8 +44,8 @@ fit(x, init = "realized", states = NULL, order = 1L, constraints = NULL)
 
 - init:
 
-  Initial distribution to attach to the fitted Markov chain. The choices
-  are case-sensitive. Supply exactly one of:
+  Initial distribution to attach to the fitted Markov chain. String
+  choices are case-sensitive. Supply one of:
 
   `"uniform"`
 
@@ -54,6 +61,13 @@ fit(x, init = "realized", states = NULL, order = 1L, constraints = NULL)
   :   The unique stationary distribution of the estimated transition
       matrix (via
       [`stat()`](https://thechibo.github.io/markov/reference/stat.md)).
+
+  Numeric vector or `StochVec`
+
+  :   One finite, nonnegative probability per fitted state (or history),
+      summing to one. Supply values in fitted row order, or name all
+      states or histories to match by label. The supplied distribution
+      leaves the transition estimate unchanged.
 
 - states:
 
@@ -78,9 +92,20 @@ fit(x, init = "realized", states = NULL, order = 1L, constraints = NULL)
   other cells. Columns name the next states. Rows name origin states at
   order one and overlapping histories such as `"a-b"` at higher orders.
 
+- direction:
+
+  Display direction for an inherited ordered factor ranking. The
+  default, `"descending"`, lists the highest-ranked state first. Use
+  `"ascending"` to list the lowest-ranked state first. This leaves the
+  factor's ranking and the order of the fitted matrix unchanged.
+
 ## Value
 
-A `MarkovChain` object at the requested order.
+A
+[FittedMarkovChain](https://thechibo.github.io/markov/reference/is.FittedMarkovChain.md)
+at the requested order. It retains the original input in `$data`. Use
+[`stats::nobs()`](https://rdrr.io/r/stats/nobs.html) for the number of
+likelihood contributions.
 
 ## Details
 
@@ -217,15 +242,18 @@ Markov chains. *The Annals of Mathematical Statistics*, 28(1), 89–110.
 
 ``` r
 observed <- c("a", "a", "b", "b", "a")
-fit(observed)
-#> Markov Chain
+fitted <- fit(observed)
+nobs(fitted)
+#> [1] 4
+fit(observed, init = c(b = 0.75, a = 0.25))
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 2 
-#>   State names: a, b 
+#>   States (2): a, b
+#>   Likelihood contributions: 4 
 #> 
 #>   Initial distribution (a):
-#>     a b 
-#>     1 0 
+#>        a    b 
+#>     0.25 0.75 
 #> 
 #>   Transition matrix (P):
 #>         a   b
@@ -233,10 +261,10 @@ fit(observed)
 #>     b 0.5 0.5
 indexed <- path(observed, step = 0:4)
 fit(indexed)
-#> Markov Chain
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 2 
-#>   State names: a, b 
+#>   States (2): a, b
+#>   Likelihood contributions: 4 
 #> 
 #>   Initial distribution (a):
 #>     a b 
@@ -260,10 +288,10 @@ sim(6, x, initial = "a-b")
 # Fit consecutive state codes from a regular time series.
 recorded <- stats::ts(c(1L, 1L, 2L, 2L, 1L), start = 2020, frequency = 4)
 fit(recorded, states = c(1L, 2L), init = "uniform")
-#> Markov Chain
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 2 
-#>   State names: 1, 2 
+#>   States (2): 1, 2
+#>   Likelihood contributions: 4 
 #> 
 #>   Initial distribution (a):
 #>       1   2 
@@ -276,10 +304,10 @@ fit(recorded, states = c(1L, 2L), init = "uniform")
 
 constraints <- rbind(a = c(a = NA, b = "p"), b = c(a = "p", b = NA))
 fit(paths, constraints = constraints)
-#> Markov Chain
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 2 
-#>   State names: a, b 
+#>   States (2): a, b
+#>   Likelihood contributions: 5 
 #> 
 #>   Initial distribution (a):
 #>       a   b 
@@ -293,10 +321,10 @@ fit(paths, constraints = constraints)
 #>     [1] 1
 fit(c("a", "a", NA, "b", "b", "a", "b"))
 #> Missing observations detected. Using the observed-data likelihood.
-#> Markov Chain
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 2 
-#>   State names: a, b 
+#>   States (2): a, b
+#>   Likelihood contributions: 5 
 #> 
 #>   Initial distribution (a):
 #>     a b 

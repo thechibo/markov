@@ -12,19 +12,16 @@ as.path(x, ...)
 # Default S3 method
 as.path(x, ..., step = NULL)
 
-# S3 method for class 'markov_path'
+# S3 method for class 'MarkovPath'
 as.path(x, ..., step = NULL)
 
 # S3 method for class 'ts'
 as.path(x, ..., step = NULL)
 
-# S3 method for class 'markov_path'
+# S3 method for class 'MarkovPath'
 x[i]
 
-# S3 method for class 'markov_path'
-length(x)
-
-# S3 method for class 'markov_path'
+# S3 method for class 'MarkovPath'
 as.ts(x, ...)
 ```
 
@@ -62,10 +59,11 @@ as.ts(x, ...)
 
 ## Value
 
-`path()`, `as.path()` and `[` return a list of class `markov_path` with
-components `states` and `step`. A path made from a `ts` also has `time`
-and `frequency`. [`length()`](https://rdrr.io/r/base/length.html)
-returns the number of states.
+`path()`, `as.path()` and `[` return a `MarkovPath` that inherits from a
+factor, retaining any ordered factor levels. Use `$states` for the
+original state vector and its type, and `$step` for its observation
+steps. A path made from a `ts` also exposes `$time` and `$frequency`.
+[`length()`](https://rdrr.io/r/base/length.html) counts states and
 [`as.ts()`](https://rdrr.io/r/stats/ts.html) returns a univariate time
 series.
 
@@ -111,23 +109,16 @@ first <- path("up", "up", "down", step = 0:2)
 second <- path(c("down", "up"))
 #> No observation steps supplied. Numbered the path from step 1.
 first[2:3]
-#> $states
 #> [1] "up"   "down"
-#> 
-#> $step
-#> [1] 1 2
-#> 
-#> attr(,"class")
-#> [1] "markov_path"
 trans_counts(list(first = first, second = second))
 #>      up down
 #> up    1    1
 #> down  1    0
 fit(list(first = first, second = second))
-#> Markov Chain
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 2 
-#>   State names: up, down 
+#>   States (2): up, down
+#>   Likelihood contributions: 3 
 #> 
 #>   Initial distribution (a):
 #>       up down 

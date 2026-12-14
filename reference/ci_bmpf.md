@@ -8,14 +8,15 @@ and
 ## Usage
 
 ``` r
-ci_bmpf(x, time, up, n, level = 0.95, vcov = NULL)
+ci_bmpf(x, time, up, level = 0.95, vcov = NULL)
 ```
 
 ## Arguments
 
 - x:
 
-  An object of class `MarkovChain`.
+  A fitted chain returned by
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
 
 - time:
 
@@ -31,12 +32,6 @@ ci_bmpf(x, time, up, n, level = 0.95, vcov = NULL)
   States are used in their order in `x`. In a higher-order chain,
   positions and names refer to histories.
 
-- n:
-
-  A single finite positive integer: the number of observed transitions
-  used to estimate `x$P` (a trajectory of length `n + 1`). Missing
-  values are not allowed.
-
 - level:
 
   A single finite numeric confidence level strictly between zero and
@@ -50,8 +45,10 @@ ci_bmpf(x, time, up, n, level = 0.95, vcov = NULL)
   variance is accepted for a single result. Pointwise intervals use only
   the diagonal of a matrix. Entries are matched by position, including
   repeated horizons. Supply variances on the \\\sqrt{n}\\ asymptotic
-  scale. For a finite-sample covariance estimate, multiply by `n` before
-  supplying it. The default `NULL` uses the package variance.
+  scale. For a finite-sample covariance estimate, multiply by
+  [`stats::nobs()`](https://rdrr.io/r/stats/nobs.html) of the fitted
+  chain before supplying it. The default `NULL` uses the package
+  variance.
 
 ## Value
 
@@ -112,13 +109,11 @@ chains*. Communications in Statistics - Theory and Methods, 31(10),
 ## Examples
 
 ``` r
-P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
-x <- MarkovChain(c(0.4, 0.6), P)
-#> State names were missing from the vector. Assigned sequential names starting at 1.
-#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
-ci_bmpf(x, time = 1:3, up = 1L, n = 1000)
-#>   estimate  std.error     lower     upper
-#> 1      0.2 0.01632993 0.1679939 0.2320061
-#> 2      0.2 0.01632993 0.1679939 0.2320061
-#> 3      0.2 0.01632993 0.1679939 0.2320061
+observed <- rep(c("a", "a", "b", "b", "a"), 50L)
+x <- fit(observed, init = c(a = 0.4, b = 0.6))
+ci_bmpf(x, time = 1:3, up = 1L)
+#>    estimate  std.error     lower     upper
+#> 1 0.3355705 0.03868327 0.2597527 0.4113883
+#> 2 0.3355705 0.03868327 0.2597527 0.4113883
+#> 3 0.3355705 0.03868327 0.2597527 0.4113883
 ```

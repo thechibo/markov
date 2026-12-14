@@ -26,22 +26,21 @@
   : Stochastic Vector Class
 - [`fit()`](https://thechibo.github.io/markov/reference/fit.md) :
   Estimate a Markov Chain from One or More Trajectories
+- [`is.FittedMarkovChain()`](https://thechibo.github.io/markov/reference/is.FittedMarkovChain.md)
+  [`nobs(`*`<FittedMarkovChain>`*`)`](https://thechibo.github.io/markov/reference/is.FittedMarkovChain.md)
+  : Fitted Discrete-Time Markov Chains
 - [`path()`](https://thechibo.github.io/markov/reference/path.md)
   [`as.path()`](https://thechibo.github.io/markov/reference/path.md)
-  [`` `[`( ``*`<markov_path>`*`)`](https://thechibo.github.io/markov/reference/path.md)
-  [`length(`*`<markov_path>`*`)`](https://thechibo.github.io/markov/reference/path.md)
-  [`as.ts(`*`<markov_path>`*`)`](https://thechibo.github.io/markov/reference/path.md)
+  [`` `[`( ``*`<MarkovPath>`*`)`](https://thechibo.github.io/markov/reference/path.md)
+  [`as.ts(`*`<MarkovPath>`*`)`](https://thechibo.github.io/markov/reference/path.md)
   : Indexed Markov Chain Path
 - [`paths()`](https://thechibo.github.io/markov/reference/paths.md)
-  [`` `[`( ``*`<markov_paths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
-  [`` `[[`( ``*`<markov_paths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
-  [`as.list(`*`<markov_paths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
-  [`as.matrix(`*`<markov_paths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
-  [`dim(`*`<markov_paths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
-  [`dimnames(`*`<markov_paths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
-  [`length(`*`<markov_paths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
-  [`print(`*`<markov_paths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
-  [`rbind(`*`<markov_paths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
+  [`` `[`( ``*`<MarkovPaths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
+  [`` `[[`( ``*`<MarkovPaths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
+  [`as.list(`*`<MarkovPaths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
+  [`as.matrix(`*`<MarkovPaths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
+  [`print(`*`<MarkovPaths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
+  [`rbind(`*`<MarkovPaths>`*`)`](https://thechibo.github.io/markov/reference/paths.md)
   : Aligned Markov Chain Paths
 - [`fit_parallel()`](https://thechibo.github.io/markov/reference/fit_parallel.md)
   : Simulate and Estimate Markov Chain Functionals
@@ -81,9 +80,21 @@
   : Expected Cumulative State Reward
 - [`plot_fit()`](https://thechibo.github.io/markov/reference/plot_fit.md)
   : Plot Observed and Fitted State Occupancy
+- [`plot_predict()`](https://thechibo.github.io/markov/reference/plot_predict.md)
+  : Plot State Probability Forecasts from a Fitted Path
 - [`plot(`*`<MarkovChain>`*`)`](https://thechibo.github.io/markov/reference/plot.MarkovChain.md)
   [`plot(`*`<StochMat>`*`)`](https://thechibo.github.io/markov/reference/plot.MarkovChain.md)
   : Plot a Markov Chain Transition Graph
+- [`plot_p()`](https://thechibo.github.io/markov/reference/plot_p.md) :
+  Plot a Transition Probability Heatmap
+- [`plot_paths()`](https://thechibo.github.io/markov/reference/plot_paths.md)
+  : Plot Observed or Simulated Paths
+- [`plot_state_prob()`](https://thechibo.github.io/markov/reference/plot_state_prob.md)
+  : Plot State Occupancy Probabilities
+- [`plot_hit()`](https://thechibo.github.io/markov/reference/plot_hit.md)
+  : Plot Cumulative First-Passage Probabilities
+- [`plot_rel()`](https://thechibo.github.io/markov/reference/plot_rel.md)
+  : Plot Reliability and Availability
 - [`trans_edges()`](https://thechibo.github.io/markov/reference/trans_edges.md)
   : List Transitions in a Markov Chain
 - [`stat()`](https://thechibo.github.io/markov/reference/stat.md) :
@@ -196,8 +207,6 @@
   : Asymptotic Confidence Intervals for Mean Time to Repair
 - [`ci_p()`](https://thechibo.github.io/markov/reference/ci_p.md) :
   Confidence Intervals for Transition Probabilities
-- [`ci_pk()`](https://thechibo.github.io/markov/reference/ci_pk.md) :
-  Confidence Intervals for k-Step Transition Probabilities
 - [`ci_rel()`](https://thechibo.github.io/markov/reference/ci_rel.md) :
   Asymptotic Confidence Intervals for Reliability
 - [`ci_rgf()`](https://thechibo.github.io/markov/reference/ci_rgf.md) :
@@ -210,30 +219,20 @@
   : Confidence Intervals for State Occupancy Forecasts
 - [`vcov_avail()`](https://thechibo.github.io/markov/reference/vcov_avail.md)
   : Asymptotic Covariance of Instantaneous Availability
-- [`vcov_avail_sl()`](https://thechibo.github.io/markov/reference/vcov_avail_sl.md)
-  : Component-wise Reference for Instantaneous Availability Covariance
 - [`vcov_bmpf()`](https://thechibo.github.io/markov/reference/vcov_bmpf.md)
   : Asymptotic Variance of the BMP Failure Rate
 - [`vcov_dssc()`](https://thechibo.github.io/markov/reference/vcov_dssc.md)
   : Asymptotic Variance of Down-State Survival
-- [`vcov_dssc_sl()`](https://thechibo.github.io/markov/reference/vcov_dssc_sl.md)
-  : Component-wise Reference for Down-State Survival Variance
 - [`vcov_dtiht()`](https://thechibo.github.io/markov/reference/vcov_dtiht.md)
   : Asymptotic Variance of the Discrete-Time Intensity
 - [`vcov_ftp()`](https://thechibo.github.io/markov/reference/vcov_ftp.md)
   : Asymptotic Variance of the Failure-Time Probability
 - [`vcov_main()`](https://thechibo.github.io/markov/reference/vcov_main.md)
   : Asymptotic Variance of Maintainability
-- [`vcov_main_sl()`](https://thechibo.github.io/markov/reference/vcov_main_sl.md)
-  : Component-wise Reference for Maintainability Variance
 - [`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md) :
-  Asymptotic Variance-Covariance of the Transition Probability Vector
-- [`vcov_pk()`](https://thechibo.github.io/markov/reference/vcov_pk.md)
-  : Asymptotic Covariance Matrix for k-Step Transition Probabilities
+  Asymptotic Covariance of Transition Probabilities
 - [`vcov_rel()`](https://thechibo.github.io/markov/reference/vcov_rel.md)
   : Asymptotic Variance of Reliability
-- [`vcov_rel_sl()`](https://thechibo.github.io/markov/reference/vcov_rel_sl.md)
-  : Component-wise Reference for Reliability Variance
 - [`vcov_rgf()`](https://thechibo.github.io/markov/reference/vcov_rgf.md)
   : Asymptotic Variance of the RG Failure Rate
 - [`vcov_savail()`](https://thechibo.github.io/markov/reference/vcov_savail.md)

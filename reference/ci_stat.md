@@ -6,25 +6,17 @@ for the stationary probabilities of a fitted finite-state Markov chain.
 ## Usage
 
 ``` r
-ci_stat(x, n, level = 0.95, vcov = NULL)
+ci_stat(x, level = 0.95, vcov = NULL)
 ```
 
 ## Arguments
 
 - x:
 
-  A
-  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
-  or
-  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md)
-  containing the unrestricted transition matrix estimate. The chain must
-  have a unique stationary distribution. The package covariance also
-  requires irreducibility.
-
-- n:
-
-  A single finite positive integer giving the number of observed
-  one-step transitions used to estimate the transition matrix.
+  A fitted chain returned by
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md). The
+  chain must have a unique stationary distribution. The package
+  covariance also requires irreducibility.
 
 - level:
 
@@ -39,8 +31,10 @@ ci_stat(x, n, level = 0.95, vcov = NULL)
   variance is accepted for a single result. Pointwise intervals use only
   the diagonal of a matrix. Entries are matched by position, including
   repeated horizons. Supply variances on the \\\sqrt{n}\\ asymptotic
-  scale. For a finite-sample covariance estimate, multiply by `n` before
-  supplying it. The default `NULL` uses the package variance.
+  scale. For a finite-sample covariance estimate, multiply by
+  [`stats::nobs()`](https://rdrr.io/r/stats/nobs.html) of the fitted
+  chain before supplying it. The default `NULL` uses the package
+  variance.
 
 ## Value
 
@@ -87,10 +81,9 @@ stationary differential and covariance.
 ## Examples
 
 ``` r
-P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
-#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
-ci_stat(P, n = 1000)
-#>   state estimate  std.error     lower     upper
-#> 1     1      0.6 0.02683282 0.5474086 0.6525914
-#> 2     2      0.4 0.02683282 0.3474086 0.4525914
+model <- fit(rep(c("a", "a", "b", "b", "a"), 50L))
+ci_stat(model)
+#>   state  estimate  std.error     lower     upper
+#> 1     a 0.5983936 0.03667408 0.5265137 0.6702734
+#> 2     b 0.4016064 0.03667408 0.3297266 0.4734863
 ```

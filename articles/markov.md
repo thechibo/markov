@@ -40,15 +40,50 @@ trans_counts(paths)
 #>   a b
 #> a 0 1
 #> b 2 0
-fit(paths)
-#> Markov Chain
+fitted <- fit(paths)
+fitted
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 2 
-#>   State names: a, b 
+#>   States (2): a, b
+#>   Likelihood contributions: 3 
 #> 
 #>   Initial distribution (a):
 #>       a   b 
 #>     0.5 0.5 
+#> 
+#>   Transition matrix (P):
+#>       a b
+#>     a 0 1
+#>     b 1 0
+fitted$data$first$step
+#> [1] 0 1 2
+nobs(fitted)
+#> [1] 3
+```
+
+The `FittedMarkovChain` returned by
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md) inherits
+from `MarkovChain` and keeps its training paths in `$data`. Confidence
+interval functions such as
+[`ci_p()`](https://thechibo.github.io/markov/reference/ci_p.md) use the
+fitted chain’s transition count from
+[`nobs()`](https://rdrr.io/r/stats/nobs.html).
+
+Supply `init` as a probability vector to attach a starting law to the
+fit. Names are matched to the fitted states. For higher orders, name the
+fitted histories instead. The transition estimate is unchanged.
+
+``` r
+
+fit(paths, init = c(b = 0.25, a = 0.75))
+#> Fitted Markov Chain
+#>   Order: 1 
+#>   States (2): a, b
+#>   Likelihood contributions: 3 
+#> 
+#>   Initial distribution (a):
+#>        a    b 
+#>     0.75 0.25 
 #> 
 #>   Transition matrix (P):
 #>       a b
@@ -68,10 +103,10 @@ panel <- paths(first = path("a", "b", "a"), second = path("b", "a", "b"))
 #> No observation steps supplied. Numbered the path from step 1.
 #> No observation steps supplied. Numbered the path from step 1.
 fit(panel)
-#> Markov Chain
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 2 
-#>   State names: a, b 
+#>   States (2): a, b
+#>   Likelihood contributions: 4 
 #> 
 #>   Initial distribution (a):
 #>       a   b 
@@ -89,10 +124,10 @@ recorded <- stats::ts(c(1L, 2L, 1L), start = 2020, frequency = 4)
 as.path(recorded)$time
 #> [1] 2020.00 2020.25 2020.50
 fit(recorded)
-#> Markov Chain
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 2 
-#>   State names: 1, 2 
+#>   States (2): 1, 2
+#>   Likelihood contributions: 2 
 #> 
 #>   Initial distribution (a):
 #>     1 2 
@@ -102,6 +137,34 @@ fit(recorded)
 #>       1 2
 #>     1 0 1
 #>     2 1 0
+```
+
+## Simulate indexed paths
+
+A single call to
+[`sim()`](https://thechibo.github.io/markov/reference/sim.md) can return
+a `MarkovPath`, a `MarkovPaths` matrix, or a list of `MarkovPath`
+objects for unequal lengths. Each trajectory is indexed from step one.
+Extract a row with `[[` to get its indexed ordered factor.
+
+With `ordered = TRUE`,
+[`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
+ranks its matrix rows in descending order by default. Rows named `good`
+and `bad` in that order give `good > bad`. Set `direction = "ascending"`
+for `good < bad`. Simulated paths use the same ranking in comparisons.
+
+``` r
+
+set.seed(8)
+model <- MarkovChain(c(1, 0), P)
+#> State names were missing from the vector. Assigned sequential names starting at 1.
+#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
+draws <- sim(m = 5L, x = model, n = 2L)
+draws$step
+#> [1] 1 2 3 4 5
+draws[[1L]]
+#> [1] 1 1 1 1 1
+#> Levels: 1 < 2
 ```
 
 ## Fit paths with missing observations
@@ -127,8 +190,10 @@ missing_fit$P
 #>             a         b
 #>   a 0.4119458 0.5880542
 #>   b 0.3847704 0.6152296
-logLik(missing_fit, paths = incomplete)
+logLik(missing_fit)
 #> 'log Lik.' -3.362791 (df=2)
+nobs(missing_fit)
+#> [1] 5
 
 skipped <- path(incomplete[-3L], step = c(1:2, 4:7))
 logLik(missing_fit, paths = skipped)
@@ -259,8 +324,8 @@ the linked cells to `"p = 0.1"` before calling
 
 For an unrestricted fit,
 [`ci_stat()`](https://thechibo.github.io/markov/reference/ci_stat.md)
-gives pointwise intervals for its stationary probabilities. Supply the
-number of observed transitions as `n` to get intervals from
+gives pointwise intervals for its stationary probabilities. Set
+`interval = TRUE` to get intervals from
 [`predict()`](https://rdrr.io/r/stats/predict.html), conditional on the
 supplied path.
 
@@ -268,12 +333,11 @@ supplied path.
 
 observed <- rep(c("a", "a", "b", "b", "a", "b"), 20)
 model <- fit(observed)
-n <- length(observed) - 1L
-ci_stat(model, n = n)
+ci_stat(model)
 #>   state  estimate  std.error     lower     upper
 #> 1     a 0.4978723 0.03261611 0.4339459 0.5617987
 #> 2     b 0.5021277 0.03261611 0.4382013 0.5660541
-predict(model, newdata = "a", time = c(1L, 3L), n = n)
+predict(model, newdata = "a", time = c(1L, 3L), interval = TRUE)
 #>   time state  estimate  std.error     lower     upper
 #> 1    1     a 0.3333333 0.06124368 0.2132979 0.4533687
 #> 2    1     b 0.6666667 0.06124368 0.5466313 0.7867021
@@ -291,15 +355,15 @@ also pass a covariance matrix in output-row order, as shown for
 
 ``` r
 
-sadek_limnios <- function(x, time, up) {
-  vapply(time, function(t) vcov_rel_sl(x, t, up), numeric(1))
+reliability_variance <- function(x, time, up) {
+  vapply(time, function(t) vcov_rel(x, t, up), numeric(1))
 }
-ci_rel(model, time = 1:3, up = "a", n = n, vcov = sadek_limnios)
+ci_rel(model, time = 1:3, up = "a", vcov = reliability_variance)
 #>     estimate  std.error        lower      upper
 #> 1 0.33333333 0.06124368  0.213297931 0.45336874
 #> 2 0.11111111 0.04082912  0.031087509 0.19113471
 #> 3 0.03703704 0.02041456 -0.002974764 0.07704884
-ci_p(model, n = n, vcov = vcov_p(model))
+ci_p(model, vcov = vcov_p(model))
 #>   from to  estimate  std.error     lower     upper
 #> 1    a  a 0.3333333 0.06124368 0.2132979 0.4533687
 #> 2    a  b 0.6666667 0.06124368 0.5466313 0.7867021

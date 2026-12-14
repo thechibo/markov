@@ -15,7 +15,13 @@ new_MarkovChain(a, P, order = 1L)
 
 validate_MarkovChain(x)
 
-MarkovChain(a, P, order = 1L)
+MarkovChain(
+  a,
+  P,
+  order = 1L,
+  ordered = FALSE,
+  direction = c("descending", "ascending")
+)
 
 is.MarkovChain(x)
 
@@ -55,6 +61,21 @@ x[i]
   validate or print, a list of valid chains to construct a
   `MarkovChainList`, or a `MarkovChainList` to subset.
 
+- ordered:
+
+  A single logical value. If `TRUE`, record the original states as
+  ordered. At order one, use the row order of `P`. At higher orders, use
+  the first appearance of each original state when reading the history
+  labels in matrix row order, from oldest to newest within a history.
+  Defaults to `FALSE`. This argument leaves the probabilities and matrix
+  row and column order unchanged.
+
+- direction:
+
+  State ranking when `ordered = TRUE`. The default, `"descending"`,
+  ranks earlier states higher (e.g., `good > bad`). Use `"ascending"` to
+  rank earlier states lower.
+
 - digits:
 
   Number of significant digits used to round displayed values. Defaults
@@ -76,7 +97,13 @@ x[i]
 `MarkovChain()` returns a list of class `"MarkovChain"` with elements
 `a` and `P` and an integer `order` attribute. `is.MarkovChain()` returns
 a single logical value. The print method shows the original state names
-and invisibly returns the validated chain.
+and their count on one line. When states are declared ordered or a fit
+retains ordered factor levels, the attribute `ordered_state_levels`
+records the labels in display order. The print method uses `>` for
+descending order and `<` for ascending order.
+[`sim()`](https://thechibo.github.io/markov/reference/sim.md) preserves
+this ranking in its ordered factors. The print method invisibly returns
+the validated chain.
 
 `MarkovChainList()` and its subsetting method return an object of class
 `"MarkovChainList"`.
@@ -145,7 +172,8 @@ Section 1.1 (initial and conditional transition laws).
 
 [`StochVec()`](https://thechibo.github.io/markov/reference/StochVec.md),
 [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md),
-`is.MarkovChain()`
+`is.MarkovChain()`,
+[FittedMarkovChain](https://thechibo.github.io/markov/reference/is.FittedMarkovChain.md)
 
 ## Examples
 
@@ -176,8 +204,7 @@ L <- MarkovChainList(list(x, y))
 L[[1]]
 #> Markov Chain
 #>   Order: 1 
-#>   Number of states: 3 
-#>   State names: 1, 2, 3 
+#>   States (3): 1, 2, 3
 #> 
 #>   Initial distribution (a):
 #>       1   2   3 
@@ -206,8 +233,7 @@ get_histories(x2)
 print(x2)
 #> Markov Chain
 #>   Order: 2 
-#>   Number of states: 2 
-#>   State names: a, b 
+#>   States (2): a, b
 #>   Number of histories: 4 
 #> 
 #>   Initial distribution (a):

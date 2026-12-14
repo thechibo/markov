@@ -8,14 +8,15 @@ and
 ## Usage
 
 ``` r
-ci_avail(x, time, up, n, level = 0.95, vcov = NULL)
+ci_avail(x, time, up, level = 0.95, vcov = NULL)
 ```
 
 ## Arguments
 
 - x:
 
-  An object of class `MarkovChain`.
+  A fitted chain returned by
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
 
 - time:
 
@@ -30,12 +31,6 @@ ci_avail(x, time, up, n, level = 0.95, vcov = NULL)
   allowed. Duplicates are ignored. Empty and full state sets are valid.
   In a higher-order chain, positions and names refer to histories.
 
-- n:
-
-  A single finite positive integer: the number of observed transitions
-  used to estimate `x$P` (a trajectory of length `n + 1`). Missing
-  values are not allowed.
-
 - level:
 
   A single finite numeric confidence level strictly between zero and
@@ -49,8 +44,10 @@ ci_avail(x, time, up, n, level = 0.95, vcov = NULL)
   variance is accepted for a single result. Pointwise intervals use only
   the diagonal of a matrix. Entries are matched by position, including
   repeated horizons. Supply variances on the \\\sqrt{n}\\ asymptotic
-  scale. For a finite-sample covariance estimate, multiply by `n` before
-  supplying it. The default `NULL` uses the package variance.
+  scale. For a finite-sample covariance estimate, multiply by
+  [`stats::nobs()`](https://rdrr.io/r/stats/nobs.html) of the fitted
+  chain before supplying it. The default `NULL` uses the package
+  variance.
 
 ## Value
 
@@ -105,13 +102,11 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 ## Examples
 
 ``` r
-P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
-x <- MarkovChain(c(0.4, 0.6), P)
-#> State names were missing from the vector. Assigned sequential names starting at 1.
-#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
-ci_avail(x, time = 1:3, up = 1L, n = 1000)
-#>   estimate  std.error     lower     upper
-#> 1    0.500 0.01522060 0.4701682 0.5298318
-#> 2    0.550 0.02160247 0.5076599 0.5923401
-#> 3    0.575 0.02439903 0.5271788 0.6228212
+observed <- rep(c("a", "a", "b", "b", "a"), 50L)
+x <- fit(observed, init = c(a = 0.4, b = 0.6))
+ci_avail(x, time = 1:3, up = 1L)
+#>    estimate  std.error     lower     upper
+#> 1 0.5657718 0.03375534 0.4996126 0.6319311
+#> 2 0.5930296 0.03614902 0.5221788 0.6638804
+#> 3 0.5975116 0.03658216 0.5258119 0.6692113
 ```

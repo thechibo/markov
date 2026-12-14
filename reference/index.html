@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,14 +75,21 @@
 
         <dt>
 
-          <code><a href="path.html">path()</a></code> <code><a href="path.html">as.path()</a></code> <code><a href="path.html">`[`(<i>&lt;markov_path&gt;</i>)</a></code> <code><a href="path.html">length(<i>&lt;markov_path&gt;</i>)</a></code> <code><a href="path.html">as.ts(<i>&lt;markov_path&gt;</i>)</a></code>
+          <code><a href="is.FittedMarkovChain.html">is.FittedMarkovChain()</a></code> <code><a href="is.FittedMarkovChain.html">nobs(<i>&lt;FittedMarkovChain&gt;</i>)</a></code>
+
+        </dt>
+        <dd>Fitted Discrete-Time Markov Chains</dd>
+
+        <dt>
+
+          <code><a href="path.html">path()</a></code> <code><a href="path.html">as.path()</a></code> <code><a href="path.html">`[`(<i>&lt;MarkovPath&gt;</i>)</a></code> <code><a href="path.html">as.ts(<i>&lt;MarkovPath&gt;</i>)</a></code>
 
         </dt>
         <dd>Indexed Markov Chain Path</dd>
 
         <dt>
 
-          <code><a href="paths.html">paths()</a></code> <code><a href="paths.html">`[`(<i>&lt;markov_paths&gt;</i>)</a></code> <code><a href="paths.html">`[[`(<i>&lt;markov_paths&gt;</i>)</a></code> <code><a href="paths.html">as.list(<i>&lt;markov_paths&gt;</i>)</a></code> <code><a href="paths.html">as.matrix(<i>&lt;markov_paths&gt;</i>)</a></code> <code><a href="paths.html">dim(<i>&lt;markov_paths&gt;</i>)</a></code> <code><a href="paths.html">dimnames(<i>&lt;markov_paths&gt;</i>)</a></code> <code><a href="paths.html">length(<i>&lt;markov_paths&gt;</i>)</a></code> <code><a href="paths.html">print(<i>&lt;markov_paths&gt;</i>)</a></code> <code><a href="paths.html">rbind(<i>&lt;markov_paths&gt;</i>)</a></code>
+          <code><a href="paths.html">paths()</a></code> <code><a href="paths.html">`[`(<i>&lt;MarkovPaths&gt;</i>)</a></code> <code><a href="paths.html">`[[`(<i>&lt;MarkovPaths&gt;</i>)</a></code> <code><a href="paths.html">as.list(<i>&lt;MarkovPaths&gt;</i>)</a></code> <code><a href="paths.html">as.matrix(<i>&lt;MarkovPaths&gt;</i>)</a></code> <code><a href="paths.html">print(<i>&lt;MarkovPaths&gt;</i>)</a></code> <code><a href="paths.html">rbind(<i>&lt;MarkovPaths&gt;</i>)</a></code>
 
         </dt>
         <dd>Aligned Markov Chain Paths</dd>
@@ -203,10 +210,52 @@
 
         <dt>
 
+          <code><a href="plot_predict.html">plot_predict()</a></code>
+
+        </dt>
+        <dd>Plot State Probability Forecasts from a Fitted Path</dd>
+
+        <dt>
+
           <code><a href="plot.MarkovChain.html">plot(<i>&lt;MarkovChain&gt;</i>)</a></code> <code><a href="plot.MarkovChain.html">plot(<i>&lt;StochMat&gt;</i>)</a></code>
 
         </dt>
         <dd>Plot a Markov Chain Transition Graph</dd>
+
+        <dt>
+
+          <code><a href="plot_p.html">plot_p()</a></code>
+
+        </dt>
+        <dd>Plot a Transition Probability Heatmap</dd>
+
+        <dt>
+
+          <code><a href="plot_paths.html">plot_paths()</a></code>
+
+        </dt>
+        <dd>Plot Observed or Simulated Paths</dd>
+
+        <dt>
+
+          <code><a href="plot_state_prob.html">plot_state_prob()</a></code>
+
+        </dt>
+        <dd>Plot State Occupancy Probabilities</dd>
+
+        <dt>
+
+          <code><a href="plot_hit.html">plot_hit()</a></code>
+
+        </dt>
+        <dd>Plot Cumulative First-Passage Probabilities</dd>
+
+        <dt>
+
+          <code><a href="plot_rel.html">plot_rel()</a></code>
+
+        </dt>
+        <dd>Plot Reliability and Availability</dd>
 
         <dt>
 
@@ -564,13 +613,6 @@
 
         <dt>
 
-          <code><a href="ci_pk.html">ci_pk()</a></code>
-
-        </dt>
-        <dd>Confidence Intervals for k-Step Transition Probabilities</dd>
-
-        <dt>
-
           <code><a href="ci_rel.html">ci_rel()</a></code>
 
         </dt>
@@ -613,13 +655,6 @@
 
         <dt>
 
-          <code><a href="vcov_avail_sl.html">vcov_avail_sl()</a></code>
-
-        </dt>
-        <dd>Component-wise Reference for Instantaneous Availability Covariance</dd>
-
-        <dt>
-
           <code><a href="vcov_bmpf.html">vcov_bmpf()</a></code>
 
         </dt>
@@ -631,13 +666,6 @@
 
         </dt>
         <dd>Asymptotic Variance of Down-State Survival</dd>
-
-        <dt>
-
-          <code><a href="vcov_dssc_sl.html">vcov_dssc_sl()</a></code>
-
-        </dt>
-        <dd>Component-wise Reference for Down-State Survival Variance</dd>
 
         <dt>
 
@@ -662,24 +690,10 @@
 
         <dt>
 
-          <code><a href="vcov_main_sl.html">vcov_main_sl()</a></code>
-
-        </dt>
-        <dd>Component-wise Reference for Maintainability Variance</dd>
-
-        <dt>
-
           <code><a href="vcov_p.html">vcov_p()</a></code>
 
         </dt>
-        <dd>Asymptotic Variance-Covariance of the Transition Probability Vector</dd>
-
-        <dt>
-
-          <code><a href="vcov_pk.html">vcov_pk()</a></code>
-
-        </dt>
-        <dd>Asymptotic Covariance Matrix for k-Step Transition Probabilities</dd>
+        <dd>Asymptotic Covariance of Transition Probabilities</dd>
 
         <dt>
 
@@ -687,13 +701,6 @@
 
         </dt>
         <dd>Asymptotic Variance of Reliability</dd>
-
-        <dt>
-
-          <code><a href="vcov_rel_sl.html">vcov_rel_sl()</a></code>
-
-        </dt>
-        <dd>Component-wise Reference for Reliability Variance</dd>
 
         <dt>
 

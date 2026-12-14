@@ -7,31 +7,22 @@ Aligned Markov Chain Paths
 ``` r
 paths(..., step = NULL)
 
-# S3 method for class 'markov_paths'
+# S3 method for class 'MarkovPaths'
 x[i, j, drop = FALSE]
 
-# S3 method for class 'markov_paths'
+# S3 method for class 'MarkovPaths'
 x[[i]]
 
-# S3 method for class 'markov_paths'
+# S3 method for class 'MarkovPaths'
 as.list(x, ...)
 
-# S3 method for class 'markov_paths'
+# S3 method for class 'MarkovPaths'
 as.matrix(x, ...)
 
-# S3 method for class 'markov_paths'
-dim(x)
-
-# S3 method for class 'markov_paths'
-dimnames(x)
-
-# S3 method for class 'markov_paths'
-length(x)
-
-# S3 method for class 'markov_paths'
+# S3 method for class 'MarkovPaths'
 print(x, ...)
 
-# S3 method for class 'markov_paths'
+# S3 method for class 'MarkovPaths'
 rbind(..., deparse.level = 1)
 ```
 
@@ -72,14 +63,15 @@ rbind(..., deparse.level = 1)
 ## Value
 
 `paths()`, `[` and [`rbind()`](https://rdrr.io/r/base/cbind.html) return
-an object of class `markov_paths`. Its `step` component holds the shared
-grid or, for time series, the first row's step numbers. Time-indexed
-collections also expose `time` and `frequency`. `[[` returns a single
-path. [`as.list()`](https://rdrr.io/r/base/list.html) retains each path
-object. [`as.matrix()`](https://rdrr.io/r/base/matrix.html) returns
-state values, using character labels for factors, with ordinary row and
-column names. A message reports the loss of the observation index and
-any factor levels. A matrix passed to `paths()` without `step` receives
+an object of class `MarkovPaths`, backed by a matrix. Its `$step` holds
+the shared grid or, for time series, the first row's step numbers.
+Time-indexed collections also expose `time` and `frequency`. `[[`
+returns a single path. [`as.list()`](https://rdrr.io/r/base/list.html)
+retains each path object.
+[`as.matrix()`](https://rdrr.io/r/base/matrix.html) returns state
+values, using character labels for factors, with ordinary row and column
+names. A message reports the loss of the observation index and any
+factor levels. A matrix passed to `paths()` without `step` receives
 sequential steps with a message.
 [`dim()`](https://rdrr.io/r/base/dim.html) and
 [`length()`](https://rdrr.io/r/base/length.html) follow matrix
@@ -111,19 +103,12 @@ panel[, 2:3]
 #> first  "up" "down"
 #> second "up" "up"  
 panel[["first"]]
-#> $states
 #> [1] "up"   "up"   "down"
-#> 
-#> $step
-#> [1] 0 1 2
-#> 
-#> attr(,"class")
-#> [1] "markov_path"
 fit(panel)
-#> Markov Chain
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 2 
-#>   State names: up, down 
+#>   States (2): up, down
+#>   Likelihood contributions: 4 
 #> 
 #>   Initial distribution (a):
 #>       up down 

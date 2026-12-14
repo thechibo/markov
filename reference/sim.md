@@ -43,12 +43,16 @@ sim(m, x, n = 1, initial = NULL)
 
 ## Value
 
-If `n = 1`, an ordered factor of length `m` with one level per original
-state in first-appearance order across the chain's histories. For
-multiple paths of equal length, a character matrix with one path per
-row. For paths of unequal lengths, a list of character vectors in
-request order. Both formats contain the original state labels and can be
-passed to [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
+One trajectory returns a
+[MarkovPath](https://thechibo.github.io/markov/reference/path.md) that
+inherits from an ordered factor. Multiple trajectories of equal length
+return a
+[MarkovPaths](https://thechibo.github.io/markov/reference/paths.md)
+matrix with one trajectory per row. Unequal lengths return a list of
+`MarkovPath` objects in request order. Each path is indexed from step
+one and retains every original state level when extracted individually.
+All three forms can be passed directly to
+[`fit()`](https://thechibo.github.io/markov/reference/fit.md).
 
 ## Details
 
@@ -56,7 +60,11 @@ For a higher-order chain, simulation writes the starting history in
 full. Each transition samples the next history from the current row of
 `x$P` and appends its final label. Simulating multiple paths with a
 fixed random seed gives the same draws as successive single-path calls
-with that seed.
+with that seed. For a chain with ranked states, the simulated ordered
+factors preserve the ranking in both single paths and rows of aligned
+collections. R stores factor levels from lowest to highest, so the
+factor levels run in reverse display order when the chain uses
+`direction = "descending"`.
 
 ## References
 
@@ -85,10 +93,10 @@ sim(m = 5, x = x)
 #> Levels: 1 < 2
 paths <- sim(m = 20, x = x, n = 10)
 fit(paths)
-#> Markov Chain
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 2 
-#>   State names: 1, 2 
+#>   States (2): 2 > 1
+#>   Likelihood contributions: 190 
 #> 
 #>   Initial distribution (a):
 #>       1   2 
@@ -99,10 +107,10 @@ fit(paths)
 #>     1 0.7634409 0.2365591
 #>     2 0.2783505 0.7216495
 sim(5, x, n = 3, initial = c("2" = 0.75, "1" = 0.25))
-#>      [,1] [,2] [,3] [,4] [,5]
-#> [1,] "2"  "2"  "2"  "2"  "1" 
-#> [2,] "1"  "1"  "1"  "2"  "1" 
-#> [3,] "2"  "2"  "1"  "2"  "2" 
+#>      1   2   3   4   5  
+#> [1,] "2" "2" "2" "2" "1"
+#> [2,] "1" "1" "1" "2" "1"
+#> [3,] "2" "2" "1" "2" "2"
 sim(5, x, initial = rep(1 / nstates(x), nstates(x)))
 #> [1] 2 2 2 2 1
 #> Levels: 1 < 2

@@ -9,7 +9,6 @@ state or history probabilities with a fixed initial distribution.
 ci_state_prob(
   x,
   time,
-  n,
   level = 0.95,
   initial = NULL,
   type = c("state", "history"),
@@ -21,24 +20,17 @@ ci_state_prob(
 
 - x:
 
-  A
-  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
-  or
-  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md).
-  For the package variance at positive horizons, the transition matrix
-  must come from an unrestricted fit of an irreducible finite-state
-  chain to a long trajectory.
+  A fitted chain returned by
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md). For the
+  package variance at positive horizons, the transition matrix must come
+  from an unrestricted fit of an irreducible finite-state chain to a
+  long trajectory.
 
 - time:
 
   A nonempty vector of nonnegative integer steps less than
   `.Machine$integer.max`. Step zero is the starting state or the last
   observation of the starting history. Step one is the next observation.
-
-- n:
-
-  A single finite positive integer giving the number of observed
-  one-step transitions used to estimate the transition matrix.
 
 - level:
 
@@ -49,11 +41,8 @@ ci_state_prob(
 
   A starting state or history name, or a probability vector, as in
   [`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md).
-  The default uses the initial distribution stored in a
-  [`MarkovChain()`](https://thechibo.github.io/markov/reference/MarkovChain.md)
-  or the uniform distribution for a
-  [`StochMat()`](https://thechibo.github.io/markov/reference/StochMat.md).
-  The calculation treats this distribution as fixed.
+  The default uses the fitted chain's initial distribution. The
+  calculation treats this distribution as fixed.
 
 - type:
 
@@ -69,8 +58,10 @@ ci_state_prob(
   variance is accepted for a single result. Pointwise intervals use only
   the diagonal of a matrix. Entries are matched by position, including
   repeated horizons. Supply variances on the \\\sqrt{n}\\ asymptotic
-  scale. For a finite-sample covariance estimate, multiply by `n` before
-  supplying it. The default `NULL` uses the package variance.
+  scale. For a finite-sample covariance estimate, multiply by
+  [`stats::nobs()`](https://rdrr.io/r/stats/nobs.html) of the fitted
+  chain before supplying it. The default `NULL` uses the package
+  variance.
 
 ## Value
 
@@ -129,27 +120,26 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 [`state_prob()`](https://thechibo.github.io/markov/reference/state_prob.md),
 [`predict.MarkovChain()`](https://thechibo.github.io/markov/reference/predict.MarkovChain.md),
 [`ci_stat()`](https://thechibo.github.io/markov/reference/ci_stat.md),
-[`ci_pk()`](https://thechibo.github.io/markov/reference/ci_pk.md)
+[`ci_p()`](https://thechibo.github.io/markov/reference/ci_p.md)
 
 ## Examples
 
 ``` r
-P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
-#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
-ci_state_prob(P, time = 0:3, n = 1000, level = 0.9, initial = "1")
-#>   time state estimate  std.error     lower     upper
-#> 1    0     1     1.00 0.00000000 1.0000000 1.0000000
-#> 2    0     2     0.00 0.00000000 0.0000000 0.0000000
-#> 3    1     1     0.80 0.01632993 0.7731397 0.8268603
-#> 4    1     2     0.20 0.01632993 0.1731397 0.2268603
-#> 5    2     1     0.70 0.02171789 0.6642773 0.7357227
-#> 6    2     2     0.30 0.02171789 0.2642773 0.3357227
-#> 7    3     1     0.65 0.02387467 0.6107297 0.6892703
-#> 8    3     2     0.35 0.02387467 0.3107297 0.3892703
+model <- fit(rep(c("a", "a", "b", "b", "a"), 50L))
+ci_state_prob(model, time = 0:3, level = 0.9, initial = "a")
+#>   time state  estimate  std.error     lower     upper
+#> 1    0     a 1.0000000 0.00000000 1.0000000 1.0000000
+#> 2    0     b 0.0000000 0.00000000 0.0000000 0.0000000
+#> 3    1     a 0.6644295 0.03868327 0.6008012 0.7280578
+#> 4    1     b 0.3355705 0.03868327 0.2719422 0.3991988
+#> 5    2     a 0.6092518 0.03618775 0.5497283 0.6687754
+#> 6    2     b 0.3907482 0.03618775 0.3312246 0.4502717
+#> 7    3     a 0.6001790 0.03645364 0.5402181 0.6601399
+#> 8    3     b 0.3998210 0.03645364 0.3398601 0.4597819
 
 path <- rep(c("a", "a", "b", "b", "a", "b"), 4L)
 higher_order <- fit(path, order = 2L)
-ci_state_prob(higher_order, time = 1:2, n = length(path) - 2L,
+ci_state_prob(higher_order, time = 1:2,
               type = "history")
 #>   time state  estimate std.error      lower     upper
 #> 1    1   a-a 0.0000000 0.0000000 0.00000000 0.0000000
@@ -162,11 +152,10 @@ ci_state_prob(higher_order, time = 1:2, n = length(path) - 2L,
 #> 8    2   b-a 0.4285714 0.1827435 0.07040081 0.7867421
 
 # Retain horizons where every state's standard error is at most 0.025.
-forecast <- ci_state_prob(P, time = 1:5, n = 500, initial = "1")
+forecast <- ci_state_prob(model, time = 1:5, initial = "a")
 max_se <- tapply(forecast$std.error, forecast$time, max)
 keep <- names(max_se)[max_se <= 0.025]
 forecast[forecast$time %in% keep, ]
-#>   time state estimate  std.error     lower     upper
-#> 1    1     1      0.8 0.02309401 0.7547366 0.8452634
-#> 2    1     2      0.2 0.02309401 0.1547366 0.2452634
+#> [1] time      state     estimate  std.error lower     upper    
+#> <0 rows> (or 0-length row.names)
 ```

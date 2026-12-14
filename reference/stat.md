@@ -116,8 +116,7 @@ L <- MarkovChainList(list(x, y))
 L[[1]]
 #> Markov Chain
 #>   Order: 1 
-#>   Number of states: 3 
-#>   State names: 1, 2, 3 
+#>   States (3): 1, 2, 3
 #> 
 #>   Initial distribution (a):
 #>       1   2   3 
@@ -146,8 +145,7 @@ get_histories(x2)
 print(x2)
 #> Markov Chain
 #>   Order: 2 
-#>   Number of states: 2 
-#>   State names: a, b 
+#>   States (2): a, b
 #>   Number of histories: 4 
 #> 
 #>   Initial distribution (a):

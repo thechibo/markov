@@ -26,7 +26,12 @@ BIC(object, ..., paths, start = NULL)
 
   Observed paths in the formats accepted by
   [`fit()`](https://thechibo.github.io/markov/reference/fit.md). Each
-  path must have at least as many observations as the chain's order.
+  path must have at least as many observations as the chain's order. For
+  a
+  [FittedMarkovChain](https://thechibo.github.io/markov/reference/is.FittedMarkovChain.md),
+  the default is its training data. When comparing multiple models
+  without `paths`, all must retain identical training data. Supply
+  `paths` explicitly to choose a common dataset.
 
 - start:
 

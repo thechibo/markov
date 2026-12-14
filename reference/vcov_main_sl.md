@@ -74,6 +74,4 @@ main(x, time = 0:3, down = 2L)
 #> [1] 0.000 0.300 0.510 0.657
 vcov_main(x, time = 3L, down = 2L)
 #> [1] 1.134472
-vcov_main_sl(x, time = 3L, down = 2L)
-#> [1] 1.134472
 ```

@@ -33,7 +33,7 @@ asymptotic variance-covariance matrix \\\Sigma\_{\mathbf p(k)}\\, where
 ## Details
 
 Unlike
-[`vcov_pk()`](https://thechibo.github.io/markov/reference/vcov_pk.md),
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md),
 which uses a matrix and Kronecker-product implementation, this function
 follows the corresponding scalar or component-wise expressions. It is
 used for internal testing only.
@@ -49,16 +49,13 @@ Theorem 4 (p. 1847) for the component-wise covariance construction.
 
 ## See also
 
-[`vcov_pk()`](https://thechibo.github.io/markov/reference/vcov_pk.md)
-for the primary implementation and
-[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md) for
-the one-step asymptotic covariance matrix.
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md)
 
 ## Examples
 
 ``` r
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), nrow = 2, byrow = TRUE))
 #> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
-all.equal(markov:::vcov_pk_sl(P, k = 2L), vcov_pk(P, k = 2L))
+all.equal(markov:::vcov_pk_sl(P, k = 2L), vcov_p(P, k = 2L))
 #> [1] TRUE
 ```

@@ -13,7 +13,7 @@ StochVec and StochMat."><meta property="og:image" content="https://thechibo.gith
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,7 +56,13 @@ probability matrix <code>P</code>. Both are validated and coerced to classes
 <span></span>
 <span><span class="fu">validate_MarkovChain</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">MarkovChain</span><span class="op">(</span><span class="va">a</span>, <span class="va">P</span>, order <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="fu">MarkovChain</span><span class="op">(</span></span>
+<span>  <span class="va">a</span>,</span>
+<span>  <span class="va">P</span>,</span>
+<span>  order <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  ordered <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  direction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"descending"</span>, <span class="st">"ascending"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">is.MarkovChain</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span></span>
@@ -98,6 +104,21 @@ validate or print, a list of valid chains to construct a <code>MarkovChainList</
 or a <code>MarkovChainList</code> to subset.</p></dd>
 
 
+<dt id="arg-ordered">ordered<a class="anchor" aria-label="anchor" href="#arg-ordered"></a></dt>
+<dd><p>A single logical value. If <code>TRUE</code>, record the original
+states as ordered. At order one, use the row order of <code>P</code>. At higher
+orders, use the first appearance of each original state when reading the
+history labels in matrix row order, from oldest to newest within a history.
+Defaults to <code>FALSE</code>. This argument leaves the probabilities and matrix
+row and column order unchanged.</p></dd>
+
+
+<dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
+<dd><p>State ranking when <code>ordered = TRUE</code>. The default,
+<code>"descending"</code>, ranks earlier states higher (e.g., <code>good &gt; bad</code>).
+Use <code>"ascending"</code> to rank earlier states lower.</p></dd>
+
+
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
 <dd><p>Number of significant digits used to round displayed values.
 Defaults to <code>getOption("digits")</code>.</p></dd>
@@ -118,7 +139,11 @@ omitted, all elements are selected.</p></dd>
     <p><code>MarkovChain()</code> returns a list of class <code>"MarkovChain"</code> with elements <code>a</code> and
 <code>P</code> and an integer <code>order</code> attribute. <code>is.MarkovChain()</code> returns a single
 logical value. The print method shows the original state names and
-invisibly returns the validated chain.</p>
+their count on one line. When states are declared ordered or a fit retains
+ordered factor levels, the attribute <code>ordered_state_levels</code> records the
+labels in display order. The print method uses <code>&gt;</code> for descending
+order and <code>&lt;</code> for ascending order. <code><a href="sim.html">sim()</a></code> preserves this ranking in
+its ordered factors. The print method invisibly returns the validated chain.</p>
 <p><code>MarkovChainList()</code> and its subsetting method return an object of
 class <code>"MarkovChainList"</code>.</p>
     </div>
@@ -179,7 +204,7 @@ Section 1.1 (initial and conditional transition laws).
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="StochVec.html">StochVec()</a></code>, <code><a href="StochMat.html">StochMat()</a></code>, <code>is.MarkovChain()</code></p></div>
+    <div class="dont-index"><p><code><a href="StochVec.html">StochVec()</a></code>, <code><a href="StochMat.html">StochMat()</a></code>, <code>is.MarkovChain()</code>, <a href="is.FittedMarkovChain.html">FittedMarkovChain</a></p></div>
     </div>
 
     <div class="section level2">
@@ -210,8 +235,7 @@ Section 1.1 (initial and conditional transition laws).
 <span class="r-in"><span><span class="va">L</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Markov Chain</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Order: 1 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of states: 3 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   State names: 1, 2, 3 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   States (3): 1, 2, 3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Initial distribution (a):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       1   2   3 </span>
@@ -240,8 +264,7 @@ Section 1.1 (initial and conditional transition laws).
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Markov Chain</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Order: 2 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Number of states: 2 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   State names: a, b </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   States (2): a, b</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Number of histories: 4 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Initial distribution (a):</span>

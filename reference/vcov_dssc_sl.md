@@ -76,6 +76,4 @@ dssc(x, time = 0:3, down = 2L)
 #> [1] 0.6000 0.4200 0.2940 0.2058
 vcov_dssc(x, time = 3L, down = 2L)
 #> [1] 0.4084101
-vcov_dssc_sl(x, time = 3L, down = 2L)
-#> [1] 0.4084101
 ```

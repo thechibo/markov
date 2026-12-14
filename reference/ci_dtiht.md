@@ -8,14 +8,15 @@ and
 ## Usage
 
 ``` r
-ci_dtiht(x, time, up, n, level = 0.95, vcov = NULL)
+ci_dtiht(x, time, up, level = 0.95, vcov = NULL)
 ```
 
 ## Arguments
 
 - x:
 
-  An object of class `MarkovChain`.
+  A fitted chain returned by
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
 
 - time:
 
@@ -31,12 +32,6 @@ ci_dtiht(x, time, up, n, level = 0.95, vcov = NULL)
   States are used in their order in `x`. In a higher-order chain,
   positions and names refer to histories.
 
-- n:
-
-  A single finite positive integer: the number of observed transitions
-  used to estimate `x$P` (a trajectory of length `n + 1`). Missing
-  values are not allowed.
-
 - level:
 
   A single finite numeric confidence level strictly between zero and
@@ -50,8 +45,10 @@ ci_dtiht(x, time, up, n, level = 0.95, vcov = NULL)
   variance is accepted for a single result. Pointwise intervals use only
   the diagonal of a matrix. Entries are matched by position, including
   repeated horizons. Supply variances on the \\\sqrt{n}\\ asymptotic
-  scale. For a finite-sample covariance estimate, multiply by `n` before
-  supplying it. The default `NULL` uses the package variance.
+  scale. For a finite-sample covariance estimate, multiply by
+  [`stats::nobs()`](https://rdrr.io/r/stats/nobs.html) of the fitted
+  chain before supplying it. The default `NULL` uses the package
+  variance.
 
 ## Value
 
@@ -106,13 +103,11 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 ## Examples
 
 ``` r
-P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
-x <- MarkovChain(c(0.4, 0.6), P)
-#> State names were missing from the vector. Assigned sequential names starting at 1.
-#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
-ci_dtiht(x, time = 1:3, up = 1L, n = 1000)
-#>   estimate   std.error      lower      upper
-#> 1     0.08 0.006531973 0.06719757 0.09280243
-#> 2     0.10 0.007389181 0.08551747 0.11448253
-#> 3     0.11 0.007633261 0.09503908 0.12496092
+observed <- rep(c("a", "a", "b", "b", "a"), 50L)
+x <- fit(observed, init = c(a = 0.4, b = 0.6))
+ci_dtiht(x, time = 1:3, up = 1L)
+#>    estimate  std.error     lower     upper
+#> 1 0.1342282 0.01547331 0.1039011 0.1645553
+#> 2 0.1898563 0.01949411 0.1516486 0.2280641
+#> 3 0.1990032 0.01724172 0.1652101 0.2327964
 ```

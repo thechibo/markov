@@ -8,14 +8,15 @@ and
 ## Usage
 
 ``` r
-ci_mttr(x, down, n, level = 0.95, vcov = NULL)
+ci_mttr(x, down, level = 0.95, vcov = NULL)
 ```
 
 ## Arguments
 
 - x:
 
-  An object of class `MarkovChain`.
+  A fitted chain returned by
+  [`fit()`](https://thechibo.github.io/markov/reference/fit.md).
 
 - down:
 
@@ -23,12 +24,6 @@ ci_mttr(x, down, n, level = 0.95, vcov = NULL)
   character vector of state names, giving the non-operational states.
   Entries must be distinct and select a proper subset of the states.
   Input order is ignored; states are used in their order in `x`.
-
-- n:
-
-  A single finite positive integer: the number of observed transitions
-  used to estimate `x$P` (a trajectory of length `n + 1`). Missing
-  values are not allowed.
 
 - level:
 
@@ -43,8 +38,10 @@ ci_mttr(x, down, n, level = 0.95, vcov = NULL)
   variance is accepted for a single result. Pointwise intervals use only
   the diagonal of a matrix. Entries are matched by position, including
   repeated horizons. Supply variances on the \\\sqrt{n}\\ asymptotic
-  scale. For a finite-sample covariance estimate, multiply by `n` before
-  supplying it. The default `NULL` uses the package variance.
+  scale. For a finite-sample covariance estimate, multiply by
+  [`stats::nobs()`](https://rdrr.io/r/stats/nobs.html) of the fitted
+  chain before supplying it. The default `NULL` uses the package
+  variance.
 
 ## Value
 
@@ -98,11 +95,9 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 ## Examples
 
 ``` r
-P <- matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE)
-x <- MarkovChain(c(0.4, 0.6), P)
-#> State names were missing from the vector. Assigned sequential names starting at 1.
-#> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
-ci_mttr(x, down = 1L, n = 1000)
+observed <- rep(c("a", "a", "b", "b", "a"), 50L)
+x <- fit(observed, init = c(a = 0.4, b = 0.6))
+ci_mttr(x, down = 1L)
 #>   estimate std.error    lower    upper
-#> 1        2 0.1632993 1.679939 2.320061
+#> 1    1.192 0.1374092 0.922683 1.461317
 ```

@@ -54,10 +54,10 @@ table(opaque2)
 #>   A   C   G   T 
 #> 798 755 765 840 
 fit(opaque2)
-#> Markov Chain
+#> Fitted Markov Chain
 #>   Order: 1 
-#>   Number of states: 4 
-#>   State names: A, T, C, G 
+#>   States (4): A, T, C, G
+#>   Likelihood contributions: 3157 
 #> 
 #>   Initial distribution (a):
 #>     A T C G 

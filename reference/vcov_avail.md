@@ -60,8 +60,7 @@ Markov chains*. arXiv preprint arXiv:2607.17161v2.
 
 [`avail()`](https://thechibo.github.io/markov/reference/avail.md),
 [`vcov_avail_sl()`](https://thechibo.github.io/markov/reference/vcov_avail_sl.md),
-[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md),
-[`vcov_pk()`](https://thechibo.github.io/markov/reference/vcov_pk.md)
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md)
 
 ## Examples
 
@@ -71,12 +70,6 @@ x <- MarkovChain(c(0.4, 0.6), P)
 #> State names were missing from the vector. Assigned sequential names starting at 1.
 #> State labels were missing from the matrix rows and columns. Assigned sequential labels starting at 1.
 vcov_avail(x, time = 0:3, up = 1L)
-#>      [,1]      [,2]      [,3]      [,4]
-#> [1,]    0 0.0000000 0.0000000 0.0000000
-#> [2,]    0 0.2316667 0.3266667 0.3637500
-#> [3,]    0 0.3266667 0.4666667 0.5250000
-#> [4,]    0 0.3637500 0.5250000 0.5953125
-vcov_avail_sl(x, time = 0:3, up = 1L)
 #>      [,1]      [,2]      [,3]      [,4]
 #> [1,]    0 0.0000000 0.0000000 0.0000000
 #> [2,]    0 0.2316667 0.3266667 0.3637500

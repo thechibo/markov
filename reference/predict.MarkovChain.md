@@ -7,7 +7,15 @@ paths.
 
 ``` r
 # S3 method for class 'MarkovChain'
-predict(object, newdata, time = 1L, ..., n = NULL, level = 0.95, vcov = NULL)
+predict(
+  object,
+  newdata,
+  time = 1L,
+  ...,
+  level = 0.95,
+  vcov = NULL,
+  interval = FALSE
+)
 ```
 
 ## Arguments
@@ -47,15 +55,9 @@ predict(object, newdata, time = 1L, ..., n = NULL, level = 0.95, vcov = NULL)
 
   Unused.
 
-- n:
-
-  Optional number of observed transitions for a pointwise confidence
-  interval, as in
-  [`ci_state_prob()`](https://thechibo.github.io/markov/reference/ci_state_prob.md).
-
 - level:
 
-  Confidence level used when `n` is supplied.
+  Confidence level used for intervals.
 
 - vcov:
 
@@ -65,8 +67,15 @@ predict(object, newdata, time = 1L, ..., n = NULL, level = 0.95, vcov = NULL)
   variance is accepted for a single result. Pointwise intervals use only
   the diagonal of a matrix. Entries are matched by position, including
   repeated horizons. Supply variances on the \\\sqrt{n}\\ asymptotic
-  scale. For a finite-sample covariance estimate, multiply by `n` before
-  supplying it. The default `NULL` uses the package variance.
+  scale. For a finite-sample covariance estimate, multiply by
+  [`stats::nobs()`](https://rdrr.io/r/stats/nobs.html) of the fitted
+  chain before supplying it. The default `NULL` uses the package
+  variance.
+
+- interval:
+
+  A single logical value. Set to `TRUE` to request intervals for a
+  fitted chain using its training count.
 
 ## Value
 
@@ -74,8 +83,8 @@ For a vector or factor, a numeric matrix with one row per requested
 horizon, in input order including duplicates, and columns in
 [`get_state_names()`](https://thechibo.github.io/markov/reference/state_names.md)
 order. For a list of paths, a list of such matrices in path order, with
-the input list's names if present. When `n` is supplied, each forecast
-is a data frame as returned by
+the input list's names if present. When intervals are requested, each
+forecast is a data frame as returned by
 [`ci_state_prob()`](https://thechibo.github.io/markov/reference/ci_state_prob.md).
 
 ## Details
@@ -89,7 +98,7 @@ state.
 
 ## Custom covariance
 
-When `n` is supplied, use the same `vcov` convention as
+When intervals are requested, use the same `vcov` convention as
 [`ci_state_prob()`](https://thechibo.github.io/markov/reference/ci_state_prob.md).
 A function is called as `vcov(object, time, initial, "state")`, with a
 named starting probability vector. For multiple paths, a function is
