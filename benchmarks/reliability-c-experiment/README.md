@@ -7,7 +7,7 @@ corresponding package function.
 | Method | Package implementation | Standalone C implementation |
 |---|---|---|
 | Gavrilopoulos–Trevezas–Votsi | `vcov_rel()` | Computes the scalar reliability gradient and applies the row-wise multinomial variance. |
-| Sadek–Limnios | `vcov_rel_sl()` | Builds the full componentwise Jacobian and its covariance, then sums the weighted variances and covariances. |
+| Sadek–Limnios | `markov:::vcov_rel_sl()` | Builds the full componentwise Jacobian and its covariance, then sums the weighted variances and covariances. |
 
 The C versions use a single native call per variance calculation and use
 R's BLAS for matrix products. Both keep package validation and the shared

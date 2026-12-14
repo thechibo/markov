@@ -246,7 +246,9 @@ models <- list(
 ## Simulation
 
 We time any
-conversion needed to return one row of state labels per path.
+conversion needed to return one row of state labels per path. The saved
+measurements predate indexed simulation returns. A refreshed run includes
+conversion from the current indexed classes to comparable label outputs.
 
 ```{r simulation, eval=run_benchmark}
 simulation_methods <- function(model, n, m) {
@@ -268,7 +270,9 @@ simulation_methods <- function(model, n, m) {
     ))
   }
   list(
-    markov = function() markov::sim(m, new_markov(model), n, initial = start),
+    markov = function() suppressMessages(as.matrix(
+      markov::sim(m, new_markov(model), n, initial = start)
+    )),
     markovchain = function() {
       chain_list <- methods::new("markovchainList",
                                 markovchains = rep(list(new_mc(model$P)), m - 1L))
@@ -320,7 +324,8 @@ seed_reference <- lapply(seed_lengths, function(m) {
 expected_seed <- .Random.seed
 set.seed(193)
 stopifnot(
-  identical(markov::sim(seed_lengths, seed_chain, initial = rev(seed_a)), seed_reference),
+  identical(lapply(markov::sim(seed_lengths, seed_chain, initial = rev(seed_a)),
+                   as.character), seed_reference),
   identical(.Random.seed, expected_seed)
 )
 
@@ -503,7 +508,7 @@ show_timings(benchmark$stationary, "Stationary distributions.")
 
 We compare the covariance estimates on a 16-state chain. The one-step
 covariance in `vcov_p()` appears in both Gavrilopoulos et al. (2026) and
-Sadek and Limnios (2002). The timed `vcov_pk()` and `vcov_stat()`
+Sadek and Limnios (2002). The timed `vcov_p(k = 4L)` and `vcov_stat()`
 implement the matrix delta method of Gavrilopoulos et al. (2026),
 Propositions 4 and 7, respectively.
 [Gavrilopoulos et al. (2026)](https://arxiv.org/abs/2607.17161),
@@ -561,7 +566,7 @@ P <- model$P
 d <- nrow(P)
 covariance_cases <- list(
   transition = function() markov::vcov_p(new_markov(model)),
-  transition_power = function() markov::vcov_pk(new_markov(model), 4L),
+  transition_power = function() markov::vcov_p(new_markov(model), k = 4L),
   stationary = function() markov::vcov_stat(new_markov(model))
 )
 covariance_references <- list(
@@ -786,8 +791,10 @@ for (path in paths) {
 check_close(second$P, counts / rowSums(counts), "order-two transition MLE")
 
 lengths_requested <- c(1024L, 512L, 256L)
-simulate_unequal <- function() markov::sim(lengths_requested, new_markov(dense3))
-simulate_second <- function() markov::sim(1024L, second)
+simulate_unequal <- function() {
+  lapply(markov::sim(lengths_requested, new_markov(dense3)), as.character)
+}
+simulate_second <- function() as.character(markov::sim(1024L, second))
 unequal_methods <- list(
   markov = simulate_unequal,
   markovchain = function() {
@@ -1132,6 +1139,7 @@ indicator_references <- function(P, a, up, time) {
 
 indicator_rows <- lapply(names(models)[1:2], function(id) {
   model <- models[[id]]
+  training_path <- rep(rownames(model$P)[1L], 1001L)
   up <- seq_len(ceiling(nrow(model$P) / 2))
   down <- setdiff(seq_len(nrow(model$P)), up)
   grid <- c(1L, 3L, 12L)
@@ -1172,7 +1180,7 @@ indicator_rows <- lapply(names(models)[1:2], function(id) {
       methods <- list(markov = work(getExportedValue("markov", variance_name), variance_args))
       if (measure %in% c("main", "dssc")) {
         methods[["Sadek-Limnios"]] <- work(
-          getExportedValue("markov", paste0(variance_name, "_sl")), variance_args
+          getFromNamespace(paste0(variance_name, "_sl"), "markov"), variance_args
         )
       }
       for (name in names(methods)) {
@@ -1183,7 +1191,13 @@ indicator_rows <- lapply(names(models)[1:2], function(id) {
     }
 
     interval_name <- paste0("ci_", measure)
-    interval <- work(getExportedValue("markov", interval_name), c(point_args, list(n = 1000L)))
+    interval_fun <- getExportedValue("markov", interval_name)
+    interval <- function() {
+      # Use the known transition matrix with a fixed training count so the
+      # benchmark measures interval calculation without estimation error.
+      fitted <- markov:::new_fitted_markov_chain(new_markov(model), training_path, 1000L)
+      do.call(interval_fun, c(list(x = fitted), point_args))
+    }
     output <- interval()
     check_close(output$estimate, estimates[wanted, measure], paste(id, interval_name, "estimate"))
     check_close(output$std.error, standard_errors[wanted, measure],
@@ -1214,7 +1228,7 @@ show_timings(additional_points, "Additional reliability indicator point estimate
 
 The package implements the Kronecker-product method of Gavrilopoulos,
 Trevezas, and Votsi (GTV) and the component-wise method of Sadek and
-Limnios (SL) in `vcov_rel()` and `vcov_rel_sl()`, respectively. We compare
+Limnios (SL) in `vcov_rel()` and `markov:::vcov_rel_sl()`, respectively. We compare
 the two methods at steps 3 and 12 on 3-, 7-, and 16-state chains with a
 fixed initial distribution.
 [Gavrilopoulos et al. (2026)](https://arxiv.org/abs/2607.17161),
@@ -1244,7 +1258,7 @@ nearly_reducible <- markov::MarkovChain(
 stress_time <- 32L
 stress_expected <- (.4 * stress_time * (1 - 1e-9)^(stress_time - 1L))^2 *
   (1 - 1e-9) * 1e-9 / (2 / 3)
-for (variance in list(markov::vcov_rel, markov::vcov_rel_sl)) {
+for (variance in list(markov::vcov_rel, markov:::vcov_rel_sl)) {
   check_close(variance(nearly_reducible, 0L, 1L), 0, "time-zero variance")
   check_close(variance(nearly_reducible, stress_time, 1L), stress_expected,
               "nearly reducible chain", atol = 0, rtol = 1e-6)
@@ -1264,7 +1278,7 @@ variance_results <- lapply(seq_len(nrow(variance_cases)), function(i) {
   time <- case$time
   methods <- list(
     markov = function() markov::vcov_rel(new_markov(model), time, up),
-    "Sadek\u2013Limnios" = function() markov::vcov_rel_sl(new_markov(model), time, up)
+    "Sadek-Limnios" = function() markov:::vcov_rel_sl(new_markov(model), time, up)
   )
   expected <- variance_reference(model$P, model$a, up, time)
   values <- vapply(methods, function(compute) compute(), numeric(1))
@@ -1293,7 +1307,7 @@ knitr::kable(
                        digits = 6, format = "e"),
     GTV = formatC(variance_results$abs_error[variance_results$method == "markov"],
                   digits = 2, format = "e"),
-    SL = formatC(variance_results$abs_error[variance_results$method == "Sadek\u2013Limnios"],
+    SL = formatC(variance_results$abs_error[startsWith(variance_results$method, "Sadek")],
                  digits = 2, format = "e")
   ),
   caption = "Reliability variance and absolute error against the independent reference.",
@@ -1303,14 +1317,14 @@ knitr::kable(
 ```
 
 ```{r reliability-variance-plot, echo=FALSE, fig.width=7, fig.height=4.5, fig.alt="Runtime ratio by number of operational states with a separate line for each horizon."}
-ratio <- variance_results$relative[variance_results$method == "Sadek\u2013Limnios"]
+ratio <- variance_results$relative[startsWith(variance_results$method, "Sadek")]
 curves <- split(ratio, benchmark$variance_cases$time)
 up_counts <- sort(unique(benchmark$variance_cases$up))
 curve_colors <- c("#245D9B", "#9B3B36")
 matplot(up_counts, do.call(cbind, curves),
         type = "b", log = "y", lty = 1, pch = seq_along(curves),
         col = curve_colors, xaxt = "n",
-        xlab = "Operational states", ylab = "Sadek\u2013Limnios / matrix median time")
+        xlab = "Operational states", ylab = "Sadek-Limnios / matrix median time")
 axis(1, at = up_counts)
 abline(h = 1, lty = 2, col = "grey50")
 legend("topleft", legend = paste("t =", names(curves)), lty = 1,
@@ -1363,7 +1377,7 @@ availability_covariance_results <- lapply(names(spell_models)[1:2], function(id)
   })
   methods <- list(
     markov = function() markov::vcov_avail(new_markov(model), availability_times, up),
-    "Sadek-Limnios" = function() markov::vcov_avail_sl(new_markov(model), availability_times, up)
+    "Sadek-Limnios" = function() markov:::vcov_avail_sl(new_markov(model), availability_times, up)
   )
   for (name in names(methods)) {
     check_close(methods[[name]](), expected, paste(id, name, "availability covariance"))
@@ -1407,8 +1421,8 @@ Ties count for both methods. We omit scenarios with only one timed method.
 variance_winners <- benchmark$variance
 variance_winners$method[variance_winners$method == "markov"] <-
   "markov (Gavrilopoulos\u2013Trevezas\u2013Votsi)"
-variance_winners$method[variance_winners$method == "Sadek\u2013Limnios"] <-
-  "markov (Sadek\u2013Limnios)"
+variance_winners$method[startsWith(variance_winners$method, "Sadek")] <-
+  "markov (Sadek-Limnios)"
 
 availability_covariance_winners <- benchmark$spell_availability$covariance
 availability_covariance_winners$method[availability_covariance_winners$method == "markov"] <-

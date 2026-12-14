@@ -77,7 +77,7 @@ variants <- function(x, time, up) {
   list(
     gtv_r = function() vcov_rel(x, time, up),
     gtv_c = function() vcov_rel_c(x, time, up),
-    sl_r = function() vcov_rel_sl(x, time, up),
+    sl_r = function() markov:::vcov_rel_sl(x, time, up),
     sl_c = function() vcov_rel_c(x, time, up, components = TRUE)
   )
 }
