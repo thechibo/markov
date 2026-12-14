@@ -7,14 +7,13 @@
 plot_fit(
   x,
   paths,
-  main = "Observed and fitted occupancy",
+  main = NULL,
   xlab = "Step",
   ylab = "State probability",
   ...,
-  n = NULL,
   level = 0.95,
   vcov = NULL,
-  predictive = TRUE
+  interval = FALSE
 )
 }
 \arguments{
@@ -22,39 +21,33 @@ plot_fit(
 
 \item{paths}{Observed paths in the formats accepted by \code{\link[=fit]{fit()}}. Each path
 must have at least as many observations as the model order, and its
-starting state or history must be present in the model.}
+starting state or history must be present in the model. The default for
+a \link[=is.FittedMarkovChain]{FittedMarkovChain} is its retained training data.}
 
-\item{main}{Plot title.}
+\item{main}{Optional plot title. Defaults to no title.}
 
 \item{xlab, ylab}{Axis labels.}
 
 \item{...}{Additional arguments to \code{\link[graphics:matplot]{graphics::matplot()}}, such as \code{ylim}.}
 
-\item{n}{Number of transitions used to fit the transition matrix. Supply
-a single positive integer to show pointwise confidence intervals.
-The default \code{NULL} omits intervals.}
-
-\item{level}{Coverage level strictly between zero and one for the
-predictive limits and any confidence intervals. Defaults to \code{0.95}.}
+\item{level}{Confidence level strictly between zero and one. Defaults to \code{0.95}.}
 
 \item{vcov}{Optional variance override. Supply one finite nonnegative
-variance per output row, a finite symmetric covariance matrix in the
-same row and column order, or a function that returns either form.
-A single variance is accepted for a single result. Pointwise intervals
-use only the diagonal of a matrix. Entries are matched by position,
-including repeated horizons. Supply variances on the \eqn{\sqrt{n}}
-asymptotic scale. For a finite-sample covariance estimate, multiply by
-\code{n} before supplying it. The default \code{NULL} uses the package variance.}
+variance per transition, a finite symmetric covariance matrix, or a
+function returning either form. Entries follow the order of the output
+rows. The calculation uses only the diagonal of a matrix. Supply the
+variances on the \eqn{\sqrt{n}} asymptotic scale. To use a finite-sample
+covariance estimate, multiply it by \code{\link[stats:nobs]{stats::nobs()}} of the fitted chain.
+The default \code{NULL} uses the package variances.}
 
-\item{predictive}{A single logical value. The default \code{TRUE} draws
-pointwise predictive limits for the observed proportions.}
+\item{interval}{A single logical value. Set to \code{TRUE} to draw confidence
+intervals for the fitted probabilities using the training count from a
+fitted chain.}
 }
 \value{
 Invisibly returns a list with \code{time} (step numbers), \code{observed}
 and \code{fitted} (time-by-original-state matrices with columns in
 \code{\link[=get_state_names]{get_state_names()}} order), and \code{n} (path counts per step).
-With \code{predictive = TRUE}, \code{predictive} contains \code{lower} and \code{upper}
-matrices in the same layout as \code{fitted}.
 When requested, \code{interval} contains \code{std.error}, \code{lower}, and \code{upper}
 matrices in the same layout as \code{fitted}.
 }
@@ -72,16 +65,7 @@ original state sum the probabilities of histories ending in that
 state, as in \code{\link[=state_prob]{state_prob()}}. The comparison uses a common transition
 matrix. A \code{StochMat} with higher-order metadata uses the same rules.
 
-The default predictive limits hold the fitted transition matrix, the
-starting histories and the observed follow-up lengths fixed. For each
-step and state, the predicted number of paths occupying that state is
-a sum of independent Bernoulli variables with path-specific probabilities.
-The limits are the lower and upper quantiles of that count divided by
-the number of paths observed at that step. They are pointwise across
-states and steps, and they stay in the interval \eqn{[0,1]}.
-A small number of paths can give wide or discrete limits.
-
-When \code{n} is supplied, additional confidence intervals for fitted
+When requested, additional confidence intervals for fitted
 probabilities use the normal approximation in \code{\link[=ci_state_prob]{ci_state_prob()}}. At each
 step, the empirical distribution of starting states or histories among
 paths still observed is treated as fixed. The calculation propagates
@@ -93,7 +77,7 @@ The intervals are pointwise and can extend outside the probability range.
 }
 \section{Custom covariance}{
 
-When \code{n} is supplied, use the same variance scale as \code{\link[=ci_state_prob]{ci_state_prob()}}.
+When confidence intervals are requested, use the variance scale in \code{\link[=ci_state_prob]{ci_state_prob()}}.
 A function is called as \code{vcov(x, paths, time)} with the original input
 paths and the plotted time steps. Supply variances or covariance entries
 in time order, then state order within each step.
@@ -101,20 +85,15 @@ in time order, then state order within each step.
 
 \examples{
 paths <- list(c("a", "b", "a"), c("b", "b"))
-plot_fit(fit(paths), paths)
+plot_fit(fit(paths), main = "Observed and Fitted Occupancy")
 
 training <- rep(c("a", "a", "b", "b", "a", "b"), 50)
-plot_fit(fit(training), paths, n = length(training) - 1L)
+plot_fit(fit(training), paths, interval = TRUE)
 
 paths <- list(rep(c("a", "a", "b", "b"), 3),
               rep(c("b", "b", "a", "a"), 2))
 plot_fit(fit(paths, order = 2), paths)
 }
-\references{
-Hong, Y. (2013). On computing the distribution function for the Poisson
-binomial distribution. \emph{Computational Statistics & Data Analysis},
-59, 41--51. \doi{10.1016/j.csda.2012.10.006}.
-}
 \seealso{
-\code{\link[=fit]{fit()}}, \code{\link[=state_prob]{state_prob()}}, \code{\link[=ci_state_prob]{ci_state_prob()}}
+\code{\link[=fit]{fit()}}, \code{\link[=state_prob]{state_prob()}}, \code{\link[=ci_state_prob]{ci_state_prob()}}, \code{\link[=plot_predict]{plot_predict()}}
 }

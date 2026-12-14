@@ -5,9 +5,9 @@
 \alias{plot.StochMat}
 \title{Plot a Markov Chain Transition Graph}
 \usage{
-\method{plot}{MarkovChain}(x, min_prob = 0, labels = TRUE, main = NULL, ...)
+\method{plot}{MarkovChain}(x, min_prob = 0, labels = TRUE, main = NULL, ..., xlab = "", ylab = "")
 
-\method{plot}{StochMat}(x, min_prob = 0, labels = TRUE, main = NULL, ...)
+\method{plot}{StochMat}(x, min_prob = 0, labels = TRUE, main = NULL, ..., xlab = "", ylab = "")
 }
 \arguments{
 \item{x}{A valid \code{\link[=MarkovChain]{MarkovChain()}} or \code{\link[=StochMat]{StochMat()}} object.}
@@ -18,10 +18,12 @@ Include only positive transitions with probability at least this value.}
 \item{labels}{A single logical value indicating whether to label arrows
 with transition probabilities.}
 
-\item{main}{Plot title.}
+\item{main}{Optional plot title. Defaults to no title.}
 
 \item{...}{Additional arguments to \code{\link[graphics:plot.default]{graphics::plot.default()}}, such as
 \code{cex.main} or \code{xlim}.}
+
+\item{xlab, ylab}{Axis labels.}
 }
 \value{
 Invisibly returns the plotted transition data frame.
@@ -37,7 +39,7 @@ circles, and probability labels are offset from the arrows.
 }
 \examples{
 P <- StochMat(matrix(c(0.8, 0.2, 0.3, 0.7), 2, byrow = TRUE))
-plot(P)
+plot(P, main = "Transition Graph")
 }
 \references{
 Norris, J. R. (1997). \emph{Markov Chains}. Cambridge University Press,

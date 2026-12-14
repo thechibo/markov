@@ -20,6 +20,7 @@ reference:
     contents:
       - matches("^(MarkovChain|StochMat|StochVec)$", internal = TRUE)
       - fit
+      - is.FittedMarkovChain
       - path
       - paths
       - fit_parallel
@@ -39,7 +40,13 @@ reference:
       - visits_mean
       - reward_mean
       - plot_fit
+      - plot_predict
       - plot.MarkovChain
+      - plot_p
+      - plot_paths
+      - plot_state_prob
+      - plot_hit
+      - plot_rel
       - trans_edges
       - stat
       - stat_on_class
