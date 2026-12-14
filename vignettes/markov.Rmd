@@ -43,7 +43,22 @@ paths of unequal lengths. Transition counts never join separate paths.
 paths <- list(first = path("a", "b", "a", step = 0:2),
               second = path(c("b", "a")))
 trans_counts(paths)
-fit(paths)
+fitted <- fit(paths)
+fitted
+fitted$data$first$step
+nobs(fitted)
+```
+
+The `FittedMarkovChain` returned by `fit()` inherits from `MarkovChain`
+and keeps its training paths in `$data`. Confidence interval functions
+such as `ci_p()` use the fitted chain's transition count from `nobs()`.
+
+Supply `init` as a probability vector to attach a starting law to the fit.
+Names are matched to the fitted states. For higher orders, name the
+fitted histories instead. The transition estimate is unchanged.
+
+```{r supplied-initial}
+fit(paths, init = c(b = 0.25, a = 0.75))
 ```
 
 When paths share all their observation steps, `paths()` checks alignment
@@ -57,6 +72,25 @@ panel[, 2:3]
 recorded <- stats::ts(c(1L, 2L, 1L), start = 2020, frequency = 4)
 as.path(recorded)$time
 fit(recorded)
+```
+
+## Simulate indexed paths
+
+A single call to `sim()` can return a `MarkovPath`, a `MarkovPaths` matrix, or
+a list of `MarkovPath` objects for unequal lengths. Each trajectory is indexed
+from step one. Extract a row with `[[` to get its indexed ordered factor.
+
+With `ordered = TRUE`, `MarkovChain()` ranks its matrix rows in
+descending order by default. Rows named `good` and `bad` in that order
+give `good > bad`. Set `direction = "ascending"` for `good < bad`.
+Simulated paths use the same ranking in comparisons.
+
+```{r indexed-simulation}
+set.seed(8)
+model <- MarkovChain(c(1, 0), P)
+draws <- sim(m = 5L, x = model, n = 2L)
+draws$step
+draws[[1L]]
 ```
 
 ## Fit paths with missing observations
@@ -73,7 +107,8 @@ conditioned on its first observed state.
 incomplete <- c("a", "a", NA, "b", "b", "a", "b")
 missing_fit <- fit(incomplete)
 missing_fit$P
-logLik(missing_fit, paths = incomplete)
+logLik(missing_fit)
+nobs(missing_fit)
 
 skipped <- path(incomplete[-3L], step = c(1:2, 4:7))
 logLik(missing_fit, paths = skipped)
@@ -160,15 +195,14 @@ to `"p = 0.1"` before calling `fit()`.
 ## Quantify uncertainty in forecasts and stationary probabilities
 
 For an unrestricted fit, `ci_stat()` gives pointwise intervals for its
-stationary probabilities. Supply the number of observed transitions as `n` to
-get intervals from `predict()`, conditional on the supplied path.
+stationary probabilities. Set `interval = TRUE` to get intervals from
+`predict()`, conditional on the supplied path.
 
 ```{r probability-intervals}
 observed <- rep(c("a", "a", "b", "b", "a", "b"), 20)
 model <- fit(observed)
-n <- length(observed) - 1L
-ci_stat(model, n = n)
-predict(model, newdata = "a", time = c(1L, 3L), n = n)
+ci_stat(model)
+predict(model, newdata = "a", time = c(1L, 3L), interval = TRUE)
 ```
 
 To use a different variance estimator, supply it as `vcov`. For example,
@@ -179,11 +213,11 @@ forming the estimated sampling variance. You can also pass a covariance
 matrix in output-row order, as shown for `ci_p()`.
 
 ```{r custom-covariance}
-sadek_limnios <- function(x, time, up) {
-  vapply(time, function(t) vcov_rel_sl(x, t, up), numeric(1))
+reliability_variance <- function(x, time, up) {
+  vapply(time, function(t) vcov_rel(x, t, up), numeric(1))
 }
-ci_rel(model, time = 1:3, up = "a", n = n, vcov = sadek_limnios)
-ci_p(model, n = n, vcov = vcov_p(model))
+ci_rel(model, time = 1:3, up = "a", vcov = reliability_variance)
+ci_p(model, vcov = vcov_p(model))
 ```
 
 For a constrained model, pass the same constraint matrix to `boot_mc()`.

@@ -9,6 +9,7 @@
 \documentclass[article,nojss]{jss}
 \usepackage{amsmath,amssymb}
 \usepackage{float}
+\usepackage{placeins}
 
 % \VignetteIndexEntry{markov: JSS manuscript}
 % \VignetteEngine{utils::Sweave}
@@ -27,22 +28,22 @@ options(prompt = "R> ", continue = "+  ", width = 70, useFancyQuotes = FALSE)
   Irene Votsi\\Universit\'e de Lorraine\\LIEC, CNRS
 }
 \Plainauthor{Ioannis Oikonomidis, Samis Trevezas, Irene Votsi}
-\title{\pkg{markov}: An \proglang{R} package for discrete time finite Markov chains}
-\Plaintitle{markov: An R package for discrete time finite Markov chains}
+\title{\pkg{markov}: An \proglang{R} Package for Finite Discrete-Time Markov Chains}
+\Plaintitle{markov: An R Package for Finite Discrete-Time Markov Chains}
 \Shorttitle{Finite Discrete-Time Markov Chains with \pkg{markov}}
 \Abstract{
-We present \pkg{markov}, a \proglang{R} package for estimating and
-analyzing finite, discrete-time Markov chains from one or more observed
-trajectories. We first describe how to construct, simulate, and fit a
-chain, and use a three-state repairable system to illustrate the
-difference between availability at a given time and uninterrupted
-operation up to that time. For an irreducible chain with a fixed initial
-distribution, we show how to use the asymptotic covariance of the
-transition estimator to obtain standard errors for reliability
-measures. We also describe three bootstrap schemes and five tests of
-model assumptions. An analysis of the maize \code{opaque2} sequence
-illustrates how the Akaike and Bayesian information criteria can select
-different orders when they are evaluated on the same transitions.
+The \pkg{markov} package implements finite, discrete-time Markov chains
+in \proglang{R}. It fits transition models to one or more paths,
+supports constraints on transition probabilities, and uses the
+observed-data likelihood when observations are missing from a
+first-order chain. The fitted models support conditional forecasts,
+model checks, and inference for reliability measures. A repairable
+system illustrates the relationship between availability, uninterrupted
+operation, and stationary spell durations. An analysis of the maize
+\code{opaque2} sequence illustrates how model order affects forecasts
+and how information criteria compare models on the same transitions.
+We compare execution times for common chain operations and evaluate two
+implementations of the asymptotic variance of estimated reliability.
 }
 \Keywords{Markov chains, statistical inference, reliability, bootstrap, \proglang{R}}
 \Plainkeywords{Markov chains, statistical inference, reliability, bootstrap, R}
@@ -62,6 +63,7 @@ different orders when they are evaluated on the same transitions.
 }
 
 \begin{document}
+\setkeys{Gin}{width=0.85\textwidth}
 
 \section{Introduction}
 \label{sec:introduction}
@@ -69,18 +71,17 @@ different orders when they are evaluated on the same transitions.
 \subsection{Package scope}
 \label{sec:package-scope}
 
-The \pkg{markov} \proglang{R} package provides the tools to construct,
-simulate, and fit finite discrete-time Markov chains. Specifically, we
-consider time-homogeneous chains whose states are fully observed at
-equally spaced intervals. The package covers stationary distributions,
-powers of the transition matrix, hitting-times, expected rewards,
-system reliability measures and other quantities of interest. We can
-also compute confidence intervals for transition probabilities and
-derived quantities, including reliability measures, using asymptotic
-normality and bootstrap methods. Hypothesis tests for model assumptions
-such as time homogeneity and Markov order are also included. We mainly
-focus on first-order chains, but also describe how the package handles
-higher-order models.
+State sequences can describe a repairable system, a series of
+successive events, or the positions along a nucleotide sequence.
+With a fitted transition law, we can forecast the next state or ask
+how long it takes to enter a particular set of states. The \pkg{markov}
+package in \proglang{R} supports these tasks for finite, time-homogeneous
+chains on a discrete observation grid. It estimates transition models
+from one or more paths, computes chain functionals, and provides
+asymptotic and bootstrap intervals. The underlying steps are equally
+spaced, and some first-order analyses allow unobserved steps.
+We focus on first-order chains and use a nucleotide sequence to
+illustrate higher-order models.
 
 We assume familiarity with \proglang{R} and basic properties of Markov
 chains. Let $X_t$ denote the state at step $t=0,1,\ldots$ and let
@@ -132,9 +133,9 @@ a weighted mixture of lag-specific conditional distributions. This
 allows lag selection, while \pkg{markov} fits unrestricted transitions
 conditional on the full history of the specified length. \pkg{hdMTD}
 also samples exactly from the stationary law \citep{GrippEtAl2025}.
-\pkg{markovmix} models each trajectory as arising from one latent
+\pkg{markovmix} models each path as arising from one latent
 mixture component, with a higher-order transition law specific to
-that component. It is suited to discovering groups of trajectories,
+that component. It is suited to discovering groups of paths,
 whereas pooled fitting in \pkg{markov} assumes a common law
 \citep{Zhu2023}. Dedicated reliability analysis and model tests of
 the kind considered here fall outside both documented interfaces.
@@ -202,7 +203,7 @@ columns refer to semi-Markov models. Bootstrap intervals cover
 transition probabilities or derived quantities. Model tests concern
 the transition law or sojourn times.
 
-\begin{table}[!htbp]
+\begin{table}[!t]
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
@@ -237,7 +238,7 @@ chains and related models.}
 \label{tab:software-comparison}
 \end{table}
 
-\subsection{Package innovations}
+\subsection{Software contribution}
 \label{sec:package-innovations}
 
 The \pkg{markov} package combines construction, simulation, estimation,
@@ -269,16 +270,15 @@ We follow rOpenSci guidance on input validation, testing, continuous
 integration, and documentation \citep{PadghamEtAl2021}. Constructors
 check probability vectors, transition matrices, and state labels.
 Tests exercise numerical results, boundary cases, and invalid
-inputs. The test suite covered 97.1\% of the package's \proglang{R}
-code lines in a local \pkg{covr} run. Function reference pages
-document arguments, return values, and examples. The vignette
-complements this reference with worked analyses.
+inputs. The package records applicable standards and their supporting code
+and tests using \pkg{srr} annotations. The function reference pages
+describe the supported inputs, return values, and examples.
 
-Section~\ref{sec:markov-chains} describes the chain representation,
-simulation, estimation, and order selection. Section~\ref{sec:reliability}
-defines the reliability measures and describes their asymptotic variances.
-Sections~\ref{sec:confidence-intervals} and~\ref{sec:hypothesis-testing}
-present confidence intervals and model checks.
+Section~\ref{sec:markov-chains} describes chain representation, simulation,
+and properties. Section~\ref{sec:fitting} covers fitting and order selection.
+Section~\ref{sec:reliability} defines the reliability measures and describes
+their asymptotic variances. Sections~\ref{sec:confidence-intervals}
+and~\ref{sec:hypothesis-testing} present confidence intervals and model checks.
 Section~\ref{sec:performance} describes parallel processing and sets
 out the design of the numerical comparisons.
 
@@ -292,20 +292,39 @@ out the design of the numerical comparisons.
 \label{sec:creating}
 
 As an illustrative example, we consider a machine with three states,
-working, degraded, and failed. The easiest way to construct a Markov
-chain is the following:
+working, degraded, and failed. We set \code{ordered = TRUE} and
+\code{direction = "descending"} to rank the states by condition,
+from working to failed, in the row order of \code{P1}.
 
 <<create-chain>>=
-library(markov)
+library("markov")
 s1 <- c("working", "degraded", "failed")
-a1 <- c(0.5, 0.3, 0.2) ; names(a1) <- s1
+a1 <- setNames(c(0.5, 0.3, 0.2), s1)
 P1 <- matrix(c(0.35, 0.45, 0.20,
                0.40, 0.25, 0.35,
                0.00, 0.00, 1.00),
              nrow = 3L, byrow = TRUE, dimnames = list(s1, s1))
-mc1 <- MarkovChain(a = a1, P = P1)
+mc1 <- MarkovChain(a = a1, P = P1, ordered = TRUE,
+                   direction = "descending")
 mc1
 @
+
+We can plot the chain with \code{plot(mc1)}, as shown in
+Figure~\ref{fig:transition-graph}.
+
+\begin{figure}[H]
+\centering
+<<transition-graph, fig=TRUE, echo=FALSE, width=5, height=2.55>>=
+old_par <- par(mar = c(0.15, 0.15, 2, 0.15), xaxs = "i", yaxs = "i")
+plot(mc1, main = "Transition Graph", xlim = c(-1.48, 1.48),
+     ylim = c(-1.15, 1.62))
+par(old_par)
+@
+\caption{Transition graph for the working, degraded, and failed states.
+Labels give one-step probabilities, and wider arrows indicate higher
+probabilities.}
+\label{fig:transition-graph}
+\end{figure}
 
 The constructor \code{MarkovChain()} validates that $\alpha$ is a
 stochastic vector, that $P$ is a stochastic matrix, and that the two agree
@@ -320,32 +339,23 @@ StochMat(P1)
 The chain stores the components as \code{mc1$a} and \code{mc1$P}.
 The package offers several helper functions to work with a
 \code{MarkovChain} object, summarized in Table~\ref{tab:chain-helpers}.
-We can also plot the chain with \code{plot(mc1)}, as shown in
-Figure~\ref{fig:transition-graph}.
-
-\begin{figure}[!htbp]
-\centering
-<<transition-graph, fig=TRUE, echo=FALSE, width=5, height=2.25>>=
-old_par <- par(mar = rep(0.15, 4), xaxs = "i", yaxs = "i")
-plot(mc1, xlim = c(-1.48, 1.48), ylim = c(-1.15, 1.62))
-par(old_par)
-@
-\caption{Transition graph for the working, degraded, and failed states.
-Labels give one-step probabilities, and wider arrows indicate higher
-probabilities. The failed state has a self-transition of probability one.}
-\label{fig:transition-graph}
-\end{figure}
+\paragraph{Technical remark.}
+With \code{ordered = TRUE}, the default \code{direction = "descending"}
+gives working $>$ degraded $>$ failed. Use \code{direction = "ascending"}
+to give working $<$ degraded $<$ failed. The transition matrix keeps its
+row and column order, and simulated paths follow the chosen ranking.
 
 We now create a second Markov chain that allows the machine to return
 from the failed state.
 
 <<repairable-chain>>=
-a2 <- c(0.5, 0.3, 0.2) ; names(a2) <- s1
+a2 <- setNames(c(0.5, 0.3, 0.2), s1)
 P2 <- matrix(c(0.35, 0.45, 0.20,
                0.40, 0.25, 0.35,
                0.35, 0.20, 0.45),
              nrow = 3L, byrow = TRUE, dimnames = list(s1, s1))
-mc2 <- MarkovChain(a = a2, P = P2)
+mc2 <- MarkovChain(a = a2, P = P2, ordered = TRUE,
+                   direction = "descending")
 @
 
 <<chain-helpers, echo=FALSE, results=hide>>=
@@ -366,7 +376,7 @@ abs_states(mc1)
 is_irreducible(mc1)
 @
 
-\begin{table}[!htbp]
+\begin{table}[!t]
 \centering
 \begin{tabular}{@{}lp{0.43\textwidth}@{}}
 \hline
@@ -391,131 +401,79 @@ Call & Result \\
 \code{is_reversible(mc2)} & \code{FALSE} \\
 \hline
 \end{tabular}
-\caption{Helper calls for the absorbing chain \code{mc1} and the
-repairable chain \code{mc2}. Class results are written as sets of states.}
+\caption{Helper calls for \code{mc1} and \code{mc2}.
+Class results are written as sets of states.}
 \label{tab:chain-helpers}
 \end{table}
 
 We can use \code{aggr()} to combine working and degraded into a
-single operational state in \code{mc2}. Exact aggregation requires
-the states in each group to have equal total transition probabilities
-into every destination group \citep[Section~6.3]{KemenySnell1960}.
-The probabilities of moving into failed from working and degraded are
-$0.20$ and $0.35$, respectively. We therefore use \code{force = TRUE}
-to obtain a stationary-weighted approximation.
+single operational state in \code{mc2}.
 
 <<aggregation>>=
 machine_groups <- list(up = c("working", "degraded"), down = "failed")
-aggr(mc2, groups = machine_groups, force = TRUE)
+mc3 <- aggr(mc2, groups = machine_groups, force = TRUE)
+mc3
 @
 
+Exact aggregation requires the states in each group to have equal total
+transition probabilities into every destination group
+\citep[Section~6.3]{KemenySnell1960}. In this example, the probabilities
+of moving into failed from working and degraded are $0.20$ and $0.35$,
+respectively.
+We therefore use \code{force = TRUE} to obtain a stationary-weighted
+approximation.
 The reduced chain sums the initial probabilities within each group
 and averages the transition probabilities using stationary weights
 within each origin group. The default lumpability check compares
 group transition probabilities within the absolute tolerance \code{tol}.
 
-\subsection{Simulation and estimation}
-\label{sec:fit-simulation}
+\subsection{Simulation and Paths}
+\label{sec:simulation-paths}
 
-We can simulate trajectories with the \code{sim()} function:
+We can simulate paths with the \code{sim()} function:
 
 <<simulate-paths>>=
 set.seed(293)
-y1 <- sim(m = 1001L, x = mc2)             # One path
-y2 <- sim(m = 11L, x = mc2, n = 1000L)    # 1000 paths
+y1 <- sim(m = 1001L, x = mc2)
+y2 <- sim(m = 11L, x = mc2, n = 1000L)
+@
+
+A single path is an object of class \code{MarkovPath} that inherits
+from a (potentially ordered) factor. Paths of the same length form a
+\code{MarkovPaths} matrix with one path per row. Extracting a row with
+\code{[[} returns a \code{MarkovPath}. In both cases the observation
+index starts at one and is available through \code{\$step}.
+
+<<path-steps>>=
 head(y1)
+head(y1)$step
 @
 
-A single trajectory is returned as an ordered factor. Trajectories of
-the same length are stored one per row.
-
-We fit each dataset by maximum likelihood using \code{fit()}.
-We count transitions within each path and pool the counts when
-independent paths share a transition law.
-
-For an order-one model, let $N_{ij}$ be the number of observed
-$i$-to-$j$ transitions pooled over paths and let $N_i=\sum_j N_{ij}$.
-Conditional on the initial observations, the maximum likelihood
-estimate of $p_{ij}$ is
-\begin{equation}
-  \widehat p_{ij}=N_{ij}/N_i,\qquad N_i>0.
-  \label{eq:mle}
-\end{equation}
-For textbook treatments of maximum likelihood estimation for Markov
-chains, see \citet{Billingsley1961} and \citet[Section~2.7]{Guttorp1995}.
-
-The optional \code{states} argument specifies the states and their
-order, to avoid inferring them from the data. The returned object is a
-\code{MarkovChain}, with the estimated initial distribution and
-transition matrix.
-
-<<fit-paths>>=
-fit1 <- fit(y1)
-fit2 <- fit(y2)
-fit2
-@
-
-The fit to \code{y2} pools $1000\times 10$ transitions.
-The function \code{trans_counts()} returns the counts used in
-Equation~\ref{eq:mle}.
-
-<<transition-counts>>=
-trans_counts(y2)
-@
-
-For the absorbing machine, \code{trans_edges(mc1, min_prob = 0.4)}
-lists the directed transitions with probabilities of at least $0.4$.
-
-Function \code{fit()} offers three options for the initial distribution's
-estimation. The default \code{init = "realized"} estimates $a_i$ by the proportion
-of paths starting in state $i$. If $K$ paths start at
-$x_{1,0},\ldots,x_{K,0}$, this is
-$\widehat a_i=K^{-1}\sum_{\ell=1}^K\mathbf{1}\{x_{\ell,0}=i\}$.
-With a single path, all mass goes to its first state. We can instead
-set \code{init = "uniform"} to assign equal mass to each state or
-\code{init = "stationary"} to use the unique stationary distribution
-of $\widehat P$. These options attach different initial distributions to
-the same estimated transition matrix.
-
-<<fit-starts>>=
-rbind(realized = fit(y2, init = "realized")$a,
-      uniform = fit(y2, init = "uniform")$a,
-      stationary = fit(y2, init = "stationary")$a)
-@
-
-For unequal lengths, we give \code{sim()} a vector of lengths and
-\code{fit()} accepts the resulting list of paths. Here \code{initial}
-sets one starting state per path. It can also take a common starting
-state or a probability vector.
+To simulate a list of paths of unequal lengths, we can supply a vector
+of lengths to \code{sim()}. In the following call, \code{initial} can
+assign one starting state per path, a common starting state or a
+probability vector.
 
 <<path-lengths>>=
-paths <- sim(m = c(20L, 35L, 50L), x = mc2, initial = s1)
-lengths(paths)
+y3 <- sim(m = c(20L, 35L, 50L), x = mc2, initial = s1)
+lengths(y3)
 @
 
-\paragraph{Technical remark.}
-At order one, \code{fit()} warns and supplies an absorbing row when a
-state has no observed departures. At order $r>1$, transition counts
-refer to overlapping length-$r$ histories. A path of exactly $r$
-observations contributes its initial history and zero transitions.
-A history without departures raises an error. We illustrate the
-\code{order} argument in Section~\ref{sec:higher-order}.
+We can also create a path directly with \code{path()}, or use
+\code{paths()} to collect independent paths on a shared grid.
 
-Figure~\ref{fig:fit-occupancy}, produced by \code{plot_fit(fit2, paths = y2)},
-compares observed occupancy with fitted probabilities averaged over
-the observed starting states.
+Finally, we can plot the simulated paths with \code{plot_paths()}, as
+shown in the example and Figure~\ref{fig:simulated-paths}.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
-<<fit-occupancy, fig=TRUE, echo=FALSE, width=6, height=3.2>>=
-old_par <- par(mar = c(3.2, 3.6, 0.35, 0.55), mgp = c(2.05, 0.7, 0))
-plot_fit(fit2, paths = y2, main = NULL, ylim = c(0.19, 0.54))
+<<simulated-paths-plot, fig=TRUE, width=6, height=2.65>>=
+old_par <- par(mar = c(3, 3.5, 2.2, 0.7), mgp = c(1.9, 0.65, 0))
+plot_paths(y3, main = "Simulated Paths")
 par(old_par)
 @
-\caption{Observed and fitted state occupancy for 1000 simulated paths
-of 11 observations each. Each fitted curve averages predictions
-conditional on the observed starting state of each path.}
-\label{fig:fit-occupancy}
+\caption{State sequences for the three simulated paths of unequal length.}
+\label{fig:simulated-paths}
 \end{figure}
 
 \subsection{Stationarity and matrix powers}
@@ -525,19 +483,32 @@ The stationary row vector $\pi$, which satisfies $\pi P=\pi$ and
 $\sum_{i\in\mathcal S}\pi_i=1$, can be computed with \code{stat()}.
 An irreducible finite chain has a unique stationary distribution,
 which the function returns as a named vector. When several recurrent
-classes exist, it returns one extremal stationary distribution per
-class. To compute the distribution for a given closed class, we pass
-the transition matrix and the class's state labels to \code{stat_on_class()}.
+classes exist, it returns a list with one extremal stationary
+distribution per class. To compute the distribution for a given closed
+class, we pass the transition matrix and the class's state labels to
+\code{stat_on_class()}.
 
 <<stationary-distributions>>=
 stat(mc2)
 stat_on_class(mc1$P, "failed")
 @
 
-The entry $(i,j)$ of $P^k$ gives the probability of being in state $j$
-after $k$ steps when the chain starts at $i$. We pass the exponents
-to \code{Ppower()} in a vector. It returns the requested matrices in
-the same order, so the second element below is $P^3$. We use
+We can plot the three-step transition probabilities as a heatmap with
+\code{plot_p()}, as shown in the example and Figure~\ref{fig:transition-heatmap}.
+
+\begin{figure}[H]
+\centering
+<<transition-heatmap, fig=TRUE, width=6, height=2.7>>=
+old_par <- par(mar = c(3, 4.7, 2.2, 0.7), mgp = c(1.9, 0.65, 0))
+plot_p(mc2, k = 3L, main = "Three-Step Transition Probabilities")
+par(old_par)
+@
+\caption{Three-step transition probabilities for the repairable system.}
+\label{fig:transition-heatmap}
+\end{figure}
+
+The \code{k} argument of \code{Ppower()} accepts a vector of exponents,
+and the function returns the powers in a list. We can use
 \code{state_prob()} for the distribution $aP^t$ at selected times.
 
 <<matrix-powers>>=
@@ -546,12 +517,24 @@ powers[[2L]]
 state_prob(mc2, time = 0:3)
 @
 
-The functions \code{vcov_p()}, \code{vcov_pk()}, and \code{vcov_stat()}
-give asymptotic covariance matrices for the corresponding estimators of
-transition probabilities, powers, and stationary probabilities.
+The function \code{vcov_stat()} gives the asymptotic covariance matrix
+for estimated stationary probabilities. The function \code{vcov_p()}
+gives the corresponding covariance for estimated one-step transition
+probabilities by default and for matrix powers when we supply \code{k}.
+Section~\ref{sec:confidence-intervals} shows how to obtain confidence
+intervals from asymptotic variances and by bootstrap resampling.
 
-For the irreducible, aperiodic repairable chain, we also compute
-the mixing time at a total variation tolerance of $0.05$.
+For irreducible and aperiodic chains, we can also calculate the time
+needed for the distribution to approach stationarity up to a total
+variation tolerance $\varepsilon$, i.e.,
+\[
+  t_{\mathrm{mix}}(\varepsilon)=
+  \min\left\{t\geq 1:
+    \max_{i\in\mathcal S}\frac{1}{2}
+    \sum_{j\in\mathcal S}\left|(P^t)_{ij}-\pi_j\right|
+    \leq\varepsilon\right\}.
+\]
+This is implemented with \code{mix_time()}, as in the following example:
 
 <<mixing-time>>=
 mix_time(mc2, eps = 0.05)
@@ -560,134 +543,305 @@ mix_time(mc2, eps = 0.05)
 \subsection{Hitting times, occupancy, and rewards}
 \label{sec:hitting}
 
-We use \code{mc1} for questions about absorption and \code{mc2} for
-questions about the repairable machine. Table~\ref{tab:path-questions}
-shows the call and its result for each quantity. Calls with a specified
-starting state start from working. For cumulative reward, we assign one
-unit to working, half a unit to degraded, and zero to failed.
-Results are rounded to four decimal places. State-indexed results use
-the order working (W), degraded (D), failed (F), omitting inapplicable
-states. Results for steps 1--3 are in chronological order.
+The package also includes functions that work with hitting times,
+occupancy, rewards, and other relevant quantities of interest,
+summarized in Table~\ref{tab:path-questions}. For example, we calculate
+the expected cumulative reward through step 3 from working in
+\code{mc2}. Each step in working yields one unit, each step in degraded
+yields half a unit, and failed yields zero.
 
 <<path-rewards>>=
 rewards <- c(working = 1, degraded = 0.5, failed = 0)
+reward_mean(mc2, time = 3L, rewards = rewards, from = "working")
 @
 
-<<path-results, echo=FALSE, results=hide>>=
-path_values <- function(x) {
-  paste(formatC(as.numeric(x), digits = 4L, format = "f"), collapse = ", ")
-}
-state_at_steps <- state_prob(mc2, time = 1:3, initial = "working")
-@
-
-\begin{table}[!htb]
+\begin{table}[!htbp]
 \centering
 \small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{0.26\textwidth}p{0.43\textwidth}p{0.27\textwidth}@{}}
+\begin{tabular}{@{}p{0.35\textwidth}p{0.61\textwidth}@{}}
 \hline
-Quantity & R call & Result \tabularnewline
+Quantity & R call \tabularnewline
 \hline
 \raggedright Eventual failure probability &
-\raggedright \code{hit_prob(mc1, to = "failed",}\newline
-\hphantom{\texttt{hit\_prob(}}\code{from = "working")} &
-\raggedright \Sexpr{path_values(hit_prob(mc1, to = "failed", from = "working"))} \tabularnewline[4pt]
+\raggedright \code{hit_prob(mc1, to = "failed", from = "working")} \tabularnewline[4pt]
 \raggedright Mean time to failure &
-\raggedright \code{hit_mean(mc2, to = "failed",}\newline
-\hphantom{\texttt{hit\_mean(}}\code{from = "working")} &
-\raggedright \Sexpr{path_values(hit_mean(mc2, to = "failed", from = "working"))} \tabularnewline[4pt]
+\raggedright \code{hit_mean(mc2, to = "failed", from = "working")} \tabularnewline[4pt]
 \raggedright First failure at steps 1--3 &
-\raggedright \code{hit_at(mc2, time = 1:3,}\newline
-\hphantom{\texttt{hit\_at(}}\code{to = "failed",}\newline
-\hphantom{\texttt{hit\_at(}}\code{from = "working")} &
-\raggedright \Sexpr{path_values(hit_at(mc2, time = 1:3, to = "failed", from = "working"))} \tabularnewline[4pt]
+\raggedright \code{hit_at(mc2, time = 1:3, to = "failed",}\newline
+\hphantom{\texttt{hit\_at(}}\code{from = "working")} \tabularnewline[4pt]
 \raggedright Failure before degradation &
 \raggedright \code{hit_before(mc2, to = "failed",}\newline
-\hphantom{\texttt{hit\_before(}}\code{before = "degraded",}\newline
-\hphantom{\texttt{hit\_before(}}\code{from = "working")} &
-\raggedright \Sexpr{path_values(hit_before(mc2, to = "failed", before = "degraded", from = "working"))} \tabularnewline[4pt]
+\hphantom{\texttt{hit\_before(}}\code{before = "degraded", from = "working")} \tabularnewline[4pt]
 \raggedright Entry probability into the closed class \{failed\} &
-\raggedright \code{abs_prob(mc1, by_class = TRUE)} &
-\raggedright \Sexpr{path_values(abs_prob(mc1, by_class = TRUE))} \tabularnewline[4pt]
+\raggedright \code{abs_prob(mc1, by_class = TRUE)} \tabularnewline[4pt]
 \raggedright Mean time to absorption by transient state &
-\raggedright \code{abs_mean(mc1)} &
-\raggedright \Sexpr{path_values(abs_mean(mc1))} \tabularnewline[4pt]
+\raggedright \code{abs_mean(mc1)} \tabularnewline[4pt]
+\raggedright Fundamental matrix for the working and degraded states &
+\raggedright \code{solve_exit(mc1, states = s1[1:2])} \tabularnewline[4pt]
 \raggedright Mean return time by state &
-\raggedright \code{rec_mean(mc2)} &
-\raggedright \Sexpr{path_values(rec_mean(mc2))} \tabularnewline[4pt]
-\raggedright State probabilities at steps 1--3 &
-\raggedright \code{state_prob(mc2, time = 1:3,}\newline
-\hphantom{\texttt{state\_prob(}}\code{initial = "working")} &
-\raggedright W: \Sexpr{path_values(state_at_steps[, "working"])}\newline
-D: \Sexpr{path_values(state_at_steps[, "degraded"])}\newline
-F: \Sexpr{path_values(state_at_steps[, "failed"])} \tabularnewline[4pt]
+\raggedright \code{rec_mean(mc2)} \tabularnewline[4pt]
 \raggedright Expected visits to failed through step 3 &
-\raggedright \code{visits_mean(mc2, time = 3L,}\newline
-\hphantom{\texttt{visits\_mean(}}\code{to = "failed",}\newline
-\hphantom{\texttt{visits\_mean(}}\code{from = "working")} &
-\raggedright \Sexpr{path_values(visits_mean(mc2, time = 3L, to = "failed", from = "working"))} \tabularnewline[4pt]
+\raggedright \code{visits_mean(mc2, time = 3L, to = "failed",}\newline
+\hphantom{\texttt{visits\_mean(}}\code{from = "working")} \tabularnewline[4pt]
 \raggedright Expected cumulative reward through step 3 &
-\raggedright \code{reward_mean(mc2, time = 3L,}\newline
-\hphantom{\texttt{reward\_mean(}}\code{rewards = rewards,}\newline
-\hphantom{\texttt{reward\_mean(}}\code{from = "working")} &
-\raggedright \Sexpr{path_values(reward_mean(mc2, time = 3L, rewards = rewards, from = "working"))} \tabularnewline
+\raggedright \code{reward_mean(mc2, time = 3L, rewards = rewards,}\newline
+\hphantom{\texttt{reward\_mean(}}\code{from = "working")} \tabularnewline
 \hline
 \end{tabular}
-\caption{First passage, occupancy, and rewards for the machine models.}
+\caption{First passage, occupancy, and rewards for \code{mc1} and \code{mc2}.}
 \label{tab:path-questions}
 \end{table}
-
-For example, starting from working in the repairable chain, the
-probability of first reaching the failed state at step two is $0.2275$.
-The probability of finding the machine failed at step two is $0.3175$,
-which also includes paths that entered the failed state at step one
-and stayed there.
 
 \paragraph{Technical remark.}
 The functions \code{hit_prob()} and \code{hit_at()} count hits from
 step one. The functions \code{hit_mean()} and \code{hit_before()}
 include time zero. Visit counts exclude the initial observation, and
-cumulative rewards include it. In \code{abs_prob()}, setting
-\code{by_class = TRUE} combines the entry probabilities of states
-belonging to the same closed class.
+cumulative rewards include it.
 
-\newpage
+We can plot the cumulative probability of first failure with \code{plot_hit()},
+as shown in the example and Figure~\ref{fig:first-passage}.
+
+\begin{figure}[H]
+\centering
+<<first-passage, fig=TRUE, width=6, height=2.9>>=
+old_par <- par(mar = c(3.2, 3.8, 2.3, 0.8), mgp = c(2, 0.7, 0))
+plot_hit(mc2, time = 0:10, to = "failed", from = "working",
+         main = "First Passage to Failure")
+par(old_par)
+@
+\caption{Cumulative probability of first failure for a system starting
+in the working state.}
+\label{fig:first-passage}
+\end{figure}
+
+\section{Fitting}
+\label{sec:fitting}
+
+\subsection{Maximum Likelihood Estimation}
+\label{sec:fit-simulation}
+
+Maximum likelihood estimation (MLE) can be performed with \code{fit()}.
+Assuming we have multiple independent paths and want to estimate an
+order-one model, let $N_{ij}$ be the number of observed
+$i$-to-$j$ transitions pooled over paths and let $N_i=\sum_j N_{ij}$.
+Conditional on the initial observations, the MLE of $p_{ij}$ is
+\begin{equation}
+  \widehat p_{ij}=N_{ij}/N_i,\qquad N_i>0.
+  \label{eq:mle}
+\end{equation}
+The function \code{fit()} computes the MLE from either one path or
+multiple independent paths with a common transition matrix. For
+textbook treatments of MLE for Markov chains, see
+\citet{Billingsley1961} and \citet[Section~2.7]{Guttorp1995}.
+
+The function also includes an optional \code{states} argument to
+specify the states and their order. For paths of unequal
+lengths, \code{fit()} accepts a list of paths such as \code{y3}.
+The result is a \code{FittedMarkovChain}, a subclass of \code{MarkovChain}.
+It contains the initial distribution \code{a}, the estimated transition
+matrix \code{P}, and the original observations in \code{data}.
+
+<<fit-paths>>=
+fit1 <- fit(y1)
+fit2 <- fit(y2)
+fit2
+@
+
+The fitted object retains path boundaries and observation indices. The
+function \code{nobs()} counts the transitions used in the likelihood.
+Here each of the 1000 paths contributes 10 transitions. We use this
+count to scale standard errors in Section~\ref{sec:confidence-intervals}.
+
+<<fit-training-count>>=
+nobs(fit2)
+@
+
+The \code{init} argument of \code{fit()} offers four choices.
+The default, \code{"realized"}, estimates $a_i$ by the proportion
+of paths starting in state $i$. If $K$ paths start at
+$x_{1,0},\ldots,x_{K,0}$, this is
+$\widehat a_i=K^{-1}\sum_{\ell=1}^K\mathbf{1}\{x_{\ell,0}=i\}$.
+With a single path, all mass goes to its first state.
+The choices \code{"uniform"} and \code{"stationary"} assign equal
+probabilities and use the unique stationary distribution,
+respectively. We can also supply a probability vector, with named
+entries matched to the fitted states or histories. All four choices
+attach an initial distribution to the same transition estimate.
+
+<<fit-starts>>=
+rbind(realized = fit(y2, init = "realized")$a,
+      uniform = fit(y2, init = "uniform")$a,
+      stationary = fit(y2, init = "stationary")$a,
+      supplied = fit(y2, init = a2)$a)
+@
+
+\paragraph{Technical remark.}
+At order one, when a state has no observed departures, \code{fit()}
+supplies an absorbing row along with a warning.
+
+Figure~\ref{fig:fit-occupancy}, produced by \code{plot_fit(fit2)},
+compares observed occupancy with fitted probabilities averaged over
+the observed starting states.
+
+\begin{figure}[H]
+\centering
+<<fit-occupancy, fig=TRUE, echo=FALSE, width=6, height=3.2>>=
+old_par <- par(mar = c(3.2, 3.6, 2.2, 0.55), mgp = c(2.05, 0.7, 0))
+plot_fit(fit2, main = "Observed and Fitted Occupancy", ylim = c(0.19, 0.54))
+par(old_par)
+@
+\caption{Observed and fitted state occupancy for 1000 simulated paths
+of 11 observations each. Each fitted curve averages predictions
+conditional on the observed starting state of each path.}
+\label{fig:fit-occupancy}
+\end{figure}
+
+With \code{predict()}, we can use the fitted chain \code{fit2} to
+estimate the probabilities of each state one step after observing a
+working machine.
+
+<<predict-simulated-fit>>=
+predict(fit2, newdata = "working", time = 1L)
+@
+
+We can use \code{plot_predict()} to forecast the next ten steps from the
+last observed state, as shown in Figure~\ref{fig:predict-occupancy}.
+
+\begin{figure}[H]
+\centering
+<<predict-occupancy, fig=TRUE, width=6, height=3.5>>=
+plot_predict(fit1, n = 10L, main = "State Probability Forecast",
+             ylim = c(0.2, 0.6))
+@
+\caption{Conditional state probability forecasts for the next ten steps,
+with pointwise 95\% confidence intervals.}
+\label{fig:predict-occupancy}
+\end{figure}
+
+The function \code{trans_counts()} returns the counts in
+Equation~\ref{eq:mle}. The function \code{trans_edges()} filters the
+transition probabilities. For example, we can retain transitions
+in \code{mc1} with probability at least $0.4$.
+
+<<transition-counts>>=
+trans_counts(y2)
+trans_edges(mc1, min_prob = 0.4)
+@
+
+\subsection{Missing observations}
+\label{sec:indexed-paths}
+
+Suppose two measurements from the path simulated from \code{mc2}
+are unavailable. We retain the indices of the available measurements
+and fit the unrestricted first-order model by the observed-data
+likelihood.
+
+<<indexed-fit>>=
+complete_run <- path(y1, step = seq_along(y1) - 1L)
+observed_run <- complete_run[-c(20L, 50L)]
+observed_run[18:21]$step
+fit_gap <- fit(observed_run, states = s1)
+round(rbind(complete = fit1$P["working", s1],
+            observed = fit_gap$P["working", s1]), 3)
+@
+
+The index jumps from step 18 to 20 across the first omitted observation.
+An observed transition from $i$ to $j$ across $d$ steps contributes
+$(P^d)_{ij}$ to the likelihood, integrating over the unobserved states.
+An explicit gap and an \code{NA} at the unavailable observation give
+the same transition likelihood. The method conditions on the first
+recorded state in each path and assumes missingness completely at random.
+In this case, \code{nobs()} counts observed endpoint pairs, with one
+contribution per pair regardless of the gap.
+
+\subsection{Constrained transition probabilities}
+\label{sec:constraints}
+
+In some applications, users might want to restrict which transitions
+are possible or tie probabilities across rows. The \code{fit()} function
+has an optional argument \code{constraints} that covers these cases.
+The named character matrix uses \code{NA} for free cells, strings such
+as \code{"0"} for fixed probabilities, and shared symbols or affine
+expressions for linked cells. In the following example, we fit a model
+that ties the probabilities of moving between the working and degraded
+states and rules out a direct transition from failed to working.
+
+<<constraint-matrix>>=
+constr <- matrix(NA_character_, 3L, 3L, dimnames = list(s1, s1))
+constr["working", "degraded"] <- "p"
+constr["degraded", "working"] <- "p"
+constr["failed", "working"] <- "0"
+constr
+@
+
+With rows and columns in the order working, degraded, and failed,
+the two entries marked \code{"p"} share one parameter, and the entry
+marked \code{"0"} is fixed at zero.
+\[
+  P=\begin{pmatrix}
+    p_{11} & p & p_{13} \\
+    p & p_{22} & p_{23} \\
+    0 & p_{32} & p_{33}
+  \end{pmatrix}.
+\]
+
+We simulate a new set of paths from a version of \code{mc2} in which
+the probability of moving from failed to working is reassigned to
+staying failed. We then compare the two fits on the same paths.
+
+<<constrained-fit>>=
+set.seed(294)
+P_constr <- P2
+P_constr["failed", c("working", "failed")] <- c(0, 0.80)
+mc_constr <- MarkovChain(a = a2, P = P_constr)
+y_constr <- sim(m = 11L, x = mc_constr, n = 1000L)
+fit_free <- fit(y_constr)
+fit_constr <- fit(y_constr, constraints = constr)
+cells <- cbind(c("working", "degraded", "failed"),
+               c("degraded", "working", "working"))
+estimates <- rbind(unconstrained = fit_free$P[cells],
+                   constrained = fit_constr$P[cells])
+colnames(estimates) <- c("p12", "p21", "p31")
+estimates
+@
+
+The two linked estimates coincide in the constrained fit, and the
+failed-to-working estimate is fixed at zero. Likelihood
+summaries use the constrained model dimension. The default analytical
+covariance is derived for unrestricted models. Section~\ref{sec:bootstrap}
+shows how to preserve the constraints when resampling.
+
+\paragraph{Technical remark.}
+Choose constraints that leave a stochastic matrix feasible.
+All entries of $P$ must be nonnegative and each row must sum to one.
+An observed transition must have positive fitted probability.
+
 \subsection{Higher-order models and model selection}
 \label{sec:higher-order}
 
 For an order-$r$ chain, $r>1$, the next-state distribution depends on
-the last $r$ observations. We illustrate this representation with
-\code{opaque2}, a sequence of 3158 nucleotides from the maize
-\emph{Opaque-2} gene. One nucleotide is observed at each sequence
-position. The second-order fit indexes the matrix by length-two
-histories in order of first appearance. In particular, the entry from
-\code{"A-C"} to \code{"C-G"} estimates the probability of G following
-AC. The first-order estimate pools all the observed departures from C.
+the last $r$ observations. In that case, transition counts refer to
+overlapping length-$r$ histories. A path of exactly $r$ observations
+contributes its initial history and zero transitions. To illustrate
+the fit and model selection process, we will use the \code{opaque2}
+dataset that comes with the package, a sequence of 3158 nucleotides
+from the maize \emph{Opaque-2} gene. One nucleotide is observed at each
+sequence position.
 
 <<order-selection>>=
-dna1 <- fit(opaque2)
 dna2 <- fit(opaque2, order = 2L)
 get_histories(dna2)
-state_prob(dna2, time = 1L, initial = "A-C", type = "state")
-c(after_C = dna1$P["C", "G"], after_AC = dna2$P["A-C", "C-G"])
-logLik(dna2, paths = opaque2)
-c(AIC = AIC(dna2, paths = opaque2), BIC = BIC(dna2, paths = opaque2))
+logLik(dna2)
+c(AIC = AIC(dna2), BIC = BIC(dna2))
 select_order(opaque2, max_order = 2L, criterion = "BIC")$scores
 @
 
-The two estimates both round to $0.201$ in this sequence. When we
-compare orders zero, one, and two on the same sequence positions, the
+When we compare orders zero, one, and two on the same sequence positions, the
 Bayesian information criterion (BIC) selects order zero and the Akaike
 information criterion (AIC) selects order two. The number of
 transition parameters rises from 12 at order one to 48 at order two.
 The differing choices reflect how the two criteria penalize the
 increase in model dimension.
-
-Two successive histories must overlap in $r-1$ positions. We retrieve
-the fitted matrix labels with \code{get_histories()}. With
-\code{type = "state"}, \code{state_prob()} sums the probabilities of
-histories ending in the same nucleotide. The one-step forecast
-conditions on the dinucleotide specified by \code{initial = "A-C"}.
 
 \paragraph{Technical remark.}
 The methods for \code{logLik()}, \code{AIC()}, and \code{BIC()} apply
@@ -702,17 +856,39 @@ includes admissible successors with zero fitted counts.
 \subsection{Reliability measures}
 \label{sec:reliability-definitions}
 
-Table~\ref{tab:reliability-api} lists the reliability measures
-implemented in \pkg{markov}, their formulas, and the corresponding
-calls. The definitions follow \citet{SadekLimnios2002} and
-\citet{GavrilopoulosEtAl2026}. Let $U$ be the set of operational states
-and $D=\mathcal S\setminus U$ the set of down states. For $C\in\{U,D\}$,
-write $T_C=\inf\{t\geq 0:X_t\in C\}$ for the first entry time into
-$C$. Subscripts on probabilities and expectations give the starting
-distribution, with $a$ the initial row distribution and $\pi$ the
-stationary row distribution of the full irreducible chain.
+To evaluate a system with several operating and failure modes, we
+specify the set $U$ of operational states through the \code{up}
+argument, or the set $D=\mathcal S\setminus U$ of down states through
+\code{down}. Availability asks whether the system is up at step $t$.
+Reliability asks whether it has stayed up through that step. Both
+depend on the initial distribution $a$. For $C\in\{U,D\}$, let
+$T_C=\inf\{t\geq 0:X_t\in C\}$ be the first entry time into $C$.
+Table~\ref{tab:reliability-api} gives the associated probabilities,
+mean durations, and function calls
+\citep{SadekLimnios2002,GavrilopoulosEtAl2026,BarbuLimnios2008}.
 
-\begin{table}[H]
+In an irreducible chain with stationary distribution $\pi$ and a
+nonempty proper up set, the stationary probability of crossing from
+$U$ to $D$ in one step is $q=\sum_{i\in U,j\in D}\pi_i p_{ij}$.
+Stationary flow balances across the boundary, so $q$ is also the
+probability of crossing from $D$ to $U$. The stationary spell means
+use the distribution at entry into the spell induced by this flow.
+
+We can plot reliability and availability on the same axes with
+\code{plot_rel()}, as shown in the example and Figure~\ref{fig:reliability-availability}.
+
+\begin{figure}[H]
+\centering
+<<reliability-availability-plot, fig=TRUE, width=6, height=3.2>>=
+plot_rel(mc2, time = 0:10, up = c("working", "degraded"),
+         which = c("rel", "avail"), main = "Reliability and Availability")
+@
+\caption{Reliability and availability when the working and degraded
+states are operational.}
+\label{fig:reliability-availability}
+\end{figure}
+
+\begin{table}[!htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -741,7 +917,13 @@ $\Pr_a(X_{t-1}\in U,X_t\in D)$ & \code{dtiht()} \tabularnewline[2pt]
 \raggedright Mean time to failure & \raggedright Expected first entry time into $D$ &
 $\mathbb{E}_a[T_D]$ & \code{mttf()} \tabularnewline[2pt]
 \raggedright Mean time to repair & \raggedright Expected first entry time into $U$ &
-$\mathbb{E}_a[T_U]$ & \code{mttr()} \tabularnewline
+$\mathbb{E}_a[T_U]$ & \code{mttr()} \tabularnewline[2pt]
+\raggedright Mean up time & \raggedright Duration of a complete up spell &
+$\pi(U)/q$ & \code{mut()} \tabularnewline[2pt]
+\raggedright Mean down time & \raggedright Duration of a complete down spell &
+$\pi(D)/q$ & \code{mdt()} \tabularnewline[2pt]
+\raggedright Mean time between failures & \raggedright Duration of a full up--down cycle &
+$1/q$ & \code{mtbf()} \tabularnewline
 \hline
 \end{tabular}
 \caption{Reliability measures for a finite Markov chain.}
@@ -754,10 +936,27 @@ entry-time calls require the respective restricted subchains to be
 transient. An entry time is zero when the initial state is in the
 target set.
 
+\FloatBarrier
+
 \subsection{Asymptotic distribution of plug-in estimators}
 \label{sec:delta-method}
 
-Consider one trajectory of an irreducible finite Markov chain observed
+\citet{SadekLimnios2002} established limiting results for reliability
+and failure-rate estimators in finite ergodic chains.
+\citet*{GavrilopoulosEtAl2026} used Kronecker products to express the
+derivatives of matrix powers and assemble covariance formulas for
+transition probabilities, stationary quantities, and reliability
+measures in a common matrix form. For reliability, contracting the
+power derivative with the initial distribution and the vector of ones
+before computing the variance avoids constructing the full Jacobian
+of the restricted matrix power. This can reduce memory use and
+computation time, particularly when the operational set is large.
+To our knowledge, \pkg{markov} provides
+the first software implementation of this matrix calculus for
+finite-chain reliability inference. Section~\ref{sec:comparison}
+compares its run time with the componentwise calculation.
+
+Consider one path of an irreducible finite Markov chain observed
 over $n$ transitions. Let $\widehat P$ be the conditional maximum
 likelihood estimator in Equation~\ref{eq:mle} and treat $a$ as fixed.
 Then $\sqrt{n}(\widehat P-P)$ converges in distribution to a centered
@@ -781,45 +980,19 @@ where $Dg_P$ is the differential at $P$ and $J_g(P)$ its Jacobian in
 row-wise coordinates. For example, $g$ can collect several reliability
 values at fixed times, giving their joint limiting distribution.
 
-Their calculus carries the stochastic constraints in the Gaussian
-perturbation and differentiates directly in matrix space. Matrix
-products and Kronecker representations then
-give covariance formulas for powers, stationary quantities, and
-reliability measures within the same framework. For reliability,
-contracting the power derivative with the initial distribution and
-the vector of ones before computing the variance avoids constructing
-the full Jacobian of the restricted matrix power. To our knowledge,
-\pkg{markov} provides the \emph{first software implementation}
-of this matrix calculus for finite-chain reliability inference.
-The benchmarks in Section~\ref{sec:comparison} show a computational gain over the
-componentwise reference for the larger operational block examined.
-
-\citet{SadekLimnios2002} established limiting results for reliability
-and failure-rate estimators in finite ergodic chains. We also provide
-\code{vcov_rel_sl()}, \code{vcov_dssc_sl()}, and \code{vcov_main_sl()}
-based on their componentwise covariance expansion.
-
 \paragraph{Technical remark.}
-The reliability variance routines return scalar asymptotic variances,
-evaluated at a single time for a time-dependent measure. For
-\code{mttf()} and \code{mttr()}, the corresponding functions are
-\code{var_mttf()} and \code{var_mttr()}. The matrix-valued routines
-\code{vcov_p()}, \code{vcov_pk()}, and \code{vcov_stat()} return
-asymptotic covariance matrices. Dividing the estimated limiting
-variance or covariance by $n$ gives the corresponding first-order
-approximation for the estimator.
+Most time-dependent reliability variance routines evaluate one time
+per call. The package also implements the componentwise methods of
+\citet{SadekLimnios2002} for testing and comparison.
 
-In the repairable-machine example, working and degraded are
-operational. We pair the transition matrix estimated from \code{y1}
-with the generating model's initial distribution. The examples
-evaluate two curves, a mean failure time, and the asymptotic variance
-of the reliability estimator at step three.
+In \code{mc2}, working and degraded are operational or \textit{up} states.
+The examples evaluate two curves, a mean failure time, and the
+asymptotic variance of the reliability estimator at step three.
 
 <<reliability-example>>=
 up <- c("working", "degraded")
 time <- 3L
-n1 <- length(y1) - 1L
-mc2_hat <- MarkovChain(a = a2, P = fit1$P[s1, s1])
+mc2_hat <- fit(y1, init = a2, states = s1)
 rbind(availability = avail(mc2_hat, time = 1:time, up = up),
       reliability = rel(mc2_hat, time = 1:time, up = up))
 mttf(mc2_hat, up = up)
@@ -829,27 +1002,36 @@ vcov_rel(mc2_hat, time = time, up = up)
 \section{Confidence intervals}
 \label{sec:confidence-intervals}
 
-\subsection{Asymptotic Intervals}
+\subsection{Asymptotic intervals}
 \label{sec:analytical-ci}
 
-Let $\widehat\theta$ be a scalar plug-in estimate and let $\widehat v$
-estimate the variance of its $\sqrt n$ limit. The \code{ci_} functions
+Let $\widehat\theta$ be a scalar plug-in estimate and let $\widehat{\sigma}^2$
+estimate the limiting variance of $\sqrt{n}(\widehat\theta-\theta)$.
+The \code{ci_} functions
 use the normal approximation to form the $100(1-\alpha)\%$ interval
 \begin{equation}
   \widehat\theta \mathbin{\pm}
-  z_{1-\alpha/2}\sqrt{\widehat v/n}.
+  z_{1-\alpha/2}\sqrt{\widehat{\sigma}^2/n}.
   \label{eq:normal-ci}
 \end{equation}
-Here $z_{1-\alpha/2}$ is the standard normal quantile. We supply the
-transition count through \code{n} and the nominal coverage $1-\alpha$
-through \code{level}. Equation~\ref{eq:normal-ci} applies to each
-component separately. Every reliability measure in
-Table~\ref{tab:reliability-api} has a corresponding \code{ci_} function
-for pointwise intervals where its asymptotic variance is defined.
+Here $z_{1-\alpha/2}$ is the standard normal quantile. The \code{ci_}
+functions get the training count $n$ from \code{nobs()}.
+The \code{level} argument sets the nominal coverage $1-\alpha$.
+Equation~\ref{eq:normal-ci} applies to each
+component separately. The \code{ci_} functions cover the probabilities,
+rates, and mean first entry times in Table~\ref{tab:reliability-api}
+where the corresponding asymptotic variance is defined.
 
 <<analytical-intervals>>=
-ci_pk(mc2_hat, k = time, n = n1)
-ci_mttf(mc2_hat, up = up, n = n1)
+ci_avail(mc2_hat, time = c(1L, 3L), up = up)
+ci_mttf(mc2_hat, up = up)
+@
+
+We can use \code{ci_p()} for one-step transition probabilities or set
+\code{k} for a longer horizon, as in the three-step interval below.
+
+<<transition-interval>>=
+subset(ci_p(fit1, k = 3L), from == "degraded" & to == "failed")
 @
 
 The nominal coverage applies pointwise to an individual parameter
@@ -858,11 +1040,36 @@ transition estimate can yield a zero estimated variance under the
 plug-in calculation, so a degenerate interval in this case does not
 establish that the transition is impossible.
 
+We can also condition forecasts on a path's last observed state.
+The forecast estimates the probability of a future state given the
+observed state, while its confidence interval quantifies uncertainty
+in that probability due to estimation of the transition matrix.
+In the following example, we compare the probabilities of being in
+the failed state one and three steps after observing a degraded
+machine. The argument \code{interval = TRUE} adds confidence intervals
+using the training count.
+
+<<forecast-intervals>>=
+forecast <- predict(fit1, newdata = "degraded", time = c(1L, 3L),
+                    interval = TRUE)
+forecast[forecast$state == "failed", ]
+@
+
+The estimated failure probability is 0.366 at step one and 0.349 at
+step three. The interval at step three is narrower for this fit.
+
+\paragraph{Technical remark.}
+The default covariance for forecast
+and stationary probabilities uses the unrestricted transition
+estimator under complete-data, long-path asymptotics. A fit with
+missing observations or binding constraints requires a covariance
+appropriate to that estimator, even when the count is available.
+
 \subsection{Bootstrap intervals}
 \label{sec:bootstrap}
 
 We use \code{boot_mc()} to refit the chain on bootstrap samples and
-calculate interval estimates. The three schemes differ in the source of
+calculate confidence intervals. The three schemes differ in the source of
 variation represented by the resampling.
 \begin{description}
 \item[Parametric.] Each replicate consists of paths simulated from the
@@ -884,35 +1091,50 @@ summary_p <- head(boot_p$summary)
 print(summary_p, digits = 3, row.names = FALSE)
 @
 
-We use 199 replicates to illustrate the output. The summary reports
+The summary reports
 the original estimate, bootstrap mean, bootstrap standard error, and
 interval bounds. A user-supplied \code{statistic} can return a fixed-length
 numeric vector of chain functionals.
 
 \paragraph{Technical remark.}
-Percentile intervals use bootstrap quantiles, and basic intervals
-reflect these quantiles about the original estimate. The bootstrap
-normal interval is centered at the bootstrap mean and uses the
-bootstrap standard error. Thus its center differs from that of
-Equation~\ref{eq:normal-ci}. Some replicates can have rows without
-estimable probabilities. Each interval uses the finite draws for its
-component. Model-based resampling
-preserves zero fitted transition probabilities. A custom statistic
-that treats $a$ as fixed should reconstruct the chain with the chosen
-$a$, since the refit ordinarily estimates the initial distribution
-from the replicate starts.
+Percentile intervals use the lower and upper quantiles of the
+bootstrap estimates. Let $q_{\alpha/2}$ and $q_{1-\alpha/2}$ denote
+these quantiles. The basic interval subtracts each quantile from
+twice the original estimate $\widehat\theta$, giving the lower bound
+$2\widehat\theta-q_{1-\alpha/2}$ and the upper bound
+$2\widehat\theta-q_{\alpha/2}$. The bootstrap normal interval is
+centered at the bootstrap mean and uses the bootstrap standard error.
+Thus its center differs from that of Equation~\ref{eq:normal-ci}.
+Some replicates can have rows without estimable probabilities.
 
-% TODO: Adapt the demo's availability plot and the availability and MTTF
-% simulations. Estimate coverage by checking whether each replicate's
-% interval contains the target value.
+For the shared transition probability in Section~\ref{sec:constraints},
+we use a multinomial bootstrap with the same constraint matrix in
+every refit. Each replicate draws destination counts by row from the
+original constrained fit. The statistic selects one of the two equal
+entries.
+
+<<constrained-bootstrap>>=
+set.seed(602)
+shared <- boot_mc(y_constr, R = 199L, sim = "multinomial",
+                  constraints = constr,
+                  statistic = function(x) x$P["working", "degraded"])
+print(shared$summary, digits = 3, row.names = FALSE)
+@
+
+This interval illustrates uncertainty for a linked probability.
+A binding inequality or a probability on the boundary can change
+the sampling distribution and affect coverage.
 
 \section{Hypothesis testing}
 \label{sec:hypothesis-testing}
 
-We test specified transition probabilities, time and group homogeneity,
-Markov order, and geometric sojourn times. The first four tests follow
-\citet{AndersonGoodman1957}. Each function returns an \code{htest}
-object with the statistic and $p$-value.
+The package includes tests for specified transition probabilities,
+time and group homogeneity, Markov order, and geometric sojourn times.
+The first four tests follow \citet{AndersonGoodman1957}. The
+sojourn-time test uses a bootstrap goodness-of-fit comparison with
+a fitted geometric distribution \citep{Henze1996,CampilloEtAl2014}.
+Each function returns an \code{htest} object with the statistic and
+$p$-value.
 
 \subsection{Specified transition probabilities}
 \label{sec:test-prob}
@@ -939,8 +1161,7 @@ test_prob(y1, ij = c("working", "degraded"), p0 = 0.45)
 @
 
 \paragraph{Technical remark.}
-The statistic has no continuity correction. A transition assigned
-probability zero under the null yields an infinite statistic and
+A transition assigned probability zero under the null yields an infinite statistic and
 $p$-value zero if it occurs. A warning flags small positive expected
 counts, for which the chi-squared approximation may be poor.
 
@@ -950,7 +1171,7 @@ counts, for which the chi-squared approximation may be poor.
 With independently observed paths on a common time grid, we can test
 whether the transition probabilities are constant over time.
 The function \code{test_const()} implements the Pearson test of
-\citet[Section~3.2, Equation~(3.8)]{AndersonGoodman1957}. Let $N_{ij}(t)$
+\citet[Section~3.2]{AndersonGoodman1957}. Let $N_{ij}(t)$
 count transitions from $i$ to category $j$ at step $t$, let $N_i(t-1)$
 count paths in state $i$ just before that step, and let $T$ be the number
 of transition times. The null estimate $\widehat p_{ij}$ pools
@@ -972,13 +1193,18 @@ test_const(y2)
 @
 
 \paragraph{Technical remark.}
-Tested sources need departures at each time and positive pooled category
-counts. The null leaves the initial distribution unrestricted.
+For each tested origin state, at least one path must occupy that
+state immediately before each transition time. Each destination
+category, including the pooled \code{other} category when present,
+must be observed at least once among departures from that origin
+across all times. The function raises an error if either count is
+zero and warns if an expected cell count is below five. The null
+places no restriction on the distribution of the starting states.
 
 \subsection{Homogeneity across groups}
 \label{sec:test-homog}
 
-We use \code{test_homog()} to compare transition laws across groups of
+We can use \code{test_homog()} to compare transition laws across groups of
 independent paths, following Section~3.4 of
 \citet{AndersonGoodman1957}. Let $N_{hgj}$ count departures from history
 $h$ to destination category $j$ in group $g$, with $+$ denoting summation
@@ -1011,9 +1237,9 @@ departures in all groups and positive pooled category counts. The
 \subsection{Order of dependence}
 \label{sec:test-order}
 
-We compare a null model of order $u$ with an alternative of order
-$r>u$ using \code{test_order()}, following Section~3.3 of
-\citet{AndersonGoodman1957}. Both models condition on the first $r$
+We can use \code{test_order()} to compare a null model of order $u$
+with an alternative of order $r>u$
+\citep[Section~3.3]{AndersonGoodman1957}. Both models condition on the first $r$
 observations of each path and score the same outcomes. Under the
 null, histories with a common length-$u$ suffix have the same
 next-state distribution. For a length-$r$ history $h$, write $N_{hj}$
@@ -1048,7 +1274,7 @@ outcome counts within each null history. Empty margins raise an error.
 \label{sec:test-sojourn}
 
 Under a homogeneous first-order chain, the sojourn duration $L$ in
-state $i$ has survivor function $\Pr(L>d)=(1-q)^d$ for integer
+state $i$ has survival function $\Pr(L>d)=(1-q)^d$ for integer
 $d\geq1$, where $q=1-p_{ii}>0$. Let $r_d$ count runs with an observed
 stay or exit at age $d$ and $e_d$ count exits at that age. Write
 $\mathcal D=\{d:r_d>0\}$ and let $m$ count runs with at least one
@@ -1061,7 +1287,7 @@ the discrepancy is
                     -(1-\widehat q)^d\right|.
 \end{equation*}
 We use a parametric bootstrap for the discrete, fitted, right-censored
-statistic \citep{Henze1996,CampilloEtAl2014}. For each of $B$ samples
+statistic. For each of $B$ samples
 from the fitted chain at the observed starts and lengths, we recompute
 $D_b^*$ using the same censoring and estimation rules. The bootstrap
 reference distribution and $p$-value are
@@ -1070,6 +1296,21 @@ reference distribution and $p$-value are
   \qquad
   p_{\mathrm{boot}}=\frac{1+\sum_{b=1}^B\mathbf{1}\{D_b^*\geq D_{\mathrm{soj}}\}}{B+1}.
 \end{equation*}
+The function \code{sojourn_summary()} returns the observed runs, their
+exit indicators, and both survival curves. The first few ages show how
+the risk set decreases as runs end or are censored.
+
+<<sojourn-diagnostic>>=
+working_runs <- sojourn_summary(y1, state = "working")
+head(working_runs$curve, 4L)
+@
+
+At age one, 151 of the 232 runs at risk exited the working state.
+The empirical survival probability at that age is 0.349, compared
+with 0.341 under the fitted geometric law. We use the maximum
+separation between the full curves in
+\code{test_sojourn()}.
+
 <<test-geometric-sojourn>>=
 set.seed(42)
 test_sojourn(y1, state = "working", R = 199L)
@@ -1084,15 +1325,16 @@ a discrepancy of zero.
 \section{Performance}
 \label{sec:performance}
 
-\subsection{Parallel processing and reproducibility}
+\subsection{Parallel simulation and fitting}
 \label{sec:parallel}
 
-To study a fitted functional by simulation, we use
-\code{fit_parallel()} to generate independent trajectories, estimate
-a chain from each trajectory, and evaluate the functional. Each fitted
-chain retains the generating model's initial distribution, matching
-the fixed-$a$ setting of the analytical reliability calculations.
-The example uses two local workers to simulate 1000 estimates of MTTF.
+To study the sampling variability of mean time to failure (MTTF),
+we use \code{fit_parallel()} to simulate independent paths from
+\code{mc2}, fit a transition matrix to each path, and evaluate
+\code{mttf()}. Each fit uses the generating chain's initial
+distribution, as in the fixed-$a$ calculation in
+Section~\ref{sec:delta-method}. The call below requests 1000 estimates
+from paths of 1001 observations each.
 
 <<parallel-workflow, eval=FALSE>>=
 set.seed(4873)
@@ -1100,142 +1342,266 @@ mttf_draws <- fit_parallel(mc2, mttf, k = 1000L, m = 1001L,
                            up = up, n_workers = 2L)
 @
 
-The example is shown without evaluation in the manuscript build. The
-function combines results in trajectory order, with one consecutive
-block per trajectory for a vector-valued functional. Reproducibility
-requires fixing both the seed and the worker count. The function
-uses a local PSOCK cluster for parallel execution and runs
-sequentially with \code{n_workers = 1}. In \code{boot_mc()}, the
-\code{parallel} and \code{ncpus} arguments control the modes supported
-by \pkg{boot}, including \code{"snow"} on Windows.
+Results are combined in path order. To reproduce a parallel run,
+use the same seed and worker count. The function uses a local PSOCK
+cluster for multiple workers and runs sequentially with
+\code{n_workers = 1}. The \code{parallel} and \code{ncpus} arguments
+of \code{boot_mc()} select the modes supported by \pkg{boot},
+including \code{"snow"} on Windows.
 
-\subsection{Accuracy and edge cases}
-\label{sec:accuracy}
-
-\paragraph{Planned evaluation.}
-We will assess numerical accuracy against small chains with known
-answers and against direct matrix calculations. The settings will
-include reducibility, periodicity, absorbing states, rare transitions,
-and long horizons, as well as nearly closed operational sets, missing
-departure rows, and empty or full operational sets where permitted.
-We will distinguish mathematically infinite quantities from floating-point
-overflow and undefined expressions.
-
-To study statistical accuracy, we will compare the empirical variances
-of $\sqrt n$-scaled estimates from independent fits with the limiting
-variances in Equation~\ref{eq:delta}. The evaluation will record
-interval coverage and width at several sample sizes, rejection rates
-under null and alternative models, Monte Carlo uncertainty, and the
-frequency of failed or unusable fits. The availability and MTTF
-experiments in the package demonstration provide starting designs.
-
-\paragraph{Technical remark.}
-The definitions of failure rates yield different behavior at the
-boundary. The function \code{bmpf()} uses a zero-rate convention once
-prior survival is zero, while \code{rgf()} distinguishes infinite
-from undefined log ratios. Rare transitions can also affect the
-numerical evaluation of stationary probabilities, covariance, and
-mean exit times.
-
-\subsection{Comparison with other implementations}
+\subsection{Benchmark design and shared operations}
 \label{sec:comparison}
 
-We compared \code{vcov_rel()} with \code{vcov_rel_sl()}, our
-implementation of the componentwise expansion of
-\citet{SadekLimnios2002}. We used the three-state repairable-machine
-model and a dense seven-state chain with uniform initial distribution
-and transition matrix $0.90I_7+(0.10/7)\mathbf{1}_7\mathbf{1}_7^\top$.
-The operational sets contained two and five states, respectively.
-In each case we checked that the variances agreed to a relative
-tolerance of $10^{-12}$ before timing. After one warm-up call, we timed
-five batches of 100 serial calls per method and recorded the median
-elapsed time per call. We ran the benchmark with \proglang{R} 4.6.2
-and \pkg{markov} 0.8.0 on 64-bit Windows with an Intel Core i5-9400.
+The accompanying benchmark report compares implementations on
+matched inputs and checks that they return equivalent results before
+timing. It uses both dense transition matrices and ring chains, in
+which a state can stay put or move to either neighbor. Timed calls
+include the construction, validation, and output conversion needed
+by each implementation. Deterministic outputs were checked against
+transition counts or independent matrix calculations. Simulators
+were checked on a deterministic chain and by comparing one-step
+frequencies with the specified probabilities.
+
+We report median elapsed times from 100 repetitions per method and
+workload. The archived runs used \proglang{R} 4.6.2 on Windows 11 x64
+(build 26300) on an Intel processor with six logical CPUs. The package versions were
+\pkg{markov} 0.8.0, \pkg{markovchain} 1.2.1
+\citep{Spedicato2017,Markovchain2026}, \pkg{DTMCPack} 0.1-3
+\citep{Nicholson2022}, \pkg{expm} 1.0-1 \citep{Expm2026},
+\pkg{igraph} 2.3.4 \citep{CsardiNepusz2006}, and \pkg{Matrix} 1.7-5
+\citep{BatesEtAl2026}. The saved timings predate
+the indexed simulation return classes and the retention of training
+data in fitted objects. This benchmark measures individual calls.
+The parallel workflow above was outside the timing comparison.
 
 \begin{table}[!htbp]
 \centering
+\small
 \begin{tabular}{@{}lrrrr@{}}
 \hline
-Model & Operational states & Step & Matrix (ms) & Componentwise (ms) \\
+Workload & \pkg{markov} & \pkg{markovchain} & \pkg{DTMCPack} & \pkg{expm} \\
 \hline
-Repairable machine & 2 & 3  & 0.3 & 2.2 \\
-Repairable machine & 2 & 12 & 0.5 & 2.2 \\
-Dense chain        & 5 & 3  & 0.3 & 6.3 \\
-Dense chain        & 5 & 12 & 0.6 & 14.5 \\
+Simulation, $1\times10001$ (dense, 16 states)
+ & 0.830 & 10.219 & 282.390 & -- \\
+Simulation, $200\times51$ (dense, 16 states)
+ & 0.828 & 27.405 & 312.763 & -- \\
+Simulation, $200\times51$ (ring, 64 states)
+ & 1.040 & 44.756 & 503.577 & -- \\
+Fitting, $1\times100001$ (16 states)
+ & 12.913 & 141.319 & -- & -- \\
+Fitting, $100\times1001$ (16 states)
+ & 9.134 & 77.208 & -- & -- \\
+Compute $P^{512}$ (64 states) & 1.425 & 11.452 & -- & 2.519 \\
+Compute $P^0$ through $P^{32}$ (64 states)
+ & 5.130 & 174.800 & -- & 27.785 \\
+Stationary distribution (3 states) & 0.058 & 0.485 & 0.052 & -- \\
+Stationary distribution (64 states, dense) & 0.247 & 4.806 & 0.490 & -- \\
 \hline
 \end{tabular}
-\caption{Median elapsed time per call for the reliability variance.}
+\caption{Median elapsed times in milliseconds for simulation, fitting,
+matrix powers, and stationary distributions. Path workloads are given
+as number of paths by observations per path. Dashes indicate methods
+outside the selected comparison.}
+\label{tab:shared-benchmark}
+\end{table}
+
+The two dense simulation workloads in Table~\ref{tab:shared-benchmark}
+each generate 10000 transitions. Splitting them across 200 paths left
+the \pkg{markov} median near 0.83 ms and increased the
+\pkg{markovchain} median from 10.22 to 27.40 ms. The two fitting
+workloads each contain 100000 transitions. Both estimators exclude
+transitions between paths. For 100 independent paths, the medians
+were 9.13 ms for \pkg{markov} and 77.21 ms for \pkg{markovchain}.
+
+For the 64-state matrix, \pkg{expm} took about 1.8 times as long as
+\pkg{markov} for $P^{512}$ and 5.4 times as long for the consecutive
+powers. In the latter workload, \code{Ppower()} advances from one
+power to the next, while the comparator calls compute each power
+separately. For the stationary distribution, \pkg{DTMCPack} had a
+slightly lower median on the three-state chain and the interquartile
+ranges overlapped. On the dense 64-state chain, the \pkg{markov}
+median was about half that of \pkg{DTMCPack}.
+
+\subsection{Chain structure and reliability summaries}
+
+Table~\ref{tab:structure-benchmark} extends the comparison to
+structural calculations and reliability measures. The communicating
+class and absorption tests use a 64-state chain with one transient
+class and two absorbing states. The \pkg{igraph} comparison times
+construction of the directed graph and conversion of its strongly
+connected components to state labels. The absorption comparison
+returns the probabilities of hitting either absorbing state from
+each transient state.
+
+\begin{table}[!htbp]
+\centering
+\small
+\begin{tabular}{@{}lrrl@{}}
+\hline
+Workload & \pkg{markov} (ms) & Comparator (ms) & Comparator \\
+\hline
+Communicating classes (64 states) & 0.447 & 1.580 & \pkg{igraph} \\
+Absorption probabilities (64 states) & 0.722 & 4.588 & \pkg{markovchain} \\
+Expected visits through step 32 (16 states) & 0.230 & 1.357 & \pkg{markovchain} \\
+Sparse exit solve (256 states) & 8.919 & 2.201 & \pkg{Matrix} \\
+Availability at steps 1--64 (64 states) & 0.233 & 69.981 & \pkg{expm} \\
+Stationary availability (16 states) & 0.410 & 0.081 & \pkg{DTMCPack} \\
+Mean time to repair (16 states) & 0.411 & 0.781 & \pkg{markovchain} \\
+\hline
+\end{tabular}
+\caption{Median elapsed times for selected chain and reliability workloads.}
+\label{tab:structure-benchmark}
+\end{table}
+
+For the exit solve, both implementations solve the same system on a
+256-state ring. \pkg{Matrix} took about one-quarter of the
+\pkg{markov} time, including conversion to sparse storage. The
+availability comparison shows a different trade-off. On the dense
+64-state chain, \code{avail()} advances the occupancy distribution
+over the requested grid. The \pkg{expm} comparison forms a matrix
+power separately at each step. For stationary availability, summing
+the operational entries of the stationary distribution from
+\pkg{DTMCPack} took about one-fifth of the \code{savail()} time in
+the 16-state case. The repair-time comparison uses the same initial
+probabilities on the down states to weight the mean times to reach
+the operational set.
+
+\subsection{Reliability variance and availability covariance}
+
+The two reliability variance implementations use the same
+transition matrix, operational set, and fixed initial distribution.
+The benchmark checked both against a complex-step derivative coupled
+with row-wise multinomial covariance. The largest absolute deviation
+across the six cases was $1.33\times10^{-15}$. To show how the
+difference in elapsed time varies with the size of the operational
+set, Table~\ref{tab:reliability-benchmark} reports results at step 12
+for all three models and includes step 3 for the largest model.
+
+\begin{table}[!htbp]
+\centering
+\begin{tabular}{@{}rrrrrr@{}}
+\hline
+States & Operational & Step & Matrix (ms) & Componentwise (ms) & Ratio \\
+\hline
+3  & 2  & 12 & 0.769 & 2.310   & 3.00 \\
+7  & 5  & 12 & 0.879 & 13.382  & 15.23 \\
+16 & 12 & 3  & 0.778 & 94.734  & 121.79 \\
+16 & 12 & 12 & 1.048 & 338.459 & 322.86 \\
+\hline
+\end{tabular}
+\caption{Median elapsed time for one reliability variance computation.
+The ratio divides the componentwise median by the matrix median.}
 \label{tab:reliability-benchmark}
 \end{table}
 
-Table~\ref{tab:reliability-benchmark} shows that the matrix calculation
-reduced median elapsed time in all four cases. For the five-state
-operational block, the componentwise calculation took about 21 and 24
-times as long at steps 3 and 12, respectively.
-The following code reproduces the comparison.
+At step 12, the componentwise implementation took about three times
+as long on the smallest chain and 323 times as long on the largest.
+On the 16-state chain, increasing the horizon from 3 to 12 raised
+the componentwise median from 94.73 to 338.46 ms. The matrix median
+rose from 0.78 to 1.05 ms. The two implementations were closer for
+joint availability covariance at steps 0, 1, 3, and 12. On the
+three-state chain, both took about 0.66 ms. On the dense 16-state
+chain, the matrix and componentwise medians were 0.89 and 1.50 ms,
+respectively. The timing advantage thus varies with the quantity
+being estimated as well as the chain and the horizon.
 
-<<benchmark-reliability, eval=FALSE>>=
-bench_time <- function(fun, x, time, up) {
-  fun(x, time, up)
-  batches <- replicate(5L, {
-    system.time(for (i in seq_len(100L)) fun(x, time, up))[["elapsed"]]
-  })
-  10 * median(batches)
-}
-compare_rel <- function(x, time, up) {
-  matrix_var <- vcov_rel(x, time, up)
-  reference_var <- vcov_rel_sl(x, time, up)
-  stopifnot(isTRUE(all.equal(matrix_var, reference_var,
-                            tolerance = 1e-12)))
-  c(matrix_ms = bench_time(vcov_rel, x, time, up),
-    component_ms = bench_time(vcov_rel_sl, x, time, up))
-}
-P7 <- 0.90 * diag(7L) + 0.10 / 7
-mc7 <- MarkovChain(rep(1 / 7, 7L), P7)
-rbind(
-  machine_3 = compare_rel(mc2, 3L, up),
-  machine_12 = compare_rel(mc2, 12L, up),
-  dense_3 = compare_rel(mc7, 3L, 1:5),
-  dense_12 = compare_rel(mc7, 12L, 1:5)
-)
-@
-
-\paragraph{Comparison with other R packages.}
-The reproducible benchmark compares elapsed times for shared operations
-in \pkg{markov} and \pkg{markovchain} \citep{Spedicato2017} and, where
-applicable, includes \pkg{DTMCPack}, \pkg{expm}, and \pkg{igraph}.
-Within each scenario, the implementations use the same inputs and return
-the same quantity. The benchmark checks numerical agreement or simulation
-properties before timing. The accompanying report gives the timings by
-scenario along with the software versions, hardware, and number of
-repetitions. The code, reproduction instructions, and saved results are
-available in the \code{benchmarks/} directory of the source repository
-at \url{https://github.com/thechibo/markov}.
-
-\section{Discussion and concluding remarks}
+\section{Discussion}
 \label{sec:discussion}
 
-We described a workflow for estimating transition probabilities from
-observed paths and using the fitted model to assess reliability. In
-the repairable system, availability and reliability answer different
-questions because a path can return to an operational state after
-failure. The analytical intervals propagate transition estimation
-error with a fixed initial distribution. The bootstrap schemes
-account for sources of variation defined by their respective
-resampling designs. The tests address separate assumptions about
-transition probabilities, order, and state durations.
+The repairable system illustrates how the same transition model
+answers several distinct questions. Availability includes recovery
+before the requested horizon, reliability requires uninterrupted
+operation, and stationary spell means describe repeated cycles.
+In the nucleotide analysis, conditioning on a longer history
+changes the model dimension and can change the predicted next-state
+distribution. These distinctions determine which inputs, outputs,
+and diagnostics are relevant in each application.
 
-The examples identify conditions that matter in applications.
-Sparse transition counts limit the accuracy of chi-squared
-approximations and can leave transition rows unestimable in bootstrap
-replicates. When initial probabilities are themselves estimated, the
-fixed-$a$ variance omits their sampling variability. Extending the
-intervals to incorporate that variability or provide simultaneous
-coverage across times would require additional work.
+The analytical intervals propagate transition estimation error under
+their stated assumptions. They are pointwise, and when the initial
+distribution is fixed they omit its estimation uncertainty. Sparse
+transition counts can weaken chi-squared approximations, and
+unrestricted bootstrap replicates can leave rows unestimable.
+Missing observations and binding constraints raise additional
+inference and identification questions. For processes with
+time-varying transition probabilities or nongeometric durations,
+the related models in Section~\ref{sec:literature-review} provide
+other modeling options.
 
-% TODO: Incorporate completed numerical and software comparisons.
-% TODO: Discuss extensions beyond time homogeneity and add availability,
-% licensing, replication instructions, and final author affiliations.
+\section*{Computational details}
+
+The \pkg{markov} package is distributed under GPL version 3 or later.
+The source is available at \url{https://github.com/thechibo/markov}.
+The replication script regenerates the worked analyses and extracts
+the manuscript tables from the saved benchmark results. The
+\code{benchmarks/} directory contains the full benchmark design,
+inputs, saved measurements and session details. Running
+\code{rmarkdown::render("benchmarks/benchmark.Rmd")} from the
+repository root renders the saved results. Setting the report's
+\code{refresh} parameter to \code{TRUE} runs new measurements.
+Elapsed times depend on the machine and software environment.
+
+% The package vignette does not need the external benchmark cache.
+% The replication script includes this chunk to extract the table values.
+<<benchmark-tables, echo=FALSE, eval=FALSE>>=
+benchmark <- readRDS("benchmarks/benchmark-results.rds")
+benchmark_row <- function(results, scenario, methods) {
+  rows <- results[results$scenario == scenario, , drop = FALSE]
+  stopifnot(all(methods %in% rows$method))
+  rows[match(methods, rows$method), ]
+}
+shared_timings <- rbind(
+  benchmark_row(benchmark$simulation, "dense16 / 1 x 10001 observations",
+                c("markov", "markovchain", "DTMCPack")),
+  benchmark_row(benchmark$simulation, "dense16 / 200 x 51 observations",
+                c("markov", "markovchain", "DTMCPack")),
+  benchmark_row(benchmark$simulation, "ring64 / 200 x 51 observations",
+                c("markov", "markovchain", "DTMCPack")),
+  benchmark_row(benchmark$fitting, "16 states / 1 x 100001 observations",
+                c("markov", "markovchain")),
+  benchmark_row(benchmark$fitting, "16 states / 100 x 1001 observations",
+                c("markov", "markovchain")),
+  benchmark_row(benchmark$powers, "64 states / single",
+                c("markov", "markovchain", "expm")),
+  benchmark_row(benchmark$powers, "64 states / consecutive",
+                c("markov", "markovchain", "expm")),
+  benchmark_row(benchmark$stationary, "machine",
+                c("markov", "markovchain", "DTMCPack")),
+  benchmark_row(benchmark$stationary, "dense64",
+                c("markov", "markovchain", "DTMCPack"))
+)
+print(shared_timings, row.names = FALSE)
+
+structure_timings <- rbind(
+  benchmark_row(benchmark$classes, "64 states / 3 classes",
+                c("markov", "igraph")),
+  benchmark_row(benchmark$absorption, "64 states / 2 absorbing states",
+                c("markov", "markovchain")),
+  benchmark_row(benchmark$extensions[["Expected visits"]], "16 states / step 32",
+                c("markov", "markovchain")),
+  benchmark_row(benchmark$extensions[["Sparse exit solve"]], "256 states / sparse ring",
+                c("markov", "Matrix")),
+  benchmark_row(benchmark$system, "dense64 / availability / consecutive",
+                c("markov", "expm")),
+  benchmark_row(benchmark$comparison_additions$points, "dense16 / savail",
+                c("markov", "DTMCPack")),
+  benchmark_row(benchmark$comparison_additions$points, "dense16 / mttr",
+                c("markov", "markovchain"))
+)
+print(structure_timings, row.names = FALSE)
+
+comparison <- c("markov", "Sadek\u2013Limnios")
+variance_timings <- rbind(
+  benchmark_row(benchmark$variance, "3 states / 2 up / t = 12", comparison),
+  benchmark_row(benchmark$variance, "7 states / 5 up / t = 12", comparison),
+  benchmark_row(benchmark$variance, "16 states / 12 up / t = 3", comparison),
+  benchmark_row(benchmark$variance, "16 states / 12 up / t = 12", comparison)
+)
+print(variance_timings, row.names = FALSE)
+print(max(benchmark$variance$abs_error))
+print(benchmark$spell_availability$covariance, row.names = FALSE)
+sessionInfo()
+@
 
 \bibliography{markov-jss}
 
