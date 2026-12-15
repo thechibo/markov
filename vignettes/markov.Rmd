@@ -205,8 +205,17 @@ ci_stat(model)
 predict(model, newdata = "a", time = c(1L, 3L), interval = TRUE)
 ```
 
+Use `plot_predict()` to plot future state probabilities and their confidence
+intervals from the end of the retained training path. Use `k` in `ci_p()`
+and `vcov_p()` to work with a transition matrix at a longer horizon.
+
+```{r plot-forecast, fig.width=6, fig.height=3}
+plot_predict(model, n = 5L, main = "State Probability Forecast")
+ci_p(model, k = 3L)
+```
+
 To use a different variance estimator, supply it as `vcov`. For example,
-the Sadek-Limnios calculation can supply the variance for each reliability
+the callback below computes the variance separately at each reliability
 horizon. The callback receives the full time vector. Its results are on the
 asymptotic scale, so the interval divides by the transition count when
 forming the estimated sampling variance. You can also pass a covariance
@@ -217,7 +226,7 @@ reliability_variance <- function(x, time, up) {
   vapply(time, function(t) vcov_rel(x, t, up), numeric(1))
 }
 ci_rel(model, time = 1:3, up = "a", vcov = reliability_variance)
-ci_p(model, vcov = vcov_p(model))
+ci_p(model, k = 3L, vcov = vcov_p(model, k = 3L))
 ```
 
 For a constrained model, pass the same constraint matrix to `boot_mc()`.

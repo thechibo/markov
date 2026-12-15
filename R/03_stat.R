@@ -253,7 +253,14 @@ vcov_stat.default <- function(x, ...) {
 #' Compute two-sided, pointwise normal-approximation confidence intervals
 #' for the stationary probabilities of a fitted finite-state Markov chain.
 #'
-#' @inheritParams ci_p
+#' @inheritParams ci_rel
+#' @param vcov Optional variance override. Supply one finite nonnegative
+#'   variance per state in the order of the output rows, a finite symmetric
+#'   covariance matrix in the same order, or a function returning either form.
+#'   The calculation uses only the diagonal of a matrix. Supply the variances
+#'   on the \eqn{\sqrt{n}} asymptotic scale. To use a finite-sample covariance
+#'   estimate, multiply it by [stats::nobs()] of the fitted chain. The default
+#'   `NULL` uses the package variances.
 #' @param x A fitted chain returned by [fit()]. The chain must have a unique stationary
 #'   distribution. The package covariance also requires irreducibility.
 #' @details The estimates come from [stat()]. Default standard errors use

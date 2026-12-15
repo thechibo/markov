@@ -127,7 +127,7 @@ occupancy_initial <- function(P, initial) {
 #' @param level Confidence level used for intervals.
 #' @param interval A single logical value. Set to `TRUE` to request intervals
 #'   for a fitted chain using its training count.
-#' @inheritParams ci_p
+#' @inheritParams ci_state_prob
 #' @section Custom covariance:
 #' When intervals are requested, use the same `vcov` convention as [ci_state_prob()].
 #' A function is called as `vcov(object, time, initial, "state")`, with a
@@ -301,7 +301,7 @@ history_end_groups <- function(P, states, order) {
 #' state or history probabilities with a fixed initial distribution.
 #'
 #' @inheritParams state_prob
-#' @inheritParams ci_p
+#' @inheritParams ci_rel
 #' @param x A fitted chain returned by [fit()]. For the package variance at
 #'   positive horizons, the
 #'   transition matrix must come from an unrestricted fit of an irreducible

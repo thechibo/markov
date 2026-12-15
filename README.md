@@ -23,7 +23,11 @@ chains and quantifies uncertainty in their estimated characteristics.
   from one or more trajectories, select the model order, and simulate
   new trajectories.
 - **Forecasting and diagnostics.** Forecast state occupancy from
-  observed paths and compare fitted occupancy with observed frequencies.
+  observed paths, plot forecasts from the last retained state or
+  history, and compare fitted occupancy with observed frequencies.
+- **Visualization.** Plot transition graphs and heatmaps, state
+  trajectories, first-passage probabilities, and reliability and
+  availability curves.
 - **Chain properties.** Analyze communicating classes, stationary
   distributions, mixing, hitting and absorption times, cumulative
   rewards, and state aggregation.
@@ -46,6 +50,8 @@ pak::pak("thechibo/markov")
 
 - [Package
   vignette](https://thechibo.github.io/markov/articles/markov.html)
+- [JSS manuscript
+  (PDF)](https://github.com/thechibo/markov/blob/main/output/pdf/markov-jss.pdf)
 - [Function
   reference](https://thechibo.github.io/markov/reference/index.html)
 - [Execution-time

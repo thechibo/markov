@@ -9,6 +9,9 @@ Run the commands below from the root of this repository. Rendering the report
 with the saved [results](benchmark-results.rds) requires R,
 `knitr`, `rmarkdown`, and Pandoc.
 
+The saved results are the archived measurements used in the JSS manuscript.
+The report lists the package versions and environment for those measurements.
+
 ```r
 rmarkdown::render("benchmarks/benchmark.Rmd")
 ```

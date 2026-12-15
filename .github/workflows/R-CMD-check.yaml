@@ -72,14 +72,14 @@ jobs:
           TEXLIVE_DOWNLOADER: curl
           TEXLIVE_PREFETCH: '0'
         # Older R versions ship a JSS class that also requires ae.
-        run: tlmgr install latex graphics xcolor fancyvrb natbib hyperref upquote lm grfext ae
+        run: tlmgr install latex graphics xcolor fancyvrb natbib hyperref upquote lm grfext ae float
 
       - name: Verify JSS vignette LaTeX dependencies
         timeout-minutes: 2
         shell: bash
         run: |
           pdflatex --version
-          for style in graphicx.sty xcolor.sty fancyvrb.sty natbib.sty hyperref.sty upquote.sty lmodern.sty grfext.sty ae.sty; do
+          for style in graphicx.sty xcolor.sty fancyvrb.sty natbib.sty hyperref.sty upquote.sty lmodern.sty grfext.sty ae.sty float.sty; do
             kpsewhich "$style"
           done
 
