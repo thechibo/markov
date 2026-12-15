@@ -41,6 +41,11 @@ with `dtms` would require matching time grids, starting states, and
 reward conventions. [dtms
 documentation](https://cran.r-project.org/package=dtms).
 
+The site and JSS manuscript report the archived measurements. The report
+records the timed version of `markov` under session details. The
+benchmark code uses the current package interface and can collect a
+fresh set of timings.
+
 ## Simulation and fitting
 
 ### Simulation

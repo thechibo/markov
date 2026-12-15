@@ -9,7 +9,7 @@ for the stationary probabilities of a fitted finite-state Markov chain."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,13 +65,12 @@ zero and one. Defaults to <code>0.95</code>; missing values are not allowed.</p>
 
 <dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
 <dd><p>Optional variance override. Supply one finite nonnegative
-variance per output row, a finite symmetric covariance matrix in the
-same row and column order, or a function that returns either form.
-A single variance is accepted for a single result. Pointwise intervals
-use only the diagonal of a matrix. Entries are matched by position,
-including repeated horizons. Supply variances on the \(\sqrt{n}\)
-asymptotic scale. For a finite-sample covariance estimate, multiply by
-<code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">stats::nobs()</a></code> of the fitted chain before supplying it. The default <code>NULL</code> uses the package variance.</p></dd>
+variance per state in the order of the output rows, a finite symmetric
+covariance matrix in the same order, or a function returning either form.
+The calculation uses only the diagonal of a matrix. Supply the variances
+on the \(\sqrt{n}\) asymptotic scale. To use a finite-sample covariance
+estimate, multiply it by <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">stats::nobs()</a></code> of the fitted chain. The default
+<code>NULL</code> uses the package variances.</p></dd>
 
 </dl></div>
     <div class="section level2">

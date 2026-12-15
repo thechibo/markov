@@ -345,12 +345,37 @@ predict(model, newdata = "a", time = c(1L, 3L), interval = TRUE)
 #> 4    3     b 0.5197953 0.03650080 0.4482550 0.5913356
 ```
 
+Use
+[`plot_predict()`](https://thechibo.github.io/markov/reference/plot_predict.md)
+to plot future state probabilities and their confidence intervals from
+the end of the retained training path. Use `k` in
+[`ci_p()`](https://thechibo.github.io/markov/reference/ci_p.md) and
+[`vcov_p()`](https://thechibo.github.io/markov/reference/vcov_p.md) to
+work with a transition matrix at a longer horizon.
+
+``` r
+
+plot_predict(model, n = 5L, main = "State Probability Forecast")
+```
+
+![](markov_files/figure-html/plot-forecast-1.png)
+
+``` r
+
+ci_p(model, k = 3L)
+#>   from to  estimate  std.error     lower     upper
+#> 1    a  a 0.4802047 0.03650080 0.4086644 0.5517450
+#> 2    a  b 0.5197953 0.03650080 0.4482550 0.5913356
+#> 3    b  a 0.5153902 0.03656243 0.4437292 0.5870513
+#> 4    b  b 0.4846098 0.03656243 0.4129487 0.5562708
+```
+
 To use a different variance estimator, supply it as `vcov`. For example,
-the Sadek-Limnios calculation can supply the variance for each
-reliability horizon. The callback receives the full time vector. Its
-results are on the asymptotic scale, so the interval divides by the
-transition count when forming the estimated sampling variance. You can
-also pass a covariance matrix in output-row order, as shown for
+the callback below computes the variance separately at each reliability
+horizon. The callback receives the full time vector. Its results are on
+the asymptotic scale, so the interval divides by the transition count
+when forming the estimated sampling variance. You can also pass a
+covariance matrix in output-row order, as shown for
 [`ci_p()`](https://thechibo.github.io/markov/reference/ci_p.md).
 
 ``` r
@@ -363,12 +388,12 @@ ci_rel(model, time = 1:3, up = "a", vcov = reliability_variance)
 #> 1 0.33333333 0.06124368  0.213297931 0.45336874
 #> 2 0.11111111 0.04082912  0.031087509 0.19113471
 #> 3 0.03703704 0.02041456 -0.002974764 0.07704884
-ci_p(model, vcov = vcov_p(model))
+ci_p(model, k = 3L, vcov = vcov_p(model, k = 3L))
 #>   from to  estimate  std.error     lower     upper
-#> 1    a  a 0.3333333 0.06124368 0.2132979 0.4533687
-#> 2    a  b 0.6666667 0.06124368 0.5466313 0.7867021
-#> 3    b  a 0.6610169 0.06123712 0.5409944 0.7810395
-#> 4    b  b 0.3389831 0.06123712 0.2189605 0.4590056
+#> 1    a  a 0.4802047 0.03650080 0.4086644 0.5517450
+#> 2    a  b 0.5197953 0.03650080 0.4482550 0.5913356
+#> 3    b  a 0.5153902 0.03656243 0.4437292 0.5870513
+#> 4    b  b 0.4846098 0.03656243 0.4129487 0.5562708
 ```
 
 For a constrained model, pass the same constraint matrix to

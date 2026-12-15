@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">markov</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -373,14 +373,29 @@ intervals for its stationary probabilities. Set
 <span><span class="co">#&gt; 2    1     b 0.6666667 0.06124368 0.5466313 0.7867021</span></span>
 <span><span class="co">#&gt; 3    3     a 0.4802047 0.03650080 0.4086644 0.5517450</span></span>
 <span><span class="co">#&gt; 4    3     b 0.5197953 0.03650080 0.4482550 0.5913356</span></span></code></pre></div>
-<p>To use a different variance estimator, supply it as
-<code>vcov</code>. For example, the Sadek-Limnios calculation can supply
-the variance for each reliability horizon. The callback receives the
-full time vector. Its results are on the asymptotic scale, so the
-interval divides by the transition count when forming the estimated
-sampling variance. You can also pass a covariance matrix in output-row
-order, as shown for <code><a href="../reference/ci_p.html">ci_p()</a></code>.</p>
+<p>Use <code><a href="../reference/plot_predict.html">plot_predict()</a></code> to plot future state probabilities
+and their confidence intervals from the end of the retained training
+path. Use <code>k</code> in <code><a href="../reference/ci_p.html">ci_p()</a></code> and
+<code><a href="../reference/vcov_p.html">vcov_p()</a></code> to work with a transition matrix at a longer
+horizon.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_predict.html">plot_predict</a></span><span class="op">(</span><span class="va">model</span>, n <span class="op">=</span> <span class="fl">5L</span>, main <span class="op">=</span> <span class="st">"State Probability Forecast"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="markov_files/figure-html/plot-forecast-1.png" class="r-plt" alt="" width="576"></p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ci_p.html">ci_p</a></span><span class="op">(</span><span class="va">model</span>, k <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   from to  estimate  std.error     lower     upper</span></span>
+<span><span class="co">#&gt; 1    a  a 0.4802047 0.03650080 0.4086644 0.5517450</span></span>
+<span><span class="co">#&gt; 2    a  b 0.5197953 0.03650080 0.4482550 0.5913356</span></span>
+<span><span class="co">#&gt; 3    b  a 0.5153902 0.03656243 0.4437292 0.5870513</span></span>
+<span><span class="co">#&gt; 4    b  b 0.4846098 0.03656243 0.4129487 0.5562708</span></span></code></pre></div>
+<p>To use a different variance estimator, supply it as
+<code>vcov</code>. For example, the callback below computes the variance
+separately at each reliability horizon. The callback receives the full
+time vector. Its results are on the asymptotic scale, so the interval
+divides by the transition count when forming the estimated sampling
+variance. You can also pass a covariance matrix in output-row order, as
+shown for <code><a href="../reference/ci_p.html">ci_p()</a></code>.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reliability_variance</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">time</span>, <span class="va">up</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">time</span>, <span class="kw">function</span><span class="op">(</span><span class="va">t</span><span class="op">)</span> <span class="fu"><a href="../reference/vcov_rel.html">vcov_rel</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">t</span>, <span class="va">up</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -389,17 +404,17 @@ order, as shown for <code><a href="../reference/ci_p.html">ci_p()</a></code>.</p
 <span><span class="co">#&gt; 1 0.33333333 0.06124368  0.213297931 0.45336874</span></span>
 <span><span class="co">#&gt; 2 0.11111111 0.04082912  0.031087509 0.19113471</span></span>
 <span><span class="co">#&gt; 3 0.03703704 0.02041456 -0.002974764 0.07704884</span></span>
-<span><span class="fu"><a href="../reference/ci_p.html">ci_p</a></span><span class="op">(</span><span class="va">model</span>, vcov <span class="op">=</span> <span class="fu"><a href="../reference/vcov_p.html">vcov_p</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/ci_p.html">ci_p</a></span><span class="op">(</span><span class="va">model</span>, k <span class="op">=</span> <span class="fl">3L</span>, vcov <span class="op">=</span> <span class="fu"><a href="../reference/vcov_p.html">vcov_p</a></span><span class="op">(</span><span class="va">model</span>, k <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   from to  estimate  std.error     lower     upper</span></span>
-<span><span class="co">#&gt; 1    a  a 0.3333333 0.06124368 0.2132979 0.4533687</span></span>
-<span><span class="co">#&gt; 2    a  b 0.6666667 0.06124368 0.5466313 0.7867021</span></span>
-<span><span class="co">#&gt; 3    b  a 0.6610169 0.06123712 0.5409944 0.7810395</span></span>
-<span><span class="co">#&gt; 4    b  b 0.3389831 0.06123712 0.2189605 0.4590056</span></span></code></pre></div>
+<span><span class="co">#&gt; 1    a  a 0.4802047 0.03650080 0.4086644 0.5517450</span></span>
+<span><span class="co">#&gt; 2    a  b 0.5197953 0.03650080 0.4482550 0.5913356</span></span>
+<span><span class="co">#&gt; 3    b  a 0.5153902 0.03656243 0.4437292 0.5870513</span></span>
+<span><span class="co">#&gt; 4    b  b 0.4846098 0.03656243 0.4129487 0.5562708</span></span></code></pre></div>
 <p>For a constrained model, pass the same constraint matrix to
 <code><a href="../reference/boot_mc.html">boot_mc()</a></code>. The original estimate and each bootstrap refit
 then satisfy the constraints. Here, the statistic extracts two forecast
 probabilities from each refit.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">constraints</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="cn">NA</span>, b <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>a <span class="op">=</span> <span class="st">"p"</span>, b <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">forecast_a</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">model</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">model</span>, newdata <span class="op">=</span> <span class="st">"a"</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">3L</span><span class="op">)</span><span class="op">)</span></span>

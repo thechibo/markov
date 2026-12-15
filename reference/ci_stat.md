@@ -26,15 +26,13 @@ ci_stat(x, level = 0.95, vcov = NULL)
 - vcov:
 
   Optional variance override. Supply one finite nonnegative variance per
-  output row, a finite symmetric covariance matrix in the same row and
-  column order, or a function that returns either form. A single
-  variance is accepted for a single result. Pointwise intervals use only
-  the diagonal of a matrix. Entries are matched by position, including
-  repeated horizons. Supply variances on the \\\sqrt{n}\\ asymptotic
-  scale. For a finite-sample covariance estimate, multiply by
+  state in the order of the output rows, a finite symmetric covariance
+  matrix in the same order, or a function returning either form. The
+  calculation uses only the diagonal of a matrix. Supply the variances
+  on the \\\sqrt{n}\\ asymptotic scale. To use a finite-sample
+  covariance estimate, multiply it by
   [`stats::nobs()`](https://rdrr.io/r/stats/nobs.html) of the fitted
-  chain before supplying it. The default `NULL` uses the package
-  variance.
+  chain. The default `NULL` uses the package variances.
 
 ## Value
 
