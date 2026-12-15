@@ -9,7 +9,6 @@
 \documentclass[article,nojss]{jss}
 \usepackage{amsmath,amssymb}
 \usepackage{float}
-\usepackage{placeins}
 
 % \VignetteIndexEntry{markov: JSS manuscript}
 % \VignetteEngine{utils::Sweave}
@@ -888,7 +887,7 @@ states are operational.}
 \label{fig:reliability-availability}
 \end{figure}
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -935,8 +934,6 @@ failure-rate formulas apply when $\Pr_a(T_D\geq t)>0$. The mean
 entry-time calls require the respective restricted subchains to be
 transient. An entry time is zero when the initial state is in the
 target set.
-
-\FloatBarrier
 
 \subsection{Asymptotic distribution of plug-in estimators}
 \label{sec:delta-method}
